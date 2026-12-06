@@ -20,22 +20,18 @@
 	min-height: 100dvh;
 	overflow-x: clip;
 	overflow-y: visible;
-	--landing-code-gutter-bg: color-mix(
-		in srgb,
-		var(--page-bg) 98%,
-		var(--page-fg)
-	);
+	/* <site-codemirror> renders in shadow DOM; its gutter reads these
+	 * inherited properties. The sticky gutter must be opaque, or code
+	 * scrolled horizontally shows through the line numbers. */
+	--site-cm-gutter-bg: color-mix(in srgb, var(--page-bg) 98%, var(--page-fg));
+	--site-cm-gutter-border: 1px solid color-mix(in srgb, var(--page-fg) 12%, transparent);
 	background: var(--page-bg);
 	color: var(--page-fg);
 	font-family: var(--page-font-family);
 }
 
 :root.dark .landing-body {
-	--landing-code-gutter-bg: color-mix(
-		in srgb,
-		var(--page-bg) 94%,
-		var(--page-fg)
-	);
+	--site-cm-gutter-bg: color-mix(in srgb, var(--page-bg) 94%, var(--page-fg));
 }
 
 .landing-main {
@@ -554,42 +550,6 @@ neo-option[role="option"][aria-selected="true"] .ship-icon {
 	font-size: 0.72rem;
 	background: color-mix(in srgb, var(--page-fg) 6%, transparent);
 	overflow: hidden;
-
-	& .site-codemirror-host {
-		min-width: 0;
-		width: 100%;
-		max-width: 100%;
-		overflow: hidden;
-	}
-
-	& .cm-editor {
-		width: 100%;
-		min-width: 0;
-		max-height: 16rem;
-		background: transparent;
-		font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-		font-size: inherit;
-
-		&.cm-focused {
-			outline: none;
-		}
-	}
-
-	& .cm-scroller {
-		font-family: inherit;
-		line-height: 1.5;
-		overflow-x: auto;
-	}
-
-	& .cm-content {
-		min-width: max-content;
-	}
-
-	& .cm-gutters {
-		z-index: 2;
-		background: var(--landing-code-gutter-bg);
-		border-right: 1px solid color-mix(in srgb, var(--page-fg) 12%, transparent);
-	}
 }
 
 @media (max-width: 58rem) {
@@ -1007,28 +967,6 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 		min-height: 13rem;
 		font-size: 0.76rem;
 		background: color-mix(in srgb, var(--page-fg) 6%, transparent);
-
-		& .cm-editor {
-			max-height: 18rem;
-			background: transparent;
-			font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-			font-size: inherit;
-
-			&.cm-focused {
-				outline: none;
-			}
-		}
-
-		& .cm-scroller {
-			font-family: inherit;
-			line-height: 1.5;
-		}
-
-		& .cm-gutters {
-			z-index: 2;
-			background: var(--landing-code-gutter-bg);
-			border-right: 1px solid color-mix(in srgb, var(--page-fg) 12%, transparent);
-		}
 	}
 }
 
@@ -1061,30 +999,6 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 		min-width: 0;
 		font-size: 0.76rem;
 		background: color-mix(in srgb, var(--page-fg) 6%, transparent);
-
-		& .cm-editor {
-			flex: 1;
-			min-height: 0;
-			background: transparent;
-			font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-			font-size: inherit;
-
-			&.cm-focused {
-				outline: none;
-			}
-		}
-
-		& .cm-scroller {
-			font-family: inherit;
-			line-height: 1.5;
-			overflow: visible;
-		}
-
-		& .cm-gutters {
-			z-index: 2;
-			background: var(--landing-code-gutter-bg);
-			border-right: 1px solid color-mix(in srgb, var(--page-fg) 12%, transparent);
-		}
 	}
 }
 
