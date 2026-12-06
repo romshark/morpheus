@@ -152,6 +152,27 @@ templ PageResizable(morpheusVersion string) {
 			}) {
 				@examples.ResizableCustomIcon()
 			}
+			@anchoredH3("sidebar") {
+				Sidebar
+			}
+			<p class="demo-note">
+				The resizable wraps a
+				@ComponentLink("neo-sidebar", href.PageSidebar())
+				and sets the column width, and <code>--neo-sidebar-width: 100%</code>
+				makes the sidebar fill it.
+				When the frame is <code>24rem</code> or narrower, the sidebar's
+				<code>overlay-breakpoint</code> closes it into a <code>position: fixed</code>
+				overlay, and <code>contain: paint</code> on the frame keeps its slide-out inside.
+				Narrow the frame to see it collapse.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     resizableSidebarHTML,
+				TemplSource:    resizableSidebarTempl,
+				CSSSource:      resizableSidebarCSS,
+			}) {
+				@examples.ResizableSidebar()
+			}
 		</section>
 	}
 }

@@ -1,0 +1,15 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ ResizableSidebar() {
+	<neo-layout class="resizable-sidebar" gap="md">
+		@neo.Resizable(neo.ResizableOpts[float64]{Handles: neo.Set(neo.ResizableRight)}) {
+			@neo.Sidebar(neo.SidebarOpts{OverlayBreakpoint: neo.Set("24rem")}) {
+				<p { neo.SidebarContent()... }>Navigation</p>
+			}
+		}
+		<p class="resizable-sidebar-docked">Drag the sidebar's right edge.</p>
+		<p class="resizable-sidebar-collapsed">Widen the preview to show the sidebar.</p>
+	</neo-layout>
+}
