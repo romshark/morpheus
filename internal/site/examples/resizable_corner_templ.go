@@ -40,14 +40,14 @@ func ResizableCorner() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<neo-layout column align-items=\"center\" justify-content=\"center\" gap=\"xs\"><strong>Drag the corner</strong> <span>handles=\"bottom-right\"</span></neo-layout>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<neo-layout column align-items=\"center\" justify-content=\"center\" gap=\"xs\"><strong>Drag the corner</strong> <span>handles=\"bottom-left\"</span></neo-layout>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			return nil
 		})
 		templ_7745c5c3_Err = neo.ResizableAttrs(neo.ResizableOpts[float64]{
-			Handles:   neo.Set(neo.ResizableBottomRight),
+			Handles:   neo.Set(neo.ResizableBottomLeft),
 			Width:     neo.Set("22rem"),
 			Height:    neo.Set("11rem"),
 			MinWidth:  neo.Set("10rem"),

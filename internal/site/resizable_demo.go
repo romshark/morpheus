@@ -9,7 +9,7 @@ import (
 func resizablePlaygroundStates() []PlaygroundState {
 	return []PlaygroundState{
 		{Label: "Default", HTML: resizableStateDefaultHTML, CSS: resizableStateDefaultCSS},
-		{Label: "Bottom-right corner", HTML: resizableCornerHTML, CSS: resizableCornerCSS},
+		{Label: "Bottom-left corner", HTML: resizableCornerHTML, CSS: resizableCornerCSS},
 		{Label: "Edges only", HTML: resizableEdgesHTML, CSS: resizableEdgesCSS},
 		{Label: "All eight handles", HTML: resizableAllHTML, CSS: resizableAllCSS},
 		{Label: "Vertical only", HTML: resizableVerticalHTML, CSS: resizableVerticalCSS},

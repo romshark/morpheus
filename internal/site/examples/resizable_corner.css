@@ -5,6 +5,8 @@
 	border-radius: var(--page-radius, 0.5rem);
 	background: color-mix(in srgb, var(--accent) 6%, var(--btn-bg));
 	box-sizing: border-box;
+	/* Pins the right edge, so the left edge follows the cursor. */
+	margin-inline-start: auto;
 }
 
 .resizable-demo strong { color: var(--page-fg); font-weight: 600; }

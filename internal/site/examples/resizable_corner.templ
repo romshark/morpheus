@@ -4,7 +4,7 @@ import "github.com/romshark/morpheus/neo"
 
 templ ResizableCorner() {
 	@neo.ResizableAttrs(neo.ResizableOpts[float64]{
-		Handles:   neo.Set(neo.ResizableBottomRight),
+		Handles:   neo.Set(neo.ResizableBottomLeft),
 		Width:     neo.Set("22rem"),
 		Height:    neo.Set("11rem"),
 		MinWidth:  neo.Set("10rem"),
@@ -14,7 +14,7 @@ templ ResizableCorner() {
 	}) {
 		<neo-layout column align-items="center" justify-content="center" gap="xs">
 			<strong>Drag the corner</strong>
-			<span>handles="bottom-right"</span>
+			<span>handles="bottom-left"</span>
 		</neo-layout>
 	}
 }

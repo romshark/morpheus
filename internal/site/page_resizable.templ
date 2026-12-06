@@ -37,13 +37,14 @@ templ PageResizable(morpheusVersion string) {
 			@anchoredH2("examples") {
 				Examples
 			}
-			@anchoredH3("bottom-right-corner") {
-				Bottom-right corner
+			@anchoredH3("bottom-left-corner") {
+				Bottom-left corner
 			}
 			<p class="demo-note">
-				A single corner handle, as on a textarea, for when
-				the surrounding layout pins 1 edge and only the
-				opposite corner should grow.
+				The element sets only its size, and the layout decides which
+				edge moves. Here <code>margin-inline-start: auto</code> pins the
+				right edge, as in a right-docked panel, and the left edge
+				follows the cursor.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
