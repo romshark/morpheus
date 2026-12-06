@@ -51,6 +51,10 @@ This file records the notable changes of each release in the format of [Keep a C
 - Update the `role` and `aria-live` of `<neo-toast>` when `variant` changes to or from `error`.
 - Keep a swiped toast in its stack slot. The drag moved it to the front slot.
 
+#### Templ wrappers
+
+- Let page CSS override the size `neo.ResizableAttrs` renders from its options, and let a double-click reset drop it. The wrapper wrote the size into the host `style`, which page CSS couldn't beat.
+
 ## [0.7.0] - 2026-11-20
 
 ### Added

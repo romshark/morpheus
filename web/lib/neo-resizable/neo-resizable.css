@@ -25,6 +25,35 @@ neo-resizable {
 	box-sizing: border-box;
 }
 
+/* Until upgrade, size the host from the custom properties the Templ wrapper
+ * mirrors from the size attributes, as the :host rule does after upgrade.
+ * :where() keeps page CSS ahead of them, as it is ahead of :host. */
+:where(neo-resizable:not(:defined)[width]) {
+	width: var(--_neo-resizable-width);
+	--neo-resizable-width: var(--_neo-resizable-width);
+}
+
+:where(neo-resizable:not(:defined)[height]) {
+	height: var(--_neo-resizable-height);
+	--neo-resizable-height: var(--_neo-resizable-height);
+}
+
+:where(neo-resizable:not(:defined)[min-width]) {
+	min-width: var(--_neo-resizable-min-width);
+}
+
+:where(neo-resizable:not(:defined)[max-width]) {
+	max-width: var(--_neo-resizable-max-width);
+}
+
+:where(neo-resizable:not(:defined)[min-height]) {
+	min-height: var(--_neo-resizable-min-height);
+}
+
+:where(neo-resizable:not(:defined)[max-height]) {
+	max-height: var(--_neo-resizable-max-height);
+}
+
 /* Disable selection in the host subtree during a drag so quick mouse
  * moves off the handle don't select or deselect its content. */
 neo-resizable:state(resizing) {

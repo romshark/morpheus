@@ -73,8 +73,8 @@ var resizableIconByName = map[string]string{
 }
 
 // ResizableOpts is the typed attribute surface for <neo-resizable>.
-// The sizing fields are CSS lengths mirrored to inline style for first
-// paint and emitted as the element's observed attributes.
+// The sizing fields are CSS lengths, emitted as the element's observed
+// attributes and as the custom properties that size it until upgrade.
 type ResizableOpts[N Number] struct {
 	// Handles is the bitmask of edges/corners to expose drag handles for.
 	// Zero value exposes none (resize disabled).
@@ -95,8 +95,8 @@ type ResizableOpts[N Number] struct {
 }
 
 // resizableMergedAttrs flattens the opts sizing fields into the
-// attribute map (caller attrs override), then runs the first-paint
-// inline-style mirroring over the result.
+// attribute map (caller attrs override), then mirrors the result for
+// first paint.
 func resizableMergedAttrs[N Number](
 	opts ResizableOpts[N],
 	attrs templ.Attributes,
@@ -130,20 +130,16 @@ func resizableMergedAttrs[N Number](
 	return resizableRenderAttrs(a)
 }
 
-var resizableSizeAttrs = []struct {
-	attr string
-	css  string
-}{
-	{"width", "width"},
-	{"height", "height"},
-	{"min-width", "min-width"},
-	{"max-width", "max-width"},
-	{"min-height", "min-height"},
-	{"max-height", "max-height"},
+var resizableSizeAttrs = []string{
+	"width", "height",
+	"min-width", "max-width",
+	"min-height", "max-height",
 }
 
-// resizableRenderAttrs preserves the public sizing attributes and
-// mirrors them into inline CSS for first paint.
+// resizableRenderAttrs keeps the sizing attributes and mirrors each into a
+// --_neo-resizable-* custom property, which the kit's
+// neo-resizable:not(:defined) rules apply until upgrade. Writing the size
+// itself into style would beat page CSS and outlast a double-click reset.
 func resizableRenderAttrs(attrs templ.Attributes) templ.Attributes {
 	if len(attrs) == 0 {
 		return attrs
@@ -153,22 +149,16 @@ func resizableRenderAttrs(attrs templ.Attributes) templ.Attributes {
 	maps.Copy(out, attrs)
 
 	var b strings.Builder
-	for _, item := range resizableSizeAttrs {
-		value, ok := resizableAttrString(attrs[item.attr])
+	for _, attr := range resizableSizeAttrs {
+		value, ok := resizableAttrString(attrs[attr])
 		if !ok {
 			continue
 		}
-		b.WriteString(item.css)
+		b.WriteString("--_neo-resizable-")
+		b.WriteString(attr)
 		b.WriteByte(':')
 		b.WriteString(value)
 		b.WriteByte(';')
-		if item.attr == "width" || item.attr == "height" {
-			b.WriteString("--neo-resizable-")
-			b.WriteString(item.attr)
-			b.WriteByte(':')
-			b.WriteString(value)
-			b.WriteByte(';')
-		}
 	}
 	if b.Len() == 0 {
 		return attrs
