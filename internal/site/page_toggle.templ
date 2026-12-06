@@ -22,6 +22,21 @@ templ PageToggle(morpheusVersion string) {
 				@ComponentLink("neo-toggle-group", href.PageToggleGroup())&nbsp;to
 				build single- or multi-select toolbars.
 			</p>
+			<p class="demo-note">
+				Use a toggle for a button that changes with the current context,
+				like a Bold button that is pressed whenever the selected text is
+				bold. Otherwise, use:
+			</p>
+			<ul class="demo-note">
+				<li>
+					@ComponentLink("neo-checkbox", href.PageCheckbox())&nbsp;for form
+					fields that start out unchecked, such as accepting the terms.
+				</li>
+				<li>
+					@ComponentLink("neo-switch", href.PageSwitch())&nbsp;for a setting
+					that stays on until someone turns it off, like a light switch.
+				</li>
+			</ul>
 			@Playground(PlaygroundOpts{
 				ID:     "toggle-playground",
 				States: togglePlaygroundStates(),

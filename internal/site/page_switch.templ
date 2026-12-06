@@ -13,10 +13,25 @@ templ PageSwitch(morpheusVersion string) {
 			}
 			<p class="intro">
 				Component <code>{ "<neo-switch>" }</code> is a
-				2-state on/off control rendered as a sliding pill.
+				2-state on/off control.
 				Participates in a wrapping
 				<code>{ `<label>` }</code> like a native checkbox.
 			</p>
+			<p class="demo-note">
+				Use a switch for a setting that stays on until someone turns it
+				off, like a light switch. Otherwise, use:
+			</p>
+			<ul class="demo-note">
+				<li>
+					@ComponentLink("neo-checkbox", href.PageCheckbox())&nbsp;for form
+					fields that start out unchecked, such as accepting the terms.
+				</li>
+				<li>
+					@ComponentLink("neo-toggle", href.PageToggle())&nbsp;for a button
+					that changes with the current context, like a Bold button that is
+					pressed whenever the selected text is bold.
+				</li>
+			</ul>
 			@Playground(PlaygroundOpts{
 				ID:     "switch-playground",
 				States: switchPlaygroundStates(),

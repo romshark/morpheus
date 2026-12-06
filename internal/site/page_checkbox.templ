@@ -20,6 +20,21 @@ templ PageCheckbox(morpheusVersion string) {
 				partially selected. Participates in a wrapping <code>{ `<label>` }</code>
 				like a native checkbox.
 			</p>
+			<p class="demo-note">
+				Use a checkbox for form fields that start out unchecked, such as
+				accepting the terms. Otherwise, use:
+			</p>
+			<ul class="demo-note">
+				<li>
+					@ComponentLink("neo-switch", href.PageSwitch())&nbsp;for a setting
+					that stays on until someone turns it off, like a light switch.
+				</li>
+				<li>
+					@ComponentLink("neo-toggle", href.PageToggle())&nbsp;for a button
+					that changes with the current context, like a Bold button that is
+					pressed whenever the selected text is bold.
+				</li>
+			</ul>
 			@Playground(PlaygroundOpts{
 				ID:     "checkbox-playground",
 				States: checkboxPlaygroundStates(),
