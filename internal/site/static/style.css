@@ -1033,9 +1033,9 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 	max-width: 100%;
 }
 
-/* Hide-tab active collapses to tablist height. !important beats
- * neo-resizable's inline min-height:8rem (only way below the floor);
- * max-height:max-content clamps any previously-dragged height.
+/* Hide-tab active collapses to tablist height, below the 8rem floor the
+ * min-height attribute sets; max-height:max-content clamps any
+ * previously-dragged height.
  * Match the hide tab structurally (it renders first) rather than by
  * `[value="hide"]`. Blink keys :has() attribute-invalidation by name.
  * A `value`-argument :has() restyles the whole document on any `value`
@@ -1043,7 +1043,7 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 .demo-frame-footer-resize:has(
 		neo-tab:first-child[aria-selected="true"]
 	) {
-	min-height: 0 !important;
+	min-height: 0;
 }
 
 .demo-frame-footer-tabs {
@@ -1152,7 +1152,7 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 }
 
 .demo-frame-stage {
-	/* flex:0 0 auto pins the stage to neo-resizable's inline w/h
+	/* flex:0 0 auto pins the stage to neo-resizable's w/h
 	 * (flex would grow it past the configured size). Limits mirror
 	 * neo-resizable's defaults so first paint matches (no reflow). */
 	flex: 0 0 auto;
