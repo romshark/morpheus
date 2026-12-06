@@ -364,6 +364,11 @@ func pageOutPath(dst, urlPath string) string {
 // top-level *.css sources and the component CSS source modules aren't shipped
 // (pages reference the minified outputs in /min/,
 // and bundle assets are emitted explicitly).
+// static/bundle/ is excluded, which keeps --delete off it. [writeBundleVersion]
+// rewrites it in place. Deleting and recreating its directories on every run made
+// `templ generate --watch` fail to watch a directory the next run had removed.
+// Its stale files are harmless because the bundle builder fetches only the files
+// its manifest names.
 // Assumes internal/cmd/gen runs from the repo root, as Make and templier invoke it.
 func copyStatic(dst string) error {
 	const src = "internal/site/static"
@@ -375,6 +380,7 @@ func copyStatic(dst string) error {
 		"-a", "--delete",
 		"--exclude=/*.css",
 		"--exclude=/morpheus/",
+		"--exclude=/bundle/",
 		"--exclude=*.js",
 		src+"/", dstStatic+"/",
 	)
