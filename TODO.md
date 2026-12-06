@@ -9,10 +9,6 @@ Carousel doc page:
   - example "Card deck": broken incorrect styles.
   - examples "Autoplay + loop", "Custom navigation styling", "100 slides" and "Custom easing" - preview resizable are too short in height by default.
 
-Server simulator:
-
-- Unsure: non-OK response ignores handler delay (INVESTIGATION: in that case network latency should be used)
-
 Carousel:
 
 - Active status set on carousel and on slides, e.g. check landing page example.
