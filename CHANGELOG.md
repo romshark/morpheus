@@ -26,6 +26,11 @@ This file records the notable changes of each release in the format of [Keep a C
 - Stop writing `data-neo-popover-placement` on `<neo-popover>`, `data-neo-value` on `<neo-option>`, `data-neo-toast-tracked` and `data-neo-toast-id` on toasts from markup, `data-neo-sortable-grip`, `data-neo-sortable-dragging` and inline styles on `<neo-sortable>` items, `data-neo-has-keyboard` and `data-neo-resizable-cursor` on `<html>`, and `overflow-anchor` on `<html>` and `<body>`. Migration: read the placement from `detail.placement` of `neo-popover-position`, select an option by `[value]`, take a toast's id from the return value of `NeoToast.show()`, and restyle the lifted sortable item through `--neo-sortable-drag-ring` and `--neo-sortable-drag-shadow`.
 - Stop copying `mode`, `screen-offset`, `clamp-placement`, `min-fit-height` and `min-fit-width` from `<neo-contextmenu>` onto its `<neo-menu>`. The menu reads them from the contextmenu, and an attribute on the menu wins. Migration: read these attributes from the `<neo-contextmenu>`.
 - Let page CSS override the values `<neo-popover>`, `<neo-textarea>`, `<neo-menu>` and `<neo-submenu>` mirror from their attributes. They were inline styles, which page CSS couldn't beat.
+- Rename the `unbounded` attribute of `<neo-sortable>` to `unclamped`. Chrome 158 hides any element with an `unbounded` attribute. Migration: change `unbounded` to `unclamped`.
+
+#### Templ wrappers
+
+- Rename `SortableOpts.Unbounded` to `Unclamped`, which renders the `unclamped` attribute.
 
 ### Fixed
 

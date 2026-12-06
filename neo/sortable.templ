@@ -9,10 +9,10 @@ type SortableOpts struct {
 	Orientation Attr[Orientation]
 	// Disabled freezes reordering and drops the keyboard grip.
 	Disabled Attr[bool]
-	// Unbounded opts out of the default behavior of clamping the
+	// Unclamped opts out of the default behavior of clamping the
 	// floating dragged element to the host's bounding box, letting it
 	// follow the pointer anywhere on the page.
-	Unbounded Attr[bool]
+	Unclamped Attr[bool]
 	// Easing is the easing for displaced (non-dragged) items. Empty omits
 	// the attribute (theme --neo-easing at default duration), a bare
 	// duration ("220ms") pairs with --neo-easing, a full pair is
@@ -40,7 +40,7 @@ templ SortableAttrs(opts SortableOpts, attrs templ.Attributes) {
 	<neo-sortable
 		{ opts.Orientation.Attrs("orientation")... }
 		{ opts.Disabled.Attrs("disabled")... }
-		{ opts.Unbounded.Attrs("unbounded")... }
+		{ opts.Unclamped.Attrs("unclamped")... }
 		{ opts.Easing.Attrs("easing")... }
 		{ opts.TolerateReorder.Attrs("tolerate-reorder")... }
 		{ attrs... }

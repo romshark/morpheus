@@ -14,7 +14,7 @@ func sortablePlaygroundStates() []PlaygroundState {
 		{Label: "Drag-free control", HTML: sortableNodragHTML, CSS: sortableNodragCSS},
 		{Label: "Horizontal row", HTML: sortableRowHTML, CSS: sortableRowCSS},
 		{Label: "Grid", HTML: sortableGridHTML, CSS: sortableGridCSS},
-		{Label: "Unbounded", HTML: sortableUnboundedHTML, CSS: sortableUnboundedCSS},
+		{Label: "Unclamped", HTML: sortableUnclampedHTML, CSS: sortableUnclampedCSS},
 		{Label: "Scrollable parent", HTML: sortableScrollableHTML, CSS: sortableScrollableCSS},
 		{Label: "Custom move easing", HTML: sortableEasingHTML, CSS: sortableEasingCSS},
 		{Label: "Custom placement indicator", HTML: sortablePlaceholderHTML, CSS: sortablePlaceholderCSS},
@@ -94,13 +94,13 @@ var sortableEasingTempl string
 //go:embed examples/sortable_easing.css
 var sortableEasingCSS string
 
-var sortableUnboundedHTML = renderExampleHTML(examples.SortableUnbounded())
+var sortableUnclampedHTML = renderExampleHTML(examples.SortableUnclamped())
 
-//go:embed examples/sortable_unbounded.templ
-var sortableUnboundedTempl string
+//go:embed examples/sortable_unclamped.templ
+var sortableUnclampedTempl string
 
-//go:embed examples/sortable_unbounded.css
-var sortableUnboundedCSS string
+//go:embed examples/sortable_unclamped.css
+var sortableUnclampedCSS string
 
 var sortableScrollableHTML = renderExampleHTML(examples.SortableScrollable())
 

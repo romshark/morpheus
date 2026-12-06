@@ -232,9 +232,10 @@ export class NeoSortable extends HTMLElement {
 		return boolAttr(this, "disabled", false);
 	}
 
-	// unbounded: floating element follows the pointer past the host box.
-	get #isUnbounded(): boolean {
-		return boolAttr(this, "unbounded", false);
+	// unclamped: floating element follows the pointer past the host box.
+	// Not "unbounded": Chrome 158's UA sheet hides [unbounded]:not(:unbounded).
+	get #isUnclamped(): boolean {
+		return boolAttr(this, "unclamped", false);
 	}
 
 	// tolerate-reorder: an order-only morph
@@ -1090,7 +1091,7 @@ export class NeoSortable extends HTMLElement {
 		const rawTop = o === "horizontal" ? d.homeTop : clientY - d.grabY;
 		let left = rawLeft;
 		let top = rawTop;
-		if (!this.#isUnbounded) {
+		if (!this.#isUnclamped) {
 			// Clamp only the visual position (fixed = viewport coords);
 			// the hit-test stays on unclamped coords so clamping can't block the
 			// last slot. The lower bound takes precedence for over-sized items.

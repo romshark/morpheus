@@ -499,13 +499,13 @@ func PageSortable(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "Unbounded")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "Unclamped")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = anchoredH3("unbounded").Render(templ.WithChildren(ctx, templ_7745c5c3_Var19), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = anchoredH3("unclamped").Render(templ.WithChildren(ctx, templ_7745c5c3_Var19), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -513,7 +513,7 @@ func PageSortable(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = AnchorCode("#attributes-unbounded", "unbounded").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = AnchorCode("#attributes-unclamped", "unclamped").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -533,7 +533,7 @@ func PageSortable(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = examples.SortableUnbounded().Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = examples.SortableUnclamped().Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -543,9 +543,9 @@ func PageSortable(morpheusVersion string) templ.Component {
 				Width:          "20rem",
 				StageMinWidth:  "10rem",
 				StageMinHeight: "max-content",
-				HTMLSource:     sortableUnboundedHTML,
-				TemplSource:    sortableUnboundedTempl,
-				CSSSource:      sortableUnboundedCSS,
+				HTMLSource:     sortableUnclampedHTML,
+				TemplSource:    sortableUnclampedTempl,
+				CSSSource:      sortableUnclampedCSS,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var20), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -924,8 +924,8 @@ var sortableDoc = ComponentDoc{
 			Description: templ.Raw("Constrains pointer travel and the reorder axis. <code>vertical</code> is a column, <code>horizontal</code> a row, <code>grid</code> a 2-D auto-fill grid.")},
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Freezes reordering and removes the keyboard grip (grips become <code>tabindex=-1</code>).")},
-		{Name: "unbounded", Type: "boolean", Default: "false",
-			Description: templ.Raw("By default the floating dragged element is clamped to the host's bounding box so an item can't be dragged outside the list (the lower bound takes precedence if an item is larger than the host). <code>unbounded</code> opts out, letting it follow the pointer anywhere on the page.")},
+		{Name: "unclamped", Type: "boolean", Default: "false",
+			Description: templ.Raw("By default the floating dragged element is clamped to the host's bounding box so an item can't be dragged outside the list (the lower bound takes precedence if an item is larger than the host). <code>unclamped</code> opts out, letting it follow the pointer anywhere on the page.")},
 		{Name: "easing", Type: "string", Default: "theme easing",
 			Description: templ.Raw("Transition for the displaced (non-dragged) items as they glide to their new slot. When absent, the theme easing (<code>--neo-easing</code>) applies at <code>--neo-sortable-move-duration</code>. An empty string means no animation (instant). A bare duration (<code>220ms</code>) pairs with <code>--neo-easing</code>; a full pair (<code>220ms ease-in-out</code>) is used verbatim.")},
 		{Name: "tolerate-reorder", Type: "boolean", Default: "false",

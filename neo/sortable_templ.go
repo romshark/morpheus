@@ -18,10 +18,10 @@ type SortableOpts struct {
 	Orientation Attr[Orientation]
 	// Disabled freezes reordering and drops the keyboard grip.
 	Disabled Attr[bool]
-	// Unbounded opts out of the default behavior of clamping the
+	// Unclamped opts out of the default behavior of clamping the
 	// floating dragged element to the host's bounding box, letting it
 	// follow the pointer anywhere on the page.
-	Unbounded Attr[bool]
+	Unclamped Attr[bool]
 	// Easing is the easing for displaced (non-dragged) items. Empty omits
 	// the attribute (theme --neo-easing at default duration), a bare
 	// duration ("220ms") pairs with --neo-easing, a full pair is
@@ -117,7 +117,7 @@ func SortableAttrs(opts SortableOpts, attrs templ.Attributes) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.RenderAttributes(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_ElementWriter, "neo-sortable", opts.Unbounded.Attrs("unbounded"))
+			templ_7745c5c3_Err = templruntime.RenderAttributes(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_ElementWriter, "neo-sortable", opts.Unclamped.Attrs("unclamped"))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

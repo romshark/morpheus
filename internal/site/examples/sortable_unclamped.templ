@@ -2,11 +2,11 @@ package examples
 
 import "github.com/romshark/morpheus/neo"
 
-templ SortableUnbounded() {
+templ SortableUnclamped() {
 	@neo.SortableAttrs(neo.SortableOpts{
 		Orientation: neo.Set(neo.OrientationVertical),
-		Unbounded:   neo.Set(true),
-	}, templ.Attributes{"class": "sortable-unbounded"}) {
+		Unclamped:   neo.Set(true),
+	}, templ.Attributes{"class": "sortable-unclamped"}) {
 		@neo.SortableItem("one") {
 			One
 		}

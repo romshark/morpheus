@@ -170,12 +170,12 @@ templ PageSortable(morpheusVersion string) {
 			}) {
 				@examples.SortableGrid()
 			}
-			@anchoredH3("unbounded") {
-				Unbounded
+			@anchoredH3("unclamped") {
+				Unclamped
 			}
 			<p class="demo-note">
 				By default the dragged item is clamped to the list's own box.
-				A drag toward an edge stops at the boundary. @AnchorCode("#attributes-unbounded", "unbounded")
+				A drag toward an edge stops at the boundary. @AnchorCode("#attributes-unclamped", "unclamped")
 				opts out, letting the item follow
 				the pointer freely over the rest of the page.
 			</p>
@@ -183,11 +183,11 @@ templ PageSortable(morpheusVersion string) {
 				Width:          "20rem",
 				StageMinWidth:  "10rem",
 				StageMinHeight: "max-content",
-				HTMLSource:     sortableUnboundedHTML,
-				TemplSource:    sortableUnboundedTempl,
-				CSSSource:      sortableUnboundedCSS,
+				HTMLSource:     sortableUnclampedHTML,
+				TemplSource:    sortableUnclampedTempl,
+				CSSSource:      sortableUnclampedCSS,
 			}) {
-				@examples.SortableUnbounded()
+				@examples.SortableUnclamped()
 			}
 			@anchoredH3("scrollable-parent") {
 				Scrollable parent
@@ -322,8 +322,8 @@ var sortableDoc = ComponentDoc{
 			Description: templ.Raw("Constrains pointer travel and the reorder axis. <code>vertical</code> is a column, <code>horizontal</code> a row, <code>grid</code> a 2-D auto-fill grid.")},
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Freezes reordering and removes the keyboard grip (grips become <code>tabindex=-1</code>).")},
-		{Name: "unbounded", Type: "boolean", Default: "false",
-			Description: templ.Raw("By default the floating dragged element is clamped to the host's bounding box so an item can't be dragged outside the list (the lower bound takes precedence if an item is larger than the host). <code>unbounded</code> opts out, letting it follow the pointer anywhere on the page.")},
+		{Name: "unclamped", Type: "boolean", Default: "false",
+			Description: templ.Raw("By default the floating dragged element is clamped to the host's bounding box so an item can't be dragged outside the list (the lower bound takes precedence if an item is larger than the host). <code>unclamped</code> opts out, letting it follow the pointer anywhere on the page.")},
 		{Name: "easing", Type: "string", Default: "theme easing",
 			Description: templ.Raw("Transition for the displaced (non-dragged) items as they glide to their new slot. When absent, the theme easing (<code>--neo-easing</code>) applies at <code>--neo-sortable-move-duration</code>. An empty string means no animation (instant). A bare duration (<code>220ms</code>) pairs with <code>--neo-easing</code>; a full pair (<code>220ms ease-in-out</code>) is used verbatim.")},
 		{Name: "tolerate-reorder", Type: "boolean", Default: "false",
