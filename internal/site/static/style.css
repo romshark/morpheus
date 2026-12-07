@@ -902,14 +902,13 @@ neo-input-group > .demo-input-group-operator {
 	height: 100%;
 }
 
-/* Reset the chunky stage mins so the stage can shrink avatar-sized
+/* Reset the chunky stage min-width so the stage can shrink avatar-sized
  * (responsive collapse is width-driven); avatars then sit top-left in
  * normal flow, inheriting the base stage's flex-start. No container-type,
  * because size/inline-size create a containing block for fixed
  * descendants, clipping the clickable-overflow popover. */
 .demo-frame-stage.avatar-demo-stage {
 	min-width: 0;
-	min-height: 0;
 	padding: 1rem;
 	gap: 1rem;
 }
@@ -1153,8 +1152,9 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 
 .demo-frame-stage {
 	/* flex:0 0 auto pins the stage to neo-resizable's w/h
-	 * (flex would grow it past the configured size). Limits mirror
-	 * neo-resizable's defaults so first paint matches (no reflow). */
+	 * (flex would grow it past the configured size). Height limits come
+	 * from the stage's min-height and max-height attributes; a rule here
+	 * would beat neo-resizable's :host and void them. */
 	flex: 0 0 auto;
 	display: flex;
 	flex-wrap: wrap;
@@ -1167,8 +1167,6 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 	padding: calc(var(--page-spacing, 0.25rem) * 8);
 	min-width: 14rem;
 	max-width: 100%;
-	min-height: 12rem;
-	max-height: 48rem;
 	/* Positioning context for any `<neo-toaster contained>`
 	 * placed inside the stage; without it, the toaster's absolute
 	 * positioning would resolve against the demo-frame as a whole
