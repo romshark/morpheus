@@ -19,6 +19,8 @@ func textInputPlaygroundStates() []PlaygroundState {
 		{Label: "Scrub", HTML: textInputScrubHTML},
 		{Label: "Stepper customization", HTML: textInputStepperCustomHTML, CSS: textInputStepperCustomCSS},
 		{Label: "Scrub customization", HTML: textInputScrubCustomHTML},
+		{Label: "Chips", HTML: textInputChipsHTML},
+		{Label: "Chip customization", HTML: textInputChipsCustomHTML, CSS: textInputChipsCustomCSS},
 		{Label: "Disabled", HTML: textInputDisabledHTML},
 	}
 }
@@ -79,6 +81,15 @@ var textInputScrubCustomHTML = renderExampleHTML(examples.TextInputScrubCustom()
 //go:embed examples/text_input_scrub_custom.templ
 var textInputScrubCustomTempl string
 
+//go:embed examples/text_input_chips.html
+var textInputChipsHTML string
+
+//go:embed examples/text_input_chips_custom.html
+var textInputChipsCustomHTML string
+
+//go:embed examples/text_input_chips_custom.css
+var textInputChipsCustomCSS string
+
 var textInputDisabledHTML = renderExampleHTML(examples.TextInputDisabled())
 
 //go:embed examples/text_input_disabled.templ
@@ -91,6 +102,14 @@ var textInputAutocompleteTempl string
 
 //go:embed examples/text_input_autocomplete.css
 var textInputAutocompleteCSS string
+
+var textInputAutocompleteChipsHTML = renderExampleHTML(examples.TextInputAutocompleteChips())
+
+//go:embed examples/text_input_autocomplete_chips.templ
+var textInputAutocompleteChipsTempl string
+
+//go:embed examples/text_input_autocomplete_chips.css
+var textInputAutocompleteChipsCSS string
 
 //go:embed static/sim/textinput/suggest.js
 var textInputSuggestScript string

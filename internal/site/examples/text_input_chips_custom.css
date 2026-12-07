@@ -1,0 +1,27 @@
+.text-input-chips-custom {
+	--neo-textinput-chip-gap: 0.45rem;
+	--neo-textinput-chip-padding: 0.2rem 0.35rem 0.2rem 0.6rem;
+	--neo-textinput-chip-bg: color-mix(in srgb, var(--accent) 12%, transparent);
+	--neo-textinput-chip-color: var(--page-fg);
+	--neo-textinput-chip-font-size: 0.85rem;
+}
+
+.text-input-chips-custom::part(chip) {
+	border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+	box-shadow: 0 1px 2px color-mix(in srgb, var(--page-fg) 8%, transparent);
+}
+
+.text-input-chips-custom::part(chip-label) {
+	font-weight: 600;
+}
+
+.text-input-chips-custom::part(chip-remove) {
+	width: 1.5em;
+	height: 1.5em;
+	background: color-mix(in srgb, var(--accent) 12%, transparent);
+	color: var(--accent);
+}
+
+.text-input-chips-custom::part(chip-remove):hover {
+	background: color-mix(in srgb, var(--accent) 24%, transparent);
+}

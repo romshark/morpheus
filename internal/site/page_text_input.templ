@@ -18,7 +18,8 @@ templ PageTextInput(morpheusVersion string) {
 				with live formatting such as @AnchorCode("#attributes-mask", "mask")&comma; @AnchorCode("#attributes-format", `format="number"`)&comma;
 				and composable
 				transforms like @AnchorCode("#attributes-numeric-only", "numeric-only")
-				and @AnchorCode("#attributes-case", `case="upper"`)&period;
+				and @AnchorCode("#attributes-case", `case="upper"`)&comma; or
+				@AnchorCode("#attributes-chips", `chips=","`) as a multi-value tag field&period;
 				Reach for it when
 				the displayed value should differ from the typed
 				one; a bare <code>{ `<input>` }</code> is the right
@@ -284,6 +285,68 @@ templ PageTextInput(morpheusVersion string) {
 			}) {
 				@examples.TextInputScrubCustom()
 			}
+			@anchoredH3("chips") {
+				Chips
+			}
+			<p class="demo-note">
+				@AnchorCode("#attributes-chips", `chips=","`) turns suggestion selections
+				and free text into removable values inside the field. Select a row,
+				type the separator, press Enter, or move focus away to commit the current text.
+			</p>
+			<ul class="demo-note">
+				<li>
+					A selected suggestion keeps its <code>value</code> in form submission and
+					shows its <code>label</code>. Free text uses the same string as both.
+				</li>
+				<li>
+					Backspace in an empty query removes the last chip. Platform Select All
+					(<kbd>⌘A</kbd> or <kbd>Ctrl+A</kbd>) selects every chip when the query is empty;
+					Backspace or Delete then removes them together. Each chip also has an accessible remove button.
+				</li>
+				<li>
+					With an empty query, <kbd>Shift+Left</kbd> extends selection through adjacent
+					chips and <kbd>Shift+Right</kbd> contracts it; the directions reverse in RTL.
+					Backspace or Delete removes the selected range.
+				</li>
+				<li>
+					Enter on an empty query opens the available suggestions without selecting one.
+				</li>
+				<li>
+					Chips wrap onto more rows by default. @AnchorCode("#attributes-chips-wrap", `chips-wrap="false"`)
+					keeps one row and makes the field horizontally scrollable.
+				</li>
+				<li>
+					The string in <code>chips</code> separates the serialized
+					<code>value</code>; a named field submits one form entry per chip,
+					like <code>&lt;select multiple&gt;</code>.
+				</li>
+			</ul>
+			@demoFrameWith(DemoFrameOpts{
+				Width:          "30rem",
+				StageMinHeight: "18rem",
+				HTMLSource:     textInputChipsHTML,
+			}) {
+				@templ.Raw(textInputChipsHTML)
+			}
+			@anchoredH3("chip-customization") {
+				Chip customization
+			}
+			<p class="demo-note">
+				@AnchorCode("#attributes-chip-remove-icon", `chip-remove-icon="trash-2"`)
+				replaces the default <code>x</code> icon. Style the generated markup
+				through @AnchorCode("#parts-chip", `::part(chip)`)&comma; @AnchorCode("#parts-chip-label", `::part(chip-label)`)&comma;
+				and @AnchorCode("#parts-chip-remove", `::part(chip-remove)`)&period;
+				The <code>--neo-textinput-chip-*</code> properties cover the common
+				spacing, color, radius, and type adjustments.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				Width:          "30rem",
+				StageMinHeight: "18rem",
+				HTMLSource:     textInputChipsCustomHTML,
+				CSSSource:      textInputChipsCustomCSS,
+			}) {
+				@templ.Raw(textInputChipsCustomHTML)
+			}
 			@anchoredH3("disabled") {
 				Disabled
 			}
@@ -386,6 +449,39 @@ templ PageTextInput(morpheusVersion string) {
 			}) {
 				@examples.TextInputAutocomplete()
 			}
+			@anchoredH3("autocomplete-chips") {
+				Autocomplete with chips
+			}
+			<p class="demo-note">
+				The same city search can append each selected suggestion as a chip.
+				The request reads <code>evt.detail.query</code>{ " for " }the live search text
+				and <code>evt.detail.values</code>{ " for " }the already committed cities.
+			</p>
+			<ul class="demo-note">
+				<li>
+					The server excludes selected cities before morphing matching
+					<code>{ "<neo-option>" }</code> rows into the suggestions slot. If no
+					unselected match remains, it reports that the matching city is already selected.
+				</li>
+				<li>
+					Selecting a row appends its city, clears only the live query, and keeps
+					the committed city values available to the next request.
+				</li>
+				<li>
+					Free-text cities remain valid; use @ComponentLink("neo-combobox", href.PageCombobox())
+					when every value must come from the server-provided set.
+				</li>
+			</ul>
+			@simDelayHint()
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "22rem",
+				HTMLSource:     textInputAutocompleteChipsHTML,
+				TemplSource:    textInputAutocompleteChipsTempl,
+				CSSSource:      textInputAutocompleteChipsCSS,
+				ScriptSource:   textInputSuggestScript,
+			}) {
+				@examples.TextInputAutocompleteChips()
+			}
 		</section>
 	}
 }
@@ -404,7 +500,7 @@ var textInputDoc = ComponentDoc{
 		{Name: "type", Type: "string", Default: `"text"`, Observed: true,
 			Description: templ.Raw("Standard <code>&lt;input&gt;</code> type.")},
 		{Name: "value", Type: "string", Observed: true,
-			Description: templ.Raw("Current value. For <code>format=\"number\"</code>, reads and writes the canonical numeric string (sign + digits + <code>.</code>); thousands separators and the localized decimal mark are presentation only.")},
+			Description: templ.Raw("Current value. With <code>chips</code>, this is the separator-delimited list of committed chip values; the configured separator inside one value is unsupported. For <code>format=\"number\"</code>, reads and writes the canonical numeric string (sign + digits + <code>.</code>); thousands separators and the localized decimal mark are presentation only.")},
 		{Name: "placeholder", Type: "string", Observed: true,
 			Description: templ.Raw("Hint text shown when empty.")},
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
@@ -464,22 +560,28 @@ var textInputDoc = ComponentDoc{
 			Description: templ.Raw("The suggestions panel tracks the field width by default; set this to size the panel to the suggestion rows instead. Capped by <code>--neo-popover-max-width</code> and the viewport. Applies only when the <code>suggestions</code> slot is in use.")},
 		{Name: "list", Type: "string", Observed: true,
 			Description: templ.Raw(`References a shared <a href="` + href.PageDatalist() + `"><code>&lt;neo-datalist&gt;</code></a> by its <code>id</code> (like native <code>&lt;input list&gt;</code>) to source the autocomplete <code>suggestions</code>. Inline suggestion options take precedence.`)},
+		{Name: "chips", Type: "string", Observed: true,
+			Description: templ.Raw("A non-empty separator that enables removable chips, for example <code>chips=\",\"</code>. The separator splits and joins <code>value</code>; typing or pasting it commits every complete segment. Selecting a suggestion commits its option value and label; Enter or moving focus out of the component commits free text, while Enter on an empty query opens available suggestions. Backspace on an empty query removes the last chip. With an empty query, Shift+Left extends chip selection, Shift+Right contracts it (reversed in RTL), and platform Select All (<code>⌘A</code> or <code>Ctrl+A</code>) selects every chip; Backspace or Delete removes the selected range. The live draft is exposed as the <code>query</code> property and in chip-mode input event details. Exact duplicate values or visible labels are ignored after trimming; comparison remains case-sensitive. The separator inside one chip value is unsupported. A named field submits one entry per chip, like <code>&lt;select multiple&gt;</code>.")},
+		{Name: "chips-wrap", Type: "boolean", Default: "true", Observed: true,
+			Description: templ.Raw("Whether chips wrap onto additional rows. Set <code>chips-wrap=\"false\"</code> to keep a single row with horizontal scrolling. Focusing the live query scrolls it into view.")},
+		{Name: "chip-remove-icon", Type: "string", Default: `"x"`, Observed: true,
+			Description: templ.Raw(`Name of the icon in every chip's remove button. Resolved through <a href="` + href.PageIcon() + `"><code>&lt;neo-icon&gt;</code></a> and follows the active icon theme.`)},
 	},
 	Slots: []DocSlot{
 		{Name: "suggestions",
-			Description: templ.Raw("Slotted <code>&lt;neo-option&gt;</code> children turn the field into an autocomplete with a listbox of suggestions. The field stays free text. The value is whatever's typed; options are hints. Bare <code>&lt;neo-option&gt;</code> children are assigned to this slot automatically. Same option API as <code>&lt;neo-select&gt;</code> (<code>value</code>, <code>label</code>, <code>disabled</code>, rich content). A <code>[data-neo-empty-results]</code> child is a non-selectable status row that keeps the popover open with 0 options (same contract as <code>&lt;neo-combobox&gt;</code>). The server may patch the slot at any time; patching it empty (no options and no status row) closes the popover. The field gains <code>role=\"combobox\"</code> whenever suggestions exist or the popover is open; focus never leaves it (ArrowDown/Up move <code>aria-activedescendant</code>). Alternatively, set <code>list</code> to source these options from a shared datalist.")},
+			Description: templ.Raw("Slotted <code>&lt;neo-option&gt;</code> children turn the field into an autocomplete with a listbox of suggestions. Normally the field stays free text: the value is whatever's typed and options are hints. With <code>chips</code>, a selection appends the option value as a chip and clears the live query. Bare <code>&lt;neo-option&gt;</code> children are assigned to this slot automatically. Same option API as <code>&lt;neo-select&gt;</code> (<code>value</code>, <code>label</code>, <code>disabled</code>, rich content). A <code>[data-neo-empty-results]</code> child is a non-selectable status row that keeps the popover open with 0 options (same contract as <code>&lt;neo-combobox&gt;</code>). The server may patch the slot at any time; patching it empty (no options and no status row) closes the popover. The field gains <code>role=\"combobox\"</code> whenever suggestions exist or the popover is open; focus never leaves it (ArrowDown/Up move <code>aria-activedescendant</code>). Alternatively, set <code>list</code> to source these options from a shared datalist.")},
 	},
 	Events: []DocEvent{
 		{Name: "input", URL: W3CEventURL("input"), Bubbles: true,
 			Description: templ.Raw("Standard input event.")},
 		{Name: "change", URL: W3CEventURL("change"), Bubbles: true,
 			Description: templ.Raw("Standard change event.")},
-		{Name: "neo-textinput-input", Detail: "{ value: string, rawValue: string }", Bubbles: true,
-			Description: templ.Raw("Mirrors <code>input</code> with both formatted and raw values in detail.")},
-		{Name: "neo-textinput-change", Detail: "{ value: string, rawValue: string }", Bubbles: true,
-			Description: templ.Raw("Mirrors <code>change</code>.")},
+		{Name: "neo-textinput-input", Detail: "{ value: string, rawValue: string, values?: string[], labels?: string[], query?: string }", Bubbles: true,
+			Description: templ.Raw("Mirrors <code>input</code> with both formatted and raw values in detail. In <code>chips</code> mode, <code>value</code>/<code>values</code> describe committed chips and <code>query</code> is the live text used to fetch suggestions.")},
+		{Name: "neo-textinput-change", Detail: "{ value: string, rawValue: string, values?: string[], labels?: string[], query?: string }", Bubbles: true,
+			Description: templ.Raw("Mirrors <code>change</code>. In <code>chips</code> mode it fires when a chip is added or removed, not for an uncommitted draft.")},
 		{Name: "neo-textinput-select", Detail: "{ value: string, label: string }", Bubbles: true,
-			Description: templ.Raw("A suggestion was committed (click or Enter). <code>value</code> is the option's value, <code>label</code> its visible text.")},
+			Description: templ.Raw("A suggestion was committed (click or Enter). <code>value</code> is the option's value, <code>label</code> its visible text. In <code>chips</code> mode the detail also carries the resulting <code>values</code> and <code>labels</code> arrays.")},
 	},
 	Parts: []DocPart{
 		{Name: "stepper",
@@ -490,6 +592,14 @@ var textInputDoc = ComponentDoc{
 			Description: templ.Raw("Decrement button.")},
 		{Name: "scrub",
 			Description: templ.Raw("Scrub drag handle.")},
+		{Name: "chip",
+			Description: templ.Raw("A committed chip.")},
+		{Name: "chip-selected",
+			Description: templ.Raw("A chip included in the current keyboard chip selection.")},
+		{Name: "chip-label",
+			Description: templ.Raw("A chip's visible label.")},
+		{Name: "chip-remove",
+			Description: templ.Raw("A chip's remove button.")},
 	},
 	States: []DocState{
 		{Name: "scrubbing",
@@ -504,5 +614,21 @@ var textInputDoc = ComponentDoc{
 			Description: templ.Raw("End padding of the stepper buttons, which keeps the icons clear of a rounded field end.")},
 		{Name: "--neo-textinput-scrub-width", Default: "1.75em",
 			Description: templ.Raw("Width of the scrub handle.")},
+		{Name: "--neo-textinput-chip-gap", Default: "0.3rem",
+			Description: templ.Raw("Gap between chips and the live query.")},
+		{Name: "--neo-textinput-chips-padding", Default: "0.2rem",
+			Description: templ.Raw("Padding inside the chip field's shared border.")},
+		{Name: "--neo-textinput-chip-padding", Default: "0.15rem 0.25rem 0.15rem 0.5rem",
+			Description: templ.Raw("Padding inside each chip.")},
+		{Name: "--neo-textinput-chip-bg", Default: "8% current color",
+			Description: templ.Raw("Chip background.")},
+		{Name: "--neo-textinput-chip-color", Default: "inherit",
+			Description: templ.Raw("Chip foreground color.")},
+		{Name: "--neo-textinput-chip-radius", Default: "field radius − border − block inset",
+			Description: templ.Raw("Chip corner radius. The default subtracts the field border and <code>0.2rem</code> block inset so its corners remain concentric with the field.")},
+		{Name: "--neo-textinput-chip-font-size", Default: "0.9em",
+			Description: templ.Raw("Chip font size.")},
+		{Name: "--neo-textinput-query-min-width", Default: "5rem",
+			Description: templ.Raw("Minimum width reserved for the live query before it wraps.")},
 	},
 }

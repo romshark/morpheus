@@ -98,6 +98,16 @@ type TextInputOpts struct {
 	// <input list>) to source autocomplete suggestions. Inline
 	// suggestion options take precedence.
 	List Attr[string]
+	// Chips sets the non-empty separator that enables removable chips. Value
+	// is split and joined with it; typing the separator, Enter and focus-out
+	// commit the live query. The separator inside one chip is unsupported.
+	Chips Attr[string]
+	// ChipsWrap controls chip wrapping. Unset/true wraps onto more rows;
+	// Set(false) keeps one row and makes it horizontally scrollable.
+	ChipsWrap Attr[bool]
+	// ChipRemoveIcon names the icon in every chip's remove button. It defaults
+	// to "x" and resolves through <neo-icon> like the other icon options.
+	ChipRemoveIcon Attr[string]
 
 	Mask   Attr[string]
 	Format Attr[TextInputFormat]
@@ -164,6 +174,9 @@ func textInputMergedAttrs(opts TextInputOpts, attrs templ.Attributes) templ.Attr
 	maps.Copy(a, opts.Placeholder.Attrs("placeholder"))
 	maps.Copy(a, opts.Inputmode.Attrs("inputmode"))
 	maps.Copy(a, opts.List.Attrs("list"))
+	maps.Copy(a, opts.Chips.Attrs("chips"))
+	maps.Copy(a, opts.ChipsWrap.Attrs("chips-wrap"))
+	maps.Copy(a, opts.ChipRemoveIcon.Attrs("chip-remove-icon"))
 	maps.Copy(a, opts.Mask.Attrs("mask"))
 	maps.Copy(a, opts.Format.Attrs("format"))
 	maps.Copy(a, opts.Prefix.Attrs("prefix"))

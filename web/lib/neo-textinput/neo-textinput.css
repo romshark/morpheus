@@ -16,6 +16,23 @@ neo-textinput {
 	align-items: stretch;
 }
 
+/* Chips and the live query share the host's wrapping field chrome. The shadow
+ * stylesheet owns the chip details; this document rule wins the :host cascade
+ * for the host's flex alignment. */
+neo-textinput[chips]:where(:not([chips=""])) {
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+neo-textinput[chips]:where(:not([chips=""]))[chips-wrap="false"] {
+	flex-wrap: nowrap;
+}
+
+/* Include chip padding and consumer-supplied ::part borders in max-width. */
+neo-textinput::part(chip) {
+	box-sizing: border-box;
+}
+
 /* Bare <input>s, which match the wrapped field that SHADOW_TEMPLATE in
  * neo-textinput.ts styles. */
 input:where(

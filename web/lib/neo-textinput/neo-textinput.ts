@@ -46,7 +46,29 @@ const SCRUB_SENSITIVITY = 0.5;
 const STEP_REPEAT_DELAY_MS = 400;
 const STEP_REPEAT_INTERVAL_MS = 60;
 const ATTR_OPEN = "open";
+const ATTR_CHIPS = "chips";
+const ATTR_CHIPS_WRAP = "chips-wrap";
+const ATTR_CHIP_REMOVE_ICON = "chip-remove-icon";
 const TEXTINPUT_TAG = "<neo-textinput>";
+
+interface TextInputChip {
+	value: string;
+	label: string;
+	// Attribute/property values and suggestion selections may acquire a richer
+	// label when their option arrives later. Free-text chips keep what was typed.
+	optionLabel: boolean;
+}
+
+function chipIdentity(value: string): string {
+	return value.trim();
+}
+
+function chipMatches(chip: TextInputChip, value: string, label: string): boolean {
+	const identities = new Set([chipIdentity(value), chipIdentity(label)]);
+	return identities.has(chipIdentity(chip.value)) || identities.has(chipIdentity(chip.label));
+}
+
+const warnedChipSeparatorValues = new Set<string>();
 
 // Native booleans. They follow the command contract, which means x="false"
 // removes the field's attribute instead of being copied to it.
@@ -368,6 +390,8 @@ const SHADOW_TEMPLATE = document.createElement("template");
 //   controls. neo-input-group sets --neo-input-height to 100% to fill the group.
 // - input line-height: matches <neo-button>'s 1, not the body's ~1.5.
 // - input:focus-visible outline: the token lets neo-input-group draw 1 ring.
+// - :host([chips]) owns the field chrome so chips and the live query share one
+//   wrapping border. The input becomes a small, borderless flex item.
 // - :host([popover-fit-content]...) [data-neo-suggest-list]: the positioner
 //   leaves the width unset, which sizes the list to its options.
 // - input[type="number"] appearance and ::-webkit-*-spin-button: hide the native
@@ -433,6 +457,121 @@ SHADOW_TEMPLATE.innerHTML = `
   input::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
+  }
+  :host([chips]:not([chips=""])) {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--neo-textinput-chip-gap, 0.3rem);
+    width: var(--neo-input-min-width, 12rem);
+    min-width: min(100%, var(--neo-input-min-width, 12rem));
+    max-width: 100%;
+    min-height: var(--neo-input-height, var(--neo-control-height));
+    height: auto;
+    padding: var(--neo-textinput-chips-padding, 0.2rem);
+    background: var(--neo-textarea-bg);
+    color: var(--neo-textarea-color);
+    border: var(--neo-textarea-border-width, 1px) solid var(--neo-textarea-border-color);
+    border-radius: var(--neo-textarea-radius);
+    transition: border-color var(--neo-duration-hover, calc(120ms * var(--neo-duration-scale, 1))) var(--neo-easing, ease);
+  }
+  :host([chips]:not([chips=""])[chips-wrap="false"]) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+  }
+  :host([chips]:not([chips=""]):focus-within) {
+    outline: var(--neo-textarea-focus-outline, 2px solid var(--neo-textarea-focus-ring));
+    outline-offset: 2px;
+  }
+  :host([chips]:not([chips=""])) input {
+    flex: 1 1 var(--neo-textinput-query-min-width, 5rem);
+    width: var(--neo-textinput-query-min-width, 5rem);
+    min-width: var(--neo-textinput-query-min-width, 5rem);
+    max-width: 100%;
+    height: calc(var(--neo-control-height) - 0.4rem);
+    padding: 0 0.2rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    outline: none;
+  }
+  :host([chips]:not([chips=""])) input:focus-visible { outline: none; }
+  :host([chips]:not([chips=""])) [data-neo-textinput-chips] { display: contents; }
+  [data-neo-textinput-chip] {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 0.25rem;
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--neo-textinput-chip-padding, 0.15rem 0.25rem 0.15rem 0.5rem);
+    border-radius: var(
+      --neo-textinput-chip-radius,
+      max(0px, calc(var(--neo-textarea-radius) - var(--neo-textarea-border-width, 1px) - 0.2rem))
+    );
+    background: var(--neo-textinput-chip-bg, color-mix(in srgb, currentColor 8%, transparent));
+    color: var(--neo-textinput-chip-color, inherit);
+    font-size: var(--neo-textinput-chip-font-size, 0.9em);
+    line-height: 1.35;
+  }
+  [data-neo-textinput-chip][data-selected] {
+    outline: 2px solid var(--neo-textarea-focus-ring);
+    outline-offset: -2px;
+  }
+  [data-neo-textinput-chip-status] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  [data-neo-textinput-chip-label] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-neo-textinput-chip-remove] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 1.25em;
+    height: 1.25em;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  [data-neo-textinput-chip-remove]:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+  [data-neo-textinput-chip-remove]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+  }
+  [data-neo-textinput-chip-remove]:disabled { cursor: default; opacity: 0.5; }
+  [data-neo-textinput-chip-remove] neo-icon { width: 0.75em; height: 0.75em; }
+  :host([chips]:not([chips=""])[disabled]:not([disabled="false"])) {
+    cursor: not-allowed;
+    opacity: 0.55;
+    background-image: var(--neo-disabled-overlay);
+  }
+  :host([chips]:not([chips=""])[disabled]:not([disabled="false"])) input {
+    opacity: 1;
+    background: transparent;
+    background-image: none;
   }
   :host(:state(stepper)) {
     position: relative;
@@ -602,7 +741,9 @@ SHADOW_TEMPLATE.innerHTML = `
     [data-neo-suggest-list] { transition: none; }
   }
 </style>
+<div data-neo-textinput-chips></div>
 <input />
+<div data-neo-textinput-chip-status role="status" aria-live="polite" aria-atomic="true"></div>
 <div data-neo-suggest-list role="listbox" hidden>
   <slot name="suggestions"></slot>
 </div>
@@ -647,6 +788,10 @@ export class NeoTextInput extends HTMLElement {
 		ATTR_SCRUB_SIDE,
 		ATTR_SCRUB_SENSITIVITY,
 		ATTR_OPEN,
+		ATTR_CHIPS,
+		ATTR_CHIPS_WRAP,
+		ATTR_CHIP_REMOVE_ICON,
+		"name",
 		"list",
 		...POPOVER_ATTRS,
 		...PASSTHROUGH_ATTRS,
@@ -654,6 +799,10 @@ export class NeoTextInput extends HTMLElement {
 
 	#internals: ElementInternals;
 	#innerInput: HTMLInputElement | null = null;
+	#chipsEl!: HTMLElement;
+	#chipStatusEl!: HTMLElement;
+	#chipItems: TextInputChip[] = [];
+	#selectedChipCount = 0;
 	#formatter: Formatter = new PlainFormatter("", null, false);
 	// Reformatting waits for compositionend, which keeps an IME's glyph whole.
 	#composing = false;
@@ -716,6 +865,8 @@ export class NeoTextInput extends HTMLElement {
 		this.#internals = this.attachInternals();
 		const root = this.attachShadow({ mode: "open" });
 		root.appendChild(SHADOW_TEMPLATE.content.cloneNode(true));
+		this.#chipsEl = root.querySelector("[data-neo-textinput-chips]")!;
+		this.#chipStatusEl = root.querySelector("[data-neo-textinput-chip-status]")!;
 		this.#suggestList = root.querySelector("[data-neo-suggest-list]")!;
 		this.#suggestSlot = root.querySelector('slot[name="suggestions"]')!;
 		// biome-ignore lint/plugin/no-id-write: the list is in the shadow root
@@ -735,6 +886,7 @@ export class NeoTextInput extends HTMLElement {
 		this.addEventListener("focusin", this.#onHostFocusIn);
 		this.addEventListener("focusout", this.#onHostFocusOut);
 		this.addEventListener("click", this.#onSuggestClick);
+		this.#chipsEl.addEventListener("click", this.#onChipRemoveClick);
 		this.#suggestSlot.addEventListener("slotchange", this.#onSuggestionsChanged);
 		document.addEventListener("pointerdown", this.#onDocPointerDown, true);
 		document.addEventListener("focusin", this.#onDocFocusIn, true);
@@ -767,6 +919,7 @@ export class NeoTextInput extends HTMLElement {
 		this.removeEventListener("focusin", this.#onHostFocusIn);
 		this.removeEventListener("focusout", this.#onHostFocusOut);
 		this.removeEventListener("click", this.#onSuggestClick);
+		this.#chipsEl.removeEventListener("click", this.#onChipRemoveClick);
 		this.#suggestSlot.removeEventListener("slotchange", this.#onSuggestionsChanged);
 		document.removeEventListener("pointerdown", this.#onDocPointerDown, true);
 		document.removeEventListener("focusin", this.#onDocFocusIn, true);
@@ -779,6 +932,7 @@ export class NeoTextInput extends HTMLElement {
 	#onHostFocusIn = () => {
 		// A fresh focus clears an Escape dismiss.
 		this.#suggestDismissed = false;
+		this.#scrollQueryIntoView();
 		this.#maybeOpenSuggest();
 	};
 
@@ -786,7 +940,9 @@ export class NeoTextInput extends HTMLElement {
 	// and null or outside once focus leaves.
 	#onHostFocusOut = (e: FocusEvent) => {
 		const next = e.relatedTarget as Node | null;
-		if (next && this.contains(next)) return;
+		if (next && (this.contains(next) || this.shadowRoot?.contains(next))) return;
+		if (this.#chipsEnabled()) this.#commitDraft();
+		this.#setSelectedChipCount(0);
 		this.#closeSuggest();
 	};
 
@@ -795,7 +951,7 @@ export class NeoTextInput extends HTMLElement {
 		return this.shadowRoot?.activeElement === this.#innerInput;
 	}
 
-	attributeChangedCallback(name: string, _old: string | null, value: string | null) {
+	attributeChangedCallback(name: string, old: string | null, value: string | null) {
 		if (!this.#innerInput) return;
 		switch (name) {
 			case ATTR_OPEN:
@@ -823,12 +979,44 @@ export class NeoTextInput extends HTMLElement {
 			case ATTR_SUBMIT_RAW:
 				this.#syncFormValue();
 				return;
+			case ATTR_CHIPS: {
+				const wasEnabled = old !== null && old !== "";
+				const enabled = this.#chipsEnabled();
+				if (enabled && wasEnabled) {
+					this.#syncFormValue();
+					return;
+				}
+				if (!enabled && !wasEnabled) return;
+				if (enabled) this.#applyValue(this.getAttribute(ATTR_VALUE) ?? "");
+				else {
+					const valueBefore = this.#joinChipValues(
+						this.#chipItems.map((chip) => chip.value),
+						old ?? "",
+					);
+					this.#chipItems = [];
+					this.#renderChips();
+					this.#applyValue(valueBefore);
+				}
+				this.#syncOnePassthrough("required");
+				this.#updateRole();
+				return;
+			}
+			case ATTR_CHIPS_WRAP:
+				this.#scrollQueryIntoView();
+				return;
+			case ATTR_CHIP_REMOVE_ICON:
+				this.#renderChips();
+				return;
+			case "name":
+				this.#syncFormValue();
+				return;
 			case "list":
 				this.syncDatalist();
 				return;
 		}
 		if (PASSTHROUGH_ATTRS.includes(name)) {
 			this.#syncOnePassthrough(name);
+			if (name === "disabled" || name === "readonly") this.#renderChips();
 			// type, min, max, step, disabled and
 			// readonly shape the spinbutton and the stepper.
 			this.#updateRole();
@@ -848,6 +1036,7 @@ export class NeoTextInput extends HTMLElement {
 	// and the decimal mark of the shown text.
 	get value(): string {
 		if (!this.#innerInput) return "";
+		if (this.#chipsEnabled()) return this.#joinChipValues(this.values);
 		if (this.#formatter instanceof NumberFormatter) {
 			return this.#formatter.extractRaw(this.#innerInput.value);
 		}
@@ -856,6 +1045,27 @@ export class NeoTextInput extends HTMLElement {
 
 	set value(v: string) {
 		this.#applyValue(v);
+	}
+
+	// Committed chip values. The live, uncommitted text is exposed separately
+	// as query so autocomplete handlers don't have to parse the value list.
+	get values(): string[] {
+		return this.#chipItems.map((chip) => chip.value);
+	}
+
+	set values(values: string[]) {
+		this.#setChipValues(values);
+		this.#clearDraft();
+		this.#syncFormValue();
+	}
+
+	get query(): string {
+		return this.#innerInput?.value ?? "";
+	}
+
+	set query(value: string) {
+		if (!this.#innerInput) return;
+		this.#innerInput.value = this.#formatter.format(this.#formatter.extractRaw(value)).formatted;
 	}
 
 	// Shadows the read-only Element.prefix, which makes a framework property
@@ -871,6 +1081,7 @@ export class NeoTextInput extends HTMLElement {
 
 	get rawValue(): string {
 		if (!this.#innerInput) return "";
+		if (this.#chipsEnabled()) return this.value;
 		return this.#formatter.extractRaw(this.#innerInput.value);
 	}
 
@@ -1004,6 +1215,12 @@ export class NeoTextInput extends HTMLElement {
 	// canonical-looking string as canonical, which keeps thousands-separator="."
 	// from taking the decimal point of "1234.56" for a separator.
 	#applyValue(value: string) {
+		if (this.#chipsEnabled()) {
+			this.#setChipValues(this.#parseChipValues(value));
+			this.#clearDraft();
+			this.#syncFormValue();
+			return;
+		}
 		const fmt = this.#formatter;
 		this.#applyRaw(fmt instanceof NumberFormatter && CANONICAL_NUMBER.test(value) ? value : fmt.extractRaw(value));
 	}
@@ -1023,7 +1240,12 @@ export class NeoTextInput extends HTMLElement {
 		const inp = this.#innerInput;
 		if (!inp) return;
 		if (BOOL_PASSTHROUGH_ATTRS.includes(attr)) {
-			if (boolAttr(this, attr, false)) inp.setAttribute(attr, "");
+			const on = boolAttr(this, attr, false);
+			// In chips mode, required means at least 1 committed chip. The draft
+			// remains optional and is committed when focus leaves the component.
+			if (attr === "required" && this.#chipsEnabled() && this.#chipItems.length > 0) {
+				inp.removeAttribute(attr);
+			} else if (on) inp.setAttribute(attr, "");
 			else inp.removeAttribute(attr);
 			return;
 		}
@@ -1032,9 +1254,26 @@ export class NeoTextInput extends HTMLElement {
 		else inp.setAttribute(attr, v);
 	}
 
-	// A number field's value is already the canonical number.
+	// A number field's value is already the canonical number. Chips submit like
+	// <select multiple>: 1 entry per chip when a name is present.
 	#syncFormValue() {
 		if (!this.#innerInput) return;
+		if (this.#chipsEnabled()) {
+			const values = this.values;
+			if (values.length === 0) {
+				this.#internals.setFormValue(null);
+			} else {
+				const name = this.getAttribute("name");
+				if (!name) this.#internals.setFormValue(this.value);
+				else {
+					const data = new FormData();
+					for (const value of values) data.append(name, value);
+					this.#internals.setFormValue(data);
+				}
+			}
+			this.#syncOnePassthrough("required");
+			return;
+		}
 		this.#internals.setFormValue(boolAttr(this, ATTR_SUBMIT_RAW, false) ? this.rawValue : this.value);
 	}
 
@@ -1107,6 +1346,17 @@ export class NeoTextInput extends HTMLElement {
 		if (![...data].some((ch) => fmt.acceptsChar(ch))) e.preventDefault();
 	};
 
+	#eventDetail(value = this.value, rawValue = this.rawValue) {
+		if (!this.#chipsEnabled()) return { value, rawValue };
+		return {
+			value: this.value,
+			rawValue: this.rawValue,
+			values: this.values,
+			labels: this.#chipItems.map((chip) => chip.label),
+			query: this.query,
+		};
+	}
+
 	// Re-emits input from the host, where frameworks listen.
 	#emitInput(value = this.value, rawValue = this.rawValue): void {
 		this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
@@ -1114,7 +1364,17 @@ export class NeoTextInput extends HTMLElement {
 			new CustomEvent("neo-textinput-input", {
 				bubbles: true,
 				composed: true,
-				detail: { value, rawValue },
+				detail: this.#eventDetail(value, rawValue),
+			}),
+		);
+	}
+
+	#emitChange() {
+		this.dispatchEvent(new Event("change", { bubbles: true }));
+		this.dispatchEvent(
+			new CustomEvent("neo-textinput-change", {
+				bubbles: true,
+				detail: this.#eventDetail(),
 			}),
 		);
 	}
@@ -1154,6 +1414,7 @@ export class NeoTextInput extends HTMLElement {
 
 	#onInput = (e: InputEvent | Event) => {
 		if (this.#composing) return;
+		this.#setSelectedChipCount(0);
 		const inp = this.#innerInput!;
 		const beforeInputState = this.#beforeInputState;
 		this.#beforeInputState = null;
@@ -1212,9 +1473,11 @@ export class NeoTextInput extends HTMLElement {
 			}
 		}
 
+		const committedChip = this.#consumeChipSeparators();
 		this.#syncFormValue();
 		this.#syncStepper();
 		this.#emitInput();
+		if (committedChip) this.#emitChange();
 		// Typing re-arms the suggestions. A server answering the input event
 		// patches in fresh options, and the observer opens the list then.
 		this.#suggestDismissed = false;
@@ -1223,13 +1486,9 @@ export class NeoTextInput extends HTMLElement {
 
 	// The native change isn't composed and stops at the shadow root.
 	#onChange = () => {
-		this.dispatchEvent(new Event("change", { bubbles: true }));
-		this.dispatchEvent(
-			new CustomEvent("neo-textinput-change", {
-				bubbles: true,
-				detail: { value: this.value, rawValue: this.rawValue },
-			}),
-		);
+		// A chips draft isn't the control's committed value. Blur commits it
+		// from the host focusout path, which emits the one meaningful change.
+		if (!this.#chipsEnabled()) this.#emitChange();
 	};
 
 	// Clones the options of the <neo-datalist> named by `list` into a managed
@@ -1711,6 +1970,7 @@ export class NeoTextInput extends HTMLElement {
 
 	// Reconciles after the options changed, through a server patch or a morph.
 	#afterSuggestionsChanged() {
+		if (this.#chipsEnabled()) this.#syncChipOptionLabels();
 		if (this.#suggestActiveEl && !this.#activeEl()) this.#clearActive();
 		if (this.#suggestOpen) {
 			// A "No results" row counts as content and keeps the list open.
@@ -1825,15 +2085,16 @@ export class NeoTextInput extends HTMLElement {
 	#positionSuggest(scrollIntoView = false) {
 		const inp = this.#innerInput;
 		if (!inp || !this.#suggestOpen) return;
+		const anchor = this.#chipsEnabled() ? this : inp;
 		if (!scrollIntoView && performance.now() < this.#suggestOpenScrollHoldUntil) {
-			if (!this.#placeSuggest(inp, true)) this.#scheduleSuggestOpenScrollPositioning();
+			if (!this.#placeSuggest(anchor, true)) this.#scheduleSuggestOpenScrollPositioning();
 			return;
 		}
-		if (this.#placeSuggest(inp, false)) return;
+		if (this.#placeSuggest(anchor, false)) return;
 		if (scrollIntoView) {
 			this.#suggestOpenScrollHoldUntil = performance.now() + 1000;
-			scrollAnchorIntoOpenView(inp);
-			if (!this.#placeSuggest(inp, true)) this.#scheduleSuggestOpenScrollPositioning();
+			scrollAnchorIntoOpenView(anchor);
+			if (!this.#placeSuggest(anchor, true)) this.#scheduleSuggestOpenScrollPositioning();
 			return;
 		}
 		if (this.#suggestOpenScrollPositionFrame !== null && performance.now() < this.#suggestOpenScrollPositionUntil) {
@@ -1848,15 +2109,15 @@ export class NeoTextInput extends HTMLElement {
 	// anchorPopoverResult clears the inline max-height to measure, which lets a
 	// list it capped fit its options and drops the scroll to 0. Like
 	// NeoListbox, keep the scroll across the pass.
-	#placeSuggest(inp: HTMLInputElement, duringScroll: boolean): boolean {
+	#placeSuggest(anchor: HTMLElement, duringScroll: boolean): boolean {
 		const list = this.#suggestList;
 		const scrollTop = list.scrollTop;
-		const result = anchorPopoverResult(this, inp, list, { ignorePositioningBoundary: duringScroll });
+		const result = anchorPopoverResult(this, anchor, list, { ignorePositioningBoundary: duringScroll });
 		if (list.scrollTop !== scrollTop) list.scrollTop = scrollTop;
 		if (result.fitsOpenSize) this.#cancelSuggestOpenScrollPositioning();
 		else if (duringScroll) applyOpenSizeDuringScroll(this.#suggestList, result);
 		else return false;
-		this.#suggestAnchorRect = inp.getBoundingClientRect();
+		this.#suggestAnchorRect = anchor.getBoundingClientRect();
 		this.dispatchEvent(
 			new CustomEvent("neo-popover-position", { bubbles: true, detail: { placement: result.placement } }),
 		);
@@ -1877,7 +2138,8 @@ export class NeoTextInput extends HTMLElement {
 			this.#suggestOpenScrollPositionFrame = null;
 			const inp = this.#innerInput;
 			if (!inp || !this.#suggestOpen || !this.isConnected) return;
-			if (this.#placeSuggest(inp, true)) return;
+			const anchor = this.#chipsEnabled() ? this : inp;
+			if (this.#placeSuggest(anchor, true)) return;
 			if (performance.now() < this.#suggestOpenScrollPositionUntil) {
 				this.#suggestOpenScrollPositionFrame = requestAnimationFrame(tick);
 				return;
@@ -1912,13 +2174,14 @@ export class NeoTextInput extends HTMLElement {
 			return;
 		}
 		const inp = this.#innerInput!;
-		const now = inp.getBoundingClientRect();
+		const anchor = this.#chipsEnabled() ? this : inp;
+		const now = anchor.getBoundingClientRect();
 		const prev = this.#suggestAnchorRect;
 		if (prev && prev.x === now.x && prev.y === now.y && prev.width === now.width && prev.height === now.height) {
 			return;
 		}
 		if (performance.now() < this.#suggestOpenScrollHoldUntil) {
-			this.#placeSuggest(inp, true);
+			this.#placeSuggest(anchor, true);
 			return;
 		}
 		const mode = this.getAttribute("follow-scroll");
@@ -1962,12 +2225,267 @@ export class NeoTextInput extends HTMLElement {
 		this.#setActive(enabled[(idx + delta + enabled.length) % enabled.length]);
 	}
 
+	#chipsEnabled(): boolean {
+		return this.#chipSeparator() !== null;
+	}
+
+	#chipsScrollHorizontally(): boolean {
+		return this.#chipsEnabled() && !boolAttr(this, ATTR_CHIPS_WRAP, true);
+	}
+
+	#scrollQueryIntoView() {
+		if (!this.#chipsScrollHorizontally() || !this.#isInputFocused()) return;
+		queueMicrotask(() => {
+			if (!this.#chipsScrollHorizontally() || !this.#isInputFocused()) return;
+			this.#innerInput?.scrollIntoView({ block: "nearest", inline: "nearest" });
+		});
+	}
+
+	#chipSeparator(): string | null {
+		const separator = this.getAttribute(ATTR_CHIPS);
+		return separator ? separator : null;
+	}
+
+	#parseChipValues(raw: string): string[] {
+		const separator = this.#chipSeparator();
+		if (!separator || !raw) return [];
+		return raw
+			.split(separator)
+			.map((value) => value.trim())
+			.filter((value) => value.length > 0);
+	}
+
+	#joinChipValues(values: string[], separator = this.#chipSeparator() ?? ""): string {
+		if (!separator) return values.join("");
+		for (const value of values) {
+			if (!value.includes(separator)) continue;
+			const warningKey = `${separator}\u0000${value}`;
+			if (warnedChipSeparatorValues.has(warningKey)) continue;
+			warnedChipSeparatorValues.add(warningKey);
+			console.warn(
+				`${TEXTINPUT_TAG} chip value "${value}" contains its separator "${separator}" and cannot round-trip.`,
+				this,
+			);
+		}
+		return values.join(separator);
+	}
+
+	#optionForChip(value: string): { value: string; label: string } | null {
+		const identity = chipIdentity(value);
+		for (const el of this.#suggestOptionEls()) {
+			const label = el.getAttribute("label") ?? el.textContent?.trim() ?? "";
+			const optionValue = el.getAttribute("value") ?? el.getAttribute("data-neo-value") ?? label;
+			if (chipIdentity(optionValue) === identity) return { value: optionValue, label };
+		}
+		return null;
+	}
+
+	#setChipValues(values: string[]) {
+		const next: TextInputChip[] = [];
+		for (const raw of values) {
+			const value = raw.trim();
+			if (!value) continue;
+			const option = this.#optionForChip(value);
+			const label = option?.label ?? value;
+			if (next.some((chip) => chipMatches(chip, value, label))) continue;
+			const existing = this.#chipItems.find((chip) => chipMatches(chip, value, label));
+			next.push(
+				existing ?? {
+					value,
+					label,
+					optionLabel: true,
+				},
+			);
+		}
+		this.#chipItems = next;
+		this.#selectedChipCount = 0;
+		this.#syncChipSelectionStatus();
+		this.#syncChipOptionLabels();
+		this.#renderChips();
+	}
+
+	#syncChipOptionLabels() {
+		let changed = false;
+		for (const chip of this.#chipItems) {
+			if (!chip.optionLabel) continue;
+			const option = this.#optionForChip(chip.value);
+			if (option && option.label !== chip.label) {
+				chip.label = option.label;
+				changed = true;
+			}
+		}
+		if (changed) this.#renderChips();
+	}
+
+	#renderChips() {
+		if (!this.#chipsEl) return;
+		this.#selectedChipCount = Math.min(this.#selectedChipCount, this.#chipItems.length);
+		this.#syncChipSelectionStatus();
+		const selectedStart = this.#chipItems.length - this.#selectedChipCount;
+		const disabled = boolAttr(this, "disabled", false) || boolAttr(this, "readonly", false);
+		const chips = this.#chipItems.map((item, index) => {
+			const chip = document.createElement("span");
+			chip.setAttribute("data-neo-textinput-chip", "");
+			const selected = index >= selectedStart;
+			if (selected) chip.setAttribute("data-selected", "");
+			chip.setAttribute("part", selected ? "chip chip-selected" : "chip");
+
+			const label = document.createElement("span");
+			label.setAttribute("data-neo-textinput-chip-label", "");
+			label.setAttribute("part", "chip-label");
+			label.textContent = item.label;
+
+			const remove = document.createElement("button");
+			remove.type = "button";
+			remove.disabled = disabled;
+			remove.dataset.neoTextinputChipIndex = String(index);
+			remove.setAttribute("data-neo-textinput-chip-remove", "");
+			remove.setAttribute("part", "chip-remove");
+			remove.setAttribute("aria-label", `Remove ${item.label}`);
+			const icon = document.createElement("neo-icon");
+			icon.setAttribute("name", this.getAttribute(ATTR_CHIP_REMOVE_ICON) || "x");
+			icon.setAttribute("aria-hidden", "true");
+			remove.append(icon);
+			chip.append(label, remove);
+			return chip;
+		});
+		this.#chipsEl.replaceChildren(...chips);
+		this.#scrollQueryIntoView();
+	}
+
+	#syncChipSelectionStatus() {
+		const count = this.#selectedChipCount;
+		this.#chipStatusEl.textContent = count === 0 ? "" : `${count} chip${count === 1 ? "" : "s"} selected`;
+	}
+
+	#setSelectedChipCount(count: number) {
+		const next = Math.max(0, Math.min(this.#chipItems.length, count));
+		if (next === this.#selectedChipCount) return;
+		this.#selectedChipCount = next;
+		const selectedStart = this.#chipItems.length - next;
+		for (const [index, chip] of [
+			...this.#chipsEl.querySelectorAll<HTMLElement>("[data-neo-textinput-chip]"),
+		].entries()) {
+			const selected = index >= selectedStart;
+			chip.toggleAttribute("data-selected", selected);
+			chip.setAttribute("part", selected ? "chip chip-selected" : "chip");
+		}
+		this.#syncChipSelectionStatus();
+	}
+
+	#clearDraft() {
+		if (this.#innerInput) this.#innerInput.value = "";
+	}
+
+	#addChip(value: string, label: string, optionLabel: boolean): boolean {
+		const v = value.trim();
+		const l = label.trim();
+		if (!v || !l) return false;
+		if (this.#chipItems.some((chip) => chipMatches(chip, v, l))) {
+			this.#clearDraft();
+			return false;
+		}
+		this.#setSelectedChipCount(0);
+		this.#chipItems.push({ value: v, label: l, optionLabel });
+		this.#clearDraft();
+		this.#renderChips();
+		this.#syncFormValue();
+		return true;
+	}
+
+	// Consumes every complete separator-delimited segment from the live query.
+	// This covers typing the separator and pasting several values at once; the
+	// final unterminated segment stays in the input as the next query.
+	#consumeChipSeparators(): boolean {
+		const inp = this.#innerInput;
+		const separator = this.#chipSeparator();
+		if (!inp || !separator || !inp.value.includes(separator)) return false;
+		const parts = inp.value.split(separator);
+		inp.value = parts.pop() ?? "";
+		let added = false;
+		for (const part of parts) {
+			const value = part.trim();
+			if (!value || this.#chipItems.some((chip) => chipMatches(chip, value, value))) continue;
+			this.#chipItems.push({ value, label: value, optionLabel: false });
+			added = true;
+		}
+		if (added) this.#renderChips();
+		return added;
+	}
+
+	#commitDraft(): boolean {
+		const inp = this.#innerInput;
+		if (!this.#chipsEnabled() || !inp || inp.disabled || inp.readOnly) return false;
+		const draft = inp.value.trim();
+		if (!draft) return false;
+		const added = this.#addChip(draft, draft, false);
+		this.#suggestDismissed = true;
+		this.#closeSuggest();
+		// A duplicate still consumes the draft, but doesn't change the value.
+		if (added) {
+			this.#emitInput();
+			this.#emitChange();
+		}
+		return true;
+	}
+
+	#removeChip(index: number) {
+		const inp = this.#innerInput;
+		if (index < 0 || index >= this.#chipItems.length || !inp || inp.disabled || inp.readOnly) {
+			return;
+		}
+		this.#setSelectedChipCount(0);
+		this.#chipItems.splice(index, 1);
+		inp.focus({ preventScroll: true });
+		this.#renderChips();
+		this.#syncFormValue();
+		this.#emitInput();
+		this.#emitChange();
+	}
+
+	#removeSelectedChips() {
+		const inp = this.#innerInput;
+		const count = this.#selectedChipCount;
+		if (count === 0 || !inp || inp.disabled || inp.readOnly) return;
+		this.#chipItems.splice(this.#chipItems.length - count, count);
+		this.#selectedChipCount = 0;
+		this.#renderChips();
+		this.#chipStatusEl.textContent = `${count} chip${count === 1 ? "" : "s"} removed`;
+		this.#syncFormValue();
+		this.#emitInput();
+		this.#emitChange();
+	}
+
+	#onChipRemoveClick = (e: MouseEvent) => {
+		const button = (e.target as Element | null)?.closest<HTMLElement>("[data-neo-textinput-chip-remove]");
+		if (!button || !this.#chipsEl.contains(button)) return;
+		this.#removeChip(Number(button.dataset.neoTextinputChipIndex));
+	};
+
 	// The field is free text, which makes the label its value.
 	// neo-textinput-select carries the option's value.
 	#selectOption(el: HTMLElement) {
 		if (el.getAttribute("aria-disabled") === "true") return;
 		const label = el.getAttribute("label") ?? el.textContent?.trim() ?? "";
 		const value = el.getAttribute("value") ?? el.getAttribute("data-neo-value") ?? label;
+		if (this.#chipsEnabled()) {
+			const added = this.#addChip(value, label, true);
+			const inp = this.#innerInput;
+			inp?.focus();
+			this.#suggestDismissed = true;
+			this.#closeSuggest();
+			if (added) {
+				this.#emitInput();
+				this.#emitChange();
+				this.dispatchEvent(
+					new CustomEvent("neo-textinput-select", {
+						bubbles: true,
+						detail: { value, label, values: this.values, labels: this.#chipItems.map((chip) => chip.label) },
+					}),
+				);
+			}
+			return;
+		}
 		this.value = label;
 		const inp = this.#innerInput;
 		if (inp) {
@@ -1983,12 +2501,53 @@ export class NeoTextInput extends HTMLElement {
 		this.#suggestDismissed = true;
 		this.#closeSuggest();
 		this.#emitInput();
-		this.#onChange();
+		this.#emitChange();
 		this.dispatchEvent(new CustomEvent("neo-textinput-select", { bubbles: true, detail: { value, label } }));
 	}
 
 	#onKeyDown = (e: KeyboardEvent) => {
+		const selectAll = !e.altKey && !e.shiftKey && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a";
+		if (selectAll && this.#chipsEnabled() && this.query === "" && this.#chipItems.length > 0) {
+			e.preventDefault();
+			this.#setSelectedChipCount(this.#chipItems.length);
+			return;
+		}
+		if (this.#selectedChipCount > 0 && (e.key === "Backspace" || e.key === "Delete")) {
+			e.preventDefault();
+			this.#removeSelectedChips();
+			return;
+		}
+		if (
+			e.shiftKey &&
+			!e.altKey &&
+			!e.ctrlKey &&
+			!e.metaKey &&
+			!e.isComposing &&
+			this.#chipsEnabled() &&
+			this.query === "" &&
+			this.#chipItems.length > 0
+		) {
+			const rtl = getComputedStyle(this).direction === "rtl";
+			const expandKey = rtl ? "ArrowRight" : "ArrowLeft";
+			const contractKey = rtl ? "ArrowLeft" : "ArrowRight";
+			if (e.key === expandKey) {
+				e.preventDefault();
+				this.#setSelectedChipCount(this.#selectedChipCount + 1);
+				return;
+			}
+			if (e.key === contractKey && this.#selectedChipCount > 0) {
+				e.preventDefault();
+				this.#setSelectedChipCount(this.#selectedChipCount - 1);
+				return;
+			}
+		}
 		if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+		if (this.#selectedChipCount > 0) this.#setSelectedChipCount(0);
+		if (e.key === "Backspace" && this.#chipsEnabled() && this.query === "" && this.#chipItems.length > 0) {
+			e.preventDefault();
+			this.#removeChip(this.#chipItems.length - 1);
+			return;
+		}
 		// Suggestions keep the arrow keys. Shift+arrow keeps selecting text.
 		if (!e.shiftKey && (this.#isNumber() || this.#isMaskStep()) && !this.#hasSuggestions()) {
 			const n = stepKeyCount(e.key);
@@ -2018,6 +2577,12 @@ export class NeoTextInput extends HTMLElement {
 			if (el) {
 				e.preventDefault();
 				this.#selectOption(el);
+			} else if (this.query === "" && this.#hasSuggestContent()) {
+				e.preventDefault();
+				this.#suggestDismissed = false;
+				if (!this.#suggestOpen) this.#openSuggest();
+			} else if (this.#chipsEnabled() && this.#commitDraft()) {
+				e.preventDefault();
 			}
 			return;
 		}
@@ -2045,6 +2610,7 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	#onDocPointerDown = (e: PointerEvent) => {
+		this.#setSelectedChipCount(0);
 		if (!this.#dismissesFrom(e)) return;
 		this.#closeSuggest();
 		this.#suggestDismissed = true;

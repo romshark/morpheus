@@ -4,6 +4,16 @@ This file records the notable changes of each release in the format of [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+#### Components
+
+- Add separator-driven `chips=","` mode to `<neo-textinput>`. Typing the separator, suggestion selection, Enter and focus-out commit removable chips; exact duplicate values or visible labels are ignored after trimming, Enter on an empty query opens available suggestions, Shift+Left/Right or platform Select All selects chips for removal with Backspace/Delete, the control exposes committed `values` and the live `query`, and named fields submit one entry per chip. `chips-wrap="false"` keeps them on one horizontally scrollable row instead of wrapping, and `chip-remove-icon` replaces the default `x` icon.
+
+#### Templ wrappers
+
+- Add `Chips`, `ChipsWrap` and `ChipRemoveIcon` to `neo.TextInputOpts`.
+
 ### Changed
 
 #### Components

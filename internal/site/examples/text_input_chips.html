@@ -1,0 +1,31 @@
+<neo-layout column gap="sm" style="width: 26rem;">
+  <label for="recipients-scroll">Horizontal scroll</label>
+  <neo-textinput
+    id="recipients-scroll"
+    chips=","
+    chips-wrap="false"
+    name="recipients"
+    value="alice,alex,alicia,albert,alana"
+    placeholder="Add a recipient…"
+    aria-label="Recipients"
+    style="width: 100%;"
+  >
+    <neo-datalist slot="suggestions">
+      <neo-option value="alice" label="Alice Larsson">Alice Larsson</neo-option>
+      <neo-option value="alex" label="Alex Romero">Alex Romero</neo-option>
+      <neo-option value="alicia" label="Alicia Vega">Alicia Vega</neo-option>
+      <neo-option value="albert" label="Albert Khan">Albert Khan</neo-option>
+      <neo-option value="alana" label="Alana Diaz">Alana Diaz</neo-option>
+    </neo-datalist>
+  </neo-textinput>
+
+  <label for="recipients-wrap">Wrapping (default)</label>
+  <neo-textinput
+    id="recipients-wrap"
+    chips=","
+    value="Alice Larsson,Alex Romero,Alicia Vega,Albert Khan,Alana Diaz"
+    placeholder="Add a recipient…"
+    aria-label="Recipients"
+    style="width: 100%;"
+  ></neo-textinput>
+</neo-layout>
