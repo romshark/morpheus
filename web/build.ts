@@ -87,6 +87,22 @@ const minifyInlineStyles: Plugin = {
 	},
 };
 
+// Resolve lib/index.ts's "./neo-X" to neo-X/neo-X.ts, past the folder's
+// re-exporting index.ts, as the Go bundler (internal/bundle) does. esbuild
+// picks minified names by the character frequency of all source text, and the
+// extra files would make bundle.js differ from the Go build in its names.
+const skipFolderIndex: Plugin = {
+	name: "skip-folder-index",
+	setup(build) {
+		const entry = path.resolve("lib/index.ts");
+		build.onResolve({ filter: /^\.\/neo-[a-z0-9-]+$/ }, (args) => {
+			if (args.importer !== entry) return null;
+			const name = args.path.slice(2);
+			return { path: path.resolve("lib", name, `${name}.ts`) };
+		});
+	},
+};
+
 const args = new Set(process.argv.slice(2));
 const all = args.size === 0;
 if (all) console.log("building ALL");
@@ -105,7 +121,7 @@ async function buildJS() {
 		...commonBuildOptions,
 		entryPoints: ["lib/index.ts"],
 		loader: { ".css": "text" },
-		plugins: [minifyCssText, minifyInlineStyles],
+		plugins: [skipFolderIndex, minifyCssText, minifyInlineStyles],
 		outfile: path.join(MIN_DIR, "bundle.js"),
 	});
 
