@@ -4,7 +4,7 @@
 import "../neo-icon";
 import { setAriaRef } from "../aria-ref";
 import { boolAttr, openCommand } from "../command";
-import { isRTL } from "../direction";
+import { isRTL, logicalArrow } from "../direction";
 import { setState } from "../internal-state";
 import { labelAttr } from "../label-name";
 import { asciiDigits, type ClassSlot, isDigit, type MaskSlot, parseMask } from "../mask";
@@ -68,7 +68,24 @@ function chipMatches(chip: TextInputChip, value: string, label: string): boolean
 	return identities.has(chipIdentity(chip.value)) || identities.has(chipIdentity(chip.label));
 }
 
+// The value and label a picked option commits as a chip.
+function optionChipData(el: HTMLElement): { value: string; label: string } {
+	const label = el.getAttribute("label") ?? el.textContent?.trim() ?? "";
+	return { value: el.getAttribute("value") ?? el.getAttribute("data-neo-value") ?? label, label };
+}
+
 const warnedChipSeparatorValues = new Set<string>();
+
+// The query input of each placeholder measure. A chips field reserves the
+// placeholder's width for the input, which wraps it instead of clipping the
+// placeholder. The observer catches a web font that loads after the first layout.
+const placeholderInputs = new WeakMap<Element, HTMLInputElement>();
+const placeholderObserver = new ResizeObserver((entries) => {
+	for (const entry of entries) {
+		const width = Math.ceil(entry.borderBoxSize[0]?.inlineSize ?? 0);
+		placeholderInputs.get(entry.target)?.style.setProperty("--_placeholder-width", `${width}px`);
+	}
+});
 
 // Native booleans. They follow the command contract, which means x="false"
 // removes the field's attribute instead of being copied to it.
@@ -390,8 +407,16 @@ const SHADOW_TEMPLATE = document.createElement("template");
 //   controls. neo-input-group sets --neo-input-height to 100% to fill the group.
 // - input line-height: matches <neo-button>'s 1, not the body's ~1.5.
 // - input:focus-visible outline: the token lets neo-input-group draw 1 ring.
-// - :host([chips]) owns the field chrome so chips and the live query share one
-//   wrapping border. The input becomes a small, borderless flex item.
+// - :host([chips]) owns the field border, which chips and the live query share
+//   across wrapped rows. The input becomes a small, borderless flex item.
+// - --_row-height: chips and the query share 1 row height, the control height
+//   less the border and padding. Rows then sit evenly spaced, and 1 row keeps
+//   the field at the control height. The token's em resolves where it's used,
+//   which is why the chip font size sits on the label and button, not the chip.
+// - [data-neo-textinput-chip] border-radius: concentric with the field, the field
+//   radius less the border and padding. A field radius under ~4.2px makes that 0,
+//   which squares the chips. The 1/2 field radius floor keeps them rounded and
+//   keeps square fields square.
 // - :host([popover-fit-content]...) [data-neo-suggest-list]: the positioner
 //   leaves the width unset, which sizes the list to its options.
 // - input[type="number"] appearance and ::-webkit-*-spin-button: hide the native
@@ -470,6 +495,9 @@ SHADOW_TEMPLATE.innerHTML = `
     min-height: var(--neo-input-height, var(--neo-control-height));
     height: auto;
     padding: var(--neo-textinput-chips-padding, 0.2rem);
+    --_row-height: calc(
+      var(--neo-control-height) - 2 * var(--neo-textarea-border-width, 1px) - 2 * var(--neo-textinput-chips-padding, 0.2rem)
+    );
     background: var(--neo-textarea-bg);
     color: var(--neo-textarea-color);
     border: var(--neo-textarea-border-width, 1px) solid var(--neo-textarea-border-color);
@@ -489,9 +517,9 @@ SHADOW_TEMPLATE.innerHTML = `
   :host([chips]:not([chips=""])) input {
     flex: 1 1 var(--neo-textinput-query-min-width, 5rem);
     width: var(--neo-textinput-query-min-width, 5rem);
-    min-width: var(--neo-textinput-query-min-width, 5rem);
+    min-width: max(var(--neo-textinput-query-min-width, 5rem), var(--_placeholder-width, 0px));
     max-width: 100%;
-    height: calc(var(--neo-control-height) - 0.4rem);
+    height: var(--_row-height);
     padding: 0 0.2rem;
     border: 0;
     border-radius: 0;
@@ -507,21 +535,32 @@ SHADOW_TEMPLATE.innerHTML = `
     gap: 0.25rem;
     min-width: 0;
     max-width: 100%;
+    min-height: var(--_row-height);
     padding: var(--neo-textinput-chip-padding, 0.15rem 0.25rem 0.15rem 0.5rem);
     border-radius: var(
       --neo-textinput-chip-radius,
-      max(0px, calc(var(--neo-textarea-radius) - var(--neo-textarea-border-width, 1px) - 0.2rem))
+      max(
+        var(--neo-textarea-radius) / 2,
+        var(--neo-textarea-radius) - var(--neo-textarea-border-width, 1px) - var(--neo-textinput-chips-padding, 0.2rem)
+      )
     );
     background: var(--neo-textinput-chip-bg, color-mix(in srgb, currentColor 8%, transparent));
     color: var(--neo-textinput-chip-color, inherit);
-    font-size: var(--neo-textinput-chip-font-size, 0.9em);
-    line-height: 1.35;
   }
-  [data-neo-textinput-chip][data-selected] {
+  [data-neo-textinput-chip][data-selected],
+  [data-neo-textinput-chip]:has(> [data-neo-textinput-chip-remove]:focus-visible) {
     outline: 2px solid var(--neo-textarea-focus-ring);
     outline-offset: -2px;
   }
-  [data-neo-textinput-chip-status] {
+  [data-neo-textinput-measure] { display: none; }
+  :host([chips]:not([chips=""])) [data-neo-textinput-measure] { display: block; }
+  [data-neo-textinput-measure] > span {
+    position: absolute;
+    padding: 0 0.2rem;
+    white-space: pre;
+  }
+  [data-neo-textinput-chip-status],
+  [data-neo-textinput-measure] {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -537,6 +576,8 @@ SHADOW_TEMPLATE.innerHTML = `
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-size: var(--neo-textinput-chip-font-size, 0.9em);
+    line-height: 1.35;
   }
   [data-neo-textinput-chip-remove] {
     display: inline-flex;
@@ -552,15 +593,13 @@ SHADOW_TEMPLATE.innerHTML = `
     background: transparent;
     color: inherit;
     font: inherit;
+    font-size: var(--neo-textinput-chip-font-size, 0.9em);
     cursor: pointer;
   }
   [data-neo-textinput-chip-remove]:hover:not(:disabled) {
     background: color-mix(in srgb, currentColor 12%, transparent);
   }
-  [data-neo-textinput-chip-remove]:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 1px;
-  }
+  [data-neo-textinput-chip-remove]:focus-visible { outline: none; }
   [data-neo-textinput-chip-remove]:disabled { cursor: default; opacity: 0.5; }
   [data-neo-textinput-chip-remove] neo-icon { width: 0.75em; height: 0.75em; }
   :host([chips]:not([chips=""])[disabled]:not([disabled="false"])) {
@@ -744,6 +783,7 @@ SHADOW_TEMPLATE.innerHTML = `
 <div data-neo-textinput-chips></div>
 <input />
 <div data-neo-textinput-chip-status role="status" aria-live="polite" aria-atomic="true"></div>
+<div data-neo-textinput-measure aria-hidden="true"><span></span></div>
 <div data-neo-suggest-list role="listbox" hidden>
   <slot name="suggestions"></slot>
 </div>
@@ -801,7 +841,11 @@ export class NeoTextInput extends HTMLElement {
 	#innerInput: HTMLInputElement | null = null;
 	#chipsEl!: HTMLElement;
 	#chipStatusEl!: HTMLElement;
+	#placeholderMeasure!: HTMLElement;
 	#chipItems: TextInputChip[] = [];
+	#chipEls = new WeakMap<TextInputChip, HTMLElement>();
+	// Options and groups the component hid because they are chips already.
+	#chipHiddenEls = new WeakSet<HTMLElement>();
 	#selectedChipCount = 0;
 	#formatter: Formatter = new PlainFormatter("", null, false);
 	// Reformatting waits for compositionend, which keeps an IME's glyph whole.
@@ -867,6 +911,7 @@ export class NeoTextInput extends HTMLElement {
 		root.appendChild(SHADOW_TEMPLATE.content.cloneNode(true));
 		this.#chipsEl = root.querySelector("[data-neo-textinput-chips]")!;
 		this.#chipStatusEl = root.querySelector("[data-neo-textinput-chip-status]")!;
+		this.#placeholderMeasure = root.querySelector("[data-neo-textinput-measure] > span")!;
 		this.#suggestList = root.querySelector("[data-neo-suggest-list]")!;
 		this.#suggestSlot = root.querySelector('slot[name="suggestions"]')!;
 		// biome-ignore lint/plugin/no-id-write: the list is in the shadow root
@@ -886,7 +931,13 @@ export class NeoTextInput extends HTMLElement {
 		this.addEventListener("focusin", this.#onHostFocusIn);
 		this.addEventListener("focusout", this.#onHostFocusOut);
 		this.addEventListener("click", this.#onSuggestClick);
+		this.addEventListener("click", this.#onHostClick);
+		this.addEventListener("mousedown", this.#onChipsMouseDown);
 		this.#chipsEl.addEventListener("click", this.#onChipRemoveClick);
+		this.#chipsEl.addEventListener("keydown", this.#onChipKeyDown);
+		this.#chipsEl.addEventListener("focusin", this.#onChipFocusIn);
+		if (this.#innerInput) placeholderInputs.set(this.#placeholderMeasure, this.#innerInput);
+		placeholderObserver.observe(this.#placeholderMeasure);
 		this.#suggestSlot.addEventListener("slotchange", this.#onSuggestionsChanged);
 		document.addEventListener("pointerdown", this.#onDocPointerDown, true);
 		document.addEventListener("focusin", this.#onDocFocusIn, true);
@@ -919,7 +970,12 @@ export class NeoTextInput extends HTMLElement {
 		this.removeEventListener("focusin", this.#onHostFocusIn);
 		this.removeEventListener("focusout", this.#onHostFocusOut);
 		this.removeEventListener("click", this.#onSuggestClick);
+		this.removeEventListener("click", this.#onHostClick);
+		this.removeEventListener("mousedown", this.#onChipsMouseDown);
 		this.#chipsEl.removeEventListener("click", this.#onChipRemoveClick);
+		this.#chipsEl.removeEventListener("keydown", this.#onChipKeyDown);
+		this.#chipsEl.removeEventListener("focusin", this.#onChipFocusIn);
+		placeholderObserver.unobserve(this.#placeholderMeasure);
 		this.#suggestSlot.removeEventListener("slotchange", this.#onSuggestionsChanged);
 		document.removeEventListener("pointerdown", this.#onDocPointerDown, true);
 		document.removeEventListener("focusin", this.#onDocFocusIn, true);
@@ -1252,6 +1308,9 @@ export class NeoTextInput extends HTMLElement {
 		const v = this.getAttribute(attr);
 		if (v === null) inp.removeAttribute(attr);
 		else inp.setAttribute(attr, v);
+		if (attr === "placeholder" && this.#placeholderMeasure.textContent !== (v ?? "")) {
+			this.#placeholderMeasure.textContent = v ?? "";
+		}
 	}
 
 	// A number field's value is already the canonical number. Chips submit like
@@ -1971,6 +2030,7 @@ export class NeoTextInput extends HTMLElement {
 	// Reconciles after the options changed, through a server patch or a morph.
 	#afterSuggestionsChanged() {
 		if (this.#chipsEnabled()) this.#syncChipOptionLabels();
+		this.#syncChipOptionVisibility();
 		if (this.#suggestActiveEl && !this.#activeEl()) this.#clearActive();
 		if (this.#suggestOpen) {
 			// A "No results" row counts as content and keeps the list open.
@@ -2273,9 +2333,8 @@ export class NeoTextInput extends HTMLElement {
 	#optionForChip(value: string): { value: string; label: string } | null {
 		const identity = chipIdentity(value);
 		for (const el of this.#suggestOptionEls()) {
-			const label = el.getAttribute("label") ?? el.textContent?.trim() ?? "";
-			const optionValue = el.getAttribute("value") ?? el.getAttribute("data-neo-value") ?? label;
-			if (chipIdentity(optionValue) === identity) return { value: optionValue, label };
+			const option = optionChipData(el);
+			if (chipIdentity(option.value) === identity) return option;
 		}
 		return null;
 	}
@@ -2317,40 +2376,140 @@ export class NeoTextInput extends HTMLElement {
 		if (changed) this.#renderChips();
 	}
 
+	// Reuses each chip's element and moves none that stays. A focused remove
+	// button detached even for a moment blurs, and the blur commits the draft.
 	#renderChips() {
 		if (!this.#chipsEl) return;
 		this.#selectedChipCount = Math.min(this.#selectedChipCount, this.#chipItems.length);
 		this.#syncChipSelectionStatus();
 		const selectedStart = this.#chipItems.length - this.#selectedChipCount;
 		const disabled = boolAttr(this, "disabled", false) || boolAttr(this, "readonly", false);
+		const icon = this.getAttribute(ATTR_CHIP_REMOVE_ICON) || "x";
 		const chips = this.#chipItems.map((item, index) => {
-			const chip = document.createElement("span");
-			chip.setAttribute("data-neo-textinput-chip", "");
+			const chip = this.#chipEl(item);
 			const selected = index >= selectedStart;
-			if (selected) chip.setAttribute("data-selected", "");
-			chip.setAttribute("part", selected ? "chip chip-selected" : "chip");
-
-			const label = document.createElement("span");
-			label.setAttribute("data-neo-textinput-chip-label", "");
-			label.setAttribute("part", "chip-label");
-			label.textContent = item.label;
-
-			const remove = document.createElement("button");
-			remove.type = "button";
+			chip.toggleAttribute("data-selected", selected);
+			setAttrIfChanged(chip, "part", selected ? "chip chip-selected" : "chip");
+			const label = chip.firstElementChild as HTMLElement;
+			if (label.textContent !== item.label) label.textContent = item.label;
+			const remove = chip.lastElementChild as HTMLButtonElement;
 			remove.disabled = disabled;
 			remove.dataset.neoTextinputChipIndex = String(index);
-			remove.setAttribute("data-neo-textinput-chip-remove", "");
-			remove.setAttribute("part", "chip-remove");
-			remove.setAttribute("aria-label", `Remove ${item.label}`);
-			const icon = document.createElement("neo-icon");
-			icon.setAttribute("name", this.getAttribute(ATTR_CHIP_REMOVE_ICON) || "x");
-			icon.setAttribute("aria-hidden", "true");
-			remove.append(icon);
-			chip.append(label, remove);
+			setAttrIfChanged(remove, "aria-label", `Remove ${item.label}`);
+			setAttrIfChanged(remove.firstElementChild as HTMLElement, "name", icon);
 			return chip;
 		});
-		this.#chipsEl.replaceChildren(...chips);
+		const kept = new Set<Element>(chips);
+		for (const el of Array.from(this.#chipsEl.children)) {
+			if (!kept.has(el)) el.remove();
+		}
+		for (const [i, chip] of chips.entries()) {
+			const at = this.#chipsEl.children[i] ?? null;
+			if (at !== chip) this.#chipsEl.insertBefore(chip, at);
+		}
+		this.#syncChipOptionVisibility();
 		this.#scrollQueryIntoView();
+	}
+
+	#chipEl(item: TextInputChip): HTMLElement {
+		const cached = this.#chipEls.get(item);
+		if (cached) return cached;
+		const chip = document.createElement("span");
+		chip.setAttribute("data-neo-textinput-chip", "");
+		const label = document.createElement("span");
+		label.setAttribute("data-neo-textinput-chip-label", "");
+		label.setAttribute("part", "chip-label");
+		const remove = document.createElement("button");
+		remove.type = "button";
+		// Out of the tab order, which keeps Tab on the query input.
+		// The arrow keys move focus over the chips instead.
+		remove.tabIndex = -1;
+		remove.setAttribute("data-neo-textinput-chip-remove", "");
+		remove.setAttribute("part", "chip-remove");
+		const icon = document.createElement("neo-icon");
+		icon.setAttribute("aria-hidden", "true");
+		remove.append(icon);
+		chip.append(label, remove);
+		this.#chipEls.set(item, chip);
+		return chip;
+	}
+
+	// The list belongs to the query input. The host gets no focusin when focus
+	// moves within the shadow root, which leaves the chips to close it.
+	#onChipFocusIn = () => {
+		this.#closeSuggest();
+	};
+
+	// Focuses the remove button of chip `index`, or the query input for an index
+	// past either end.
+	#focusChip(index: number) {
+		const item = this.#chipItems[index];
+		const button = item ? this.#chipEls.get(item)?.lastElementChild : null;
+		if (button instanceof HTMLButtonElement && !button.disabled) {
+			button.focus({ preventScroll: true });
+			// Focus would scroll only the button into view, which sits at the chip's end.
+			button.parentElement?.scrollIntoView({ block: "nearest", inline: "nearest" });
+		} else this.#innerInput?.focus({ preventScroll: true });
+	}
+
+	// Remove buttons are disabled in a read-only field, which leaves no chip to focus.
+	#chipsNavigable(): boolean {
+		const inp = this.#innerInput;
+		return this.#chipsEnabled() && this.#chipItems.length > 0 && !!inp && !inp.disabled && !inp.readOnly;
+	}
+
+	#caretAtStart(): boolean {
+		const inp = this.#innerInput;
+		if (!inp) return false;
+		// type="email" and others have no selection.
+		if (inp.selectionStart === null) return inp.value === "";
+		return inp.selectionStart === 0 && inp.selectionEnd === 0;
+	}
+
+	// Hides the options that are chips already, because picking one adds nothing.
+	// Undoes only its own writes, which keeps an option the page hid hidden.
+	#syncChipOptionVisibility() {
+		const chips = this.#chipsEnabled() ? this.#chipItems : [];
+		const hidden = this.#chipHiddenEls;
+		let changed = false;
+		const toggle = (el: HTMLElement, hide: boolean) => {
+			if (hide && !el.hidden) {
+				el.hidden = true;
+				hidden.add(el);
+				changed = true;
+			} else if (!hide && hidden.has(el)) {
+				hidden.delete(el);
+				el.hidden = false;
+				changed = true;
+			}
+		};
+		this.#withObserverPaused(() => {
+			for (const el of this.#suggestOptionEls()) {
+				const { value, label } = optionChipData(el);
+				toggle(
+					el,
+					chips.some((chip) => chipMatches(chip, value, label)),
+				);
+			}
+			for (const group of this.#suggestGroupEls()) {
+				const options = Array.from(group.querySelectorAll<HTMLElement>("neo-option"));
+				toggle(group, options.some((el) => hidden.has(el)) && options.every((el) => el.hidden));
+			}
+		});
+		if (!changed) return;
+		if (this.#suggestActiveEl && !this.#activeEl()) this.#clearActive();
+		if (!this.#suggestOpen) return;
+		if (this.#hasSuggestContent()) this.#positionSuggest();
+		else this.#closeSuggest();
+	}
+
+	#suggestGroupEls(): HTMLElement[] {
+		const out: HTMLElement[] = [];
+		for (const el of this.#suggestSlot.assignedElements()) {
+			if (el.matches("neo-optgroup")) out.push(el as HTMLElement);
+			else out.push(...Array.from(el.querySelectorAll<HTMLElement>("neo-optgroup")));
+		}
+		return out;
 	}
 
 	#syncChipSelectionStatus() {
@@ -2429,15 +2588,19 @@ export class NeoTextInput extends HTMLElement {
 		return true;
 	}
 
-	#removeChip(index: number) {
+	// focusIndex is the chip, counted after the removal, that takes focus.
+	// The default -1 gives focus to the query input.
+	#removeChip(index: number, focusIndex = -1) {
 		const inp = this.#innerInput;
 		if (index < 0 || index >= this.#chipItems.length || !inp || inp.disabled || inp.readOnly) {
 			return;
 		}
 		this.#setSelectedChipCount(0);
-		this.#chipItems.splice(index, 1);
-		inp.focus({ preventScroll: true });
+		const [removed] = this.#chipItems.splice(index, 1);
+		// Before #renderChips detaches the removed chip, which would blur it.
+		this.#focusChip(focusIndex);
 		this.#renderChips();
+		this.#chipStatusEl.textContent = `${removed.label} removed`;
 		this.#syncFormValue();
 		this.#emitInput();
 		this.#emitChange();
@@ -2456,18 +2619,83 @@ export class NeoTextInput extends HTMLElement {
 		this.#emitChange();
 	}
 
+	// The field padding and chip labels hold no focusable element. A press on
+	// them would move focus to a focusable ancestor or the body.
+	#onChipsMouseDown = (e: MouseEvent) => {
+		const inp = this.#innerInput;
+		if (e.button !== 0 || !inp || inp.disabled || !this.#chipsEnabled()) return;
+		const target = e.composedPath()[0] as Element;
+		const onField =
+			target === this || (this.#chipsEl.contains(target) && !target.closest("[data-neo-textinput-chip-remove]"));
+		if (!onField) return;
+		e.preventDefault();
+		inp.focus({ preventScroll: true });
+	};
+
+	// A <label> for the field dispatches its click at the host. The platform
+	// focuses the labeled control only when the host itself is focusable.
+	#onHostClick = (e: MouseEvent) => {
+		if (e.composedPath()[0] !== this) return;
+		const inp = this.#innerInput;
+		if (!inp || inp.disabled || this.#isInputFocused()) return;
+		inp.focus();
+	};
+
 	#onChipRemoveClick = (e: MouseEvent) => {
 		const button = (e.target as Element | null)?.closest<HTMLElement>("[data-neo-textinput-chip-remove]");
 		if (!button || !this.#chipsEl.contains(button)) return;
-		this.#removeChip(Number(button.dataset.neoTextinputChipIndex));
+		const index = Number(button.dataset.neoTextinputChipIndex);
+		// Enter or Space (detail 0) keeps focus on the chips, as Delete does.
+		const next = e.detail === 0 && index < this.#chipItems.length - 1 ? index : -1;
+		this.#removeChip(index, next);
+	};
+
+	// Roving focus over the remove buttons, as in a tag group. A typed character
+	// moves focus to the query input before it lands, which makes it land there.
+	#onChipKeyDown = (e: KeyboardEvent) => {
+		const button = (e.target as Element | null)?.closest<HTMLElement>("[data-neo-textinput-chip-remove]");
+		if (!button || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+		const index = Number(button.dataset.neoTextinputChipIndex);
+		const last = this.#chipItems.length - 1;
+		switch (logicalArrow(this, e.key)) {
+			case "ArrowLeft":
+				this.#focusChip(Math.max(0, index - 1));
+				break;
+			case "ArrowRight":
+				this.#focusChip(index + 1);
+				break;
+			case "Home":
+				this.#focusChip(0);
+				break;
+			case "End":
+				this.#focusChip(last);
+				break;
+			case "Escape":
+				this.#focusChip(-1);
+				break;
+			case "Backspace":
+				this.#removeChip(index, index > 0 ? index - 1 : last > 0 ? 0 : -1);
+				break;
+			case "Delete":
+				this.#removeChip(index, index < last ? index : -1);
+				break;
+			default:
+				if (e.key.length === 1 && e.key !== " ") {
+					const inp = this.#innerInput;
+					inp?.focus({ preventScroll: true });
+					// type="email" and others have no selection to set.
+					if (inp?.selectionStart != null) inp.setSelectionRange(inp.value.length, inp.value.length);
+				}
+				return;
+		}
+		e.preventDefault();
 	};
 
 	// The field is free text, which makes the label its value.
 	// neo-textinput-select carries the option's value.
 	#selectOption(el: HTMLElement) {
 		if (el.getAttribute("aria-disabled") === "true") return;
-		const label = el.getAttribute("label") ?? el.textContent?.trim() ?? "";
-		const value = el.getAttribute("value") ?? el.getAttribute("data-neo-value") ?? label;
+		const { value, label } = optionChipData(el);
 		if (this.#chipsEnabled()) {
 			const added = this.#addChip(value, label, true);
 			const inp = this.#innerInput;
@@ -2517,35 +2745,16 @@ export class NeoTextInput extends HTMLElement {
 			this.#removeSelectedChips();
 			return;
 		}
-		if (
-			e.shiftKey &&
-			!e.altKey &&
-			!e.ctrlKey &&
-			!e.metaKey &&
-			!e.isComposing &&
-			this.#chipsEnabled() &&
-			this.query === "" &&
-			this.#chipItems.length > 0
-		) {
-			const rtl = getComputedStyle(this).direction === "rtl";
-			const expandKey = rtl ? "ArrowRight" : "ArrowLeft";
-			const contractKey = rtl ? "ArrowLeft" : "ArrowRight";
-			if (e.key === expandKey) {
-				e.preventDefault();
-				this.#setSelectedChipCount(this.#selectedChipCount + 1);
-				return;
-			}
-			if (e.key === contractKey && this.#selectedChipCount > 0) {
-				e.preventDefault();
-				this.#setSelectedChipCount(this.#selectedChipCount - 1);
-				return;
-			}
-		}
 		if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
 		if (this.#selectedChipCount > 0) this.#setSelectedChipCount(0);
 		if (e.key === "Backspace" && this.#chipsEnabled() && this.query === "" && this.#chipItems.length > 0) {
 			e.preventDefault();
 			this.#removeChip(this.#chipItems.length - 1);
+			return;
+		}
+		if (!e.shiftKey && logicalArrow(this, e.key) === "ArrowLeft" && this.#caretAtStart() && this.#chipsNavigable()) {
+			e.preventDefault();
+			this.#focusChip(this.#chipItems.length - 1);
 			return;
 		}
 		// Suggestions keep the arrow keys. Shift+arrow keeps selecting text.

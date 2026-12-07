@@ -4,6 +4,23 @@ This file records the notable changes of each release in the format of [Keep a C
 
 ## [Unreleased]
 
+### Changed
+
+#### Components
+
+- Move focus over the chips of a `chips` `<neo-textinput>` with the arrow keys, Home and End, and remove the focused chip with Backspace or Delete. Left at the start of the query enters the chips. This replaces the Shift+Left/Right chip selection.
+- Hide the suggestions of a `chips` `<neo-textinput>` that are chips already.
+
+### Fixed
+
+#### Components
+
+- Focus the query input of a `chips` `<neo-textinput>` on Tab and on a click on its padding or a chip label. Tab stopped on the 1st chip remove button, and a click moved focus out of the field.
+- Focus the input of `<neo-textinput>` on a click on its `<label>`. The click focused nothing.
+- Keep a `chips` `<neo-textinput>` at the control height and space its chip rows evenly. 1 row was 2px taller than `<neo-button>`, and the row with the query input was taller than the others.
+- Wrap the query input of a `chips` `<neo-textinput>` to a new row when its placeholder doesn't fit after the last chip. The placeholder was cut off.
+- Round the chips of a `chips` `<neo-textinput>` in a field with a radius under ~4.2px. The chips were square.
+
 ## [0.8.0] - 2026-12-07
 
 ### Added

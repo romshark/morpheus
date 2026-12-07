@@ -1037,7 +1037,7 @@ func PageTextInput(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, " turns suggestion selections and free text into removable values inside the field. Select a row, type the separator, press Enter, or move focus away to commit the current text.</p><ul class=\"demo-note\"><li>A selected suggestion keeps its <code>value</code> in form submission and shows its <code>label</code>. Free text uses the same string as both.</li><li>Backspace in an empty query removes the last chip. Platform Select All (<kbd>⌘A</kbd> or <kbd>Ctrl+A</kbd>) selects every chip when the query is empty; Backspace or Delete then removes them together. Each chip also has an accessible remove button.</li><li>With an empty query, <kbd>Shift+Left</kbd> extends selection through adjacent chips and <kbd>Shift+Right</kbd> contracts it; the directions reverse in RTL. Backspace or Delete removes the selected range.</li><li>Enter on an empty query opens the available suggestions without selecting one.</li><li>Chips wrap onto more rows by default. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, " turns suggestion selections and free text into removable values inside the field. Select a row, type the separator, press Enter, or move focus away to commit the current text.</p><ul class=\"demo-note\"><li>A selected suggestion keeps its <code>value</code> in form submission and shows its <code>label</code>. Free text uses the same string as both.</li><li>Backspace in an empty query removes the last chip. Platform Select All (<kbd>⌘A</kbd> or <kbd>Ctrl+A</kbd>) selects every chip when the query is empty; Backspace or Delete then removes them together.</li><li>The field is 1 tab stop. <kbd>Left</kbd> at the start of the query focuses the last chip's remove button. <kbd>Left</kbd>, <kbd>Right</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> move between chips, and <kbd>Right</kbd> past the last chip or <kbd>Escape</kbd> returns to the query. The arrows reverse in RTL. Backspace or Delete removes the focused chip, and typing returns to the query.</li><li>Suggestions that are chips already are hidden until their chip is removed.</li><li>Enter on an empty query opens the available suggestions without selecting one.</li><li>Chips wrap onto more rows by default. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1152,10 +1152,10 @@ func PageTextInput(morpheusVersion string) templ.Component {
 				return nil
 			})
 			templ_7745c5c3_Err = demoFrameWith(DemoFrameOpts{
-				Width:          "30rem",
-				StageMinHeight: "18rem",
-				HTMLSource:     textInputChipsCustomHTML,
-				CSSSource:      textInputChipsCustomCSS,
+				Width:      "30rem",
+				Height:     "20rem",
+				HTMLSource: textInputChipsCustomHTML,
+				CSSSource:  textInputChipsCustomCSS,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var33), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -1350,7 +1350,7 @@ func PageTextInput(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var39 string
 			templ_7745c5c3_Var39, templ_7745c5c3_Err = templ.JoinStringErrs("<neo-option>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 414, Col: 31}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 418, Col: 31}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var39))
 			if templ_7745c5c3_Err != nil {
@@ -1363,7 +1363,7 @@ func PageTextInput(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var40 string
 			templ_7745c5c3_Var40, templ_7745c5c3_Err = templ.JoinStringErrs("<neo-option>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 422, Col: 43}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 426, Col: 43}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var40))
 			if templ_7745c5c3_Err != nil {
@@ -1384,7 +1384,7 @@ func PageTextInput(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var41 string
 			templ_7745c5c3_Var41, templ_7745c5c3_Err = templ.JoinStringErrs("<neo-option>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 432, Col: 27}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 436, Col: 27}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var41))
 			if templ_7745c5c3_Err != nil {
@@ -1397,7 +1397,7 @@ func PageTextInput(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var42 string
 			templ_7745c5c3_Var42, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 437, Col: 53}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 441, Col: 53}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var42))
 			if templ_7745c5c3_Err != nil {
@@ -1472,7 +1472,7 @@ func PageTextInput(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var45 string
 			templ_7745c5c3_Var45, templ_7745c5c3_Err = templ.JoinStringErrs(" for ")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 457, Col: 60}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 461, Col: 60}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var45))
 			if templ_7745c5c3_Err != nil {
@@ -1485,7 +1485,7 @@ func PageTextInput(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var46 string
 			templ_7745c5c3_Var46, templ_7745c5c3_Err = templ.JoinStringErrs(" for ")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 458, Col: 47}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 462, Col: 47}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var46))
 			if templ_7745c5c3_Err != nil {
@@ -1498,7 +1498,7 @@ func PageTextInput(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var47 string
 			templ_7745c5c3_Var47, templ_7745c5c3_Err = templ.JoinStringErrs("<neo-option>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 463, Col: 27}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 467, Col: 27}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var47))
 			if templ_7745c5c3_Err != nil {
@@ -1658,7 +1658,7 @@ var textInputDoc = ComponentDoc{
 		{Name: "list", Type: "string", Observed: true,
 			Description: templ.Raw(`References a shared <a href="` + href.PageDatalist() + `"><code>&lt;neo-datalist&gt;</code></a> by its <code>id</code> (like native <code>&lt;input list&gt;</code>) to source the autocomplete <code>suggestions</code>. Inline suggestion options take precedence.`)},
 		{Name: "chips", Type: "string", Observed: true,
-			Description: templ.Raw("A non-empty separator that enables removable chips, for example <code>chips=\",\"</code>. The separator splits and joins <code>value</code>; typing or pasting it commits every complete segment. Selecting a suggestion commits its option value and label; Enter or moving focus out of the component commits free text, while Enter on an empty query opens available suggestions. Backspace on an empty query removes the last chip. With an empty query, Shift+Left extends chip selection, Shift+Right contracts it (reversed in RTL), and platform Select All (<code>⌘A</code> or <code>Ctrl+A</code>) selects every chip; Backspace or Delete removes the selected range. The live draft is exposed as the <code>query</code> property and in chip-mode input event details. Exact duplicate values or visible labels are ignored after trimming; comparison remains case-sensitive. The separator inside one chip value is unsupported. A named field submits one entry per chip, like <code>&lt;select multiple&gt;</code>.")},
+			Description: templ.Raw("A non-empty separator that enables removable chips, for example <code>chips=\",\"</code>. The separator splits and joins <code>value</code>; typing or pasting it commits every complete segment. Selecting a suggestion commits its option value and label; Enter or moving focus out of the component commits free text, while Enter on an empty query opens available suggestions. Backspace on an empty query removes the last chip. Left at the start of the query focuses the last chip, the arrow keys, Home and End move between chips, and Backspace or Delete removes the focused one. With an empty query, platform Select All (<code>⌘A</code> or <code>Ctrl+A</code>) selects every chip, and Backspace or Delete removes them. Options whose value or label is a chip already are hidden. The live draft is exposed as the <code>query</code> property and in chip-mode input event details. Exact duplicate values or visible labels are ignored after trimming; comparison remains case-sensitive. The separator inside one chip value is unsupported. A named field submits one entry per chip, like <code>&lt;select multiple&gt;</code>.")},
 		{Name: "chips-wrap", Type: "boolean", Default: "true", Observed: true,
 			Description: templ.Raw("Whether chips wrap onto additional rows. Set <code>chips-wrap=\"false\"</code> to keep a single row with horizontal scrolling. Focusing the live query scrolls it into view.")},
 		{Name: "chip-remove-icon", Type: "string", Default: `"x"`, Observed: true,
@@ -1714,19 +1714,19 @@ var textInputDoc = ComponentDoc{
 		{Name: "--neo-textinput-chip-gap", Default: "0.3rem",
 			Description: templ.Raw("Gap between chips and the live query.")},
 		{Name: "--neo-textinput-chips-padding", Default: "0.2rem",
-			Description: templ.Raw("Padding inside the chip field's shared border.")},
+			Description: templ.Raw("Padding inside the chip field's shared border. A single length, because chips and the query fill the control height less this padding.")},
 		{Name: "--neo-textinput-chip-padding", Default: "0.15rem 0.25rem 0.15rem 0.5rem",
 			Description: templ.Raw("Padding inside each chip.")},
 		{Name: "--neo-textinput-chip-bg", Default: "8% current color",
 			Description: templ.Raw("Chip background.")},
 		{Name: "--neo-textinput-chip-color", Default: "inherit",
 			Description: templ.Raw("Chip foreground color.")},
-		{Name: "--neo-textinput-chip-radius", Default: "field radius − border − block inset",
-			Description: templ.Raw("Chip corner radius. The default subtracts the field border and <code>0.2rem</code> block inset so its corners remain concentric with the field.")},
+		{Name: "--neo-textinput-chip-radius", Default: "max(field radius / 2, field radius - border - padding)",
+			Description: templ.Raw("Chip corner radius. The default keeps the corners concentric with the field, and never below 1/2 the field radius.")},
 		{Name: "--neo-textinput-chip-font-size", Default: "0.9em",
 			Description: templ.Raw("Chip font size.")},
 		{Name: "--neo-textinput-query-min-width", Default: "5rem",
-			Description: templ.Raw("Minimum width reserved for the live query before it wraps.")},
+			Description: templ.Raw("Minimum width reserved for the live query before it wraps. A wider placeholder reserves its own width.")},
 	},
 }
 
