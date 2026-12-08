@@ -1,0 +1,29 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+var scrollerSnapDays = []string{
+	"Mon 14", "Tue 15", "Wed 16", "Thu 17", "Fri 18", "Sat 19", "Sun 20",
+	"Mon 21", "Tue 22", "Wed 23", "Thu 24", "Fri 25", "Sat 26", "Sun 27",
+}
+
+templ ScrollerSnap() {
+	@neo.Layout(neo.LayoutOpts{Direction: neo.Set(neo.Column), Gap: neo.Set(neo.GapLg)}) {
+		for _, v := range []struct{ label, class string }{
+			{"--neo-scroller-snap: mandatory", "scroller-snap-mandatory"},
+			{"--neo-scroller-snap: none", "scroller-snap-none"},
+			{"--neo-scroller-scroll-padding: 4rem", "scroller-snap-padding"},
+		} {
+			@neo.Layout(neo.LayoutOpts{Direction: neo.Set(neo.Column), Gap: neo.Set(neo.GapXs)}) {
+				<code>{ v.label }</code>
+				@neo.ScrollerAttrs(neo.ScrollerOpts{}, templ.Attributes{"class": v.class}) {
+					for _, d := range scrollerSnapDays {
+						@neo.Button(neo.ButtonOpts{Size: neo.Set("sm")}) {
+							{ d }
+						}
+					}
+				}
+			}
+		}
+	}
+}

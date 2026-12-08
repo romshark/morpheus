@@ -162,7 +162,7 @@ func PageScroller(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<ul class=\"demo-note\"><li>Every scroll snaps to the start of an item, past the arrow at that edge.</li><li>A click on an arrow brings the first item cut off at that end to the other end.</li><li>On load the element scrolls the current item as close to the center as the snap allows, at once. When the mark moves to another item, it scrolls there smoothly, or at once with reduced motion. A user scroll stays until the mark moves.</li><li>The arrows are hidden from assistive tech and out of the tab order. Tab moves through the items, and the browser scrolls each one into view.</li><li>The element has no role. Wrap links in a <code>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<ul class=\"demo-note\"><li>By default, every scroll snaps to the start of an item, past the arrow at that edge.</li><li>A click on an arrow brings the first item cut off at that end to the other end.</li><li>On load the element scrolls the current item as close to the center as the snap allows, at once. When the mark moves to another item, it scrolls there smoothly, or at once with reduced motion. A user scroll stays until the mark moves.</li><li>The arrows are hidden from assistive tech and out of the tab order. Tab moves through the items, and the browser scrolls each one into view.</li><li>The element has no role. Wrap links in a <code>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -516,7 +516,61 @@ func PageScroller(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</section>")
+			templ_7745c5c3_Var22 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+				templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+				templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+				if !templ_7745c5c3_IsBuffer {
+					defer func() {
+						templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+						if templ_7745c5c3_Err == nil {
+							templ_7745c5c3_Err = templ_7745c5c3_BufErr
+						}
+					}()
+				}
+				ctx = templ.InitializeContext(ctx)
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "Snap")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				return nil
+			})
+			templ_7745c5c3_Err = anchoredH3("snap").Render(templ.WithChildren(ctx, templ_7745c5c3_Var22), templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<p class=\"demo-note\">In every row the arrows step to the start of a day, past the scroll padding.</p><ul class=\"demo-note\"><li>With <code>none</code> a scroll can stop between 2 days.</li><li>A scroll padding wider than the arrow leaves part of the previous day in view beside it. Scroll each row, then click its arrows.</li></ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Var23 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+				templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+				templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+				if !templ_7745c5c3_IsBuffer {
+					defer func() {
+						templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+						if templ_7745c5c3_Err == nil {
+							templ_7745c5c3_Err = templ_7745c5c3_BufErr
+						}
+					}()
+				}
+				ctx = templ.InitializeContext(ctx)
+				templ_7745c5c3_Err = examples.ScrollerSnap().Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				return nil
+			})
+			templ_7745c5c3_Err = demoFrameWith(DemoFrameOpts{
+				Width:          "100%",
+				StageMinHeight: "max-content",
+				HTMLSource:     scrollerSnapHTML,
+				TemplSource:    scrollerSnapTempl,
+				CSSSource:      scrollerSnapCSS,
+			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var23), templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -552,33 +606,25 @@ var scrollerDoc = ComponentDoc{
 			Description: templ.Raw("Icon of the next arrow, in place of the chevron. It doesn't mirror right to left or turn when vertical.")},
 	},
 	Parts: []DocPart{
-		{Name: "viewport", Description: templ.Raw("The scroll container. It fades the edges that have more items and snaps to item starts. <code>scroll-snap-type: none</code> on it turns the snap off.")},
-		{Name: "prev", Description: templ.Raw("The previous arrow, at the start edge.")},
-		{Name: "next", Description: templ.Raw("The next arrow, at the end edge.")},
+		{Name: "viewport", Description: templ.Raw("The scroll container. It fades the edges that have more items and snaps to item starts.")},
+		{Name: "prev", Description: templ.Raw(`The previous arrow, at the start edge. It reads the <code>--neo-button-*</code> tokens of <a href="` + href.PageButton() + `"><code>&lt;neo-button&gt;</code></a>.`)},
+		{Name: "next", Description: templ.Raw("The next arrow, at the end edge, styled like the previous one.")},
 	},
 	CSSProps: []DocCSSProp{
 		{Name: "--neo-scroller-gap", Default: "var(--page-spacing)",
 			Description: templ.Raw("Space between the items.")},
 		{Name: "--neo-scroller-padding", Default: "var(--page-spacing)",
 			Description: templ.Raw("Padding around the items, inside the scroll area. It keeps focus rings from being clipped.")},
+		{Name: "--neo-scroller-snap", Default: "mandatory",
+			Description: templ.Raw("Snap strictness: <code>mandatory</code>, <code>proximity</code> or <code>none</code>. Chrome snaps <code>proximity</code> within 1/3 of the view, which makes it act like <code>mandatory</code> for items less than 2/3 of the view apart.")},
+		{Name: "--neo-scroller-scroll-padding", Default: "calc(var(--neo-scroller-button-size) + var(--neo-scroller-button-inset))",
+			Description: templ.Raw("Space that the snap and the arrow step keep clear at each edge, which keeps items out from under the arrows. 2 values set the start and the end. Set it to <code>0px</code> when CSS hides the arrows.")},
 		{Name: "--neo-scroller-fade", Default: "2.5rem",
 			Description: templ.Raw("Width of the fade at an edge that has more items. <code>0px</code> turns it off.")},
 		{Name: "--neo-scroller-button-size", Default: "2rem",
 			Description: templ.Raw("Width and height of the arrows.")},
 		{Name: "--neo-scroller-button-inset", Default: "var(--page-spacing)",
 			Description: templ.Raw("Space between an arrow and its edge. Write zero as <code>0px</code>, because the snap offset adds it to the arrow size, and a unitless <code>0</code> voids that sum.")},
-		{Name: "--neo-scroller-button-bg", Default: "var(--neo-button-bg)",
-			Description: templ.Raw("Background of the arrows.")},
-		{Name: "--neo-scroller-button-hover-bg", Default: "var(--neo-button-hover-bg)",
-			Description: templ.Raw("Background of a hovered arrow.")},
-		{Name: "--neo-scroller-button-color", Default: "var(--neo-button-color)",
-			Description: templ.Raw("Color of the arrow icons.")},
-		{Name: "--neo-scroller-button-border-color", Default: "var(--neo-button-border-color)",
-			Description: templ.Raw("Border color of the arrows.")},
-		{Name: "--neo-scroller-button-radius", Default: "var(--neo-button-radius)",
-			Description: templ.Raw("Corner radius of the arrows.")},
-		{Name: "--neo-scroller-button-shadow", Default: "var(--neo-button-shadow)",
-			Description: templ.Raw("Shadow of the arrows.")},
 		{Name: "--neo-scroller-duration", Default: "150ms",
 			Description: templ.Raw("Duration of the arrow fade, multiplied by <code>--neo-duration-scale</code>.")},
 	},

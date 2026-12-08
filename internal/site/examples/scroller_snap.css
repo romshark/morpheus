@@ -1,0 +1,11 @@
+.scroller-snap-mandatory {
+	--neo-scroller-snap: mandatory;
+}
+
+.scroller-snap-none {
+	--neo-scroller-snap: none;
+}
+
+.scroller-snap-padding {
+	--neo-scroller-scroll-padding: 4rem;
+}

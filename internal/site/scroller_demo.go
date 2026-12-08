@@ -13,6 +13,7 @@ func scrollerPlaygroundStates() []PlaygroundState {
 		{Label: "Cards", HTML: scrollerCardsHTML, CSS: scrollerCardsCSS},
 		{Label: "Vertical", HTML: scrollerVerticalHTML, CSS: scrollerVerticalCSS},
 		{Label: "Customized", HTML: scrollerCustomizedHTML, CSS: scrollerCustomizedCSS},
+		{Label: "Snap", HTML: scrollerSnapHTML, CSS: scrollerSnapCSS},
 	}
 }
 
@@ -50,3 +51,11 @@ var scrollerCustomizedTempl string
 
 //go:embed examples/scroller_customized.css
 var scrollerCustomizedCSS string
+
+var scrollerSnapHTML = renderExampleHTML(examples.ScrollerSnap())
+
+//go:embed examples/scroller_snap.templ
+var scrollerSnapTempl string
+
+//go:embed examples/scroller_snap.css
+var scrollerSnapCSS string

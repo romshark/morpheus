@@ -15,20 +15,23 @@ const TEMPLATE = document.createElement("template");
 //   some engines. The padding keeps item focus rings inside the clip.
 // - mask-image: fades only the edges that have more items. --_fs and --_fe
 //   are the fade widths at the start and the end, 0 at an end.
-// - scroll-padding-inline: an item snaps past the arrow at its edge, not
-//   under it. Mandatory snap also moves the end of a scrollTo to an item edge.
+// - --_pad: the default scroll padding snaps an item past the arrow at its
+//   edge, not under it.
+// - --_snap: none voids "inline none", and a declaration invalid at
+//   computed-value time falls back to the initial value, which is none.
 // - Vertical: grid-template-rows minmax(0, 1fr) caps the viewport at the
 //   host's height or max-height, which lets it scroll.
-// - Arrows overlay the viewport in 1 grid cell. visibility (not display)
-//   keeps their box, which the step math measures while they're hidden.
-//   They fall back to the --neo-button-* tokens, which carry a theme's
-//   button look into the shadow root.
+// - Arrows overlay the viewport in 1 grid cell. They read the --neo-button-*
+//   tokens, which carry a theme's button look into the shadow root.
+//   A page restyles them through ::part(prev) and ::part(next).
 TEMPLATE.innerHTML = `
 <style>
   :host {
     --_size: var(--neo-scroller-button-size, 2rem);
     --_inset: var(--neo-scroller-button-inset, calc(var(--page-spacing, 0.25rem) * 1));
     --_fade: var(--neo-scroller-fade, 2.5rem);
+    --_pad: var(--neo-scroller-scroll-padding, calc(var(--_size) + var(--_inset)));
+    --_snap: var(--neo-scroller-snap, mandatory);
     --_duration: calc(var(--neo-scroller-duration, 150ms) * var(--neo-duration-scale, 1));
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -43,8 +46,8 @@ TEMPLATE.innerHTML = `
     overflow-y: hidden;
     overscroll-behavior-inline: contain;
     scrollbar-width: none;
-    scroll-snap-type: inline mandatory;
-    scroll-padding-inline: calc(var(--_size) + var(--_inset));
+    scroll-snap-type: inline var(--_snap);
+    scroll-padding-inline: var(--_pad);
     mask-image: linear-gradient(to right, transparent, #000 var(--_fs), #000 calc(100% - var(--_fe)), transparent);
   }
   [data-neo-scroller-viewport]::-webkit-scrollbar {
@@ -61,9 +64,9 @@ TEMPLATE.innerHTML = `
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior-inline: auto;
-    scroll-snap-type: block mandatory;
+    scroll-snap-type: block var(--_snap);
     scroll-padding-inline: 0;
-    scroll-padding-block: calc(var(--_size) + var(--_inset));
+    scroll-padding-block: var(--_pad);
     mask-image: linear-gradient(to bottom, transparent, #000 var(--_fs), #000 calc(100% - var(--_fe)), transparent);
   }
   :host(:not(:state(start))) [data-neo-scroller-viewport] {
@@ -103,11 +106,11 @@ TEMPLATE.innerHTML = `
     width: var(--_size);
     height: var(--_size);
     margin-inline: var(--_inset);
-    border: var(--neo-button-border-width, 1px) solid var(--neo-scroller-button-border-color, var(--neo-button-border-color, var(--btn-border, transparent)));
-    border-radius: var(--neo-scroller-button-radius, var(--neo-button-radius, var(--page-radius, 0.25rem)));
-    background: var(--neo-scroller-button-bg, var(--neo-button-bg, var(--btn-bg, Canvas)));
-    color: var(--neo-scroller-button-color, var(--neo-button-color, var(--btn-fg, CanvasText)));
-    box-shadow: var(--neo-scroller-button-shadow, var(--neo-button-shadow, 0 1px 2px rgba(0, 0, 0, 0.1)));
+    border: var(--neo-button-border-width, 1px) solid var(--neo-button-border-color, var(--btn-border, transparent));
+    border-radius: var(--neo-button-radius, var(--page-radius, 0.25rem));
+    background: var(--neo-button-bg, var(--btn-bg, Canvas));
+    color: var(--neo-button-color, var(--btn-fg, CanvasText));
+    box-shadow: var(--neo-button-shadow, 0 1px 2px rgba(0, 0, 0, 0.1));
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
@@ -136,7 +139,7 @@ TEMPLATE.innerHTML = `
   }
   [data-neo-scroller-prev]:hover,
   [data-neo-scroller-next]:hover {
-    background: var(--neo-scroller-button-hover-bg, var(--neo-button-hover-bg, var(--btn-hover-bg, color-mix(in srgb, CanvasText 8%, Canvas))));
+    background: var(--neo-button-hover-bg, var(--btn-hover-bg, color-mix(in srgb, CanvasText 8%, Canvas)));
   }
   :host(:state(start)) [data-neo-scroller-prev],
   :host(:state(end)) [data-neo-scroller-next] {
@@ -183,8 +186,6 @@ export class NeoScroller extends HTMLElement {
 	#internals: ElementInternals;
 	#viewport: HTMLElement;
 	#track: HTMLElement;
-	#prev: HTMLElement;
-	#next: HTMLElement;
 	#slot: HTMLSlotElement;
 	#mutationObserver = new MutationObserver(() => this.#sync());
 	#resizeObserver = new ResizeObserver(() => this.#onResize());
@@ -203,13 +204,11 @@ export class NeoScroller extends HTMLElement {
 		root.appendChild(TEMPLATE.content.cloneNode(true));
 		this.#viewport = root.querySelector("[data-neo-scroller-viewport]") as HTMLElement;
 		this.#track = root.querySelector("[data-neo-scroller-track]") as HTMLElement;
-		this.#prev = root.querySelector("[data-neo-scroller-prev]") as HTMLElement;
-		this.#next = root.querySelector("[data-neo-scroller-next]") as HTMLElement;
 		this.#slot = root.querySelector("slot:not([name])") as HTMLSlotElement;
 		// The host and its shadow outlive a morph and a reconnect,
 		// which lets these listeners bind once.
-		this.#prev.addEventListener("click", () => this.#step(-1));
-		this.#next.addEventListener("click", () => this.#step(1));
+		root.querySelector("[data-neo-scroller-prev]")?.addEventListener("click", () => this.#step(-1));
+		root.querySelector("[data-neo-scroller-next]")?.addEventListener("click", () => this.#step(1));
 		this.#viewport.addEventListener("scroll", () => this.#scheduleEdges(), { passive: true });
 	}
 
@@ -301,16 +300,18 @@ export class NeoScroller extends HTMLElement {
 		return { start, end: start + (this.#vertical ? r.height : r.width) };
 	}
 
-	// Length an arrow covers at its edge, its inset included.
-	#cover(arrow: HTMLElement): number {
-		const r = arrow.getBoundingClientRect();
-		const v = this.#viewport.getBoundingClientRect();
-		if (this.#vertical) return arrow === this.#prev ? r.bottom - v.top : v.bottom - r.top;
-		const atLeft = this.#rtl ? arrow === this.#next : arrow === this.#prev;
-		return atLeft ? r.right - v.left : v.right - r.left;
+	// Scroll padding at the start and the end, which offsets every snap
+	// position. getComputedStyle leaves a percentage unresolved.
+	#padding(): [number, number] {
+		const s = getComputedStyle(this.#viewport);
+		const size = this.#size;
+		const px = (v: string) => (v.endsWith("%") ? (Number.parseFloat(v) / 100) * size : Number.parseFloat(v) || 0);
+		return this.#vertical
+			? [px(s.scrollPaddingBlockStart), px(s.scrollPaddingBlockEnd)]
+			: [px(s.scrollPaddingInlineStart), px(s.scrollPaddingInlineEnd)];
 	}
 
-	// Centers el, and the snap moves that to the nearest item edge.
+	// Centers el, and a mandatory snap moves that to the nearest item edge.
 	// Not Element.scrollIntoView, which also scrolls every scrollable
 	// ancestor, the page included.
 	#reveal(el: Element) {
@@ -323,36 +324,35 @@ export class NeoScroller extends HTMLElement {
 		this.#scrollTo(target, smooth ? "smooth" : "instant");
 	}
 
-	// Brings the first item cut off at the end to the start, past the arrow
-	// there, which is that item's snap position. For -1 it scrolls back until
-	// the last item cut off at the start fits, to the first snap position at
-	// or past that point: a nearest-snap pick could land short and cut the
-	// item at the end. An item longer than the view, or none, falls back to a
-	// step of the view length less both arrows.
+	// Brings the first item cut off at the end to the start, past the scroll
+	// padding there, which is that item's snap position. For -1 it scrolls
+	// back until the last item cut off at the start fits, to the first snap
+	// position at or past that point: a nearest-snap pick could land short and
+	// cut the item at the end. An item longer than the view, or none, falls
+	// back to a step of the view length less both paddings.
 	#step(dir: -1 | 1) {
 		const pos = this.#pos;
 		const size = this.#size;
-		const startCover = this.#cover(this.#prev);
-		const endCover = this.#cover(this.#next);
+		const [startPad, endPad] = this.#padding();
 		const items = this.#items();
 		let target: number | null = null;
 		if (dir > 0) {
-			const viewEnd = pos + size - endCover;
+			const viewEnd = pos + size - endPad;
 			for (const item of items) {
 				const { start, end } = this.#span(item);
 				if (end > viewEnd + 1) {
-					if (start - startCover > pos + 1) target = start - startCover;
+					if (start - startPad > pos + 1) target = start - startPad;
 					break;
 				}
 			}
 		} else {
-			const viewStart = pos + startCover;
+			const viewStart = pos + startPad;
 			let cut = items.length - 1;
 			while (cut >= 0 && this.#span(items[cut]).start >= viewStart - 1) cut--;
 			if (cut >= 0) {
-				const fit = this.#span(items[cut]).end - size + endCover;
+				const fit = this.#span(items[cut]).end - size + endPad;
 				for (let i = 0; i <= cut; i++) {
-					const snap = this.#span(items[i]).start - startCover;
+					const snap = this.#span(items[i]).start - startPad;
 					if (snap >= fit - 1) {
 						if (snap < pos - 1) target = snap;
 						break;
@@ -360,7 +360,7 @@ export class NeoScroller extends HTMLElement {
 				}
 			}
 		}
-		target ??= pos + dir * Math.max(size - startCover - endCover, size / 2);
+		target ??= pos + dir * Math.max(size - startPad - endPad, size / 2);
 		this.#scrollTo(target, reducedMotion() ? "instant" : "smooth");
 	}
 
