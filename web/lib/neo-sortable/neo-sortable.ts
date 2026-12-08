@@ -7,6 +7,7 @@ import { isRTL, logicalArrow } from "../direction";
 import { setState } from "../internal-state";
 import { announce } from "../live-announcer";
 import { setAttrIfChanged } from "../neo-morph-resilient";
+import { flatParent } from "../shadow-utils";
 
 type Orientation = "vertical" | "horizontal" | "grid";
 
@@ -1133,19 +1134,21 @@ export class NeoSortable extends HTMLElement {
 		d.lastIndex = to;
 	}
 
-	// Scrollable element ancestors of the host (nearest first), excluding
+	// Scrollable flat-tree ancestors of the host (nearest first), excluding
 	// the document root. Edge auto-scroll pans these so a lifted item can
-	// reach slots scrolled out of view. The page itself is left alone;
-	// the drag holds overflow-anchor:none and must not move it.
+	// reach slots scrolled out of view. The flat tree reaches a scroll
+	// container in an ancestor's shadow root, such as the viewport of
+	// <neo-scroller>. The page itself is left alone; the drag holds
+	// overflow-anchor:none and must not move it.
 	#scrollers(): HTMLElement[] {
 		const out: HTMLElement[] = [];
-		let el = this.parentElement;
+		let el = flatParent(this);
 		while (el && el !== document.body && el !== document.documentElement) {
 			const s = getComputedStyle(el);
 			const y = (s.overflowY === "auto" || s.overflowY === "scroll") && el.scrollHeight > el.clientHeight;
 			const x = (s.overflowX === "auto" || s.overflowX === "scroll") && el.scrollWidth > el.clientWidth;
-			if (y || x) out.push(el);
-			el = el.parentElement;
+			if ((y || x) && el instanceof HTMLElement) out.push(el);
+			el = flatParent(el);
 		}
 		return out;
 	}

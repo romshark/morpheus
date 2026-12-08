@@ -36,6 +36,7 @@ import "./neo-radio-group";
 import "./neo-rating";
 import "./neo-resizable";
 import "./neo-revealable";
+import "./neo-scroller";
 import "./neo-select";
 import "./neo-sidebar";
 import "./neo-slider";

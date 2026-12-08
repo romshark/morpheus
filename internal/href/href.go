@@ -67,6 +67,7 @@ func PageRadioGroup() string     { return "/radio-group/" }
 func PageRating() string         { return "/rating/" }
 func PageResizable() string      { return "/resizable/" }
 func PageRevealable() string     { return "/revealable/" }
+func PageScroller() string       { return "/scroller/" }
 func PageSelect() string         { return "/select/" }
 func PageSidebar() string        { return "/sidebar/" }
 func PageSkeleton() string       { return "/skeleton/" }

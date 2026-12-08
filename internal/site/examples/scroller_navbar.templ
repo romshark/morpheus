@@ -1,0 +1,41 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ ScrollerNavbar() {
+	<nav
+		class="scroller-navbar"
+		aria-label="Formatting guide"
+		data-signals="{scroller_page: 'regions'}"
+		data-on:click__prevent="$scroller_page = evt.target.closest('a')?.hash.slice(1) ?? $scroller_page"
+		data-effect="el.querySelectorAll('a').forEach((a) => a.hash === '#' + $scroller_page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))"
+	>
+		@neo.Scroller(neo.ScrollerOpts{}) {
+			for _, s := range []struct{ Value, Label string }{
+				{"tags", "Tags"},
+				{"matching", "Matching"},
+				{"regions", "Regions"},
+				{"plurals", "Plurals"},
+				{"numbers", "Numbers"},
+				{"currencies", "Currencies"},
+				{"dates", "Dates"},
+				{"units", "Units"},
+				{"conversion", "Conversion"},
+				{"ordinals", "Ordinals"},
+				{"spellout", "Spellout"},
+				{"lists", "Lists"},
+				{"messages", "Messages"},
+				{"collation", "Collation"},
+				{"segmentation", "Segmentation"},
+				{"time-zones", "Time zones"},
+			} {
+				<a
+					href={ "#" + s.Value }
+					if s.Value == "regions" {
+						aria-current="page"
+					}
+				>{ s.Label }</a>
+			}
+		}
+	</nav>
+}

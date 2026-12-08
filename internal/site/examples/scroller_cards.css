@@ -1,0 +1,11 @@
+.scroller-cards {
+	--neo-scroller-gap: 0.75rem;
+	--neo-card-padding: 0.875rem;
+	--neo-card-gap: 0.5rem;
+	--neo-card-title-size: 0.95rem;
+}
+
+.scroller-cards > neo-card {
+	width: 12rem;
+	align-self: stretch;
+}

@@ -75,6 +75,11 @@ const PREVIEW_CHANGE_EVENTS = [
 // every tick, but don't send another server patch while the pointer moves.
 const PREVIEW_INPUT_EVENTS = ["neo-slider-input", "neo-slider-range-input"];
 
+// Datastar fires this on document with the changed signals as detail,
+// including writes from expressions such as data-on:click="$x = 1", which
+// no kit change event reports.
+const SIGNAL_PATCH_EVENT = "datastar-signal-patch";
+
 class SitePlayground extends HTMLElement {
 	#states: PlaygroundState[] = [];
 	#activeID = "";
@@ -111,6 +116,7 @@ class SitePlayground extends HTMLElement {
 		for (const type of PREVIEW_CHANGE_EVENTS) this.addEventListener(type, this.#onPreviewChange);
 		for (const type of PREVIEW_INPUT_EVENTS) this.addEventListener(type, this.#onPreviewInput);
 		document.addEventListener(PLAYGROUND_CONFIG_EVENT, this.#onConfigChange);
+		document.addEventListener(SIGNAL_PATCH_EVENT, this.#onSignalPatch);
 		if (this.#states.length > 0) this.#select(this.#states[0].id, false);
 		// Autoplay off by default; opt in via the `autoplay` attribute. A
 		// single state has nothing to cycle. #visibilityObserver starts it
@@ -141,6 +147,7 @@ class SitePlayground extends HTMLElement {
 		for (const type of PREVIEW_CHANGE_EVENTS) this.removeEventListener(type, this.#onPreviewChange);
 		for (const type of PREVIEW_INPUT_EVENTS) this.removeEventListener(type, this.#onPreviewInput);
 		document.removeEventListener(PLAYGROUND_CONFIG_EVENT, this.#onConfigChange);
+		document.removeEventListener(SIGNAL_PATCH_EVENT, this.#onSignalPatch);
 		this.#visibilityObserver?.disconnect();
 		this.#visibilityObserver = null;
 		window.clearTimeout(this.#codeTimer);
@@ -188,7 +195,8 @@ class SitePlayground extends HTMLElement {
 		this.#editor.setAttribute("value", state.code);
 		this.#cssEditor.setAttribute("value", state.css);
 		for (const item of this.querySelectorAll<HTMLElement>(".component-playground-state")) {
-			item.toggleAttribute("data-active", item.id === id);
+			if (item.id === id) item.setAttribute("aria-current", "true");
+			else item.removeAttribute("aria-current");
 		}
 		if (patch) this.#requestElementsPatch(state);
 		else this.#updateSignalControls(state.code);
@@ -830,6 +838,23 @@ class SitePlayground extends HTMLElement {
 		if (!(target instanceof Element)) return;
 		if (!target.closest(".component-playground-preview")) return;
 		this.#mirrorPreviewBindings(target, false);
+	};
+
+	// The signal already holds the new value in the browser, which means
+	// only the pane needs updating, not a server patch.
+	#onSignalPatch = (event: Event): void => {
+		if (!this.#isChecked(this.#signalSync)) return;
+		const detail = (event as CustomEvent<Record<string, unknown>>).detail;
+		if (!detail || typeof detail !== "object") return;
+		let changed = false;
+		for (const [name, value] of Object.entries(detail)) {
+			if (!this.#signalValues.has(name)) continue;
+			const current = this.#signalValues.get(name);
+			if (typeof value !== typeof current || value === current) continue;
+			this.#signalValues.set(name, value as SignalValue);
+			changed = true;
+		}
+		if (changed) this.#renderSignals();
 	};
 
 	// Read an element's `data-attr:*`-bound attributes and write any changed

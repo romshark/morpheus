@@ -2,6 +2,15 @@
 // shadow-DOM-aware event/focus checks and a small CSS scope-rewriter
 // so each component file doesn't reinvent them.
 
+// The flat-tree parent, which layout and scrolling follow: a slotted
+// element's slot, a shadow root child's host.
+export function flatParent(el: Element): Element | null {
+	if (el.assignedSlot) return el.assignedSlot;
+	if (el.parentElement) return el.parentElement;
+	const root = el.parentNode;
+	return root instanceof ShadowRoot ? root.host : null;
+}
+
 // Set an element's text without orphaning its text node. Mutates the single
 // existing Text child in place (`.data`) instead of `textContent =`, which
 // detaches the old text node and allocates a new one. Callers that rewrite

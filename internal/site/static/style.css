@@ -1266,14 +1266,17 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 	color: #000;
 }
 
-.component-playground-states {
-	display: flex;
+/* The scroller's padding is 0 to keep the toolbar row at the item height. */
+.component-playground-scroller {
+	--neo-scroller-padding: 0px;
+	--neo-scroller-gap: 0.4rem;
 	flex: 1 1 auto;
 	min-width: 0;
-	width: auto;
+}
+
+.component-playground-states {
+	display: flex;
 	gap: 0.4rem;
-	overflow-x: auto;
-	scrollbar-width: thin;
 }
 
 .component-playground-state {
@@ -1293,7 +1296,7 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 		opacity: 0.58;
 	}
 
-	&[data-active] {
+	&[aria-current="true"] {
 		/* A subtle wash + bold weight, not a solid accent fill, because a
 		 * fill matches the accent focus ring on the name and the 2 blend together.
 		 * Stays just above the non-active items. */
@@ -1371,13 +1374,13 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 		border-width: 2px;
 	}
 
-	.component-playground-state[data-active] {
+	.component-playground-state[aria-current="true"] {
 		background: Highlight;
 		color: HighlightText;
 		border-color: HighlightText;
 	}
 
-	.component-playground-state[data-active] .component-playground-enable-state {
+	.component-playground-state[aria-current="true"] .component-playground-enable-state {
 		color: HighlightText;
 	}
 
@@ -1387,7 +1390,7 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 		outline-offset: -2px;
 	}
 
-	.component-playground-state[data-active] .component-playground-state-name:not([contenteditable]):focus-visible {
+	.component-playground-state[aria-current="true"] .component-playground-state-name:not([contenteditable]):focus-visible {
 		outline-color: HighlightText;
 	}
 }

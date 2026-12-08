@@ -47,6 +47,7 @@ var deps = []dep{
 	}},
 	{"neo-resizable", []string{"neo-icon"}},
 	{"neo-rating", []string{"neo-icon"}},
+	{"neo-scroller", []string{"neo-icon"}},
 	{"neo-avatars", []string{"neo-avatar"}},
 }
 
@@ -57,9 +58,9 @@ var standalone = []string{
 	"neo-checkbox", "neo-clipcopy", "neo-collapsible", "neo-color-field", "neo-compare",
 	"neo-dialog", "neo-drawer", "neo-elastic", "neo-if-network", "neo-if-platform",
 	"neo-kbd", "neo-keys", "neo-layout", "neo-lightbox", "neo-link", "neo-odometer",
-	"neo-otp", "neo-persist", "neo-progress", "neo-revealable", "neo-sidebar",
-	"neo-skeleton", "neo-slider", "neo-slider-range", "neo-sortable", "neo-switch",
-	"neo-textarea", "neo-tooltip",
+	"neo-otp", "neo-persist", "neo-progress", "neo-revealable",
+	"neo-sidebar", "neo-skeleton", "neo-slider", "neo-slider-range", "neo-sortable",
+	"neo-switch", "neo-textarea", "neo-tooltip",
 }
 
 // disabled excludes components from every bundle.

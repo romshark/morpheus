@@ -1,0 +1,64 @@
+/* Before upgrade, lay the items out in 1 clipped row with the shadow
+ * track's gap and padding, which keeps the box from changing size
+ * when the shadow viewport takes over. :where() keeps the rules at
+ * 0 specificity. */
+
+:where(neo-scroller:not(:defined)) {
+	display: flex;
+	align-items: center;
+	gap: var(--neo-scroller-gap, calc(var(--page-spacing, 0.25rem) * 1));
+	padding: var(--neo-scroller-padding, calc(var(--page-spacing, 0.25rem) * 1));
+	overflow: hidden;
+}
+
+:where(neo-scroller:not(:defined) > *) {
+	flex: none;
+}
+
+:where(neo-scroller:not(:defined) > [slot="prev"], neo-scroller:not(:defined) > [slot="next"]) {
+	display: none;
+}
+
+:where(neo-scroller[orientation="vertical"]:not(:defined)) {
+	flex-direction: column;
+	align-items: stretch;
+}
+
+/* A [data-neo-scroller-items] child lays out its own children as the
+ * items. Document rules outrank the shadow ::slotted() ones. The child
+ * itself doesn't snap: a snap area longer than the view makes every
+ * position inside it a snap position. */
+
+:where(neo-scroller > [data-neo-scroller-items]) {
+	display: flex;
+	align-items: center;
+	gap: var(--neo-scroller-gap, calc(var(--page-spacing, 0.25rem) * 1));
+	scroll-snap-align: none;
+}
+
+:where(neo-scroller[orientation="vertical"] > [data-neo-scroller-items]) {
+	flex-direction: column;
+	align-items: stretch;
+}
+
+:where(neo-scroller > [data-neo-scroller-items] > *) {
+	flex: none;
+	scroll-snap-align: start;
+}
+
+/* A <neo-sortable> drag auto-scrolls a few pixels per frame, which
+ * mandatory snap pulls back to the nearest item. The mask would clip
+ * and fade the lifted item, which is position: fixed but still painted
+ * inside the viewport. The snap returns 200ms after the drop: in the
+ * drop task Chrome re-snaps to the item it was last snapped to, and
+ * when that is the dragged item it jumps back to the item's old slot. */
+
+:where(neo-scroller:has(neo-sortable))::part(viewport) {
+	transition: scroll-snap-type 0s 200ms allow-discrete;
+}
+
+:where(neo-scroller:has(neo-sortable:state(active)))::part(viewport) {
+	scroll-snap-type: none;
+	mask-image: none;
+	transition: none;
+}

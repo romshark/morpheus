@@ -1,0 +1,19 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ ScrollerCustomized() {
+	@neo.ScrollerAttrs(neo.ScrollerOpts{}, templ.Attributes{"class": "scroller-customized", "aria-label": "Dietary filters", "role": "group"}) {
+		@neo.IconAttrs("chevron-left", templ.Attributes{"slot": "prev"})
+		@neo.IconAttrs("chevron-right", templ.Attributes{"slot": "next"})
+		for _, f := range []string{
+			"Vegan", "Vegetarian", "Gluten-free", "Dairy-free", "Nut-free", "Halal",
+			"Kosher", "Low sodium", "Low sugar", "High protein", "Keto", "Paleo",
+			"Organic", "Spicy",
+		} {
+			@neo.Toggle(neo.ToggleOpts{Size: neo.Set("sm")}) {
+				{ f }
+			}
+		}
+	}
+}

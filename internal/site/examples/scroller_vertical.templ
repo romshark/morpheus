@@ -1,0 +1,44 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ ScrollerVertical() {
+	<nav
+		class="scroller-vertical"
+		aria-label="Chapters"
+		style="width: min(100%, 14rem)"
+		data-signals="{scroller_chapter: 'sessions'}"
+		data-on:click__prevent="$scroller_chapter = evt.target.closest('a')?.hash.slice(1) ?? $scroller_chapter"
+		data-effect="el.querySelectorAll('a').forEach((a) => a.hash === '#' + $scroller_chapter ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))"
+	>
+		@neo.ScrollerAttrs(neo.ScrollerOpts{Orientation: neo.Set(neo.AxisVertical)}, templ.Attributes{
+			"style": "height: 16rem; border: 1px solid var(--btn-border); border-radius: var(--page-radius, 0.5rem)",
+		}) {
+			for _, c := range []struct{ Value, Label string }{
+				{"getting-started", "Getting started"},
+				{"installation", "Installation"},
+				{"configuration", "Configuration"},
+				{"routing", "Routing"},
+				{"templates", "Templates"},
+				{"forms", "Forms"},
+				{"validation", "Validation"},
+				{"sessions", "Sessions"},
+				{"authentication", "Authentication"},
+				{"databases", "Databases"},
+				{"migrations", "Migrations"},
+				{"testing", "Testing"},
+				{"logging", "Logging"},
+				{"deployment", "Deployment"},
+				{"monitoring", "Monitoring"},
+				{"scaling", "Scaling"},
+			} {
+				<a
+					href={ "#" + c.Value }
+					if c.Value == "sessions" {
+						aria-current="page"
+					}
+				>{ c.Label }</a>
+			}
+		}
+	</nav>
+}

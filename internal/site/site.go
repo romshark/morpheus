@@ -250,6 +250,7 @@ var ComponentGroups = []NavGroup{
 		{href.PageBreadcrumb(), "Breadcrumb", "component-breadcrumb"},
 		{href.PageCarousel(), "Carousel", "component-carousel"},
 		{href.PagePagination(), "Pagination", "component-pagination"},
+		{href.PageScroller(), "Scroller", "component-scroller"},
 		{href.PageSidebar(), "Sidebar", "component-sidebar"},
 		{href.PageTabs(), "Tabs", "component-tabs"},
 		{href.PageTree(), "Tree", "component-tree"},

@@ -206,6 +206,7 @@ func buildPages(
 		{href.PageRating(), site.PageRating(morpheusVersion)},
 		{href.PageResizable(), site.PageResizable(morpheusVersion)},
 		{href.PageRevealable(), site.PageRevealable(morpheusVersion)},
+		{href.PageScroller(), site.PageScroller(morpheusVersion)},
 		{href.PageSelect(), site.PageSelect(morpheusVersion)},
 		{href.PageSidebar(), site.PageSidebar(morpheusVersion)},
 		{href.PageSkeleton(), site.PageSkeleton(morpheusVersion)},

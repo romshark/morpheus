@@ -57,6 +57,7 @@ const BEHAVIORAL_TAGS = new Set<string>([
 	"neo-rating",
 	"neo-resizable",
 	"neo-revealable",
+	"neo-scroller",
 	"neo-select",
 	"neo-sidebar",
 	"neo-slider",

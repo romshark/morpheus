@@ -4,6 +4,22 @@ This file records the notable changes of each release in the format of [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+#### Components
+
+- Add `<neo-scroller>`, a row of items that scrolls sideways, or a column with `orientation="vertical"`, with an arrow over each edge that hides at its end. Scrolling snaps to the start of an item. It keeps the item with `aria-current` or `aria-selected="true"` in view and scrolls to it when the mark moves. A child marked `data-neo-scroller-items` lends its own children as the items, such as the items of a `<neo-sortable>`.
+
+#### Templ wrappers
+
+- Add `neo.Scroller`.
+
+### Fixed
+
+#### Components
+
+- Auto-scroll a scroll container in an ancestor's shadow root during a `<neo-sortable>` drag. The drag found only light-DOM scroll containers.
+
 ## [0.8.1] - 2026-12-07
 
 ### Changed
