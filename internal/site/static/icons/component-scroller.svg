@@ -9,7 +9,7 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <rect x="2.25" y="8.25" width="10.5" height="7.5" rx="3"/>
-  <g opacity=".4"><path d="M27.75 8.25h-10.5a3 3 0 0 0-3 3v1.5a3 3 0 0 0 3 3h10.5"/></g>
-  <path d="m30.75 9 3 3-3 3"/>
+  <g opacity=".4"><rect x="2.25" y="8.25" width="9" height="7.5" rx="3.75"/><path d="M20.25 8.25h-2.25a3.75 3.75 0 0 0 0 7.5h2.25"/></g>
+  <rect x="23.25" y="6.75" width="10.5" height="10.5" rx="3"/>
+  <path d="m27.375 9.75 2.25 2.25-2.25 2.25"/>
 </svg>
