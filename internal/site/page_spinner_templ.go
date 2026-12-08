@@ -728,8 +728,6 @@ var spinnerDoc = ComponentDoc{
 			Description: templ.Raw("Rotation period in indeterminate mode.")},
 		{Name: "--neo-spinner-ring-width", Default: "3",
 			Description: templ.Raw("Stroke width in the 24-unit viewBox.")},
-		{Name: "--neo-spinner-track-color", Default: "color-mix(in srgb, currentColor 20%, transparent)",
-			Description: templ.Raw("Backing-ring color.")},
 		{Name: "--neo-spinner-arc-transition", Default: "0s linear",
 			Description: templ.Raw("Transition applied to the arc between value commits in determinate mode.")},
 	},

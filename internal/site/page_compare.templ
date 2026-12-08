@@ -117,11 +117,11 @@ templ PageCompare(morpheusVersion string) {
 				The @AnchorCode("#slots-handle", "handle")
 				slot replaces the arrows, here with a
 				grip icon. @AnchorCode("#css-variables-neo-compare-tilt", "--neo-compare-tilt")
-				tilts the line, @AnchorCode("#parts-divider", "::part(divider)")
+				tilts the line, @AnchorCode("#css-variables-neo-compare-divider-width", "--neo-compare-divider-width")
+				widens it, @AnchorCode("#parts-divider", "::part(divider)")
 				dashes it, and @AnchorCode("#parts-handle", "::part(handle)")
-				reshapes the handle, which @AnchorCode("#states-grabbed", ":state(grabbed)")
-				stretches while it is held. Custom
-				properties set the line width and the handle colors, and @AnchorCode("#attributes-min", "min")
+				reshapes and recolors the handle, which @AnchorCode("#states-grabbed", ":state(grabbed)")
+				stretches while it is held. @AnchorCode("#attributes-min", "min")
 				and @AnchorCode("#attributes-max", "max")
 				keep the divider off the
 				edges.
@@ -223,22 +223,8 @@ var compareDoc = ComponentDoc{
 			Description: templ.Raw("Shadow of the divider and the handle.")},
 		{Name: "--neo-compare-handle-size", Default: "2.5rem",
 			Description: templ.Raw("Diameter of the handle.")},
-		{Name: "--neo-compare-handle-radius", Default: "50%",
-			Description: templ.Raw("Corner radius of the handle.")},
-		{Name: "--neo-compare-handle-grab-scale", Default: "1.15",
-			Description: templ.Raw("Scale of the handle while it is held.")},
-		{Name: "--neo-compare-handle-grab-shadow", Default: "0 4px 12px rgb(0 0 0 / 0.4)",
-			Description: templ.Raw("Shadow of the handle while it is held.")},
 		{Name: "--neo-compare-grab-duration", Default: "150ms",
 			Description: templ.Raw("Duration of the handle lift and drop, multiplied by <code>--neo-duration-scale</code>.")},
-		{Name: "--neo-compare-handle-bg", Default: "var(--neo-compare-divider-color)",
-			Description: templ.Raw("Handle background.")},
-		{Name: "--neo-compare-handle-fg", Default: "var(--btn-fg)",
-			Description: templ.Raw("Color of the handle arrows.")},
-		{Name: "--neo-compare-handle-border", Default: "var(--btn-border)",
-			Description: templ.Raw("Color of the 1px handle border.")},
-		{Name: "--neo-compare-focus-ring", Default: "var(--focus-ring, var(--accent))",
-			Description: templ.Raw("Color of the handle focus outline.")},
 		{Name: "--neo-compare-duration", Default: "200ms",
 			Description: templ.Raw("Duration of a move that isn't a drag, multiplied by <code>--neo-duration-scale</code>.")},
 		{Name: "--neo-compare-easing", Default: "var(--neo-easing, ease)",

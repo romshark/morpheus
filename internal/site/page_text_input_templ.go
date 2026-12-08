@@ -1131,14 +1131,14 @@ func PageTextInput(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 74, " swaps the remove icon. The <a href=\"#css-variables\">CSS variables</a> set spacing, color and type, and")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 74, " swaps the remove icon. The <a href=\"#css-variables\">CSS variables</a> set the chip fill and font size, a <code>gap</code> on the host spaces the chips, and")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var35 string
 			templ_7745c5c3_Var35, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 323, Col: 94}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 324, Col: 42}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var35))
 			if templ_7745c5c3_Err != nil {
@@ -1385,7 +1385,7 @@ func PageTextInput(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var42 string
 			templ_7745c5c3_Var42, templ_7745c5c3_Err = templ.JoinStringErrs("<neo-option>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 399, Col: 31}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 400, Col: 31}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var42))
 			if templ_7745c5c3_Err != nil {
@@ -1398,7 +1398,7 @@ func PageTextInput(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var43 string
 			templ_7745c5c3_Var43, templ_7745c5c3_Err = templ.JoinStringErrs("<neo-option>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 407, Col: 43}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 408, Col: 43}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var43))
 			if templ_7745c5c3_Err != nil {
@@ -1419,7 +1419,7 @@ func PageTextInput(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var44 string
 			templ_7745c5c3_Var44, templ_7745c5c3_Err = templ.JoinStringErrs("<neo-option>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 417, Col: 27}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 418, Col: 27}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var44))
 			if templ_7745c5c3_Err != nil {
@@ -1432,7 +1432,7 @@ func PageTextInput(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var45 string
 			templ_7745c5c3_Var45, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 422, Col: 53}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_input.templ`, Line: 423, Col: 53}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var45))
 			if templ_7745c5c3_Err != nil {
@@ -1699,16 +1699,10 @@ var textInputDoc = ComponentDoc{
 			Description: templ.Raw("End padding of the stepper buttons, which keeps the icons clear of a rounded field end.")},
 		{Name: "--neo-textinput-scrub-width", Default: "1.75em",
 			Description: templ.Raw("Width of the scrub handle.")},
-		{Name: "--neo-textinput-chip-gap", Default: "0.3rem",
-			Description: templ.Raw("Gap between chips and the query.")},
 		{Name: "--neo-textinput-chips-padding", Default: "0.2rem",
 			Description: templ.Raw("Padding inside the field border, as a single length.")},
-		{Name: "--neo-textinput-chip-padding", Default: "0.15rem 0.25rem 0.15rem 0.5rem",
-			Description: templ.Raw("Padding inside each chip.")},
 		{Name: "--neo-textinput-chip-bg", Default: "8% current color",
 			Description: templ.Raw("Chip background.")},
-		{Name: "--neo-textinput-chip-color", Default: "inherit",
-			Description: templ.Raw("Chip foreground color.")},
 		{Name: "--neo-textinput-chip-radius", Default: "max(field radius / 2, field radius - border - padding)",
 			Description: templ.Raw("Chip corner radius.")},
 		{Name: "--neo-textinput-chip-font-size", Default: "0.9em",

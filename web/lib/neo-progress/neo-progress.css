@@ -99,7 +99,7 @@ neo-progress[vertical]:where(:not([vertical="false"])) > [data-neo-progress-trac
 neo-progress > [data-neo-progress-track] > [data-neo-progress-fill] {
 	position: absolute;
 	inset: 0 auto 0 0;
-	background: var(--neo-progress-fill-bg);
+	background: var(--neo-slider-fill-bg, var(--accent));
 	border-radius: inherit;
 	/* Width / height get set inline in syncValue(); honour the
 	 * caller-supplied easing transition when one is set. */
@@ -123,7 +123,7 @@ neo-progress[vertical]:where(:not([vertical="false"])) > [data-neo-progress-trac
 neo-progress[indeterminate]:where(:not([indeterminate="false"]))
 	> [data-neo-progress-track]
 	> [data-neo-progress-fill] {
-	animation: neo-progress-indeterminate var(--neo-progress-indeterminate-duration) linear infinite;
+	animation: neo-progress-indeterminate calc(1.4s * var(--neo-duration-scale, 1)) linear infinite;
 	/* The host lives in light DOM but the rail is in the shadow. The site's
 	 * manual `:root[data-pref-reduced-motion]` toggle can't reach this rule
 	 * by descendant selector. It flips this inherited name to `none` (see

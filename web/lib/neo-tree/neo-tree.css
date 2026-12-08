@@ -9,11 +9,7 @@
  */
 
 :root {
-	--neo-tree-row-padding: calc(var(--page-spacing, 0.25rem) * 1.25) calc(var(--page-spacing, 0.25rem) * 2);
 	--neo-tree-row-gap: calc(var(--page-spacing, 0.25rem) * 2);
-	--neo-tree-indent: calc(var(--page-spacing, 0.25rem) * 5);
-	--neo-tree-row-radius: var(--page-radius, 0.25rem);
-	--neo-tree-row-hover-bg: rgba(127, 127, 127, 0.12);
 	--neo-tree-chevron-size: 0.85rem;
 	--neo-tree-duration: calc(200ms * var(--neo-duration-scale, 1));
 }

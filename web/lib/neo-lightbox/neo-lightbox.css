@@ -9,28 +9,14 @@
  * Override at the host (or any ancestor) to retheme one lightbox or all.
  * Surface defaults are intentionally bare (transparent, no padding) so an
  * image fills it edge to edge; content that wants a panel brings its own
- * background / radius, or overrides --neo-lightbox-surface-*. */
+ * background / radius, or styles ::part(surface). */
 
 :root {
-	--neo-lightbox-overlay-bg: rgba(0, 0, 0, 0.72);
 	--neo-lightbox-overlay-blur: 0px;
-	--neo-lightbox-surface-bg: transparent;
-	--neo-lightbox-color: var(--page-fg, #111827);
-	--neo-lightbox-radius: 0;
-	--neo-lightbox-surface-padding: 0;
-	--neo-lightbox-shadow: none;
-	--neo-lightbox-max-width: 90vw;
-	--neo-lightbox-max-height: 90vh;
 	--neo-lightbox-screen-offset: 1rem;
 	--neo-lightbox-z-index: 50;
 	--neo-lightbox-enter-duration: calc(200ms * var(--neo-duration-scale, 1));
 	--neo-lightbox-enter-scale: 0.94;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		--neo-lightbox-overlay-bg: rgba(0, 0, 0, 0.8);
-	}
 }
 
 neo-lightbox {

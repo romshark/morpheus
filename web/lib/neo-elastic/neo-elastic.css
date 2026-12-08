@@ -4,15 +4,11 @@
  * --neo-easing / --neo-duration-scale makes the same component animate as a smooth swing
  * by default and as a stepped snap under a theme that overrides those tokens. */
 
-:root {
-	--neo-elastic-duration: calc(300ms * var(--neo-duration-scale, 1));
-}
-
 neo-elastic {
 	box-sizing: content-box;
 	display: block;
 	overflow: hidden;
-	transition: height var(--neo-elastic-duration) var(--neo-easing, ease);
+	transition: height calc(300ms * var(--neo-duration-scale, 1)) var(--neo-easing, ease);
 }
 
 /* Collapsed until the script upgrades the host and pins its height. */

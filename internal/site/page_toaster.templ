@@ -283,8 +283,6 @@ var toasterDoc = ComponentDoc{
 			Description: templ.Raw("Fires on a <code>&lt;neo-toast&gt;</code> when it starts to close. <code>reason</code> is <code>\"close\"</code> (close button), <code>\"action\"</code> (action button of <code>NeoToast.show()</code>), <code>\"timeout\"</code> (<code>duration</code> elapsed), <code>\"swipe\"</code> (touch swipe), <code>\"dismiss\"</code> (<code>NeoToast.dismiss()</code>) or <code>\"remove\"</code> (the element was removed, for example by a morph).")},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-toaster-z-index", Default: "1200",
-			Description: templ.Raw("Stacking order of the fixed toaster relative to the rest of the page.")},
 		{Name: "--neo-toaster-padding", Default: "1rem",
 			Description: templ.Raw("Inset between the toaster stack and the viewport edge.")},
 		{Name: "--neo-toaster-max-width", Default: "22rem",
@@ -297,8 +295,6 @@ var toasterDoc = ComponentDoc{
 			Description: templ.Raw("Scale reduction applied per peek card behind the freshest toast.")},
 		{Name: "--neo-toaster-transition", Default: "calc(400ms * var(--neo-duration-scale, 1)) var(--neo-easing, cubic-bezier(0.32, 0.72, 0, 1))",
 			Description: templ.Raw("Transition timing for toast transform and opacity.")},
-		{Name: "--neo-toaster-max-height", Default: "calc(100dvh - var(--neo-toaster-padding) - var(--neo-toaster-padding) + var(--neo-toast-shadow-bleed) + var(--neo-toast-shadow-bleed))",
-			Description: templ.Raw("Maximum height of the expanded scrollable stack.")},
 		{Name: "--neo-toast-bg", Default: "var(--btn-bg)",
 			Description: templ.Raw("Toast card background.")},
 		{Name: "--neo-toast-fg", Default: "var(--page-fg)",

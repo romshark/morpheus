@@ -5,7 +5,6 @@
 
 :root {
 	--neo-skeleton-radius: var(--page-radius, 0.25rem);
-	--neo-skeleton-default-height: 1rem;
 	/* Anti-flash window. The skeleton stays invisible for the delay, then
 	 * fades in. Content that resolves within the delay never flashes a skeleton.
 	 * `immediate` opts out. */
@@ -19,7 +18,7 @@ neo-skeleton {
 	--neo-loaded: neo-skeleton;
 	display: block;
 	width: 100%;
-	height: var(--neo-skeleton-default-height);
+	height: 1rem;
 	background-color: var(--neo-skeleton-bg);
 	border-radius: var(--neo-skeleton-radius);
 	/* `both` holds opacity at 0 through the delay.

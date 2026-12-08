@@ -14,6 +14,46 @@ This file records the notable changes of each release in the format of [Keep a C
 
 - Add `neo.Scroller`.
 
+### Removed
+
+#### Components
+
+- Remove 147 CSS variables that each styled 1 element a selector reaches. Set the property on that element, its `[data-neo-*]` mark or its `::part()` instead, under the variant or state selector that set the variable. For example, `neo-badge { font-size: 0.7rem }` replaces `--neo-badge-font-size: 0.7rem`, and `neo-alert[variant="danger"] { background: ... }` replaces `--neo-alert-danger-bg`. A theme rule such as `.dark neo-card { border-color: ... }` outranks the variant and page rules a `:root` variable lost to. Wrap the theme selector in `:where()` to keep it at element specificity.
+  - `<neo-alert>`: `--neo-alert-bg`, `--neo-alert-border-color`, `--neo-alert-border-width`, `--neo-alert-gap`, `--neo-alert-padding-x`, `--neo-alert-padding-y`, `--neo-alert-radius` on `neo-alert`; `--neo-alert-neutral-bg`, `--neo-alert-neutral-border-color`, `--neo-alert-info-bg`, `--neo-alert-info-border-color`, `--neo-alert-success-bg`, `--neo-alert-success-border-color`, `--neo-alert-warning-bg`, `--neo-alert-warning-border-color`, `--neo-alert-danger-bg`, `--neo-alert-danger-border-color` on `neo-alert[variant]`; `--neo-alert-content-gap` on `[data-neo-alert-content]`; `--neo-alert-action-gap` on `[data-neo-alert-actions]`; `--neo-alert-icon-margin-top` on `[data-neo-alert-icon]`; `--neo-alert-title-size`, `--neo-alert-title-weight`, `--neo-alert-title-line-height` on `[data-neo-alert-title]`; `--neo-alert-description-color` on `[data-neo-alert-description]`.
+  - `<neo-aura>`: `--neo-aura-track-color` on `::part(ring)`.
+  - `<neo-autohide>`: `--neo-autohide-z-index` on `neo-autohide`.
+  - `<neo-avatar>`: `--neo-avatar-border-color`, `--neo-avatar-border-width`, `--neo-avatar-color`, `--neo-avatar-font-size`, `--neo-avatar-font-weight` on `neo-avatar`.
+  - `<neo-avatars>`: `--neo-avatars-popover-z-index` on `[data-neo-avatars-overflow] > [data-neo-popover-content]`.
+  - `<neo-badge>`: `--neo-badge-bg`, `--neo-badge-color`, `--neo-badge-font-size`, `--neo-badge-font-weight`, `--neo-badge-gap`, `--neo-badge-padding-x`, `--neo-badge-padding-y` on `neo-badge`.
+  - `<neo-breadcrumb>`: `--neo-breadcrumb-gap` on `neo-breadcrumb`; `--neo-breadcrumb-separator-size` on `[data-neo-breadcrumb-sep]`.
+  - `<neo-button>`: `--neo-button-secondary-hover-bg` and `--neo-button-secondary-active-bg` on `neo-button[variant="secondary"]:hover` and `:active`; `--neo-button-danger-active-bg` on `neo-button[variant="danger"]:active`; `--neo-button-anchor-underline-offset` on `neo-button[variant="anchor"]`.
+  - `<neo-card>`: `--neo-card-border-color`, `--neo-card-color` on `neo-card`; `--neo-card-title-size`, `--neo-card-title-weight` on `[data-neo-card-title]`; `--neo-card-description-color` on `[data-neo-card-description]`.
+  - `<neo-carousel>`: `--neo-carousel-dot-gap` on `::part(dots)`; `--neo-carousel-dot-radius` on `::part(dot)`; `--neo-carousel-track-radius` on `neo-carousel-track`; `--neo-carousel-slide-transition`, `--neo-carousel-snap-align` on `neo-carousel-slide`.
+  - `<neo-checkbox>`: `--neo-checkbox-bg`, `--neo-checkbox-border`, `--neo-checkbox-border-width`, `--neo-checkbox-radius` on `neo-checkbox`; `--neo-checkbox-checked-bg`, `--neo-checkbox-checked-border` on `neo-checkbox[checked]` and `[indeterminate]`; `--neo-checkbox-mark-color` on `neo-checkbox::before`.
+  - `<neo-collapsible>`: `--neo-collapsible-focus-ring` on `::part(summary):focus-visible`; `--neo-collapsible-icon-color` on `::part(icon)`.
+  - `<neo-color-field>`: `--neo-color-field-border-color`, `--neo-color-field-height`, `--neo-color-field-shadow`, `--neo-color-field-width` on `neo-color-field`; `--neo-color-field-focus-ring` on `neo-color-field:focus-visible`.
+  - `<neo-compare>`: `--neo-compare-handle-bg`, `--neo-compare-handle-border`, `--neo-compare-handle-fg`, `--neo-compare-handle-radius` on `::part(handle)`; `--neo-compare-focus-ring` on `::part(handle):focus-visible`; `--neo-compare-handle-grab-scale`, `--neo-compare-handle-grab-shadow` on `neo-compare:state(grabbed)::part(handle)`.
+  - `<neo-dialog>`: `--neo-dialog-min-width`, `--neo-dialog-radius` on `neo-dialog > dialog`.
+  - `<neo-elastic>`: `--neo-elastic-duration` as `transition-duration` on `neo-elastic`.
+  - `<neo-input-group>`: `--neo-input-group-addon-padding` on the text addons, `neo-input-group > :is(span, neo-kbd, neo-kbd-group)`.
+  - `<neo-kbd>`: `--neo-kbd-bg`, `--neo-kbd-border-color`, `--neo-kbd-color`, `--neo-kbd-font-size`, `--neo-kbd-font-weight`, `--neo-kbd-min-width`, `--neo-kbd-padding-x`, `--neo-kbd-radius` on `neo-kbd`.
+  - `<neo-lightbox>`: `--neo-lightbox-overlay-bg` on `::part(backdrop)`; `--neo-lightbox-color`, `--neo-lightbox-max-height`, `--neo-lightbox-max-width`, `--neo-lightbox-radius`, `--neo-lightbox-shadow`, `--neo-lightbox-surface-bg`, `--neo-lightbox-surface-padding` on `::part(surface)`.
+  - `<neo-menu>`: `--neo-menu-bg`, `--neo-menu-border-color`, `--neo-menu-color`, `--neo-menu-gap`, `--neo-menu-min-width`, `--neo-menu-shadow` on the panel, `[data-neo-menu-panel]`, `[data-neo-submenu-panel]` or `[data-neo-contextmenu-panel]`; `--neo-menu-item-padding-x`, `--neo-menu-item-padding-y`, `--neo-menu-item-radius` on `neo-menuitem`; `--neo-menu-item-active-bg` on `neo-submenu[open] > [data-neo-submenu-trigger]`; `--neo-menu-separator-color`, `--neo-menu-separator-width` on the panel's `hr`.
+  - `<neo-otp>`: `--neo-otp-slot-width` on `::part(slot)`; `--neo-otp-invalid-color` on `neo-otp[aria-invalid="true"]::part(slot)`; `--neo-otp-conceal-glyph` as `content` on `::part(conceal)::before`.
+  - `<neo-pagination>`: `--neo-pagination-gap` on `neo-pagination`; `--neo-pagination-active-active-bg` on `[data-neo-pagination-page][aria-current="page"]:active`.
+  - `<neo-progress>`: `--neo-progress-fill-bg` on `::part(fill)`; `--neo-progress-indeterminate-duration` as `animation-duration` on `neo-progress[indeterminate]::part(fill)`.
+  - `<neo-radio-group>`: `--neo-radio-group-gap` on `neo-radio-group`.
+  - `<neo-resizable>`: `--neo-resizable-handle-color`, `--neo-resizable-handle-opacity` on `[data-neo-resizable-handle]`; `--neo-resizable-handle-hover-bg`, `--neo-resizable-handle-hover-color`, `--neo-resizable-handle-hover-opacity` on `[data-neo-resizable-handle]:hover`.
+  - `<neo-revealable>`: `--neo-revealable-radius` on `neo-revealable`; `--neo-revealable-focus-ring` on `neo-revealable:focus-visible`.
+  - `<neo-sidebar>`: `--neo-sidebar-bg`, `--neo-sidebar-fg` on `neo-sidebar`; `--neo-sidebar-backdrop-bg` on `[data-neo-sidebar-backdrop]`.
+  - `<neo-skeleton>`: `--neo-skeleton-default-height` as `height` on `neo-skeleton`.
+  - `<neo-sortable>`: `--neo-sortable-gap` on `neo-sortable`; `--neo-sortable-handle-color` and `--neo-sortable-handle-hover-color` on `[data-neo-sortable-handle]` and its `:hover`.
+  - `<neo-spinner>`: `--neo-spinner-track-color` as `stroke` on `::part(track)`; `--neo-spinner-indeterminate-arc-display`, `--neo-spinner-sun-display`, `--neo-spinner-manual-arc-transition` on `::part(arc)` and `::part(sun)`.
+  - `<neo-switch>`: `--neo-switch-track-off` and `--neo-switch-track-on` as `background` on `neo-switch` and `neo-switch[checked]`; `--neo-switch-thumb`, `--neo-switch-thumb-radius` on `neo-switch::before`.
+  - `<neo-textinput>`: `--neo-textinput-chip-gap` on `neo-textinput[chips]`; `--neo-textinput-chip-color`, `--neo-textinput-chip-padding` on `::part(chip)`.
+  - `<neo-toaster>`: `--neo-toaster-z-index` on `neo-toaster`; `--neo-toaster-max-height` on `neo-toaster:state(expanded)`.
+  - `<neo-tree>`: `--neo-tree-row-padding`, `--neo-tree-row-radius` on `neo-tree-item::part(row)`; `--neo-tree-row-hover-bg` on `::part(row):hover`; `--neo-tree-indent` as `padding-left` on `::part(children)`.
+
 ### Fixed
 
 #### Components

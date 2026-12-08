@@ -72,7 +72,6 @@ neo-aura [data-neo-aura-glow="near"] {
  * because 2 antialiased edges that only touch let the page show through between them. */
 neo-aura [data-neo-aura-ring] {
 	padding: calc(var(--neo-aura-width) + 1px);
-	background-color: var(--neo-aura-track-color);
 	mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
 	mask-clip: content-box, border-box;
 	mask-composite: exclude;
@@ -138,14 +137,16 @@ neo-aura slot {
 	}
 }
 
-/* Forced colors drop gradient images; keep the emphasis as a solid ring. */
+/* Forced colors drop gradient images; keep the emphasis as a solid ring.
+ * !important beats a page's ::part(ring) background, which
+ * forced-color-adjust: none would otherwise let through. */
 @media (forced-colors: active) {
 	neo-aura [data-neo-aura-glow],
 	neo-aura [data-neo-aura-light] {
 		display: none;
 	}
 	neo-aura [data-neo-aura-ring] {
-		background-color: Highlight;
+		background-color: Highlight !important;
 		forced-color-adjust: none;
 	}
 }

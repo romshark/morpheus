@@ -767,12 +767,8 @@ var progressDoc = ComponentDoc{
 		{Name: "marks", Description: templ.Raw("Container for anchor-mark labels below the track.")},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-progress-fill-bg", Default: "var(--neo-slider-fill-bg, var(--accent))",
-			Description: templ.Raw("Fill color.")},
 		{Name: "--neo-progress-fill-transition", Default: "none",
 			Description: templ.Raw("Transition applied to the fill when the value changes.")},
-		{Name: "--neo-progress-indeterminate-duration", Default: "calc(1.4s * var(--neo-duration-scale, 1))",
-			Description: templ.Raw("Cycle duration of the indeterminate animation.")},
 	},
 }
 

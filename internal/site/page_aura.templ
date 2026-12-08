@@ -110,7 +110,7 @@ templ PageAura(morpheusVersion string) {
 			}
 			<p class="demo-note">
 				@AnchorCode("#css-variables-neo-aura-color", "--neo-aura-color")
-				colors the light; @AnchorCode("#css-variables-neo-aura-track-color", "--neo-aura-track-color")
+				colors the light; a background on @AnchorCode("#parts-ring", "::part(ring)")
 				fills the ring
 				under it.
 			</p>
@@ -185,7 +185,5 @@ var auraDoc = ComponentDoc{
 			Description: templ.Raw("1 turn of the light. <code>0s</code> holds it still.")},
 		{Name: "--neo-aura-pulse-duration", Default: "0s",
 			Description: templ.Raw("1 pulse of the glow. <code>0s</code> turns the pulse off.")},
-		{Name: "--neo-aura-track-color", Default: "transparent",
-			Description: templ.Raw("Ring color under the light.")},
 	},
 }

@@ -26,8 +26,11 @@
 	position: absolute;
 	top: 1rem;
 	inset-inline-start: 1rem;
-	--neo-checkbox-bg: var(--page-bg);
 	outline: 2px solid var(--page-bg);
+}
+
+.checkbox-cards-item > neo-checkbox:not([checked]:not([checked="false"])) {
+	background: var(--page-bg);
 }
 
 .checkbox-cards-item:has(> neo-checkbox:focus-visible) {

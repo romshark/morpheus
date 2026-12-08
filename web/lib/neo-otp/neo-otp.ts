@@ -45,8 +45,6 @@ const TEMPLATE = document.createElement("template");
 // - [data-slot]: the neo-textinput field box, on the same --neo-textarea-*
 //   tokens and --neo-control-height.
 // - [part~="caret"]: a border, not a background, which forced colors keep.
-// - [part~="conceal"]::before: a content value from a token, which lets a
-//   theme swap the glyph.
 TEMPLATE.innerHTML = `
 <style>
   :host {
@@ -96,7 +94,7 @@ TEMPLATE.innerHTML = `
     display: flex;
     align-items: center;
     justify-content: center;
-    width: var(--neo-otp-slot-width, var(--neo-control-height));
+    width: var(--neo-control-height);
     height: var(--neo-control-height);
     background: var(--neo-textarea-bg);
     color: var(--neo-textarea-color);
@@ -107,7 +105,7 @@ TEMPLATE.innerHTML = `
     transition: border-color var(--neo-duration-hover, calc(120ms * var(--neo-duration-scale, 1))) var(--neo-easing, ease);
   }
   :host([aria-invalid="true"]) [data-slot] {
-    border-color: var(--neo-otp-invalid-color);
+    border-color: var(--danger-bg);
   }
   input:focus + [data-row] [part~="active"] {
     outline: var(--neo-textarea-focus-outline, 2px solid var(--neo-textarea-focus-ring));
@@ -125,9 +123,6 @@ TEMPLATE.innerHTML = `
   [part~="placeholder"],
   [part~="separator"] {
     color: var(--muted);
-  }
-  [part~="conceal"]::before {
-    content: var(--neo-otp-conceal-glyph);
   }
   [part~="caret"] {
     height: 1em;

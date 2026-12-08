@@ -32,9 +32,9 @@ ITEM_TEMPLATE.innerHTML = `
     display: flex;
     align-items: center;
     gap: var(--neo-tree-row-gap, 0.5rem);
-    padding: var(--neo-tree-row-padding, 0.3rem 0.5rem);
+    padding: calc(var(--page-spacing, 0.25rem) * 1.25) calc(var(--page-spacing, 0.25rem) * 2);
     cursor: pointer;
-    border-radius: var(--neo-tree-row-radius, 0.25rem);
+    border-radius: var(--page-radius, 0.25rem);
     user-select: none;
     -webkit-user-select: none;
     color: var(--page-fg);
@@ -43,7 +43,7 @@ ITEM_TEMPLATE.innerHTML = `
       var(--neo-easing, ease);
   }
   [data-neo-tree-row]:hover {
-    background: var(--neo-tree-row-hover-bg, rgba(127, 127, 127, 0.12));
+    background: rgba(127, 127, 127, 0.12);
   }
   :host(:focus-visible) [data-neo-tree-row] {
     outline: 2px solid var(--accent);
@@ -79,7 +79,7 @@ ITEM_TEMPLATE.innerHTML = `
   [data-neo-tree-children] {
     display: grid;
     grid-template-rows: 0fr;
-    padding-left: var(--neo-tree-indent, 1.25rem);
+    padding-left: calc(var(--page-spacing, 0.25rem) * 5);
     transition: grid-template-rows
       var(--neo-tree-duration, calc(200ms * var(--neo-duration-scale, 1)))
       var(--neo-easing, ease);

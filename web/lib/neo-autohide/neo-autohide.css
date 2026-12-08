@@ -1,6 +1,5 @@
 :root {
 	--neo-autohide-duration: calc(200ms * var(--neo-duration-scale, 1));
-	--neo-autohide-z-index: 40;
 }
 
 /* Sticky keeps the bar in flow. */
@@ -8,7 +7,7 @@ neo-autohide {
 	display: block;
 	position: sticky;
 	top: 0;
-	z-index: var(--neo-autohide-z-index);
+	z-index: 40;
 }
 
 neo-autohide[side="bottom"] {

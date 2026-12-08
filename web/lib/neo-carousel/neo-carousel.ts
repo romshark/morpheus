@@ -49,7 +49,7 @@ CAROUSEL_TEMPLATE.innerHTML = `
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: var(--neo-carousel-dot-gap, 0.4rem);
+    gap: 0.4rem;
     padding: 0.5rem 0;
   }
   :host(:not([dots]:where(:not([dots="false"])))) [data-neo-carousel-dots],
@@ -59,7 +59,7 @@ CAROUSEL_TEMPLATE.innerHTML = `
     height: var(--neo-carousel-dot-size, 0.55rem);
     padding: 0;
     border: 0;
-    border-radius: var(--neo-carousel-dot-radius, 999px);
+    border-radius: 999px;
     background: var(--neo-carousel-dot-bg, rgba(127, 127, 127, 0.25));
     cursor: pointer;
     transition:

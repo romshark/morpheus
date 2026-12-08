@@ -416,11 +416,11 @@ func PageAura(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, " colors the light; ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, " colors the light; a background on ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = AnchorCode("#css-variables-neo-aura-track-color", "--neo-aura-track-color").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = AnchorCode("#parts-ring", "::part(ring)").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -614,8 +614,6 @@ var auraDoc = ComponentDoc{
 			Description: templ.Raw("1 turn of the light. <code>0s</code> holds it still.")},
 		{Name: "--neo-aura-pulse-duration", Default: "0s",
 			Description: templ.Raw("1 pulse of the glow. <code>0s</code> turns the pulse off.")},
-		{Name: "--neo-aura-track-color", Default: "transparent",
-			Description: templ.Raw("Ring color under the light.")},
 	},
 }
 

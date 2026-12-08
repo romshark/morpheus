@@ -34,10 +34,13 @@
 
 	--neo-tooltip-bg: rgba(28, 24, 16, 0.92);
 	--neo-tooltip-color: #f4ecd0;
+}
 
-	/* U+2217 sits on the math axis, centered in the box; "*" sits near the
-	 * cap height. */
-	--neo-otp-conceal-glyph: "\2217";
+/* U+2217 sits on the math axis, centered in the box; "*" sits near the
+ * cap height. :where() keeps element specificity, which lets page rules
+ * override it. */
+:where(:root.theme-sunshine) neo-otp::part(conceal)::before {
+	content: "\2217";
 }
 
 :root.theme-sunshine.dark {

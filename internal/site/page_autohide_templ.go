@@ -548,8 +548,6 @@ var autohideDoc = ComponentDoc{
 	CSSProps: []DocCSSProp{
 		{Name: "--neo-autohide-duration", Default: "calc(200ms * var(--neo-duration-scale, 1))",
 			Description: templ.Raw("Duration of the slide.")},
-		{Name: "--neo-autohide-z-index", Default: "40",
-			Description: templ.Raw("Stacking order over the content.")},
 	},
 }
 

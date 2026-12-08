@@ -9,11 +9,6 @@
  */
 
 :root {
-	--neo-resizable-handle-color: var(--muted, currentColor);
-	--neo-resizable-handle-hover-color: var(--page-fg, currentColor);
-	--neo-resizable-handle-opacity: 0.55;
-	--neo-resizable-handle-hover-opacity: 1;
-	--neo-resizable-handle-hover-bg: color-mix(in srgb, var(--page-fg) 5%, transparent);
 	--neo-resizable-edge-thickness: 0.5rem;
 	--neo-resizable-corner-size: 1rem;
 	--neo-resizable-icon-size: 0.85rem;
@@ -127,8 +122,8 @@ neo-resizable > [data-neo-resizable-handle] {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	color: var(--neo-resizable-handle-color);
-	opacity: var(--neo-resizable-handle-opacity);
+	color: var(--muted, currentColor);
+	opacity: 0.55;
 	font-size: var(--neo-resizable-icon-size);
 	box-sizing: border-box;
 	user-select: none;
@@ -141,9 +136,9 @@ neo-resizable > [data-neo-resizable-handle] {
 
 neo-resizable > [data-neo-resizable-handle]:hover,
 neo-resizable:state(resizing) > [data-neo-resizable-handle] {
-	color: var(--neo-resizable-handle-hover-color);
-	opacity: var(--neo-resizable-handle-hover-opacity);
-	background: var(--neo-resizable-handle-hover-bg);
+	color: var(--page-fg, currentColor);
+	opacity: 1;
+	background: color-mix(in srgb, var(--page-fg) 5%, transparent);
 }
 
 neo-resizable > [data-neo-resizable-handle="top"],

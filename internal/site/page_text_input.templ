@@ -320,7 +320,8 @@ templ PageTextInput(morpheusVersion string) {
 			}
 			<p class="demo-note">
 				@AnchorCode("#attributes-chip-remove-icon", `chip-remove-icon="trash-2"`) swaps the remove
-				icon. The <a href="#css-variables">CSS variables</a> set spacing, color and type, and{ " " }
+				icon. The <a href="#css-variables">CSS variables</a> set the chip fill and font size, a <code>gap</code>
+				on the host spaces the chips, and{ " " }
 				@AnchorCode("#parts-chip", `::part(chip)`)&comma; @AnchorCode("#parts-chip-label", `::part(chip-label)`)
 				and @AnchorCode("#parts-chip-remove", `::part(chip-remove)`) style the rest.
 			</p>
@@ -584,16 +585,10 @@ var textInputDoc = ComponentDoc{
 			Description: templ.Raw("End padding of the stepper buttons, which keeps the icons clear of a rounded field end.")},
 		{Name: "--neo-textinput-scrub-width", Default: "1.75em",
 			Description: templ.Raw("Width of the scrub handle.")},
-		{Name: "--neo-textinput-chip-gap", Default: "0.3rem",
-			Description: templ.Raw("Gap between chips and the query.")},
 		{Name: "--neo-textinput-chips-padding", Default: "0.2rem",
 			Description: templ.Raw("Padding inside the field border, as a single length.")},
-		{Name: "--neo-textinput-chip-padding", Default: "0.15rem 0.25rem 0.15rem 0.5rem",
-			Description: templ.Raw("Padding inside each chip.")},
 		{Name: "--neo-textinput-chip-bg", Default: "8% current color",
 			Description: templ.Raw("Chip background.")},
-		{Name: "--neo-textinput-chip-color", Default: "inherit",
-			Description: templ.Raw("Chip foreground color.")},
 		{Name: "--neo-textinput-chip-radius", Default: "max(field radius / 2, field radius - border - padding)",
 			Description: templ.Raw("Chip corner radius.")},
 		{Name: "--neo-textinput-chip-font-size", Default: "0.9em",

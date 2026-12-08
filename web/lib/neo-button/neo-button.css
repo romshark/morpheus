@@ -38,8 +38,6 @@
 
 	--neo-button-secondary-bg: color-mix(in srgb, var(--page-fg) 10%, transparent);
 	--neo-button-secondary-color: var(--page-fg);
-	--neo-button-secondary-hover-bg: color-mix(in srgb, var(--page-fg) 16%, transparent);
-	--neo-button-secondary-active-bg: rgba(0, 0, 0, 0.14);
 
 	--neo-button-ghost-bg: transparent;
 	--neo-button-ghost-color: var(--page-fg);
@@ -49,9 +47,6 @@
 	--neo-button-danger-bg: var(--danger-bg);
 	--neo-button-danger-color: var(--danger-fg);
 	--neo-button-danger-hover-bg: var(--danger-hover-bg);
-	--neo-button-danger-active-bg: color-mix(in srgb, var(--neo-button-danger-hover-bg), #000 8%);
-
-	--neo-button-anchor-underline-offset: 0.25em;
 
 	--neo-button-focus-ring: var(--accent);
 
@@ -166,10 +161,10 @@ a[data-neo-link]:where(:not([data-neo-link="false"]))[variant="button-secondary"
 	color: var(--neo-button-secondary-color);
 	border-color: transparent;
 	&:hover:where(:not([disabled]:not([disabled="false"]), [aria-disabled="true"])) {
-		background: var(--neo-button-secondary-hover-bg);
+		background: color-mix(in srgb, var(--page-fg) 16%, transparent);
 	}
 	&:active:where(:not([disabled]:not([disabled="false"]), [aria-disabled="true"])) {
-		background: var(--neo-button-secondary-active-bg);
+		background: rgba(0, 0, 0, 0.14);
 		color: var(--neo-button-secondary-color);
 	}
 }
@@ -202,7 +197,7 @@ a[data-neo-link]:where(:not([data-neo-link="false"]))[variant="button-danger"] {
 		background: var(--neo-button-danger-hover-bg);
 	}
 	&:active:where(:not([disabled]:not([disabled="false"]), [aria-disabled="true"])) {
-		background: var(--neo-button-danger-active-bg);
+		background: color-mix(in srgb, var(--neo-button-danger-hover-bg), #000 8%);
 		color: var(--neo-button-danger-color);
 	}
 }
@@ -224,7 +219,7 @@ a[data-neo-link]:where(:not([data-neo-link="false"]))[variant="default"] {
 	color: var(--link, var(--accent, currentColor));
 	text-decoration: underline;
 	text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-	text-underline-offset: var(--neo-button-anchor-underline-offset);
+	text-underline-offset: 0.25em;
 	user-select: auto;
 	-webkit-user-select: auto;
 }

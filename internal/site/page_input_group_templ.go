@@ -819,8 +819,6 @@ var inputGroupDoc = ComponentDoc{
 			Description: templ.Raw("A direct passive text, unit, or shortcut addon.")},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-input-group-addon-padding", Default: "0 0.6rem",
-			Description: templ.Raw("Inline padding of text and button addons.")},
 		{Name: "--neo-input-group-addon-bg", Default: "color-mix(in srgb, var(--page-fg) 4%, transparent)",
 			Description: templ.Raw("Background fill distinguishing addons from the input surface.")},
 	},

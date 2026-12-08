@@ -119,8 +119,8 @@ templ PageCollapsible(morpheusVersion string) {
 			<p class="demo-note">
 				@AnchorCode("#parts-summary", "::part(summary)")
 				puts the icon before the label, and @AnchorCode("#parts-icon", "::part(icon)")
-				points the chevron at the label while closed. <a href="#css-variables">Custom properties</a> slow the transition and set the padding
-				and the icon color.
+				points the chevron at the label while closed and colors it. <a href="#css-variables">Custom properties</a> slow the transition
+				and set the padding.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -204,9 +204,5 @@ var collapsibleDoc = ComponentDoc{
 			Description: templ.Raw("Space between the label and the icon.")},
 		{Name: "--neo-collapsible-icon-size", Default: "1em",
 			Description: templ.Raw("Width and height of the icon.")},
-		{Name: "--neo-collapsible-icon-color", Default: "var(--muted)",
-			Description: templ.Raw("Color of the icon.")},
-		{Name: "--neo-collapsible-focus-ring", Default: "var(--focus-ring, var(--accent))",
-			Description: templ.Raw("Color of the summary focus outline.")},
 	},
 }

@@ -10,19 +10,14 @@
 	--neo-switch-width: 2rem;
 	--neo-switch-height: 1.15rem;
 	--neo-switch-thumb-size: 1rem;
-	/* Track is a pill and thumb is a circle by default;
-	 * themes can override these to follow a sharp-cornered aesthetic
-	 * (setting both to 0). Defaulting to `var(--page-radius)` wouldn't work.
+	/* Track is a pill by default; themes can set 0 to follow a
+	 * sharp-cornered aesthetic. Defaulting to `var(--page-radius)` wouldn't work.
 	 * At the kit's 0.625rem default you'd get a half-rounded rectangle,
 	 * which is neither a pill nor a box. */
 	--neo-switch-track-radius: 999px;
-	--neo-switch-thumb-radius: 50%;
 	/* Surfaces the border thickness so the [checked] translate formula
 	 * stays symmetric when high-contrast bumps the border to 2px. */
 	--neo-switch-border-width: 1px;
-	--neo-switch-track-off: var(--btn-border);
-	--neo-switch-track-on: var(--accent);
-	--neo-switch-thumb: var(--btn-bg);
 	--neo-switch-transition-duration: calc(150ms * var(--neo-duration-scale, 1));
 }
 
@@ -35,7 +30,7 @@ neo-switch {
 	height: var(--neo-switch-height);
 	border-radius: var(--neo-switch-track-radius);
 	border: var(--neo-switch-border-width) solid transparent;
-	background: var(--neo-switch-track-off);
+	background: var(--btn-border);
 	cursor: pointer;
 	user-select: none;
 	-webkit-user-select: none;
@@ -58,8 +53,8 @@ neo-switch::before {
 	flex-shrink: 0;
 	width: var(--neo-switch-thumb-size);
 	height: var(--neo-switch-thumb-size);
-	border-radius: var(--neo-switch-thumb-radius);
-	background: var(--neo-switch-thumb);
+	border-radius: 50%;
+	background: var(--btn-bg);
 	/* Keep both animation endpoints on the same transform path.
 	 * Starting from the implicit `none` can make the browser promote the thumb to
 	 * a composited layer on the first moving frame, which occasionally
@@ -69,7 +64,7 @@ neo-switch::before {
 }
 
 neo-switch[checked]:where(:not([checked="false"])) {
-	background: var(--neo-switch-track-on);
+	background: var(--accent);
 }
 
 /* Place the thumb so the end-edge gap on `[checked]` matches the

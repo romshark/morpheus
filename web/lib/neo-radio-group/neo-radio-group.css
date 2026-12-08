@@ -16,13 +16,12 @@
 	--neo-radio-dot-color: var(--accent-fg);
 	--neo-radio-dot-scale: 0.45;
 	--neo-radio-transition-duration: calc(120ms * var(--neo-duration-scale, 1));
-	--neo-radio-group-gap: calc(var(--page-spacing, 0.25rem) * 2);
 }
 
 neo-radio-group {
 	display: inline-flex;
 	flex-direction: column;
-	gap: var(--neo-radio-group-gap);
+	gap: calc(var(--page-spacing, 0.25rem) * 2);
 }
 
 neo-radio-group[orientation="horizontal"] {

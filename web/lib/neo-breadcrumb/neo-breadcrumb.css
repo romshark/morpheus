@@ -6,16 +6,14 @@
  * rather than wrap (`overflow: hidden`, `flex-wrap: nowrap`). */
 
 :root {
-	--neo-breadcrumb-gap: calc(var(--page-spacing, 0.25rem) * 2);
 	--neo-breadcrumb-color: var(--muted, currentColor);
 	--neo-breadcrumb-current-color: var(--page-fg, currentColor);
-	--neo-breadcrumb-separator-size: 0.85em;
 }
 
 neo-breadcrumb {
 	display: flex;
 	align-items: center;
-	gap: var(--neo-breadcrumb-gap);
+	gap: calc(var(--page-spacing, 0.25rem) * 2);
 	min-width: 0;
 	overflow: hidden;
 	color: var(--neo-breadcrumb-color);
@@ -59,7 +57,7 @@ neo-breadcrumb > [data-neo-breadcrumb-sep] {
 	align-items: center;
 	color: var(--neo-breadcrumb-color);
 	opacity: 0.6;
-	font-size: var(--neo-breadcrumb-separator-size);
+	font-size: 0.85em;
 }
 
 neo-breadcrumb > [data-neo-breadcrumb-sep] > neo-icon {

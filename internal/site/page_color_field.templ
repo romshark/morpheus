@@ -90,12 +90,10 @@ templ PageColorField(morpheusVersion string) {
 				Custom size
 			}
 			<p class="demo-note">
-				The field reads its dimensions
-				from the @AnchorCode("#css-variables-neo-color-field-width", "--neo-color-field-width")
-				and @AnchorCode("#css-variables-neo-color-field-height", "--neo-color-field-height")
-				custom properties. Any inline
-				<code>style</code> or scoped CSS rule resizes
-				the picker without changing markup.
+				A <code>width</code> and <code>height</code> on the host
+				size the field. It keeps a <code>min-height</code> of
+				<code>6rem</code> and a <code>max-width</code> of
+				<code>100%</code>.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -158,21 +156,11 @@ var colorFieldDoc = ComponentDoc{
 			Description: templ.Raw("Fires when a drag or keyboard move commits.")},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-color-field-width", Default: "14rem",
-			Description: templ.Raw("Field width.")},
-		{Name: "--neo-color-field-height", Default: "9rem",
-			Description: templ.Raw("Field height.")},
 		{Name: "--neo-color-field-radius", Default: "var(--page-radius, 0.5rem)",
 			Description: templ.Raw("Corner radius.")},
 		{Name: "--neo-color-field-handle-size", Default: "1rem",
 			Description: templ.Raw("Handle diameter.")},
 		{Name: "--neo-color-field-border-width", Default: "1px",
 			Description: templ.Raw("Border width.")},
-		{Name: "--neo-color-field-border-color", Default: "color-mix(in srgb, var(--page-fg) 16%, transparent)",
-			Description: templ.Raw("Border color.")},
-		{Name: "--neo-color-field-focus-ring", Default: "var(--accent, currentColor)",
-			Description: templ.Raw("Focus-visible outline color.")},
-		{Name: "--neo-color-field-shadow", Default: "none",
-			Description: templ.Raw("Box shadow of the field.")},
 	},
 }

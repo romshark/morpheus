@@ -14,11 +14,6 @@
 	--neo-avatar-clip-path: none;
 	--neo-avatar-filter: none;
 	--neo-avatar-bg: color-mix(in srgb, var(--page-fg) 8%, transparent);
-	--neo-avatar-color: var(--page-fg);
-	--neo-avatar-border-width: 0;
-	--neo-avatar-border-color: var(--page-bg, #ffffff);
-	--neo-avatar-font-size: 0.8125rem;
-	--neo-avatar-font-weight: 650;
 	--neo-avatars-overlap: 0.75rem;
 	--neo-avatars-radius: var(--neo-avatar-radius);
 	--neo-avatars-clip-path: var(--neo-avatar-clip-path);
@@ -45,17 +40,17 @@ neo-avatar {
 	height: var(--neo-avatar-size);
 	aspect-ratio: 1 / 1;
 	border-radius: var(--neo-avatar-radius);
-	border: var(--neo-avatar-border-width) solid var(--neo-avatar-border-color);
+	border: 0 solid var(--page-bg, #ffffff);
 	background: var(--neo-avatar-bg);
-	color: var(--neo-avatar-color);
+	color: var(--page-fg);
 	box-sizing: border-box;
 	overflow: hidden;
 	position: relative;
 	vertical-align: middle;
 	clip-path: var(--neo-avatar-clip-path);
 	filter: var(--neo-avatar-filter);
-	font-size: var(--neo-avatar-font-size);
-	font-weight: var(--neo-avatar-font-weight);
+	font-size: 0.8125rem;
+	font-weight: 650;
 	line-height: 1;
 	user-select: none;
 	-webkit-user-select: none;
@@ -214,7 +209,7 @@ neo-avatars > neo-popover[data-neo-avatars-overflow] {
 }
 
 neo-avatars > neo-popover[data-neo-avatars-overflow] > [data-neo-popover-content] {
-	z-index: var(--neo-avatars-popover-z-index, 1300);
+	z-index: 1300;
 }
 
 neo-avatars > neo-popover[data-neo-avatars-overflow] > [data-neo-popover-trigger] {

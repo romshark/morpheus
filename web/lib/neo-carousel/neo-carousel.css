@@ -12,25 +12,12 @@
 :root {
 	--neo-carousel-spacing: 1rem;
 	--neo-carousel-per-view: 1;
-	--neo-carousel-snap-align: start;
-	--neo-carousel-track-radius: var(--page-radius, 0);
 	--neo-carousel-focus-ring: var(--accent, currentColor);
 	--neo-carousel-dot-size: 0.55rem;
-	--neo-carousel-dot-gap: 0.4rem;
 	--neo-carousel-dot-bg: color-mix(in srgb, var(--page-fg) 25%, transparent);
 	--neo-carousel-dot-active-bg: var(--accent, currentColor);
-	--neo-carousel-dot-radius: 999px;
 	/* Set to 1 to disable [highlight-active]:where(:not([highlight-active="false"])) dimming. */
 	--neo-carousel-slide-inactive-opacity: 0.55;
-	--neo-carousel-slide-transition: 200ms var(--neo-easing, ease-out);
-}
-
-neo-carousel[align="center"] {
-	--neo-carousel-snap-align: center;
-}
-
-neo-carousel[align="end"] {
-	--neo-carousel-snap-align: end;
 }
 
 neo-carousel[per-view="1"] {
@@ -71,7 +58,7 @@ neo-carousel-track {
 	overscroll-behavior-block: auto;
 	-webkit-overflow-scrolling: touch;
 	scrollbar-width: none;
-	border-radius: var(--neo-carousel-track-radius, inherit);
+	border-radius: var(--page-radius, 0);
 }
 
 neo-carousel-track:focus {
@@ -146,9 +133,19 @@ neo-carousel[drag-nav]:where(:not([drag-nav="false"])) > neo-carousel-track:acti
 neo-carousel-slide {
 	display: block;
 	min-width: 0;
-	scroll-snap-align: var(--neo-carousel-snap-align);
+	scroll-snap-align: start;
 	flex: 0 0
 		calc((100% - (var(--neo-carousel-per-view) - 1) * var(--neo-carousel-spacing)) / var(--neo-carousel-per-view));
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: sets scroll-snap-align; the higher-specificity neo-carousel[click-nav]:where(:not([click-nav="false"])) slide rule sets cursor; disjoint, no conflict */
+neo-carousel[align="center"] neo-carousel-slide {
+	scroll-snap-align: center;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: sets scroll-snap-align; the higher-specificity neo-carousel[click-nav]:where(:not([click-nav="false"])) slide rule sets cursor; disjoint, no conflict */
+neo-carousel[align="end"] neo-carousel-slide {
+	scroll-snap-align: end;
 }
 
 /* Opt-in via [highlight-active]:where(:not([highlight-active="false"]));
@@ -158,7 +155,7 @@ neo-carousel-slide {
  * fade up to fully opaque so any visible card reads as active. */
 neo-carousel[highlight-active]:where(:not([highlight-active="false"])) > neo-carousel-track > neo-carousel-slide {
 	opacity: var(--neo-carousel-slide-inactive-opacity);
-	transition: opacity var(--neo-carousel-slide-transition);
+	transition: opacity 200ms var(--neo-easing, ease-out);
 }
 
 neo-carousel[highlight-active]:where(:not([highlight-active="false"]))

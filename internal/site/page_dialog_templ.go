@@ -461,14 +461,10 @@ var dialogDoc = ComponentDoc{
 			Description: templ.Raw("Border color.")},
 		{Name: "--neo-dialog-border-width", Default: "1px",
 			Description: templ.Raw("Border width.")},
-		{Name: "--neo-dialog-radius", Default: "calc(var(--page-radius, 0.25rem) * 1.5)",
-			Description: templ.Raw("Corner radius.")},
 		{Name: "--neo-dialog-padding", Default: "calc(var(--page-spacing, 0.25rem) * 6)",
 			Description: templ.Raw("Inner padding of the dialog box.")},
 		{Name: "--neo-dialog-shadow", Default: "0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 10px 15px -3px rgba(0, 0, 0, 0.1)",
 			Description: templ.Raw("Box shadow of the dialog box.")},
-		{Name: "--neo-dialog-min-width", Default: "18rem",
-			Description: templ.Raw("Minimum width of the dialog box.")},
 		{Name: "--neo-dialog-max-width", Default: "32rem",
 			Description: templ.Raw("Maximum width of the dialog box.")},
 		{Name: "--neo-dialog-screen-offset", Default: "1rem",
@@ -617,7 +613,7 @@ func dialogAsyncFailureDemo() templ.Component {
 		var templ_7745c5c3_Var23 string
 		templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs("<div id=\"<host-id>-body\">")
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_dialog.templ`, Line: 234, Col: 47}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_dialog.templ`, Line: 230, Col: 47}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 		if templ_7745c5c3_Err != nil {
@@ -630,7 +626,7 @@ func dialogAsyncFailureDemo() templ.Component {
 		var templ_7745c5c3_Var24 string
 		templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs("[data-neo-popover-async-retry]")
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_dialog.templ`, Line: 240, Col: 43}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_dialog.templ`, Line: 236, Col: 43}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 		if templ_7745c5c3_Err != nil {
@@ -643,7 +639,7 @@ func dialogAsyncFailureDemo() templ.Component {
 		var templ_7745c5c3_Var25 string
 		templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_dialog.templ`, Line: 244, Col: 37}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_dialog.templ`, Line: 240, Col: 37}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 		if templ_7745c5c3_Err != nil {

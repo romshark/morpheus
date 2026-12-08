@@ -117,7 +117,8 @@ Because a morph can replace the host or its children at any time:
 ## Styling
 
 - Style hooks are `[data-neo-<component>-<part>]` attribute marks, not CSS classes. A mark survives a morph like any other attribute. A mark names a part of the markup (which element is the header, the trigger, the panel), never a runtime state; derived state is a custom state (see [Internal state](#internal-state)).
-- Theming uses CSS custom properties: `--neo-*` component tokens over `--page-*` page tokens. A theme overrides variables, not selectors.
+- Theming uses CSS custom properties, with `--neo-*` component tokens over `--page-*` page tokens.
+- A component adds a variable only where a selector falls short, as with a value shared by several declarations or elements, a value inside a compound one, or a token shared across components like `--neo-button-*`. Anything a part or mark can reach is styled through it, because every variable is public API.
 - The text and box row controls (button, toggle, text input, textarea, select, combobox) share one `size` scale, which keeps a small or large button, input, and select lined up in the same row. Each step derives from the page spacing unit, which carries a theme's density change through every size. Small fixed-glyph controls (checkbox, radio, switch, rating, kbd) and the 2D color field carry their own sizing.
 - CSS that keys on a boolean attribute treats the explicit false form as off, not just absence. This includes interactive state. Until the element upgrades and reflects its state, the attribute holds the value the template rendered, such as `checked="false"`.
 - Components respond to forced-colors, `prefers-reduced-motion`, text scaling, and target-size requirements, and do not encode meaning in color alone.

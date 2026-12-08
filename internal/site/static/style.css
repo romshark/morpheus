@@ -219,9 +219,8 @@ code {
 
 .app-settings-sidebar {
 	--neo-sidebar-width: var(--app-settings-width);
-	--neo-sidebar-bg: var(--page-bg);
-	--neo-sidebar-fg: var(--page-fg);
-	--neo-sidebar-backdrop-bg: rgba(0, 0, 0, 0.28);
+	background: var(--page-bg);
+	color: var(--page-fg);
 }
 
 /* Reserve the settings-sidebar column pre-upgrade above 70rem (where
@@ -2305,9 +2304,9 @@ neo-tabs[easing][exit-animation="tabs-tilt"]:state(backward)
 /* Reflected / observed markers, rendered as <neo-badge> inside
  * <neo-tooltip>. Shrunk from the default badge scale. */
 .api-table .api-flag {
-	--neo-badge-font-size: 0.7rem;
-	--neo-badge-padding-x: 0.4rem;
 	--neo-icon-size: 0.8rem;
+	padding-inline: 0.4rem;
+	font-size: 0.7rem;
 	color: color-mix(in srgb, var(--page-fg) 60%, transparent);
 	cursor: help;
 }
@@ -2908,8 +2907,11 @@ site-command-palette {
 	border-top: 1px solid var(--btn-border);
 	color: var(--muted);
 	font-size: 0.8rem;
-	/* The kit's 0.7em of this small text leaves the glyphs unreadable. */
-	--neo-kbd-font-size: 0.75rem;
+}
+
+/* The kit's 0.7em of this small text leaves the glyphs unreadable. */
+.site-cmdk-footer neo-kbd {
+	font-size: 0.75rem;
 }
 
 /* Without a fine pointer there is rarely a keyboard to press them. */

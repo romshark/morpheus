@@ -488,7 +488,7 @@ SHADOW_TEMPLATE.innerHTML = `
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--neo-textinput-chip-gap, 0.3rem);
+    gap: 0.3rem;
     width: var(--neo-input-min-width, 12rem);
     min-width: min(100%, var(--neo-input-min-width, 12rem));
     max-width: 100%;
@@ -536,7 +536,7 @@ SHADOW_TEMPLATE.innerHTML = `
     min-width: 0;
     max-width: 100%;
     min-height: var(--_row-height);
-    padding: var(--neo-textinput-chip-padding, 0.15rem 0.25rem 0.15rem 0.5rem);
+    padding: 0.15rem 0.25rem 0.15rem 0.5rem;
     border-radius: var(
       --neo-textinput-chip-radius,
       max(
@@ -545,7 +545,6 @@ SHADOW_TEMPLATE.innerHTML = `
       )
     );
     background: var(--neo-textinput-chip-bg, color-mix(in srgb, currentColor 8%, transparent));
-    color: var(--neo-textinput-chip-color, inherit);
   }
   [data-neo-textinput-chip][data-selected],
   [data-neo-textinput-chip]:has(> [data-neo-textinput-chip-remove]:focus-visible) {

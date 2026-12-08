@@ -7,15 +7,8 @@
  * goes background-transparent. */
 
 :root {
-	--neo-badge-padding-y: 0.125rem;
-	--neo-badge-padding-x: 0.5rem;
 	--neo-badge-radius: 9999px;
-	--neo-badge-font-size: 0.75rem;
-	--neo-badge-font-weight: 600;
-	--neo-badge-gap: 0.25rem;
 	--neo-badge-border-color: color-mix(in srgb, var(--page-fg) 14%, transparent);
-	--neo-badge-bg: color-mix(in srgb, var(--page-fg) 6%, transparent);
-	--neo-badge-color: var(--page-fg);
 }
 
 neo-badge {
@@ -24,14 +17,14 @@ neo-badge {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: var(--neo-badge-gap);
-	padding: var(--neo-badge-padding-y) var(--neo-badge-padding-x);
+	gap: 0.25rem;
+	padding: 0.125rem 0.5rem;
 	border-radius: var(--neo-badge-radius);
 	border: 1px solid var(--neo-badge-border-color);
-	background: var(--neo-badge-bg);
-	color: var(--neo-badge-color);
-	font-size: var(--neo-badge-font-size);
-	font-weight: var(--neo-badge-font-weight);
+	background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+	color: var(--page-fg);
+	font-size: 0.75rem;
+	font-weight: 600;
 	line-height: 1;
 	white-space: nowrap;
 	user-select: none;

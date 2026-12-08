@@ -202,16 +202,6 @@ var avatarDoc = ComponentDoc{
 			Description: templ.Raw("Filter applied to the frame.")},
 		{Name: "--neo-avatar-bg", Default: "color-mix(in srgb, var(--page-fg) 8%, transparent)",
 			Description: templ.Raw("Fallback background fill.")},
-		{Name: "--neo-avatar-color", Default: "var(--page-fg)",
-			Description: templ.Raw("Fallback text color.")},
-		{Name: "--neo-avatar-border-width", Default: "0",
-			Description: templ.Raw("Border width.")},
-		{Name: "--neo-avatar-border-color", Default: "var(--page-bg, #ffffff)",
-			Description: templ.Raw("Border color.")},
-		{Name: "--neo-avatar-font-size", Default: "0.8125rem",
-			Description: templ.Raw("Fallback initials font size.")},
-		{Name: "--neo-avatar-font-weight", Default: "650",
-			Description: templ.Raw("Fallback initials font weight.")},
 	},
 }
 
@@ -267,7 +257,5 @@ var avatarsDoc = ComponentDoc{
 			Description: templ.Raw("Font weight of the generated <code>+N</code> circle.")},
 		{Name: "--neo-avatars-focus-ring", Default: "var(--accent, currentColor)",
 			Description: templ.Raw("Focus ring color for clickable avatars.")},
-		{Name: "--neo-avatars-popover-z-index", Default: "1300",
-			Description: templ.Raw("Stacking order of the <code>+N</code> overflow popover.")},
 	},
 }

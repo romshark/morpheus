@@ -16,10 +16,8 @@
 	--neo-dialog-color: var(--page-fg, #111827);
 	--neo-dialog-border-color: var(--btn-border, rgba(0, 0, 0, 0.08));
 	--neo-dialog-border-width: 1px;
-	--neo-dialog-radius: calc(var(--page-radius, 0.25rem) * 1.5);
 	--neo-dialog-padding: calc(var(--page-spacing, 0.25rem) * 6);
 	--neo-dialog-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-	--neo-dialog-min-width: 18rem;
 	--neo-dialog-max-width: 32rem;
 	--neo-dialog-screen-offset: 1rem;
 	--neo-dialog-enter-duration: calc(180ms * var(--neo-duration-scale, 1));
@@ -54,11 +52,11 @@ neo-dialog > dialog {
 	background: var(--neo-dialog-bg);
 	color: var(--neo-dialog-color);
 	border: var(--neo-dialog-border-width) solid var(--neo-dialog-border-color);
-	border-radius: var(--neo-dialog-radius);
+	border-radius: calc(var(--page-radius, 0.25rem) * 1.5);
 	box-shadow: var(--neo-dialog-shadow);
 	backdrop-filter: blur(var(--neo-dialog-blur));
 	-webkit-backdrop-filter: blur(var(--neo-dialog-blur));
-	min-width: var(--neo-dialog-min-width);
+	min-width: 18rem;
 	max-width: min(var(--neo-dialog-max-width), calc(100vw - 2 * var(--neo-dialog-screen-offset)));
 	max-height: calc(100dvh - 2 * var(--neo-dialog-screen-offset));
 	overflow: auto;

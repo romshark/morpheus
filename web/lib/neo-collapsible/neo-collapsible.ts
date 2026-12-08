@@ -45,7 +45,7 @@ TEMPLATE.innerHTML = `
     -webkit-tap-highlight-color: transparent;
   }
   [data-neo-collapsible-summary]:focus-visible {
-    outline: 2px solid var(--neo-collapsible-focus-ring, var(--focus-ring, var(--accent, Highlight)));
+    outline: 2px solid var(--focus-ring, var(--accent, Highlight));
     outline-offset: 2px;
   }
   [data-neo-collapsible-label] {
@@ -56,7 +56,7 @@ TEMPLATE.innerHTML = `
     flex: none;
     width: var(--neo-collapsible-icon-size, 1em);
     height: var(--neo-collapsible-icon-size, 1em);
-    color: var(--neo-collapsible-icon-color, var(--muted, currentColor));
+    color: var(--muted, currentColor);
     transition: rotate var(--_duration) var(--_easing);
   }
   :host([open]:not([open="false"])) [data-neo-collapsible-icon] {

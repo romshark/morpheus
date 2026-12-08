@@ -3,13 +3,9 @@
  * custom properties while CSS paints the field and handle. */
 
 :root {
-	--neo-color-field-width: 14rem;
-	--neo-color-field-height: 9rem;
 	--neo-color-field-radius: var(--page-radius, 0.5rem);
 	--neo-color-field-handle-size: 1rem;
 	--neo-color-field-border-width: 1px;
-	--neo-color-field-border-color: color-mix(in srgb, var(--page-fg) 16%, transparent);
-	--neo-color-field-focus-ring: var(--accent, currentColor);
 }
 
 neo-color-field {
@@ -19,13 +15,13 @@ neo-color-field {
 	display: block;
 	position: relative;
 	box-sizing: border-box;
-	width: var(--neo-color-field-width);
+	width: 14rem;
 	max-width: 100%;
-	height: var(--neo-color-field-height);
+	height: 9rem;
 	min-height: 6rem;
-	border: var(--neo-color-field-border-width) solid var(--neo-color-field-border-color);
+	border: var(--neo-color-field-border-width) solid color-mix(in srgb, var(--page-fg) 16%, transparent);
 	border-radius: var(--neo-color-field-radius);
-	box-shadow: var(--neo-color-field-shadow, none);
+	box-shadow: none;
 	background: var(--page-bg, Canvas);
 	overflow: hidden;
 	touch-action: none;
@@ -39,7 +35,7 @@ neo-color-field:focus {
 }
 
 neo-color-field:focus-visible {
-	outline: 2px solid var(--neo-color-field-focus-ring);
+	outline: 2px solid var(--accent, currentColor);
 	outline-offset: 2px;
 }
 
@@ -75,6 +71,24 @@ neo-color-field [data-neo-color-field-handle] {
 	pointer-events: none;
 }
 
+/* Match the kit's 2px currentColor outline in contrast-more. The field
+ * is a fixed-size border-box, which absorbs the wider border without
+ * shifting layout. It takes a real border, not the inset ring the
+ * auto-sized controls use. The forced-colors border comes later and wins
+ * at equal specificity. */
+@media (prefers-contrast: more) {
+	neo-color-field {
+		--neo-color-field-border-width: 2px;
+		border-color: currentColor;
+	}
+}
+
+/* :where() holds the manual preview to the media rule's specificity. */
+:where(:root[data-pref-contrast-more]) neo-color-field {
+	--neo-color-field-border-width: 2px;
+	border-color: currentColor;
+}
+
 /* Gradient is replaced with a flat Canvas under forced-colors; pin
  * border + handle to system colours so the field still reads. */
 @media (forced-colors: active) {
@@ -90,20 +104,4 @@ neo-color-field [data-neo-color-field-handle] {
 	neo-color-field:focus-visible {
 		outline-color: Highlight;
 	}
-}
-
-/* Match the kit's 2px currentColor outline in contrast-more. The field
- * is a fixed-size border-box, which absorbs the wider border without
- * shifting layout. It takes a real border, not the inset ring the
- * auto-sized controls use. */
-@media (prefers-contrast: more) {
-	neo-color-field {
-		--neo-color-field-border-width: 2px;
-		--neo-color-field-border-color: currentColor;
-	}
-}
-
-:root[data-pref-contrast-more] neo-color-field {
-	--neo-color-field-border-width: 2px;
-	--neo-color-field-border-color: currentColor;
 }

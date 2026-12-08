@@ -2029,7 +2029,10 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 	 * `margin: calc(var(--neo-card-padding) * -1)` only resolves for a
 	 * single length. */
 	--neo-card-padding: 0.85rem;
-	--neo-card-title-size: 0.95rem;
+}
+
+.lf-carousel [data-neo-card-title] {
+	font-size: 0.95rem;
 }
 
 .lf-carousel-media {
@@ -2092,13 +2095,18 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 
 /* Compact alert sizing for any alert dropped into a landing card. */
 .lf-card neo-alert {
-	--neo-alert-padding-y: 0.65rem;
-	--neo-alert-padding-x: 0.7rem;
-	--neo-alert-title-size: 0.84rem;
-	--neo-alert-title-line-height: 1.25;
 	--neo-alert-icon-size: 1rem;
-	--neo-alert-icon-margin-top: 0.16rem;
+	padding: 0.65rem 0.7rem;
 	font-size: 0.82rem;
+}
+
+.lf-card neo-alert [data-neo-alert-title] {
+	font-size: 0.84rem;
+	line-height: 1.25;
+}
+
+.lf-card neo-alert [data-neo-alert-icon] {
+	margin-top: 0.16rem;
 }
 
 /* Popover host is inline-block by default; block so the trigger fills
@@ -2255,8 +2263,8 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 }
 
 .lf-color-field {
-	--neo-color-field-width: 100%;
-	--neo-color-field-height: 6rem;
+	width: 100%;
+	height: 6rem;
 	--neo-color-field-radius: calc(var(--page-radius, 0.5rem) - 1px);
 }
 

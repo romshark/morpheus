@@ -88,11 +88,15 @@
 
 	--neo-tooltip-bg: oklch(0.985 0 0);
 	--neo-tooltip-color: oklch(0.145 0 0);
+}
 
-	/* Card fill is lighter than the page bg in dark mode.
-	 * The translucent-white --btn-border that works on page-bg disappears
-	 * on a card. Use an opaque, slightly lighter hairline. */
-	--neo-card-border-color: #2e2e2e;
+/* Card fill is lighter than the page bg in dark mode.
+ * The translucent-white --btn-border that works on page-bg disappears
+ * on a card. Use an opaque, slightly lighter hairline. :where() keeps
+ * element specificity, which lets the elevated variant's transparent
+ * border win. */
+:where(:root.dark) neo-card {
+	border-color: #2e2e2e;
 }
 
 /* No-JS dark-mode fallback: if <html> has no component-applied mode
@@ -117,7 +121,9 @@
 
 		--neo-tooltip-bg: oklch(0.985 0 0);
 		--neo-tooltip-color: oklch(0.145 0 0);
+	}
 
-		--neo-card-border-color: #2e2e2e;
+	:where(:root:not(.light):not(.dark)) neo-card {
+		border-color: #2e2e2e;
 	}
 }

@@ -10,17 +10,10 @@
 
 :root {
 	--neo-checkbox-size: 1.15rem;
-	--neo-checkbox-radius: calc(var(--page-radius, 0.25rem) * 0.5);
-	--neo-checkbox-border-width: 1px;
-	--neo-checkbox-border: var(--btn-border);
-	--neo-checkbox-bg: transparent;
-	--neo-checkbox-checked-bg: var(--accent);
-	--neo-checkbox-checked-border: var(--accent);
-	--neo-checkbox-mark-color: var(--accent-fg);
 	--neo-checkbox-transition-duration: calc(120ms * var(--neo-duration-scale, 1));
 	/* Mark glyphs as alpha masks. The stroke colour inside the SVG is
 	 * irrelevant; only the alpha of the rendered pixels feeds the
-	 * mask, and the mask reveals --neo-checkbox-mark-color underneath. */
+	 * mask, and the mask reveals the ::before background underneath. */
 	--neo-checkbox-mark: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='5 12 10 17 19 7'/></svg>");
 	--neo-checkbox-mark-indeterminate: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'><line x1='5' y1='12' x2='19' y2='12'/></svg>");
 }
@@ -33,9 +26,9 @@ neo-checkbox {
 	box-sizing: border-box;
 	width: var(--neo-checkbox-size);
 	height: var(--neo-checkbox-size);
-	border: var(--neo-checkbox-border-width) solid var(--neo-checkbox-border);
-	border-radius: var(--neo-checkbox-radius);
-	background: var(--neo-checkbox-bg);
+	border: 1px solid var(--btn-border);
+	border-radius: calc(var(--page-radius, 0.25rem) * 0.5);
+	background: transparent;
 	cursor: pointer;
 	user-select: none;
 	-webkit-user-select: none;
@@ -46,16 +39,15 @@ neo-checkbox {
 		box-shadow var(--neo-duration-hover, var(--neo-checkbox-transition-duration)) var(--neo-easing, ease);
 }
 
-/* The mark layer is a square pseudo-element painted in
- * --neo-checkbox-mark-color and clipped by the active mask. It scales
- * up from 0 on transition into the checked / indeterminate state so
- * the mark "stamps" in instead of popping. */
+/* The mark layer is a square pseudo-element clipped by the active mask.
+ * It scales up from 0 on transition into the checked / indeterminate
+ * state so the mark "stamps" in instead of popping. */
 neo-checkbox::before {
 	content: "";
 	display: block;
 	width: 100%;
 	height: 100%;
-	background-color: var(--neo-checkbox-mark-color);
+	background-color: var(--accent-fg);
 	mask-image: var(--neo-checkbox-mark);
 	-webkit-mask-image: var(--neo-checkbox-mark);
 	mask-size: contain;
@@ -73,8 +65,8 @@ neo-checkbox::before {
 
 neo-checkbox[checked]:where(:not([checked="false"])),
 neo-checkbox[indeterminate]:where(:not([indeterminate="false"])) {
-	background: var(--neo-checkbox-checked-bg);
-	border-color: var(--neo-checkbox-checked-border);
+	background: var(--accent);
+	border-color: var(--accent);
 }
 
 neo-checkbox[checked]:where(:not([checked="false"]))::before,
@@ -104,6 +96,21 @@ neo-checkbox[size="sm"] {
 	--neo-checkbox-size: 0.875rem;
 }
 
+/* Match the kit's 2px currentColor outline; checked keeps accent. The
+ * box is a fixed-size border-box, which absorbs the wider border without
+ * shifting layout. It takes a real border, not the inset ring the
+ * auto-sized controls use. Type specificity and a place before the
+ * forced-colors block let the checked and forced-colors borders win. */
+@media (prefers-contrast: more) {
+	neo-checkbox {
+		border: 2px solid currentColor;
+	}
+}
+
+:where(:root[data-pref-contrast-more]) neo-checkbox {
+	border: 2px solid currentColor;
+}
+
 /* Accent-on-accent collapses under forced-colors; spell each state
  * in system colours. */
 @media (forced-colors: active) {
@@ -129,20 +136,4 @@ neo-checkbox[size="sm"] {
 	neo-checkbox[aria-disabled="true"] {
 		border-color: GrayText;
 	}
-}
-
-/* Match the kit's 2px currentColor outline; checked keeps accent. The
- * box is a fixed-size border-box, which absorbs the wider border without
- * shifting layout. It takes a real border, not the inset ring the
- * auto-sized controls use. */
-@media (prefers-contrast: more) {
-	neo-checkbox {
-		--neo-checkbox-border-width: 2px;
-		--neo-checkbox-border: currentColor;
-	}
-}
-
-:root[data-pref-contrast-more] neo-checkbox {
-	--neo-checkbox-border-width: 2px;
-	--neo-checkbox-border: currentColor;
 }

@@ -3,11 +3,9 @@
  * adds grain on top. Grain defaults to the element's `color` (in-key per theme);
  * tune via the --neo-revealable-* tokens. */
 neo-revealable {
-	--neo-revealable-radius: var(--page-radius, 0.375rem);
 	--neo-revealable-blur: 14px;
 	/* Theme-adaptive frosted cover (fg/bg mix), not a near-black slab. */
 	--neo-revealable-veil: color-mix(in srgb, var(--page-fg) 26%, var(--page-bg));
-	--neo-revealable-focus-ring: color-mix(in srgb, var(--accent) 45%, transparent);
 
 	position: relative;
 	display: inline-block;
@@ -19,14 +17,14 @@ neo-revealable {
 	max-width: 100%;
 	isolation: isolate;
 	vertical-align: baseline;
-	border-radius: var(--neo-revealable-radius);
+	border-radius: var(--page-radius, 0.375rem);
 	cursor: pointer;
 	caret-color: transparent;
 	user-select: none;
 }
 
 neo-revealable:focus-visible {
-	outline: 2px solid var(--neo-revealable-focus-ring);
+	outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
 	outline-offset: 2px;
 }
 

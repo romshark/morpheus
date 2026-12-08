@@ -9,7 +9,6 @@
  * (--neo-sortable-move-duration is the unset-attribute default). */
 
 :root {
-	--neo-sortable-gap: 0.5rem;
 	--neo-sortable-grid-min: 7rem;
 	--neo-sortable-move-duration: 180ms;
 	--neo-sortable-radius: var(--page-radius, 0.5rem);
@@ -21,15 +20,13 @@
 	 * dark background, and the keyboard-grabbed item needs a crisp border
 	 * to stay legible. Themes override this to tune colour/width/inset. */
 	--neo-sortable-drag-ring: inset 0 0 0 2px var(--accent, #6366f1);
-	--neo-sortable-handle-color: var(--muted, currentColor);
-	--neo-sortable-handle-hover-color: var(--page-fg, currentColor);
 	--neo-sortable-placeholder-color: color-mix(in srgb, var(--accent, #6366f1) 55%, transparent);
 }
 
 neo-sortable {
 	display: flex;
 	flex-direction: column;
-	gap: var(--neo-sortable-gap);
+	gap: 0.5rem;
 	box-sizing: border-box;
 }
 
@@ -114,14 +111,14 @@ neo-sortable[disabled]:where(:not([disabled="false"])) [data-neo-sortable-handle
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	color: var(--neo-sortable-handle-color);
+	color: var(--muted, currentColor);
 	transition: color var(--neo-duration-hover, calc(120ms * var(--neo-duration-scale, 1))) var(--neo-easing, ease);
 }
 
 neo-sortable:where(:defined)
 	[data-neo-sortable-handle]:hover:where(:not(neo-sortable[disabled]:not([disabled="false"]) *)),
 neo-sortable:where(:defined) [data-neo-sortable-handle]:focus-visible {
-	color: var(--neo-sortable-handle-hover-color);
+	color: var(--page-fg, currentColor);
 }
 
 /* Default item styling is a plain row with the handle leading.

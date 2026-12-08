@@ -6,7 +6,6 @@
  * unified. */
 
 :root {
-	--neo-input-group-addon-padding: 0 0.6rem;
 	--neo-input-group-addon-bg: color-mix(in srgb, var(--page-fg) 4%, transparent);
 }
 
@@ -151,7 +150,7 @@ neo-input-group > input:focus-visible {
 neo-input-group > :is(span, neo-kbd, neo-kbd-group) {
 	display: inline-flex;
 	align-items: center;
-	padding: var(--neo-input-group-addon-padding);
+	padding: 0 0.6rem;
 	color: var(--muted);
 	background: var(--neo-input-group-addon-bg);
 	font-size: 0.9em;
@@ -169,7 +168,7 @@ neo-input-group > neo-icon {
 	 * centering. */
 	align-self: center;
 	/* Icons read as glyphs, not text; they want tighter padding than
-	 * the addon-padding token (which is sized so `[...text]` doesn't
+	 * a text addon (whose padding is sized so `[...text]` doesn't
 	 * crowd the input). The wider edge sits against the group's
 	 * border for breathing room; the tighter edge sits against the
 	 * input, trusting the input's own left/right padding to handle

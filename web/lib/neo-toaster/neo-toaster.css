@@ -25,7 +25,6 @@
  * --toast-* layout properties into that toast's :host rule. */
 
 :root {
-	--neo-toaster-z-index: 1200;
 	--neo-toaster-padding: 1rem;
 	--neo-toaster-max-width: 22rem;
 	--neo-toaster-gap: 10px;
@@ -38,13 +37,6 @@
 	--neo-toast-radius: var(--page-radius, 0.5rem);
 	--neo-toast-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.22), 0 2px 4px -2px rgba(0, 0, 0, 0.08);
 	--neo-toast-shadow-bleed: 1.5rem;
-	--neo-toaster-max-height: calc(
-		100dvh -
-		var(--neo-toaster-padding) -
-		var(--neo-toaster-padding) +
-		var(--neo-toast-shadow-bleed) +
-		var(--neo-toast-shadow-bleed)
-	);
 	--neo-toast-success: oklch(0.65 0.18 145);
 	--neo-toast-error: var(--danger-bg);
 	--neo-toast-warning: oklch(0.78 0.16 80);
@@ -53,7 +45,7 @@
 
 neo-toaster {
 	position: fixed;
-	z-index: var(--neo-toaster-z-index);
+	z-index: 1200;
 	width: calc(var(--neo-toaster-max-width) + var(--neo-toast-shadow-bleed) + var(--neo-toast-shadow-bleed));
 	max-width: calc(
 		100vw -
@@ -179,7 +171,13 @@ neo-toaster > neo-toast:state(hidden) {
  * every toast becomes pointer-interactive again. The host becomes scrollable. */
 neo-toaster:state(expanded) {
 	pointer-events: auto;
-	max-height: var(--neo-toaster-max-height, 75vh);
+	max-height: calc(
+		100dvh -
+		var(--neo-toaster-padding) -
+		var(--neo-toaster-padding) +
+		var(--neo-toast-shadow-bleed) +
+		var(--neo-toast-shadow-bleed)
+	);
 	overflow-y: auto;
 }
 

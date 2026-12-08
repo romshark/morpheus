@@ -292,10 +292,6 @@ var sidebarDoc = ComponentDoc{
 	CSSProps: []DocCSSProp{
 		{Name: "--neo-sidebar-width", Default: "16rem",
 			Description: templ.Raw("Open column width.")},
-		{Name: "--neo-sidebar-bg", Default: "var(--btn-bg)",
-			Description: templ.Raw("Background color.")},
-		{Name: "--neo-sidebar-fg", Default: "var(--btn-fg)",
-			Description: templ.Raw("Text color.")},
 		{Name: "--neo-sidebar-border-color", Default: "var(--btn-border)",
 			Description: templ.Raw("Edge border color.")},
 		{Name: "--neo-sidebar-padding", Default: "round(calc(var(--page-spacing, 0.25rem) * 3), 1px)",
@@ -307,8 +303,6 @@ var sidebarDoc = ComponentDoc{
 		{Name: "--neo-sidebar-minimized-width", Default: "3.5rem",
 			Description: templ.Raw("Width of the minimized wide-mode rail.")},
 		{Name: "--neo-sidebar-z-index", Default: "60",
-			Description: templ.Raw("Stacking index in overlay mode; the backdrop sits 1 below.")},
-		{Name: "--neo-sidebar-backdrop-bg", Default: "rgba(0, 0, 0, 0.45)",
-			Description: templ.Raw("Overlay backdrop color.")},
+			Description: templ.Raw("Stacking index in overlay mode; the <code>[data-neo-sidebar-backdrop]</code> sibling sits 1 below.")},
 	},
 }

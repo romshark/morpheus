@@ -488,7 +488,7 @@ func PageCollapsible(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, " points the chevron at the label while closed. <a href=\"#css-variables\">Custom properties</a> slow the transition and set the padding and the icon color.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, " points the chevron at the label while closed and colors it. <a href=\"#css-variables\">Custom properties</a> slow the transition and set the padding.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -710,10 +710,6 @@ var collapsibleDoc = ComponentDoc{
 			Description: templ.Raw("Space between the label and the icon.")},
 		{Name: "--neo-collapsible-icon-size", Default: "1em",
 			Description: templ.Raw("Width and height of the icon.")},
-		{Name: "--neo-collapsible-icon-color", Default: "var(--muted)",
-			Description: templ.Raw("Color of the icon.")},
-		{Name: "--neo-collapsible-focus-ring", Default: "var(--focus-ring, var(--accent))",
-			Description: templ.Raw("Color of the summary focus outline.")},
 	},
 }
 

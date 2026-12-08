@@ -9,8 +9,6 @@
 
 :root {
 	--neo-sidebar-width: 16rem;
-	--neo-sidebar-bg: var(--btn-bg);
-	--neo-sidebar-fg: var(--btn-fg);
 	--neo-sidebar-border-color: var(--btn-border);
 	/* Pixel-snapped; see the round() rationale on --neo-button-padding.
 	 * The frame bars (sidebar header, app bar) both use --neo-sidebar-padding
@@ -21,7 +19,6 @@
 	--neo-sidebar-transition-duration: calc(200ms * var(--neo-duration-scale, 1));
 	--neo-sidebar-minimized-width: 3.5rem;
 	--neo-sidebar-z-index: 60;
-	--neo-sidebar-backdrop-bg: rgba(0, 0, 0, 0.45);
 }
 
 neo-sidebar {
@@ -38,8 +35,8 @@ neo-sidebar {
 	 * because `position: fixed` already takes the host out of flex flow there. */
 	flex-shrink: 0;
 	height: 100%;
-	background: var(--neo-sidebar-bg);
-	color: var(--neo-sidebar-fg);
+	background: var(--btn-bg);
+	color: var(--btn-fg);
 	border-right: 1px solid var(--neo-sidebar-border-color);
 	overflow: hidden;
 	transition: none;
@@ -175,7 +172,7 @@ neo-sidebar > [data-neo-sidebar-minimized] {
 	display: none;
 	position: fixed;
 	inset: 0;
-	background: var(--neo-sidebar-backdrop-bg);
+	background: rgba(0, 0, 0, 0.45);
 	opacity: 0;
 	z-index: calc(var(--neo-sidebar-z-index) - 1);
 	/* `display` is in the transition list with `allow-discrete` so the

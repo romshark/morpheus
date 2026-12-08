@@ -138,23 +138,22 @@ LIGHTBOX_SHADOW_TEMPLATE.innerHTML = `
   [data-neo-lightbox-backdrop] {
     position: absolute;
     inset: 0;
-    background: var(--neo-lightbox-overlay-bg, rgba(0, 0, 0, 0.72));
+    background: rgba(0, 0, 0, 0.72);
     -webkit-backdrop-filter: blur(var(--neo-lightbox-overlay-blur, 0px));
     backdrop-filter: blur(var(--neo-lightbox-overlay-blur, 0px));
     opacity: 0;
     transition: opacity var(--neo-lightbox-enter-duration, calc(200ms * var(--neo-duration-scale, 1))) var(--neo-easing, ease-out);
   }
+  @media (prefers-color-scheme: dark) {
+    [data-neo-lightbox-backdrop] { background: rgba(0, 0, 0, 0.8); }
+  }
 
   [data-neo-lightbox-surface] {
     position: relative;
     box-sizing: border-box;
-    max-width: var(--neo-lightbox-max-width, 90vw);
-    max-height: var(--neo-lightbox-max-height, 90vh);
-    background: var(--neo-lightbox-surface-bg, transparent);
-    color: var(--neo-lightbox-color, var(--page-fg, #111827));
-    border-radius: var(--neo-lightbox-radius, 0);
-    padding: var(--neo-lightbox-surface-padding, 0);
-    box-shadow: var(--neo-lightbox-shadow, none);
+    max-width: 90vw;
+    max-height: 90vh;
+    color: var(--page-fg, #111827);
     opacity: 1;
     transform: none;
   }

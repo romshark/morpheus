@@ -1,9 +1,10 @@
 ---
 name: neo-component
-description: Use when creating or editing the custom-element TypeScript sources under `web/lib`.
+description: Use when creating or editing the custom-element sources, TypeScript or CSS, under `web/lib`.
 paths:
   - "web/lib/**/*.ts"
   - "web/lib/*.ts"
+  - "web/lib/**/*.css"
 ---
 
 These files implement the custom elements and follow the design rules in [DESIGN.md](../../../DESIGN.md). This skill covers how to meet those rules in TypeScript.
@@ -46,6 +47,10 @@ A value that depends only on configuration attributes can instead live in a shar
 ### State on page-rendered children
 
 A child that is a kit element keeps its state in its own custom state set. The host writes nothing on any other page-rendered child. To hide one, it leaves the child out of its slot (see [Shadow root for a light-DOM host](#shadow-root-for-a-light-dom-host)).
+
+## CSS variables
+
+Page CSS reaches an element through a part in the shadow root or a `[data-neo-*]` mark in the light DOM. Add a `--neo-*` variable only for what a selector can't set, such as a value that several declarations or elements share, a value inside a compound one, or a token shared across components. A property of 1 reachable element gets no variable.
 
 ## Internal state
 

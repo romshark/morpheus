@@ -377,11 +377,11 @@ func PageOTP(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, " shows dots, or the glyph in ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, " shows dots, or the glyph set on ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = AnchorCode("#css-variables-neo-otp-conceal-glyph", "--neo-otp-conceal-glyph").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = AnchorCode("#parts-conceal", "::part(conceal)::before").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -633,13 +633,13 @@ func PageOTP(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "Custom properties")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "Size and glyph")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = anchoredH3("custom-properties").Render(templ.WithChildren(ctx, templ_7745c5c3_Var23), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = anchoredH3("size-and-glyph").Render(templ.WithChildren(ctx, templ_7745c5c3_Var23), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -647,11 +647,11 @@ func PageOTP(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = AnchorCode("#css-variables-neo-otp-slot-width", "--neo-otp-slot-width").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = AnchorCode("#parts-slot", "::part(slot)").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, " and ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, " sets the box width, ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -659,11 +659,11 @@ func PageOTP(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, " set the box width and spacing, and <code>font-size</code> scales the height with the text. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, " the spacing, and <code>font-size</code> scales the height with the text. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = AnchorCode("#css-variables-neo-otp-conceal-glyph", "--neo-otp-conceal-glyph").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = AnchorCode("#parts-conceal", "::part(conceal)::before").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -936,7 +936,7 @@ var otpDoc = ComponentDoc{
 		{Name: "placeholder", Type: "string", Observed: true,
 			Description: templ.Raw("1 character per empty box, or 1 for all of them.")},
 		{Name: "conceal", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Shows <code>--neo-otp-conceal-glyph</code> in place of each character and exposes the field as a password.")},
+			Description: templ.Raw("Shows the <a href=\"#parts-conceal\"><code>conceal</code></a> glyph in place of each character and exposes the field as a password.")},
 		{Name: "autosubmit", Type: "boolean", Default: "false",
 			Description: templ.Raw("Submits the form once all boxes are filled.")},
 		{Name: "size", Type: `"sm" | "lg"`,
@@ -960,7 +960,7 @@ var otpDoc = ComponentDoc{
 		{Name: "aria-describedby", Type: "string", Observed: true,
 			Description: templ.Raw("Description, such as an error message.")},
 		{Name: "aria-invalid", Type: `"true" | "false"`, Observed: true,
-			Description: templ.Raw("<code>true</code> draws the boxes in <code>--neo-otp-invalid-color</code>.")},
+			Description: templ.Raw("<code>true</code> draws the box borders in <code>--danger-bg</code>.")},
 	},
 	States: []DocState{
 		{Name: "complete",
@@ -990,19 +990,13 @@ var otpDoc = ComponentDoc{
 		{Name: "placeholder",
 			Description: templ.Raw("A placeholder character.")},
 		{Name: "conceal",
-			Description: templ.Raw("The glyph in a filled box with <code>conceal</code>.")},
+			Description: templ.Raw("The glyph in a filled box with <code>conceal</code>, drawn by <code>::before</code>. Its <code>content</code> defaults to a bullet, <code>\"\\2022\"</code>.")},
 		{Name: "caret",
 			Description: templ.Raw("The caret in an empty box.")},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-otp-slot-width", Default: "var(--neo-control-height)",
-			Description: templ.Raw("Box width.")},
 		{Name: "--neo-otp-gap", Default: "calc(var(--page-spacing) * 2)",
 			Description: templ.Raw("Space between boxes.")},
-		{Name: "--neo-otp-invalid-color", Default: "var(--danger-bg)",
-			Description: templ.Raw("Box border color when <code>aria-invalid=\"true\"</code>.")},
-		{Name: "--neo-otp-conceal-glyph", Default: `"\2022"`,
-			Description: templ.Raw("Glyph for each concealed character, as a <code>content</code> value such as <code>\"\\2217\"</code>, a centered asterisk. The default is a bullet.")},
 	},
 }
 

@@ -1,7 +1,7 @@
 /* Shadow-scoped spinner structure. Imported as raw text by
  * neo-spinner.ts and adopted after rewriting `neo-spinner` to `:host`.
- * Token defaults and manual preference hooks live in
- * neo-spinner.global.css and inherit across the shadow boundary.
+ * Token defaults, which inherit across the shadow boundary, and the
+ * manual preference hooks live in neo-spinner.global.css.
  */
 
 /* Both modes render the same SVG ring markup
@@ -58,7 +58,7 @@ neo-spinner [data-neo-spinner-arc] {
 }
 
 neo-spinner [data-neo-spinner-track] {
-	stroke: var(--neo-spinner-track-color);
+	stroke: color-mix(in srgb, currentColor 20%, transparent);
 }
 
 neo-spinner [data-neo-spinner-arc] {
@@ -83,27 +83,15 @@ neo-spinner [data-neo-spinner-sun] {
 	stroke-linecap: round;
 }
 
-/* Scope the :root-set --neo-spinner-sun-display token to indeterminate
- * mode, else a determinate spinner shows the sun over its arc. */
-neo-spinner:not([value]) [data-neo-spinner-sun],
-neo-spinner[indeterminate]:where(:not([indeterminate="false"])) [data-neo-spinner-sun] {
-	display: var(--neo-spinner-sun-display, none);
-}
-
-/* Indeterminate: hide the track ring, rotate the partial arc. */
+/* Indeterminate: hide the track ring. */
 neo-spinner:not([value]) [data-neo-spinner-track],
 neo-spinner[indeterminate]:where(:not([indeterminate="false"])) [data-neo-spinner-track] {
 	display: none;
 }
 
-neo-spinner:not([value]) [data-neo-spinner-arc],
-neo-spinner[indeterminate]:where(:not([indeterminate="false"])) [data-neo-spinner-arc] {
-	display: var(--neo-spinner-indeterminate-arc-display, inline);
-}
-
 /* Determinate: arc tweens to value via stroke-dashoffset. */
 neo-spinner[value]:not([indeterminate]:where(:not([indeterminate="false"]))) [data-neo-spinner-arc] {
-	transition: stroke-dashoffset var(--neo-spinner-manual-arc-transition, var(--neo-spinner-arc-transition, 0s linear));
+	transition: stroke-dashoffset var(--neo-spinner-arc-transition, 0s linear);
 }
 
 /* Spin the composited wrapper, never the SVG arc. A transform animation on an

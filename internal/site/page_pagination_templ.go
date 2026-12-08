@@ -770,8 +770,6 @@ var paginationDoc = ComponentDoc{
 			)},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-pagination-gap", Default: "calc(var(--page-spacing, 0.25rem) * 1)",
-			Description: templ.Raw("Gap between chips.")},
 		{Name: "--neo-pagination-page-min", Default: "2.25rem",
 			Description: templ.Raw("Minimum width and height of a page chip.")},
 		{Name: "--neo-pagination-active-bg", Default: "var(--accent, currentColor)",
@@ -780,8 +778,6 @@ var paginationDoc = ComponentDoc{
 			Description: templ.Raw("Text color of the active page chip.")},
 		{Name: "--neo-pagination-active-hover-bg", Default: "color-mix(in srgb, var(--neo-pagination-active-bg), #000 12%)",
 			Description: templ.Raw("Active chip background on hover.")},
-		{Name: "--neo-pagination-active-active-bg", Default: "color-mix(in srgb, var(--neo-pagination-active-hover-bg), #000 8%)",
-			Description: templ.Raw("Active chip background while pressed.")},
 	},
 }
 

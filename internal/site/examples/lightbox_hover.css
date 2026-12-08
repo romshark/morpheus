@@ -3,7 +3,10 @@
 	height: 100%;
 	min-height: 18rem;
 	--neo-lightbox-screen-offset: 0;
-	--neo-lightbox-overlay-bg: rgba(0, 0, 0, 0.35);
+}
+
+.lb-hover-preview::part(backdrop) {
+	background: rgba(0, 0, 0, 0.35);
 }
 
 /* The surface centers and shrink-wraps its content by default; give it

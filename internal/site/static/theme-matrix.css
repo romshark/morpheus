@@ -58,11 +58,10 @@
 	 * stepped duration; only interactive feedback is zeroed. */
 	--neo-duration-hover: 0ms;
 
-	/* Square the switch's track and thumb so they match the
-	 * theme's sharp-cornered, terminal-y aesthetic. Without this
-	 * the switch stays a pill while every other surface is boxy. */
+	/* Square the switch's track so it matches the theme's
+	 * sharp-cornered, terminal-y aesthetic. Without this the switch
+	 * stays a pill while every other surface is boxy. */
 	--neo-switch-track-radius: 0;
-	--neo-switch-thumb-radius: 0;
 
 	/* Square the badge too. The base theme uses 9999px (pill); matrix
 	 * is boxy. */
@@ -71,7 +70,6 @@
 	/* Matrix avatars use a 6-sided terminal-glyph silhouette rather
 	 * than the round crop used by softer themes. */
 	--neo-avatar-radius: 0;
-	--neo-avatar-border-width: 0;
 	--neo-avatar-clip-path: polygon(
 		25% 6.7%,
 		75% 6.7%,
@@ -100,8 +98,6 @@
 	--neo-slider-thumb-radius: 0;
 	--neo-slider-anchor-radius: 0;
 	--neo-slider-track-height: var(--neo-slider-thumb-size, 1rem);
-
-	--neo-compare-handle-radius: 0;
 
 	/* 45deg hatch on disabled surfaces, reads like a CRT scanline
 	 * mask and reinforces the brutalist look. The overlay layers
@@ -150,7 +146,6 @@
 	--page-spacing: 0.18rem;
 
 	--neo-switch-track-radius: 0;
-	--neo-switch-thumb-radius: 0;
 
 	--neo-disabled-overlay: repeating-linear-gradient(
 		45deg,
@@ -174,6 +169,16 @@
 	--neo-tooltip-shadow:
 		0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent),
 		0 0 8px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* The switch thumb, square like its track. :where() keeps these rules at
+ * element specificity, which lets page rules override them. */
+:where(:root.theme-matrix) neo-switch::before {
+	border-radius: 0;
+}
+
+:where(:root.theme-matrix) neo-compare::part(handle) {
+	border-radius: 0;
 }
 
 /* Visible "border" between overlapping <neo-avatars> children.

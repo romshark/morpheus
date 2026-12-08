@@ -18,9 +18,9 @@
 	line-height: 1.25;
 }
 
-.cm-workspace {
-	--neo-menu-bg: color-mix(in srgb, #2563eb 10%, var(--btn-bg));
-	--neo-menu-min-width: 14rem;
+.cm-workspace > neo-menu > [data-neo-menu-panel] {
+	min-width: 14rem;
+	background: color-mix(in srgb, #2563eb 10%, var(--btn-bg));
 }
 
 .cm-workspace > .cm-layer-target {
@@ -34,9 +34,12 @@
 }
 
 .cm-folder {
-	--neo-menu-bg: color-mix(in srgb, #16a34a 10%, var(--btn-bg));
-	--neo-menu-min-width: 12.5rem;
 	margin-top: 0.7rem;
+}
+
+.cm-folder > neo-menu > [data-neo-menu-panel] {
+	min-width: 12.5rem;
+	background: color-mix(in srgb, #16a34a 10%, var(--btn-bg));
 }
 
 .cm-folder > .cm-layer-target {
@@ -47,9 +50,9 @@
 	background: color-mix(in srgb, #16a34a 12%, var(--btn-bg));
 }
 
-.cm-file {
-	--neo-menu-bg: color-mix(in srgb, #d97706 12%, var(--btn-bg));
-	--neo-menu-min-width: 11.5rem;
+.cm-file > neo-menu > [data-neo-menu-panel] {
+	min-width: 11.5rem;
+	background: color-mix(in srgb, #d97706 12%, var(--btn-bg));
 }
 
 .cm-file > .cm-layer-target {

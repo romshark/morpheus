@@ -8,7 +8,8 @@ import (
 
 func colorFieldPlaygroundStates() []PlaygroundState {
 	return []PlaygroundState{
-		{Label: "Default", HTML: colorFieldPlaygroundDefaultHTML},
+		{Label: "Default", HTML: colorFieldPlaygroundDefaultHTML,
+			CSS: colorFieldPlaygroundDefaultCSS},
 		{Label: "Derived hue", HTML: colorFieldDerivedHueHTML},
 		{Label: "Explicit hue", HTML: colorFieldExplicitHueHTML},
 		{Label: "Disabled", HTML: colorFieldDisabledHTML},
@@ -19,6 +20,9 @@ func colorFieldPlaygroundStates() []PlaygroundState {
 
 //go:embed examples/color_field_default.html
 var colorFieldPlaygroundDefaultHTML string
+
+//go:embed examples/color_field_default.css
+var colorFieldPlaygroundDefaultCSS string
 
 func colorFieldMorphStates() []PlaygroundState {
 	return []PlaygroundState{
