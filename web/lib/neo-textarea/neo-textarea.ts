@@ -5,7 +5,7 @@
 
 import { boolAttr } from "../command";
 import { attachHostStyle, type HostStyle } from "../host-style";
-import { setState } from "../internal-state";
+import { armReady, setState } from "../internal-state";
 
 // Standard <textarea> attributes mirrored verbatim to the inner field.
 // `name` is intentionally absent because the host is the form-associated
@@ -44,6 +44,8 @@ const TEMPLATE = document.createElement("template");
 //   host resizable.
 // - :host([rows]): author rows takes precedence over the min-height floor,
 //   and rows="1" is 1 row.
+// - :host(:state(ready)): the border transition. The host has no border
+//   before upgrade, and an armed transition fades it in from currentColor.
 // - :host(:focus-within): focus ring on the host; :focus-within matches when
 //   the shadow field is focused, which makes JS focus mirroring unnecessary.
 // - :host([auto-resize-width]) textarea: auto-resize-width implies no wrapping
@@ -65,6 +67,8 @@ TEMPLATE.innerHTML = `
     border: var(--neo-textarea-border-width, 1px) solid var(--neo-textarea-border-color);
     border-radius: var(--neo-textarea-radius);
     overflow: hidden;
+  }
+  :host(:state(ready)) {
     transition: border-color var(--neo-duration-hover, calc(120ms * var(--neo-duration-scale, 1))) var(--neo-easing, ease);
   }
   :host([hidden]) { display: none; }
@@ -127,6 +131,7 @@ export class NeoTextarea extends HTMLElement {
 	#hostStyle: HostStyle;
 	#resizeObserver: ResizeObserver | null = null;
 	#ready = false;
+	#disarm: (() => void) | null = null;
 
 	constructor() {
 		super();
@@ -178,6 +183,7 @@ export class NeoTextarea extends HTMLElement {
 		this.#textarea.value = this.getAttribute("value") ?? "";
 		this.#internals.setFormValue(this.#textarea.value);
 		this.#syncAll();
+		this.#disarm = armReady(this.#internals);
 	}
 
 	disconnectedCallback() {
@@ -185,6 +191,8 @@ export class NeoTextarea extends HTMLElement {
 		this.#textarea.removeEventListener("input", this.#onInput);
 		this.#resizeObserver?.disconnect();
 		this.#resizeObserver = null;
+		this.#disarm?.();
+		this.#disarm = null;
 	}
 
 	attributeChangedCallback(name: string, _old: string | null, value: string | null) {

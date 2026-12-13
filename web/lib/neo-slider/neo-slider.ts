@@ -464,6 +464,10 @@ export class NeoSlider extends HTMLElement {
 			insertDot: (track, dot) => track.insertBefore(dot, this.#tooltipEl ?? this.#thumbEl),
 			anchorTemplate: this.#anchorTemplate,
 		});
+		// Tag before the next style read. Chromium recomputes style on the
+		// `contenteditable` write in #syncDisabled, and a page transition on
+		// ::part(anchor active) would fade the dots in from the inactive style.
+		this.#syncMarkActive(this.value);
 		this.#observeMarkLayout();
 		this.#scheduleMarkLayoutSync();
 	}

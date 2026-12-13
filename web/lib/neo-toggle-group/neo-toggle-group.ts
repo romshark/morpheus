@@ -1,5 +1,6 @@
 import { boolAttr, warnBadAxis } from "../command";
 import { logicalArrow } from "../direction";
+import { armReady } from "../internal-state";
 import { setAttrIfChanged } from "../neo-morph-resilient";
 import { joinValues as joinValueList, parseValues } from "../value-list";
 
@@ -12,6 +13,8 @@ export class NeoToggleGroup extends HTMLElement {
 	// JS never reads it because arrow-key nav is orientation-agnostic.
 	static readonly observedAttributes = ["value"];
 
+	#internals = this.attachInternals();
+	#disarm: (() => void) | null = null;
 	#ready = false;
 	#applyingValue = false;
 	// Command keep-on-absent contract. The value list is the source of truth.
@@ -53,6 +56,7 @@ export class NeoToggleGroup extends HTMLElement {
 
 		this.#ready = true;
 		this.#resync();
+		this.#disarm = armReady(this.#internals);
 	}
 
 	disconnectedCallback() {
@@ -63,6 +67,8 @@ export class NeoToggleGroup extends HTMLElement {
 		this.#childObserver?.disconnect();
 		this.#childObserver = null;
 		this.#ready = false;
+		this.#disarm?.();
+		this.#disarm = null;
 	}
 
 	// Reseat focus on the toggle whose value matches focusedValue if a morph

@@ -1,5 +1,6 @@
 import { boolAttr, warnBadAxis } from "../command";
 import { logicalArrow } from "../direction";
+import { armReady } from "../internal-state";
 import { nameFromLabel } from "../label-name";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 
@@ -83,6 +84,8 @@ export class NeoRadioGroup extends HTMLElement {
 	// JS never reads it because arrow-key nav is orientation-agnostic.
 	static readonly observedAttributes = ["value", "disabled"];
 
+	#internals = this.attachInternals();
+	#disarm: (() => void) | null = null;
 	#applyingValue = false;
 	#ready = false;
 	#radioObserver: MutationObserver | null = null;
@@ -122,6 +125,7 @@ export class NeoRadioGroup extends HTMLElement {
 
 		this.#ready = true;
 		this.#refresh();
+		this.#disarm = armReady(this.#internals);
 	}
 
 	disconnectedCallback() {
@@ -134,6 +138,8 @@ export class NeoRadioGroup extends HTMLElement {
 		this.#roleObserver?.disconnect();
 		this.#roleObserver = null;
 		this.#ready = false;
+		this.#disarm?.();
+		this.#disarm = null;
 	}
 
 	#syncRole = () => {

@@ -6,7 +6,7 @@
 import { boolAttr, warnBadAxis } from "../command";
 import { isRTL, logicalArrow } from "../direction";
 import { attachHostStyle, type HostStyle } from "../host-style";
-import { setState } from "../internal-state";
+import { armReady, setState } from "../internal-state";
 import { labelAttr } from "../label-name";
 
 // Shadow template for <neo-carousel>. Holds dot markup + autoplay sweep
@@ -24,6 +24,9 @@ import { labelAttr } from "../label-name";
 //   button[aria-current="true"]::after: active-dot sweep when autoplay is configured.
 //   The ::after grows from 0 -> full over --neo-carousel-autoplay-interval,
 //   set per-host by the JS.
+// - :host(:not(:state(ready))) [data-neo-carousel-dots] > button: the dots
+//   get their visibility and aria-current at upgrade, after a layout read that
+//   already styled them without. An armed transition would fade them in.
 // - @media (forced-colors: active) [data-neo-carousel-dots] > button:
 //   dots are ~0.55rem so a real border would fill the visible area;
 //   inset box-shadow gives the ring instead. forced-color-adjust keeps our
@@ -82,6 +85,7 @@ CAROUSEL_TEMPLATE.innerHTML = `
     background: var(--neo-carousel-dot-active-bg, var(--accent, currentColor));
     transform: scale(1.15);
   }
+  :host(:not(:state(ready))) [data-neo-carousel-dots] > button { transition: none; }
   [data-neo-carousel-dots] > button:focus { outline: none; }
   [data-neo-carousel-dots] > button:focus-visible {
     outline: 2px solid var(--neo-carousel-focus-ring, var(--accent, currentColor));
@@ -197,6 +201,7 @@ export class NeoCarousel extends HTMLElement {
 	];
 
 	#internals: ElementInternals;
+	#disarm: (() => void) | null = null;
 
 	constructor() {
 		super();
@@ -319,6 +324,7 @@ export class NeoCarousel extends HTMLElement {
 		// Defer until layout settles so the track has a measurable scrollWidth.
 		queueMicrotask(() => this.#scrollToValue(this.#resolvedValue(), "auto"));
 		this.#refreshAutoplay();
+		this.#disarm = armReady(this.#internals);
 	}
 
 	disconnectedCallback() {
@@ -352,6 +358,8 @@ export class NeoCarousel extends HTMLElement {
 		this.#cancelScrollAnim();
 		this.#stopAutoplay();
 		this.#ready = false;
+		this.#disarm?.();
+		this.#disarm = null;
 	}
 
 	attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {

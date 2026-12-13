@@ -66,6 +66,12 @@ neo-buttongroup > neo-button[aria-checked="true"] {
 	z-index: 2;
 }
 
+/* The group checks the segment matching its `value` at upgrade. Until
+ * :state(ready) that segment switches without a fade. */
+neo-buttongroup:not(:state(ready)) > neo-button {
+	transition: none;
+}
+
 neo-buttongroup[value]
 	> neo-button[aria-checked="true"]:hover:where(:not([disabled]:not([disabled="false"]), [aria-disabled="true"])) {
 	background: var(--neo-button-primary-hover-bg);

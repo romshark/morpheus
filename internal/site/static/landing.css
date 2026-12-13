@@ -2075,8 +2075,12 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 
 	& neo-carousel::part(dot) {
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-		/* Override the kit's transition list so the active-state
-		 * width change animates smoothly alongside the colour swap. */
+	}
+
+	/* Override the kit's transition list so the active-state
+	 * width change animates smoothly alongside the colour swap.
+	 * :state(ready) keeps the dot state set at upgrade from fading in. */
+	& neo-carousel:state(ready)::part(dot) {
 		transition:
 			width 180ms var(--neo-easing, ease-out),
 			background-color 160ms var(--neo-easing, ease-out);
@@ -2366,7 +2370,7 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 			}
 
 			/* Accent-tint pressed state. */
-			&[pressed],
+			&[pressed]:not([pressed="false" i]),
 			&[aria-pressed="true"] {
 				background: color-mix(in srgb, var(--accent) 22%, transparent);
 				color: var(--accent);

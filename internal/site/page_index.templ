@@ -2563,6 +2563,7 @@ templ lfPricing() {
 			}) {
 				<label
 					class="lf-pricing-plan"
+					data-selected
 					data-attr:data-selected="$_lf_pricing_plan === 'pro'"
 				>
 					@neo.Radio(neo.RadioOpts{Value: neo.Set("pro")})
@@ -3119,7 +3120,7 @@ templ lfLogs() {
 					@lfLogRow("warn", "2", "-22", "12:38", "cache: miss spike +42% on hot key")
 					@lfLogRow("error", "3", "-11", "12:49", "queue: saturated · 7 dropped")
 					@lfLogRow("info", "1", "-4", "12:56", "deploy: 3 instances ready")
-					<li class="lf-logs-empty" data-show={ lfLogEmptyExpr }>
+					<li class="lf-logs-empty" data-show={ lfLogEmptyExpr } style="display: none">
 						No logs for this range
 					</li>
 				</ul>
@@ -3145,12 +3146,25 @@ templ lfLogs() {
 	</neo-card>
 }
 
+// lfLogHiddenAtLoad mirrors the initial _lf_logs_* signals in [lfLogs].
+// data-show hides a row outside them after load, and the list's
+// <neo-elastic> would animate that height change. The empty-state row
+// starts hidden for the same reason.
+func lfLogHiddenAtLoad(level, off string) bool {
+	l, _ := strconv.Atoi(level)
+	o, _ := strconv.Atoi(off)
+	return l < 1 || o < -45 || o > -2
+}
+
 templ lfLogRow(severity, level, off, time, msg string) {
 	<li
 		class={ "lf-logs-row lf-logs-" + severity }
 		data-level={ level }
 		data-off={ off }
 		data-show={ lfLogShowExpr }
+		if lfLogHiddenAtLoad(level, off) {
+			style="display: none"
+		}
 	>
 		<span class="lf-logs-time">{ time }</span>
 		<span class={ "lf-logs-tag lf-logs-tag-" + severity }>{ severity }</span>
@@ -3185,12 +3199,13 @@ templ lfStats() {
 				}
 			</neo-layout>
 			<neo-layout class="lf-stats-value" align-items="baseline" gap="sm">
-				<strong data-text="$_lf_stats_uptime.toFixed(2) + '%'">99.97%</strong>
+				<strong data-text="$_lf_stats_uptime.toFixed(2) + '%'">47.00%</strong>
 				<span data-text="Math.round($_lf_stats_p99) + 'ms p99'">14ms p99</span>
 			</neo-layout>
 			@neo.ProgressAttrs(neo.ProgressOpts[float64]{
 				Min:       neo.Set(0.0),
 				Max:       neo.Set(100.0),
+				Value:     neo.Set(47.0),
 				HideValue: neo.Set(true),
 				Easing:    neo.Set("600ms cubic-bezier(0.25, 1, 0.5, 1)"),
 				AriaLabel: neo.Set("API uptime"),

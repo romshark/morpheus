@@ -164,6 +164,12 @@ neo-carousel[highlight-active]:where(:not([highlight-active="false"]))
 	opacity: 1;
 }
 
+/* The carousel marks the visible slides at upgrade. Until :state(ready)
+ * they switch without a fade. */
+neo-carousel:not(:state(ready)) > neo-carousel-track > neo-carousel-slide {
+	transition: none;
+}
+
 /* biome-ignore lint/style/noDescendingSpecificity: sets flex; the higher-specificity neo-carousel[click-nav]:where(:not([click-nav="false"])) slide rule sets cursor; disjoint, no conflict */
 neo-carousel[per-view="auto"] neo-carousel-slide {
 	flex: 0 0 auto;

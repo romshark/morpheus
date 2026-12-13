@@ -205,6 +205,12 @@ neo-sidebar > [data-neo-sidebar-minimized] {
 	}
 }
 
+/* A sidebar open in overlay mode at upgrade shows its backdrop without the
+ * @starting-style fade. The backdrop is a later sibling of the host. */
+neo-sidebar:not(:state(ready)) ~ [data-neo-sidebar-backdrop] {
+	transition: none;
+}
+
 /* Sidebars with a per-instance `overlay-breakpoint` attribute paint
  * in-flow pre-hydration. The default 50rem off-screen @media rule
  * still catches them at narrow viewports; between 50rem and the

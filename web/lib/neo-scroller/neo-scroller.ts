@@ -4,7 +4,7 @@
 import "../neo-icon";
 import { warnBadAxis } from "../command";
 import { isRTL } from "../direction";
-import { setState } from "../internal-state";
+import { armReady, setState } from "../internal-state";
 
 const CURRENT = '[aria-current]:not([aria-current="false"]), [aria-selected="true"]';
 
@@ -201,7 +201,7 @@ export class NeoScroller extends HTMLElement {
 	// viewport. That first scroll jumps, later ones animate.
 	#positioned = false;
 	#edgeFrame = 0;
-	#readyFrame = 0;
+	#disarm: (() => void) | null = null;
 
 	constructor() {
 		super();
@@ -230,15 +230,7 @@ export class NeoScroller extends HTMLElement {
 		this.#resizeObserver.observe(this.#track);
 		warnBadAxis(this);
 		this.#sync();
-		// The 1st frame styles the arrows at their edge state, the 2nd arms
-		// the transition. The layout reads in #sync style the arrows before
-		// the edge states are set.
-		this.#readyFrame = requestAnimationFrame(() => {
-			this.#readyFrame = requestAnimationFrame(() => {
-				this.#readyFrame = 0;
-				setState(this.#internals, "ready", true);
-			});
-		});
+		this.#disarm = armReady(this.#internals);
 	}
 
 	// An axis change zeroes both offsets, because overflow: hidden keeps the
@@ -258,9 +250,8 @@ export class NeoScroller extends HTMLElement {
 		this.#resizeObserver.disconnect();
 		cancelAnimationFrame(this.#edgeFrame);
 		this.#edgeFrame = 0;
-		cancelAnimationFrame(this.#readyFrame);
-		this.#readyFrame = 0;
-		setState(this.#internals, "ready", false);
+		this.#disarm?.();
+		this.#disarm = null;
 	}
 
 	#sync() {

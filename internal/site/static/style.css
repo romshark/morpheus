@@ -2521,21 +2521,6 @@ neo-tabs[easing][exit-animation="tabs-tilt"]:state(backward)
 	animation: none;
 }
 
-neo-switch:not(:defined) {
-	display: inline-block;
-	box-sizing: border-box;
-	width: var(--neo-switch-width, 2rem);
-	height: var(--neo-switch-height, 1.15rem);
-	border-radius: var(--neo-switch-track-radius, 999px);
-	background: var(--neo-skeleton-bg);
-	animation: var(--neo-placeholder-animation);
-	vertical-align: middle;
-	&[size="sm"] {
-		width: 1.5rem;
-		height: 0.875rem;
-	}
-}
-
 /* Sliders and progress bars: the kit reserves the layout with transparent
  * ::before (header) and ::after (rail) boxes; paint them as a skeleton.
  * The host fades in once; the pseudo-elements pulse independently. */

@@ -8,7 +8,14 @@ This file records the notable changes of each release in the format of [Keep a C
 
 #### Components
 
-- Hide the `<neo-scroller>` arrow at an end from the 1st frame. In Chrome and Firefox it showed on page load and faded out.
+- Paint the state a component sets at upgrade from the 1st frame. On page load these faded or slid in:
+  - `<neo-scroller>`: the arrow hidden at an end, in Chrome and Firefox.
+  - `<neo-radio-group>`, `<neo-toggle-group>`, `<neo-buttongroup>`: the child that `value` checks or presses.
+  - `<neo-textarea>`, `chips` `<neo-textinput>`: the border, in Chrome and Firefox.
+  - `<neo-carousel>`: the dots and the `highlight-active` slides.
+  - `<neo-slider-range>` with `easing`: the thumbs.
+  - `<neo-slider>`, `<neo-slider-range>`: a page transition on `::part(anchor active)`, in Chrome.
+  - `<neo-sidebar>` open in overlay mode: the backdrop.
 
 ## [0.9.0] - 2026-12-08
 

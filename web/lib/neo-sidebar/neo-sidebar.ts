@@ -1,6 +1,6 @@
 import { boolAttr, openCommand } from "../command";
 import { attachHostStyle, type HostStyle } from "../host-style";
-import { setState } from "../internal-state";
+import { armReady, setState } from "../internal-state";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 import { deepActiveElement, eventEnters } from "../shadow-utils";
 import { resolveTouchDismiss } from "../touch-dismiss";
@@ -58,7 +58,7 @@ export class NeoSidebar extends HTMLElement {
 	// Set during auto-mode's programmatic show()/hide() on breakpoint
 	// crossings so those calls don't count as user actions.
 	#suspendUserOverride = false;
-	#readyRaf = 0;
+	#disarm: (() => void) | null = null;
 	#morphObserver: MutationObserver | null = null;
 	#previousFocus: Element | null = null;
 
@@ -201,12 +201,7 @@ export class NeoSidebar extends HTMLElement {
 		this.#ensureBackdrop();
 		this.#syncBackdrop();
 		this.#captureAsyncSlot();
-		this.#readyRaf = requestAnimationFrame(() => {
-			this.#readyRaf = requestAnimationFrame(() => {
-				this.#readyRaf = 0;
-				setState(this.#internals, "ready", true);
-			});
-		});
+		this.#disarm = armReady(this.#internals);
 	}
 
 	disconnectedCallback() {
@@ -218,11 +213,8 @@ export class NeoSidebar extends HTMLElement {
 		if (this.#touchDrag?.decided) this.#clearDragStyles();
 		this.#touchDrag = null;
 		document.removeEventListener("keydown", this.#onKeyDown);
-		if (this.#readyRaf) {
-			cancelAnimationFrame(this.#readyRaf);
-			this.#readyRaf = 0;
-		}
-		setState(this.#internals, "ready", false);
+		this.#disarm?.();
+		this.#disarm = null;
 		setState(this.#internals, "overlay", false);
 		if (this.#asyncRestoreTimer) {
 			window.clearTimeout(this.#asyncRestoreTimer);

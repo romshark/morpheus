@@ -14,3 +14,20 @@ export function setState(internals: ElementInternals, name: string, on: boolean)
 	if (on) internals.states.add(name);
 	else internals.states.delete(name);
 }
+
+// armReady sets the `ready` state 2 frames from now and returns the function
+// that cancels it and clears the state. CSS keys transitions on
+// :state(ready), which paints the state a component derives at upgrade in
+// the 1st frame without a fade from the pre-upgrade look.
+export function armReady(internals: ElementInternals): () => void {
+	let frame = requestAnimationFrame(() => {
+		frame = requestAnimationFrame(() => {
+			frame = 0;
+			internals.states.add("ready");
+		});
+	});
+	return () => {
+		cancelAnimationFrame(frame);
+		internals.states.delete("ready");
+	};
+}

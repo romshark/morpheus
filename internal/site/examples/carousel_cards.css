@@ -6,6 +6,9 @@
 
 .cx-vessel {
 	height: 100%;
+}
+
+.cx-vessels:state(ready) .cx-vessel {
 	transition:
 		transform 220ms var(--neo-easing, ease-out),
 		box-shadow 220ms var(--neo-easing, ease-out);
@@ -29,6 +32,9 @@
 	object-position: center;
 	display: block;
 	filter: saturate(0.65);
+}
+
+.cx-vessels:state(ready) .cx-vessel-media img {
 	transition: filter 320ms var(--neo-easing, ease-out);
 }
 

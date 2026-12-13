@@ -79,6 +79,13 @@ neo-radio[aria-checked="true"]::before {
 	opacity: 1;
 }
 
+/* The group checks the radio matching its `value` at upgrade. Until
+ * :state(ready) that radio switches without a fade. */
+neo-radio-group:not(:state(ready)) neo-radio,
+neo-radio-group:not(:state(ready)) neo-radio::before {
+	transition: none;
+}
+
 neo-radio:focus-visible {
 	outline: none;
 	box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 50%, transparent);

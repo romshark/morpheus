@@ -180,8 +180,8 @@ neo-slider-range [data-neo-slider-thumb]:active {
 	cursor: grabbing;
 }
 
-/* Easing uses the same custom property, drag-suppression flag and
- * shape as <neo-slider>'s easing block. The fill transitions both
+/* Easing uses the same custom property, drag and render suppression
+ * states and shape as <neo-slider>'s easing block. The fill transitions both
  * `left` and `right` (horizontal) or `top` and `bottom` (vertical)
  * because the band is anchored at both ends; the single-value
  * <neo-slider> only animates `width`/`height`. */
@@ -210,7 +210,9 @@ neo-slider-range[easing][vertical]:where(:not([vertical="false"])) > [data-neo-s
 }
 
 neo-slider-range[easing]:state(dragging) [data-neo-slider-thumb],
-neo-slider-range[easing]:state(dragging) > [data-neo-slider-track] > [data-neo-slider-fill] {
+neo-slider-range[easing]:state(rendering) [data-neo-slider-thumb],
+neo-slider-range[easing]:state(dragging) > [data-neo-slider-track] > [data-neo-slider-fill],
+neo-slider-range[easing]:state(rendering) > [data-neo-slider-track] > [data-neo-slider-fill] {
 	transition: none;
 }
 

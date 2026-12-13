@@ -5,7 +5,7 @@ import "../neo-icon";
 import { setAriaRef } from "../aria-ref";
 import { boolAttr, openCommand } from "../command";
 import { isRTL, logicalArrow } from "../direction";
-import { setState } from "../internal-state";
+import { armReady, setState } from "../internal-state";
 import { labelAttr } from "../label-name";
 import { asciiDigits, type ClassSlot, isDigit, type MaskSlot, parseMask } from "../mask";
 import { cloneDatalistOptionsInto, externalDatalistFor } from "../neo-datalist";
@@ -409,6 +409,8 @@ const SHADOW_TEMPLATE = document.createElement("template");
 // - input:focus-visible outline: the token lets neo-input-group draw 1 ring.
 // - :host([chips]) owns the field border, which chips and the live query share
 //   across wrapped rows. The input becomes a small, borderless flex item.
+//   Its transition waits for :state(ready). The host has no border before
+//   upgrade, and an armed transition fades it in from currentColor.
 // - --_row-height: chips and the query share 1 row height, the control height
 //   less the border and padding. Rows then sit evenly spaced, and 1 row keeps
 //   the field at the control height. The token's em resolves where it's used,
@@ -502,6 +504,8 @@ SHADOW_TEMPLATE.innerHTML = `
     color: var(--neo-textarea-color);
     border: var(--neo-textarea-border-width, 1px) solid var(--neo-textarea-border-color);
     border-radius: var(--neo-textarea-radius);
+  }
+  :host([chips]:not([chips=""]):state(ready)) {
     transition: border-color var(--neo-duration-hover, calc(120ms * var(--neo-duration-scale, 1))) var(--neo-easing, ease);
   }
   :host([chips]:not([chips=""])[chips-wrap="false"]) {
@@ -837,6 +841,7 @@ export class NeoTextInput extends HTMLElement {
 	];
 
 	#internals: ElementInternals;
+	#disarm: (() => void) | null = null;
 	#innerInput: HTMLInputElement | null = null;
 	#chipsEl!: HTMLElement;
 	#chipStatusEl!: HTMLElement;
@@ -950,6 +955,7 @@ export class NeoTextInput extends HTMLElement {
 		this.#readScrubAttrs();
 		this.#updateRole();
 		if (!this.#applyOpenCommand()) this.#maybeOpenSuggest();
+		this.#disarm = armReady(this.#internals);
 	}
 
 	disconnectedCallback() {
@@ -982,6 +988,8 @@ export class NeoTextInput extends HTMLElement {
 		window.removeEventListener("scroll", this.#onSuggestWindowScroll, true);
 		window.visualViewport?.removeEventListener("resize", this.#repositionSuggest);
 		window.visualViewport?.removeEventListener("scroll", this.#repositionSuggest);
+		this.#disarm?.();
+		this.#disarm = null;
 	}
 
 	#onHostFocusIn = () => {

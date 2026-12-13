@@ -40,6 +40,12 @@ neo-toggle-group > neo-toggle[aria-pressed="true"] {
 	z-index: 2;
 }
 
+/* The group presses the toggles matching its `value` at upgrade. Until
+ * :state(ready) they switch without a fade. */
+neo-toggle-group:not(:state(ready)) > neo-toggle {
+	transition: none;
+}
+
 /* Variant pressed states set their own transparent border on standalone
  * toggles. In a group, keep the shared segmented border visible and
  * consistent regardless of the pressed toggle's variant. */

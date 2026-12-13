@@ -109,6 +109,7 @@ export class NeoSliderRange extends HTMLElement {
 	#anchorTemplate: DocumentFragment | null = null;
 	#thumbTemplate: DocumentFragment | null = null;
 	#childObserver: MutationObserver | null = null;
+	#renderTransitionTimer: number | null = null;
 	#dragPointerId: number | null = null;
 	#dragWhich: Side | null = null;
 	#dragStartX = 0;
@@ -183,6 +184,10 @@ export class NeoSliderRange extends HTMLElement {
 		if (this.#markLayoutFrame !== null) {
 			window.cancelAnimationFrame(this.#markLayoutFrame);
 			this.#markLayoutFrame = null;
+		}
+		if (this.#renderTransitionTimer !== null) {
+			window.clearTimeout(this.#renderTransitionTimer);
+			this.#renderTransitionTimer = null;
 		}
 		this.#stopTooltipTracking();
 		this.#tooltipMinCtrl?.disconnect();
@@ -376,6 +381,7 @@ export class NeoSliderRange extends HTMLElement {
 		const root = this.shadowRoot;
 		if (!root) return;
 		this.#rendered = true;
+		setState(this.#internals, "rendering", true);
 
 		// A rebuild replaces the old tooltip hosts; drop the stale
 		// controllers (and their window listeners) before the rebuild.
@@ -521,6 +527,10 @@ export class NeoSliderRange extends HTMLElement {
 			},
 			anchorTemplate: this.#anchorTemplate,
 		});
+		// Tag before the next style read. Chromium recomputes style on the
+		// `contenteditable` write in #syncDisabled, and a page transition on
+		// ::part(anchor active) would fade the dots in from the inactive style.
+		this.#syncMarkActive(this.valueMin, this.valueMax);
 		this.#observeMarkLayout();
 		this.#scheduleMarkLayoutSync();
 	}
@@ -661,6 +671,21 @@ export class NeoSliderRange extends HTMLElement {
 		this.#syncDisabled();
 		this.#syncAriaMeta();
 		this.#syncValues();
+		this.#releaseRenderTransitionSuppression();
+	}
+
+	#releaseRenderTransitionSuppression() {
+		if (!this.#internals.states.has("rendering")) return;
+		if (this.#renderTransitionTimer !== null) {
+			window.clearTimeout(this.#renderTransitionTimer);
+		}
+		// Keep transitions disabled until the browser has committed the
+		// freshly-rendered geometry. The grace window also covers a morph
+		// followed by a same-response signal sync delivered separately.
+		this.#renderTransitionTimer = window.setTimeout(() => {
+			this.#renderTransitionTimer = null;
+			setState(this.#internals, "rendering", false);
+		}, 50);
 	}
 
 	// ARIA that depends on min/max/label/orientation, not the live values.
@@ -915,7 +940,7 @@ export class NeoSliderRange extends HTMLElement {
 
 	#trackTooltipWhileThumbsMove() {
 		if (!this.hasAttribute(ATTR_EASING)) return;
-		if (this.#internals.states.has("dragging")) return;
+		if (this.#internals.states.has("dragging") || this.#internals.states.has("rendering")) return;
 		const hasOpenTooltip = this.#tooltipMinEl?.hasAttribute("open") || this.#tooltipMaxEl?.hasAttribute("open");
 		if (!hasOpenTooltip) return;
 		if (this.#tooltipTrackFrame !== null) return;

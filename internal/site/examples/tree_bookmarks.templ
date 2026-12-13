@@ -31,7 +31,7 @@ var treeBookmarkData = []treeBookmarkNode{
 }
 
 // treeBookmarkStarred is the JS literal seeded into a star button's
-// data-signals for the per-row toggle.
+// data-signals for the per-row toggle, and its initial aria-pressed.
 func treeBookmarkStarred(starred bool) string {
 	if starred {
 		return "true"
@@ -76,8 +76,10 @@ templ treeBookmarkRow(n treeBookmarkNode, branch bool) {
 					aria-label={ "Star " + n.Label }
 					data-signals={ "{bookmark_star_" + n.ID + ": " + treeBookmarkStarred(n.Starred) + "}" }
 					data-on:click={ "$bookmark_star_" + n.ID + " = !$bookmark_star_" + n.ID + "; evt.stopPropagation()" }
+					data-neo-active?={ n.Starred }
+					aria-pressed={ treeBookmarkStarred(n.Starred) }
 					data-attr:data-neo-active={ "$bookmark_star_" + n.ID }
-					data-attr:aria-pressed={ "$bookmark_star_" + n.ID }
+					data-attr:aria-pressed={ "$bookmark_star_" + n.ID + " ? 'true' : 'false'" }
 				>
 					@neo.Icon("star")
 				</neo-button>

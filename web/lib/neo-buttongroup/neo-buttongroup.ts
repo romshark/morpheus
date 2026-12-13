@@ -1,10 +1,13 @@
 import { boolAttr, warnBadAxis } from "../command";
 import { logicalArrow } from "../direction";
+import { armReady } from "../internal-state";
 import { setAttrIfChanged } from "../neo-morph-resilient";
 
 export class NeoButtonGroup extends HTMLElement {
 	static readonly observedAttributes = ["value"];
 
+	#internals = this.attachInternals();
+	#disarm: (() => void) | null = null;
 	#segmented = false;
 	// Whether `role` is the group's own default rather than the server's.
 	#ownsRole = false;
@@ -49,6 +52,7 @@ export class NeoButtonGroup extends HTMLElement {
 
 		this.#ready = true;
 		if (this.#segmented) this.#syncSegmentedAttrs();
+		this.#disarm = armReady(this.#internals);
 	}
 
 	// A value makes the group segmented, at connect or when a binding or
@@ -69,6 +73,8 @@ export class NeoButtonGroup extends HTMLElement {
 		this.#childObserver?.disconnect();
 		this.#childObserver = null;
 		this.#ready = false;
+		this.#disarm?.();
+		this.#disarm = null;
 	}
 
 	// Reseat focus on the segment whose value matches focusedValue if a
