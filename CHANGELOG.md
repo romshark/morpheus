@@ -4,6 +4,12 @@ This file records the notable changes of each release in the format of [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+
+#### Components
+
+- Hide the `<neo-scroller>` arrow at an end from the 1st frame. In Chrome and Firefox it showed on page load and faded out.
+
 ## [0.9.0] - 2026-12-08
 
 ### Added

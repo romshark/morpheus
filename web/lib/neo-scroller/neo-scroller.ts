@@ -24,6 +24,8 @@ const TEMPLATE = document.createElement("template");
 // - Arrows overlay the viewport in 1 grid cell. They read the --neo-button-*
 //   tokens, which carry a theme's button look into the shadow root.
 //   A page restyles them through ::part(prev) and ::part(next).
+// - :state(ready) arms the arrow transition. Without it the arrows fade from
+//   their unset first style to the edge state on upgrade.
 TEMPLATE.innerHTML = `
 <style>
   :host {
@@ -115,6 +117,9 @@ TEMPLATE.innerHTML = `
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
+  }
+  :host(:state(ready)) [data-neo-scroller-prev],
+  :host(:state(ready)) [data-neo-scroller-next] {
     transition:
       opacity var(--_duration) var(--neo-easing, ease),
       visibility var(--_duration) allow-discrete,
@@ -196,6 +201,7 @@ export class NeoScroller extends HTMLElement {
 	// viewport. That first scroll jumps, later ones animate.
 	#positioned = false;
 	#edgeFrame = 0;
+	#readyFrame = 0;
 
 	constructor() {
 		super();
@@ -224,6 +230,15 @@ export class NeoScroller extends HTMLElement {
 		this.#resizeObserver.observe(this.#track);
 		warnBadAxis(this);
 		this.#sync();
+		// The 1st frame styles the arrows at their edge state, the 2nd arms
+		// the transition. The layout reads in #sync style the arrows before
+		// the edge states are set.
+		this.#readyFrame = requestAnimationFrame(() => {
+			this.#readyFrame = requestAnimationFrame(() => {
+				this.#readyFrame = 0;
+				setState(this.#internals, "ready", true);
+			});
+		});
 	}
 
 	// An axis change zeroes both offsets, because overflow: hidden keeps the
@@ -243,6 +258,9 @@ export class NeoScroller extends HTMLElement {
 		this.#resizeObserver.disconnect();
 		cancelAnimationFrame(this.#edgeFrame);
 		this.#edgeFrame = 0;
+		cancelAnimationFrame(this.#readyFrame);
+		this.#readyFrame = 0;
+		setState(this.#internals, "ready", false);
 	}
 
 	#sync() {
