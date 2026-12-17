@@ -1,0 +1,50 @@
+package neo
+
+type ListOpts struct {
+	// Value is the comma-separated list of the selected item keys. A key
+	// must not contain a comma; the separator is unescaped.
+	Value Attr[string]
+	// Multiple lets more than 1 item be selected.
+	Multiple Attr[bool]
+	// Selectable defaults to true. Set(false) stops a click or a key from
+	// changing the selection and shows no item as selected.
+	Selectable Attr[bool]
+	Disabled   Attr[bool]
+	// Orientation is the arrow-key axis and defaults to vertical.
+	// The element doesn't lay out its items.
+	Orientation Attr[Orientation]
+	// Wrap makes focus wrap at the ends.
+	Wrap Attr[bool]
+	// AriaLabel names the list. Name a table of rows with its
+	// <caption> instead.
+	AriaLabel Attr[string]
+}
+
+// List renders <neo-list>, a list of items the user selects and deselects.
+// Mark each item with `data-neo-list-item` set to its key:
+//
+//	@neo.List(neo.ListOpts{Multiple: neo.Set(true)}) {
+//		<div data-neo-list-item="email">Email</div>
+//		<div data-neo-list-item="sms">SMS</div>
+//	}
+templ List(opts ListOpts) {
+	@ListAttrs(opts, nil) {
+		{ children... }
+	}
+}
+
+// ListAttrs is [List] with an extra attribute set.
+templ ListAttrs(opts ListOpts, attrs templ.Attributes) {
+	<neo-list
+		{ opts.Value.Attrs("value")... }
+		{ opts.Multiple.Attrs("multiple")... }
+		{ opts.Selectable.Attrs("selectable")... }
+		{ opts.Disabled.Attrs("disabled")... }
+		{ opts.Orientation.Attrs("orientation")... }
+		{ opts.Wrap.Attrs("wrap")... }
+		{ opts.AriaLabel.Attrs("aria-label")... }
+		{ attrs... }
+	>
+		{ children... }
+	</neo-list>
+}

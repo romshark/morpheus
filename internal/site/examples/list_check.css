@@ -1,0 +1,37 @@
+.list-check-row {
+	display: flex;
+	align-items: center;
+	gap: var(--page-spacing);
+	padding-inline-end: calc(var(--page-spacing) * 3);
+	border-radius: var(--page-radius);
+}
+
+.list-check-row:has([aria-selected="true"]) {
+	background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* The row shows the selection. */
+.list-check [data-neo-list-item][aria-selected="true"] {
+	background: none;
+}
+
+/* The inert check box only shows its item's state. */
+.list-check neo-checkbox {
+	background: color-mix(in srgb, var(--page-fg) 15%, transparent);
+}
+
+.list-check [aria-selected="true"] neo-checkbox {
+	background: var(--accent);
+	border-color: var(--accent);
+}
+
+.list-check [aria-selected="true"] neo-checkbox::before {
+	transform: scale(1);
+	opacity: 1;
+}
+
+.list-check-size {
+	margin-inline-start: auto;
+	color: var(--muted);
+	font-size: 0.875em;
+}

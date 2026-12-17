@@ -4,6 +4,16 @@ This file records the notable changes of each release in the format of [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+#### Components
+
+- Add `<neo-list>`, a list of items that a click, `Space` or `Enter` selects. An item is any element marked `data-neo-list-item="<key>"`, such as a table row, and `value` holds the selected keys. A selected item gets `aria-selected="true"`. `multiple` allows several selected items, which a click toggles, with `Shift` range selection and `Ctrl`/`Cmd`+`A`. `selectable="false"` turns selection off.
+
+#### Templ wrappers
+
+- Add `neo.List`.
+
 ### Fixed
 
 #### Components

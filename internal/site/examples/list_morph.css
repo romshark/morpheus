@@ -1,0 +1,48 @@
+.list-morph {
+	display: grid;
+	justify-items: start;
+	gap: calc(var(--page-spacing) * 2);
+	width: min(100%, 22rem);
+}
+
+.list-morph neo-list {
+	display: grid;
+	gap: var(--page-spacing);
+	justify-self: stretch;
+}
+
+.list-morph [data-neo-list-item] {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--page-spacing) * 2.5);
+}
+
+/* The inert check box only shows its item's state. */
+.list-morph neo-checkbox {
+	background: color-mix(in srgb, var(--page-fg) 15%, transparent);
+}
+
+.list-morph [aria-selected="true"] neo-checkbox {
+	background: var(--accent);
+	border-color: var(--accent);
+}
+
+.list-morph [aria-selected="true"] neo-checkbox::before {
+	transform: scale(1);
+	opacity: 1;
+}
+
+/* An item has no aria-selected while the list isn't selectable. */
+.list-morph [data-neo-list-item]:not([aria-selected]) neo-checkbox {
+	display: none;
+}
+
+.list-morph [data-neo-list-item] > div {
+	display: grid;
+	gap: 0.125rem;
+}
+
+.list-morph span {
+	color: var(--muted);
+	font-size: 0.875em;
+}

@@ -55,6 +55,7 @@ const PREVIEW_CHANGE_EVENTS = [
 	"neo-collapsible-toggle",
 	"neo-toggle-change",
 	"neo-toggle-group-change",
+	"neo-list-change",
 	"neo-buttongroup-change",
 	"neo-radio-group-change",
 	"neo-tabs-change",

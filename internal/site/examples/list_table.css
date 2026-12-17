@@ -1,0 +1,54 @@
+.list-table neo-list {
+	overflow-x: auto;
+}
+
+.list-table table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.list-table caption {
+	padding-block-end: 0.5rem;
+	font-weight: 600;
+	text-align: start;
+}
+
+.list-table th,
+.list-table td {
+	padding: 0.5rem 0.75rem;
+	border-block-end: 1px solid color-mix(in srgb, var(--page-fg) 8%, transparent);
+	text-align: start;
+	white-space: nowrap;
+}
+
+.list-table th {
+	color: var(--muted);
+	font-weight: 500;
+}
+
+.list-table .list-table-amount {
+	text-align: end;
+	font-variant-numeric: tabular-nums;
+}
+
+.list-table-check {
+	display: grid;
+	place-items: center;
+	width: 1rem;
+	height: 1rem;
+	border: 1.5px solid var(--muted);
+	border-radius: 0.25rem;
+	color: transparent;
+	--neo-icon-size: 0.75rem;
+}
+
+.list-table tr[aria-selected="true"] .list-table-check {
+	border-color: var(--accent);
+	background: var(--accent);
+	color: var(--accent-fg);
+}
+
+.list-table-count {
+	margin: 0.75rem 0 0;
+	color: var(--muted);
+}

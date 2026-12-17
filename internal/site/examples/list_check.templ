@@ -1,0 +1,30 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ ListCheck() {
+	<div class="list-check" style="width: min(100%, 24rem)">
+		@neo.ListAttrs(neo.ListOpts{Multiple: neo.Set(true), AriaLabel: neo.Set("Files")}, templ.Attributes{
+			"style": "display: grid; gap: var(--page-spacing)",
+		}) {
+			for _, f := range []struct{ Key, Name, Size string }{
+				{"q4-report", "Q4 report.pdf", "2.4 MB"},
+				{"budget", "Budget 2027.xlsx", "860 KB"},
+				{"logo", "Logo final.svg", "18 KB"},
+				{"minutes", "Board minutes.docx", "54 KB"},
+			} {
+				<div class="list-check-row">
+					<span
+						data-neo-list-item={ f.Key }
+						aria-labelledby={ "list-check-" + f.Key }
+						style="display: flex"
+					>
+						@neo.CheckboxAttrs(neo.CheckboxOpts{}, templ.Attributes{"inert": true})
+					</span>
+					<span id={ "list-check-" + f.Key }>{ f.Name }</span>
+					<span class="list-check-size">{ f.Size }</span>
+				</div>
+			}
+		}
+	</div>
+}

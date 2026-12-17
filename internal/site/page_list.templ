@@ -1,0 +1,193 @@
+package site
+
+import (
+	"github.com/romshark/morpheus/internal/href"
+	"github.com/romshark/morpheus/internal/site/examples"
+)
+
+templ PageList(morpheusVersion string) {
+	@PageDoc(href.PageList(), "List", morpheusVersion) {
+		<section class="demo">
+			@overviewH2(href.PageList()) {
+				List
+			}
+			<p class="intro">
+				Component <code>{ "<neo-list>" }</code> is a list of items that a click or a key
+				selects and deselects. An item is any element marked @AnchorCode("#slots-data-neo-list-item", "data-neo-list-item")&comma;
+				such as a <code>{ "<div>" }</code> or a table row. The element keeps the keys of
+				the selected items in @AnchorCode("#attributes-value", "value")&period;
+			</p>
+			@Playground(PlaygroundOpts{
+				ID:     "list-playground",
+				States: listPlaygroundStates(),
+			})
+			@anchoredH2("reference") {
+				Reference
+			}
+			@ComponentDocs(listDoc)
+			@anchoredH3("interaction") {
+				Interaction
+			}
+			<ul class="demo-note">
+				<li>
+					A click, <neo-kbd>Space</neo-kbd> or <neo-kbd>Enter</neo-kbd> selects an item.
+					Without @AnchorCode("#attributes-multiple", "multiple")&comma; it replaces the
+					selection, and the selected item stays selected.
+				</li>
+				<li>
+					With @AnchorCode("#attributes-multiple", "multiple")&comma; they toggle the item.
+					<neo-kbd>Shift</neo-kbd>+click and <neo-kbd>Shift</neo-kbd>+<neo-kbd>Space</neo-kbd>
+					select the items from the last toggled one to this one.
+					<neo-kbd>Shift</neo-kbd>+<neo-kbd>↓</neo-kbd> moves focus and toggles the next item.
+					<neo-kbd key="mod"></neo-kbd>+<neo-kbd>A</neo-kbd> selects every item, or none when
+					all are selected.
+				</li>
+				<li>
+					The arrow keys, <neo-kbd>Home</neo-kbd> and <neo-kbd>End</neo-kbd> move focus.
+					<neo-kbd>Tab</neo-kbd> enters the list on the first selected item.
+				</li>
+				<li>
+					A click or a key on a link, a button, a field or another focusable element
+					inside an item doesn't toggle it.
+				</li>
+				<li>
+					The element is a <code>listbox</code> and each item an <code>option</code>&period;
+					A row, <code>{ "<tr>" }</code> or <code>{ `role="row"` }</code>&comma; keeps its
+					role, and its table becomes a <code>grid</code>&comma; which keeps the column
+					headers. Rows without a table make the element the grid. A table with
+					<code>{ `role="table"` }</code> needs <code>{ `role="grid"` }</code>&period;
+					Name a table with a <code>{ "<caption>" }</code>&period; A list element such as
+					<code>{ "<ul>" }</code> between the element and its items needs
+					<code>{ `role="none"` }</code>&period;
+				</li>
+				<li>
+					A selected item has <code>{ `aria-selected="true"` }</code>&comma; which page CSS
+					styles. The default item styles have specificity 0, and any page rule wins over them.
+				</li>
+			</ul>
+		</section>
+		<section class="demo">
+			@anchoredH2("examples") {
+				Examples
+			}
+			@anchoredH3("table") {
+				Table
+			}
+			<p class="demo-note">
+				The rows are the items, and the check box follows
+				<code>{ `aria-selected="true"` }</code> on its row through CSS. The count
+				reads <code>values</code> from @AnchorCode("#events-neo-list-change", "neo-list-change")&period;
+				Click a selected row to deselect it.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				Width:          "100%",
+				StageMinHeight: "max-content",
+				HTMLSource:     listTableHTML,
+				TemplSource:    listTableTempl,
+				CSSSource:      listTableCSS,
+			}) {
+				@examples.ListTable()
+			}
+			@anchoredH3("check-box-toggle") {
+				Check box toggle
+			}
+			<p class="demo-note">
+				Each item is a <code>&lt;span&gt;</code> around an inert check box, which
+				leaves the file name and size out of the click target. CSS draws the box from
+				the span's <code>aria-selected</code>&period;
+			</p>
+			<ul class="demo-note">
+				<li>
+					The span takes its name from the file name through
+					<code>aria-labelledby</code>&period;
+				</li>
+				<li>
+					Mark a wrapper, not the @ComponentLink("neo-checkbox", href.PageCheckbox())&comma;
+					which handles the same click and <code>Space</code> itself.
+				</li>
+				<li>
+					Click a file name, then its check box.
+				</li>
+			</ul>
+			@demoFrameWith(DemoFrameOpts{
+				Width:          "100%",
+				StageMinHeight: "max-content",
+				HTMLSource:     listCheckHTML,
+				TemplSource:    listCheckTempl,
+				CSSSource:      listCheckCSS,
+			}) {
+				@examples.ListCheck()
+			}
+		</section>
+		<section class="demo">
+			@anchoredH2("examples-datastar") {
+				Examples: Datastar
+			}
+			@anchoredH3("morphing-during-interaction") {
+				Morphing during interaction
+			}
+			<p class="demo-note">
+				Each state is a server render that a morph applies. The render binds
+				@AnchorCode("#attributes-value", "value") and
+				@AnchorCode("#attributes-selectable", "selectable") to signals, which the morph
+				leaves as the user set them.
+			</p>
+			<ul class="demo-note">
+				<li>
+					Select turns on <code>selectable</code> and clears <code>value</code>&period;
+					Off, a click doesn't select and the check boxes are hidden.
+				</li>
+				<li>
+					Each check box is <code>inert</code>&comma; which passes its click to the
+					message. CSS draws it from the message's <code>aria-selected</code>&period;
+				</li>
+				<li>
+					The selection is keys in <code>value</code>&comma; not a mark on the items.
+					Messages can arrive, leave or turn disabled, and the right ones stay selected.
+				</li>
+				<li>
+					The key of a removed message stays in <code>value</code>&comma; and the message
+					comes back selected.
+				</li>
+				<li>
+					The <code>id</code> of each message lets the morph keep its element,
+					which keeps focus on the same message as others arrive above it.
+				</li>
+				<li>
+					Autoplay cycles the states. Press Select, select a few messages and focus one
+					with the keyboard.
+				</li>
+			</ul>
+			@Playground(PlaygroundOpts{
+				ID:       "list-morph-playground",
+				Autoplay: true,
+				States:   listMorphStates(),
+			})
+		</section>
+	}
+}
+
+var listDoc = ComponentDoc{
+	Attributes: []DocAttribute{
+		{Name: "value", Type: "string", Default: `""`, Reflected: true, Observed: true,
+			Description: templ.Raw("Comma-separated keys of the selected items, in selection order. A key must not contain a comma; the separator is unescaped. A key without an item stays selected, such as a row of another page.")},
+		{Name: "multiple", Type: "boolean", Default: "false", Observed: true,
+			Description: templ.Raw("Lets more than 1 item be selected. Without it, a <code>value</code> with several keys keeps the first.")},
+		{Name: "selectable", Type: "boolean", Default: "true", Observed: true,
+			Description: templ.Raw(`With <code>selectable="false"</code>, a click or a key doesn't change the selection and no item has <code>aria-selected</code>. Arrow keys still move focus, and <code>value</code> keeps its keys.`)},
+		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
+			Description: templ.Raw("Takes every item out of the tab order and ignores clicks and keys.")},
+		{Name: "orientation", Type: `"vertical" | "horizontal" | "grid"`, Default: "vertical", Observed: true,
+			Description: templ.Raw(`Arrow-key axis, as on <a href="` + href.PageNavgroup() + `"><code>&lt;neo-navgroup&gt;</code></a>. <code>grid</code> measures the rendered columns. The element doesn't lay out its items.`)},
+		{Name: "wrap", Type: "boolean", Default: "false",
+			Description: templ.Raw("Arrow-key focus wraps at the ends.")},
+	},
+	Slots: []DocSlot{
+		{Name: "[data-neo-list-item]",
+			Description: templ.Raw(`Marks an item at any depth, set to its key. An item of a nested <code>&lt;neo-list&gt;</code> belongs to that list. An item with <code>disabled</code> or <code>aria-disabled="true"</code> can't be focused or selected.`)},
+	},
+	Events: []DocEvent{
+		{Name: "neo-list-change", Detail: "{ value: string, values: string[] }", Bubbles: true,
+			Description: templ.Raw("Fires after a click or a key changes the selection.")},
+	},
+}

@@ -53,6 +53,7 @@ func PageKbd() string            { return "/kbd/" }
 func PageKeys() string           { return "/keys/" }
 func PageLightbox() string       { return "/lightbox/" }
 func PageLink() string           { return "/link/" }
+func PageList() string           { return "/list/" }
 func PageMenu() string           { return "/menu/" }
 func PageNavgroup() string       { return "/navgroup/" }
 func PageOdometer() string       { return "/odometer/" }

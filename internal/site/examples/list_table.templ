@@ -1,0 +1,46 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ ListTable() {
+	<div class="list-table" data-signals="{list_table_count: 0}">
+		@neo.ListAttrs(neo.ListOpts{Multiple: neo.Set(true)}, templ.Attributes{
+			"data-on:neo-list-change": "$list_table_count = evt.detail.values.length",
+		}) {
+			<table>
+				<caption>Open invoices</caption>
+				<thead>
+					<tr>
+						<td></td>
+						<th scope="col">Invoice</th>
+						<th scope="col">Customer</th>
+						<th scope="col">Due</th>
+						<th scope="col" class="list-table-amount">Amount</th>
+					</tr>
+				</thead>
+				<tbody>
+					for _, inv := range []struct{ ID, Customer, Due, Amount string }{
+						{"INV-1042", "Harbor Coffee Co.", "Jan 5", "$1,250.00"},
+						{"INV-1043", "Linden Dental", "Jan 9", "$860.00"},
+						{"INV-1044", "Meridian Freight", "Jan 12", "$3,410.50"},
+						{"INV-1045", "Pine & Oak Studio", "Jan 18", "$475.00"},
+						{"INV-1046", "Bright Path Tutoring", "Jan 23", "$2,090.00"},
+					} {
+						<tr data-neo-list-item={ inv.ID }>
+							<td>
+								<span class="list-table-check">
+									@neo.Icon("check")
+								</span>
+							</td>
+							<td>{ inv.ID }</td>
+							<td>{ inv.Customer }</td>
+							<td>{ inv.Due }</td>
+							<td class="list-table-amount">{ inv.Amount }</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		}
+		<p class="list-table-count"><span data-text="$list_table_count">0</span> selected</p>
+	</div>
+}

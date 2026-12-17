@@ -1,0 +1,43 @@
+<div class="list-morph" data-signals="{list_morph_selecting: false, list_morph_value: ''}">
+  <neo-toggle
+    size="sm"
+    data-attr:pressed="$list_morph_selecting ? 'true' : 'false'"
+    data-on:neo-toggle-change="$list_morph_selecting = evt.detail.pressed; $list_morph_value = ''"
+  >Select</neo-toggle>
+  <neo-list
+    multiple
+    aria-label="Inbox"
+    data-attr:selectable="$list_morph_selecting ? 'true' : 'false'"
+    data-attr:value="$list_morph_value"
+    data-on:neo-list-change="$list_morph_value = evt.detail.value"
+  >
+    <div id="list-morph-201" data-neo-list-item="201">
+      <neo-checkbox inert></neo-checkbox>
+      <div>
+        <strong>Dana Whitfield</strong>
+        <span>Budget review moved to Friday</span>
+      </div>
+    </div>
+    <div id="list-morph-202" data-neo-list-item="202">
+      <neo-checkbox inert></neo-checkbox>
+      <div>
+        <strong>Luis Ortega</strong>
+        <span>Notes from the design review</span>
+      </div>
+    </div>
+    <div id="list-morph-203" data-neo-list-item="203">
+      <neo-checkbox inert></neo-checkbox>
+      <div>
+        <strong>Priya Raman</strong>
+        <span>Contract draft for Harbor Coffee</span>
+      </div>
+    </div>
+    <div id="list-morph-204" data-neo-list-item="204">
+      <neo-checkbox inert></neo-checkbox>
+      <div>
+        <strong>Tom Becker</strong>
+        <span>Invoice INV-1044 is overdue</span>
+      </div>
+    </div>
+  </neo-list>
+</div>

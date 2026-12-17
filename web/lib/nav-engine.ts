@@ -11,7 +11,7 @@
 import { boolAttr } from "./command";
 import { setAttrIfChanged } from "./neo-morph-resilient";
 
-type Orientation = "horizontal" | "vertical" | "grid";
+export type Orientation = "horizontal" | "vertical" | "grid";
 
 export interface NavEngineConfig {
 	// Listener target, attribute source, and RTL/columns measurement root.
@@ -19,11 +19,17 @@ export interface NavEngineConfig {
 	// Current navigable items in DOM order, disabled excluded.
 	getItems(): HTMLElement[];
 	// Called after focus moves to an item (host dispatches its event / scrolls).
-	onMove?(item: HTMLElement, index: number): void;
+	// `event` is the arrow, Home or End keydown that moved it, if any.
+	onMove?(item: HTMLElement, index: number, event?: KeyboardEvent): void;
 	// Whether typeahead is active. Defaults to the `typeahead` attribute
 	// (opt-in, for <neo-navgroup>); the listbox controls pass their own
 	// opt-out semantics.
 	typeaheadEnabled?(): boolean;
+	// Axis while the host has no valid `orientation`. Defaults to horizontal.
+	defaultOrientation?: Orientation;
+	// Identity that finds an item again after a morph re-creates it.
+	// Defaults to the id, then data-neo-value, then value.
+	itemKey?(el: HTMLElement): string;
 }
 
 const DEFAULT_TYPEAHEAD_TIMEOUT_MS = 500;
@@ -103,6 +109,7 @@ export class NavEngine {
 	}
 
 	#itemKey(el: HTMLElement): string {
+		if (this.#cfg.itemKey) return this.#cfg.itemKey(el);
 		return el.id || el.getAttribute("data-neo-value") || el.getAttribute("value") || "";
 	}
 
@@ -173,7 +180,7 @@ export class NavEngine {
 
 		if (next && next !== current) {
 			e.preventDefault();
-			this.#moveFocusTo(next);
+			this.#moveFocusTo(next, e);
 		}
 	};
 
@@ -223,16 +230,16 @@ export class NavEngine {
 		return this.#items[j] ?? null;
 	}
 
-	#moveFocusTo(item: HTMLElement): void {
+	#moveFocusTo(item: HTMLElement, e?: KeyboardEvent): void {
 		this.#rove(item);
 		item.focus();
-		this.#cfg.onMove?.(item, this.#items.indexOf(item));
+		this.#cfg.onMove?.(item, this.#items.indexOf(item), e);
 	}
 
 	#getOrientation(): Orientation {
 		const v = this.#host.getAttribute("orientation");
-		if (v === "vertical" || v === "grid") return v;
-		return "horizontal";
+		if (v === "horizontal" || v === "vertical" || v === "grid") return v;
+		return this.#cfg.defaultOrientation ?? "horizontal";
 	}
 
 	#getColumns(): number {

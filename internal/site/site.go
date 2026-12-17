@@ -243,6 +243,7 @@ var ComponentGroups = []NavGroup{
 	}},
 	{"Data", []NavLink{
 		{href.PageDatalist(), "Datalist", "component-datalist"},
+		{href.PageList(), "List", "component-list"},
 		{href.PageOptgroup(), "Optgroup", "component-optgroup"},
 		{href.PageOption(), "Option", "component-option"},
 	}},

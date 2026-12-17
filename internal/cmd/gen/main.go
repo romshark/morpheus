@@ -192,6 +192,7 @@ func buildPages(
 		{href.PageKeys(), site.PageKeys(morpheusVersion)},
 		{href.PageLightbox(), site.PageLightbox(morpheusVersion)},
 		{href.PageLink(), site.PageLink(morpheusVersion)},
+		{href.PageList(), site.PageList(morpheusVersion)},
 		{href.PageMenu(), site.PageMenu(morpheusVersion)},
 		{href.PageNavgroup(), site.PageNavgroup(morpheusVersion)},
 		{href.PageOdometer(), site.PageOdometer(morpheusVersion)},

@@ -23,6 +23,7 @@ import "./neo-input-group";
 import "./neo-kbd";
 import "./neo-keys";
 import "./neo-lightbox";
+import "./neo-list";
 import "./neo-menu";
 import "./neo-menuitem";
 import "./neo-navgroup";

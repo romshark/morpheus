@@ -5,6 +5,8 @@
 - Unsure: landing: different color from background (fixed, but there's still these weird trails from the glow effect of the matrix rain - ghosting)
 - Focus of links is not accent color
 - Alert: OS `prefers-contrast: more` (`neo-alert.css:108`, specificity 0,0,1) loses to the variant border colors (`neo-alert.css:40-62`, 0,1,1), which leaves a variant alert with its tinted border. The `:root[data-pref-contrast-more]` toggle (`neo-alert.css:115`, 0,2,1) pins every alert's border to the accent.
+- NavEngine focus restore (`nav-engine.ts:208`): `replaceWith` on the focused item, with no other observed mutation earlier in the task, leaves focus on `<body>`. Chrome fires `focusout` during the removal, which queues the microtask that clears `#focusedKey` before the childList record that runs `refresh()`. The code is shared by every NavEngine host; reproduced only with `<neo-list>` in Chrome. Fix candidate: clear in a `setTimeout` instead.
+- NavEngine focus restore (`nav-engine.ts:127`): a morph that removes the focused item loses focus to `<body>` when the item's old index is past the end of the new list, as with the 5th of 6 items in a 4-item render on `/list/#morphing-during-interaction`. Fix candidate: fall back to the last item.
 Carousel doc page:
   - live example and simple example "No touch": buttons are not vertically centered.
   - example "Card deck": broken incorrect styles.

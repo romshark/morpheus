@@ -41,6 +41,7 @@ const BEHAVIORAL_TAGS = new Set<string>([
 	"neo-kbd",
 	"neo-keys",
 	"neo-lightbox",
+	"neo-list",
 	"neo-menu",
 	"neo-menuitem",
 	"neo-navgroup",
