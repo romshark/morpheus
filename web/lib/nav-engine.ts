@@ -138,6 +138,9 @@ export class NavEngine {
 		if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
 		const current = this.#currentItem();
 		if (!current) return;
+		// Arrow keys, Home and End in a field inside an item move its caret or option.
+		const target = e.composedPath()[0];
+		if (target !== current && this.#isEditableTarget(target)) return;
 
 		const orientation = this.#getOrientation();
 		if (orientation === "grid") {
@@ -271,7 +274,7 @@ export class NavEngine {
 		const on = this.#cfg.typeaheadEnabled ? this.#cfg.typeaheadEnabled() : boolAttr(this.#host, "typeahead", false);
 		if (!on) return false;
 		if (e.altKey || e.ctrlKey || e.metaKey) return false;
-		if (this.#isEditableTarget(e.target)) return false;
+		if (this.#isEditableTarget(e.composedPath()[0])) return false;
 
 		if (e.key === "Backspace") {
 			if (this.#typeaheadBuffer.length === 0) return false;

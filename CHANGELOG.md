@@ -19,6 +19,7 @@ This file records the notable changes of each release in the format of [Keep a C
 #### Components
 
 - Hide the `<neo-scroller>` arrow at an end from the 1st frame. In Chrome and Firefox it showed on page load and faded out.
+- Leave arrow keys, `Home`, `End` and typed letters to a field inside a `<neo-navgroup>` item. The arrow keys moved focus to another item, and with `typeahead` a letter typed into a `<neo-textinput>` jumped to a matching item.
 
 ## [0.9.0] - 2026-12-08
 
