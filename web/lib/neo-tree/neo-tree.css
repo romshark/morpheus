@@ -20,6 +20,12 @@ neo-tree-item:not(:defined) > neo-tree-item {
 	display: none;
 }
 
+/* The shadow row draws the ring inside itself. The base ring would also
+ * wrap the item's children, and a `:host` rule can't turn it off. */
+neo-tree-item:focus-visible {
+	outline: none;
+}
+
 /* Author hooks inside the row. The label is slotted into shadow's
  * [data-neo-tree-row]; ::slotted reaches into it to size text vs.
  * actions per the same flow rules the kit's chevron uses. */

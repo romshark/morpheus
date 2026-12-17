@@ -9,6 +9,8 @@ This file records the notable changes of each release in the format of [Keep a C
 #### Components
 
 - Hide the `<neo-scroller>` arrow at an end from the 1st frame. In Chrome and Firefox it showed on page load and faded out.
+- Stop focus scrolling 4px short of a scroll container's edge. `Tab` and the arrow keys scrolled the next item flush to the edge, which cut off its focus ring on that side.
+- Draw 1 focus ring on a `<neo-tree-item>`, inside its row. The kit's base ring also drew around the item and its children, and an expanded parent clipped its sides.
 
 ## [0.9.0] - 2026-12-08
 

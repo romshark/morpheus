@@ -91,3 +91,9 @@
 	outline: 2px solid var(--accent, currentColor);
 	outline-offset: 2px;
 }
+
+/* Tab and arrow keys scroll the next item flush to a scroll container's edge, which
+ * clips a ring drawn outside the item. 4px is the base ring's width plus offset. */
+:where(:focus-visible) {
+	scroll-margin: 4px;
+}

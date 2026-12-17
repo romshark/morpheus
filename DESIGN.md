@@ -163,6 +163,7 @@ Required for every interactive component:
 - Do not rely on CSS state alone; assistive tech reads semantics, not classes.
 - Implement the full APG keyboard contract, not only `Enter`.
 - Logical focus order, visible `:focus-visible`, predictable focus movement.
+- A focus ring stays whole inside a clipping or scrolling ancestor. A standalone control draws it outside its box, and an item that fills its container (an option, a row, a tree item) draws it inside. Focus scrolling stops short of a scroll container's edge by the width of an outside ring.
 - No keyboard traps unless intentionally modal-like with a valid escape path.
 - Interactive host: `tabindex="0"`. Disabled host: `tabindex="-1"`.
 - On re-enable, restore the caller-supplied `tabindex`; do not hard-code `"0"`.
