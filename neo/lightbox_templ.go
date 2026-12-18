@@ -30,9 +30,9 @@ type LightboxOpts struct {
 	Contained Attr[bool]
 	// Open seeds the open state.
 	Open Attr[bool]
-	// Hover opens the overlay when the pointer enters a trigger and
-	// closes it after the pointer leaves both trigger and surface.
-	// Mouse only; touch and keyboard fall back to click.
+	// Hover opens a non-modal preview while the pointer rests on a trigger,
+	// which closes after the pointer leaves both trigger and surface. A
+	// click opens it modal, which is also the touch and keyboard path.
 	Hover Attr[bool]
 	// HoverOpenDelay and HoverCloseDelay are the milliseconds the
 	// component waits before opening / closing on hover. Zero leaves the
@@ -45,18 +45,22 @@ type LightboxOpts struct {
 	// Transition picks the entry / exit style. The zero value emits no
 	// attribute and the component defaults to zoom.
 	Transition Attr[LightboxTransition]
+	// AriaLabel names the dialog when the content has no [LightboxTitle].
+	AriaLabel Attr[string]
 }
 
 // Lightbox renders <neo-lightbox>. The body must contain one or more
 // trigger children and one content child, marked via the helper splats
-// [LightboxTrigger], [LightboxContent] and [LightboxClose]:
+// [LightboxTrigger], [LightboxContent], [LightboxTitle] and [LightboxClose]:
 //
 //	@neo.Lightbox(neo.LightboxOpts{}) {
-//		<neo-button { neo.LightboxTrigger()... }>Open</neo-button>
-//		<div { neo.LightboxContent()... }>
-//			<img src="/photo.jpg" alt="A photo"/>
-//			<neo-button { neo.LightboxClose()... }>Close</neo-button>
-//		</div>
+//		<button { neo.LightboxTrigger()... }>
+//			<img src="/thumb.jpg" alt="Harbor at dawn"/>
+//		</button>
+//		<figure { neo.LightboxContent()... }>
+//			<img src="/photo.jpg" alt="Harbor at dawn"/>
+//			<figcaption { neo.LightboxTitle()... }>Harbor at dawn</figcaption>
+//		</figure>
 //	}
 //
 // The author owns the element types; the helpers add only the
@@ -108,7 +112,8 @@ func Lightbox(opts LightboxOpts) templ.Component {
 // LightboxTrigger marks an element as a lightbox trigger.
 // Repeat it on any number of children; all of them open the same overlay.
 // The JS wires aria-haspopup / aria-expanded / aria-controls and the open
-// handler onto each. Use on any focusable element.
+// handler onto each, and adds role="button" and tabindex="0" where they
+// are missing. Enter and Space open it from any element.
 func LightboxTrigger() templ.Attributes {
 	return templ.Attributes{"data-neo-lightbox-trigger": true}
 }
@@ -191,6 +196,10 @@ func LightboxAttrs(opts LightboxOpts, attrs templ.Attributes) templ.Component {
 				}
 			}
 			templ_7745c5c3_Err = templruntime.RenderAttributes(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_ElementWriter, "neo-lightbox", opts.Transition.Attrs("transition"))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.RenderAttributes(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_ElementWriter, "neo-lightbox", opts.AriaLabel.Attrs("aria-label"))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

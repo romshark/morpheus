@@ -1,43 +1,23 @@
-.lb-hover-preview {
-	width: 100%;
-	height: 100%;
-	min-height: 18rem;
-	--neo-lightbox-screen-offset: 0;
-}
-
-.lb-hover-preview::part(backdrop) {
-	background: rgba(0, 0, 0, 0.35);
-}
-
-/* The surface centers and shrink-wraps its content by default; give it
-   a definite size so the image's height:100% resolves and object-fit
-   has a box to letterbox into. */
-.lb-hover-preview::part(surface) {
-	width: 100%;
-	height: 100%;
-}
-
-.lb-hover-frame {
-	position: absolute;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	box-sizing: border-box;
-	width: 100%;
-	height: 100%;
-	border: 1px dashed var(--btn-border, rgba(0, 0, 0, 0.2));
+.lightbox-hover-thumb {
+	display: block;
+	padding: 0;
+	border: 0;
 	border-radius: 0.5rem;
+	background: none;
+	cursor: zoom-in;
 }
 
-.lb-hover-content {
-	width: 100%;
-	height: 100%;
-	line-height: 0;
+.lightbox-hover-thumb > img {
+	display: block;
+	width: 6rem;
+	aspect-ratio: 3 / 4;
+	object-fit: cover;
+	border-radius: inherit;
 }
 
-.lb-hover-img {
-	width: 100%;
-	height: 100%;
+.lightbox-hover-full {
+	display: block;
+	max-width: 100%;
+	max-height: min(28rem, calc(100dvh - 2 * var(--neo-lightbox-screen-offset)));
 	border-radius: 0.5rem;
-	object-fit: contain;
 }

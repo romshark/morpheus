@@ -4,12 +4,17 @@ import "github.com/romshark/morpheus/neo"
 
 templ LightboxDefault() {
 	@neo.Lightbox(neo.LightboxOpts{}) {
-		<button { neo.LightboxTrigger()... } class="lightbox-default-trigger">
-			<img src="/static/cheshire_cat.webp" alt="The Cheshire cat" width="220"/>
+		<button { neo.LightboxTrigger()... } class="lightbox-default-thumb">
+			<img src="/static/cheshire_cat.webp" alt="Cheshire cat illustration, hand-colored" width="160" height="161"/>
 		</button>
-		<div { neo.LightboxContent()... }>
-			<img src="/static/cheshire_cat.webp" alt="The Cheshire cat"/>
-			<button { neo.LightboxClose()... } aria-label="Close">&times;</button>
-		</div>
+		<figure { neo.LightboxContent()... } class="lightbox-default-figure">
+			<img src="/static/cheshire_cat.webp" alt="Cheshire cat illustration, hand-colored" width="500" height="503"/>
+			<figcaption { neo.LightboxTitle()... }>
+				The Cheshire Cat, drawn by John Tenniel for Alice's Adventures in Wonderland
+			</figcaption>
+			<neo-button { neo.LightboxClose()... } aria-label="Close" class="lightbox-default-close">
+				<neo-icon name="x"></neo-icon>
+			</neo-button>
+		</figure>
 	}
 }

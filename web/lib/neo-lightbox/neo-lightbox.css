@@ -7,9 +7,10 @@
  *
  * Tokens cascade into the shadow root, where the overlay reads them.
  * Override at the host (or any ancestor) to retheme one lightbox or all.
- * Surface defaults are intentionally bare (transparent, no padding) so an
- * image fills it edge to edge; content that wants a panel brings its own
- * background / radius, or styles ::part(surface). */
+ * The surface is bare (transparent, no padding, light text for the dark
+ * backdrop) so an image fills it edge to edge. Content that wants a panel
+ * styles ::part(surface), which keeps its shadow outside the surface's
+ * scroll clip. */
 
 :root {
 	--neo-lightbox-overlay-blur: 0px;
@@ -24,19 +25,19 @@ neo-lightbox {
 }
 
 /* Contained: the host is the positioned containing block the absolute
- * overlay fills, and clips the backdrop to the host's box. */
+ * overlay fills. The overlay clips itself, which leaves the focus rings
+ * of the triggers whole. */
 neo-lightbox[contained]:where(:not([contained="false"])) {
 	display: block;
 	position: relative;
-	overflow: clip;
 }
 
 neo-lightbox [data-neo-lightbox-trigger] {
 	cursor: pointer;
 }
 
-/* Pre-upgrade guard: hide the content slot until JS adopts it into the
- * shadow surface, else it flashes inline next to the triggers. */
-neo-lightbox:not(:defined) > [data-neo-lightbox-content] {
+/* Pre-upgrade guard: hide the content until JS adopts it into the shadow
+ * surface, else it flashes inline next to the triggers. */
+neo-lightbox:not(:defined) [data-neo-lightbox-content] {
 	display: none;
 }

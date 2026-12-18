@@ -1608,12 +1608,16 @@ function setScrollPos(track: HTMLElement, vertical: boolean, pos: number) {
 	else track.scrollLeft = isRTL(track) ? -pos : pos;
 }
 
-// Distance from the track's start edge to the slide's start edge.
+// Distance from the track's start edge to the slide's start edge, in layout
+// px like the scroll position. The rects carry any ancestor transform, such as
+// a lightbox zooming in, which the track's rect-to-layout ratio takes out.
 function startOffset(track: HTMLElement, slide: HTMLElement, vertical: boolean): number {
 	const t = track.getBoundingClientRect();
 	const r = slide.getBoundingClientRect();
-	if (vertical) return r.top - t.top;
-	return isRTL(track) ? t.right - r.right : r.left - t.left;
+	const layout = vertical ? track.offsetHeight : track.offsetWidth;
+	const scale = layout > 0 ? (vertical ? t.height : t.width) / layout : 1;
+	const d = vertical ? r.top - t.top : isRTL(track) ? t.right - r.right : r.left - t.left;
+	return scale > 0 ? d / scale : d;
 }
 
 if (!customElements.get("neo-carousel")) {
