@@ -81,8 +81,9 @@ func loadIconSVG(name string) string {
 	var s string
 	if b, err := fs.ReadFile(f, name+".svg"); err == nil {
 		text := string(b)
+		// aria-hidden hides the glyph before the upgrade, as <neo-icon> does after.
 		if i := strings.Index(text, "<svg"); i >= 0 {
-			s = text[i:]
+			s = `<svg aria-hidden="true"` + text[i+len("<svg"):]
 		}
 	}
 

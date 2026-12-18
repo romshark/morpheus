@@ -1,0 +1,200 @@
+/* <neo-intent> shows its children by aria-busy and aria-pressed on the
+ * enclosing button. All children share 1 grid cell, which sizes the element
+ * to the largest and keeps the button's width in every state.
+ * Timings follow https://romshark.github.io/ux-immediate-intent/#takeaway-animation.
+ * The busy child shows only after aria-busy has been "true" for 100ms, and
+ * loops after 400ms. */
+
+:root {
+	--neo-intent-pop: 1.2;
+	--neo-intent-pressed-color: currentColor;
+}
+
+/* The pop and the ring are transitions, not animations, because a transition
+ * never runs on an element's first style. A button rendered with
+ * aria-pressed="true" then shows its pressed state without a burst, and only
+ * a change on the live element plays one. */
+@property --_neo-intent-pop {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 0;
+}
+
+/* Inherited, because WebKit doesn't restyle a ::after that takes a
+ * non-inherited property with `inherit` while the host transitions it. */
+@property --_neo-intent-ring {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 0;
+}
+
+neo-intent {
+	/* Marks this stylesheet as loaded so the kit can flag a trimmed CSS-only component. */
+	--neo-loaded: neo-intent;
+	display: inline-grid;
+	place-items: center;
+	position: relative;
+	isolation: isolate;
+}
+
+/* A change mid-fade starts from where the fade got to. */
+neo-intent > * {
+	grid-area: 1 / 1;
+	transition:
+		opacity 300ms ease,
+		visibility 300ms;
+}
+
+/* visibility: hidden also leaves a hidden child out of the button's
+ * accessible name. */
+neo-intent > :is([data-neo-intent-busy], [data-neo-intent-pressed]) {
+	opacity: 0;
+	visibility: hidden;
+}
+
+:where(neo-intent > [data-neo-intent-pressed]) {
+	color: var(--neo-intent-pressed-color);
+}
+
+:where(:is(button, neo-button, [role="button"])[aria-pressed="true"]) neo-intent {
+	--_neo-intent-pop: 1;
+	--_neo-intent-ring: 1;
+	/* A damped sine of the eased progress peaks at 0.77 at about 35% and
+	 * dips at about 68%, then rests at 0. 1.3 scales the peak to
+	 * --neo-intent-pop. */
+	scale: calc(
+		1 +
+		(var(--neo-intent-pop) - 1) *
+		1.3 *
+		sin(var(--_neo-intent-pop) * 360deg) *
+		(1 - var(--_neo-intent-pop))
+	);
+	transition:
+		--_neo-intent-pop 450ms ease-in-out,
+		--_neo-intent-ring 560ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+:where(:is(button, neo-button, [role="button"])[aria-pressed="true"]) neo-intent > [data-neo-intent-pressed] {
+	opacity: 1;
+	visibility: visible;
+}
+
+:where(:is(button, neo-button, [role="button"])[aria-pressed="true"])
+	neo-intent:has(> [data-neo-intent-pressed])
+	> :not([data-neo-intent-busy], [data-neo-intent-pressed]) {
+	opacity: 0;
+	visibility: hidden;
+}
+
+/* The ring grows by a length, not a scale, which keeps it as wide around a
+ * label as around an icon. Opacity is 0 at rest on both ends, which hides
+ * it before and after the burst. */
+:where(:is(button, neo-button, [role="button"])[aria-pressed="true"]) neo-intent::after {
+	content: "";
+	position: absolute;
+	inset: calc(-0.4em * var(--_neo-intent-ring));
+	z-index: -1;
+	border: calc(0.3em - 0.25em * var(--_neo-intent-ring)) solid var(--neo-intent-pressed-color);
+	border-radius: 999px;
+	pointer-events: none;
+	opacity: calc(0.9 * (1 - var(--_neo-intent-ring)) * min(1, var(--_neo-intent-ring) * 100));
+}
+
+/* Declared after the pressed rules, which shows the busy child when both
+ * attributes are "true". */
+:where(:is(button, neo-button, [role="button"])[aria-busy="true"]) neo-intent > [data-neo-intent-busy] {
+	opacity: 1;
+	visibility: visible;
+}
+
+:where(:is(button, neo-button, [role="button"])[aria-busy="true"])
+	neo-intent:has(> [data-neo-intent-busy])
+	> :not([data-neo-intent-busy]) {
+	opacity: 0;
+	visibility: hidden;
+}
+
+:where(:is(button, neo-button, [role="button"])[aria-busy="true"]) neo-intent > [data-neo-intent-busy],
+:where(:is(button, neo-button, [role="button"])[aria-busy="true"])
+	neo-intent:has(> [data-neo-intent-busy])
+	> :not([data-neo-intent-busy]) {
+	transition:
+		opacity 250ms ease-in-out 100ms,
+		visibility 250ms 100ms;
+}
+
+/* The loop runs on the busy child, or on the whole element without one.
+ * Zero specificity lets the reduced-motion rules stop it and a page rule
+ * swap animation-name for neo-intent-beat. */
+:where(:is(button, neo-button, [role="button"])[aria-busy="true"] neo-intent > [data-neo-intent-busy]),
+:where(:is(button, neo-button, [role="button"])[aria-busy="true"] neo-intent:not(:has(> [data-neo-intent-busy]))) {
+	animation: neo-intent-pulse 1.1s linear 400ms infinite;
+}
+
+@keyframes neo-intent-pulse {
+	0%,
+	100% {
+		opacity: 1;
+		animation-timing-function: ease-in-out;
+	}
+	50% {
+		opacity: 0.4;
+		animation-timing-function: ease-in-out;
+	}
+}
+
+@keyframes neo-intent-beat {
+	0% {
+		scale: 1;
+		animation-timing-function: ease-out;
+	}
+	13% {
+		scale: 1.22;
+		animation-timing-function: ease-in;
+	}
+	26% {
+		scale: 0.97;
+		animation-timing-function: ease-out;
+	}
+	38% {
+		scale: 1.13;
+		animation-timing-function: ease-in;
+	}
+	55%,
+	100% {
+		scale: 1;
+	}
+}
+
+/* The fades stay. They carry the state, not decoration. */
+@media (prefers-reduced-motion: reduce) {
+	:where(neo-intent, neo-intent > [data-neo-intent-busy]) {
+		animation: none;
+	}
+	neo-intent {
+		scale: none;
+	}
+	neo-intent::after {
+		content: none;
+	}
+}
+
+:root[data-pref-reduced-motion] :where(neo-intent, neo-intent > [data-neo-intent-busy]) {
+	animation: none;
+}
+
+:root[data-pref-reduced-motion] neo-intent {
+	scale: none;
+}
+
+:root[data-pref-reduced-motion] neo-intent::after {
+	content: none;
+}
+
+/* Busy content keeps a look apart from the pressed content. */
+@media (forced-colors: active) {
+	neo-intent > [data-neo-intent-busy] {
+		forced-color-adjust: none;
+		color: GrayText;
+	}
+}

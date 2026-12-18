@@ -1291,16 +1291,6 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 	flex: 0 0 auto;
 }
 
-/* Lucide hearts ship with fill="none" + stroke; CSS fill overrides
- * the presentation attribute. */
-.lf-music-liked {
-	color: #ec4899;
-
-	& neo-icon::part(svg) {
-		fill: currentColor;
-	}
-}
-
 .lf-chat-header {
 	display: flex;
 	align-items: center;

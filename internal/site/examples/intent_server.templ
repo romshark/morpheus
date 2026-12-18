@@ -1,0 +1,24 @@
+package examples
+
+import (
+	"github.com/romshark/morpheus/datastar"
+	"github.com/romshark/morpheus/neo"
+)
+
+templ IntentServer(liked bool) {
+	@datastar.IntentButton(datastar.IntentButtonOpts{
+		ID:      "intent-like",
+		URL:     "/intent/like/",
+		Pressed: liked,
+	}) {
+		@neo.IntentAttrs(templ.Attributes{"style": "--neo-intent-pressed-color: #e11d48"}) {
+			@neo.Icon("heart")
+			@neo.IconAttrs("heart-filled", templ.Attributes{
+				"data-neo-intent-busy": true,
+				"style":                "color: color-mix(in srgb, currentColor 40%, transparent)",
+			})
+			@neo.IconAttrs("heart-filled", neo.IntentPressed())
+		}
+		Like
+	}
+}

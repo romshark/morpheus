@@ -188,6 +188,7 @@ func buildPages(
 		{href.PageIfPlatform(), site.PageIfPlatform(morpheusVersion)},
 		{href.PageTextInput(), site.PageTextInput(morpheusVersion)},
 		{href.PageInputGroup(), site.PageInputGroup(morpheusVersion)},
+		{href.PageIntent(), site.PageIntent(morpheusVersion)},
 		{href.PageKbd(), site.PageKbd(morpheusVersion)},
 		{href.PageKeys(), site.PageKeys(morpheusVersion)},
 		{href.PageLightbox(), site.PageLightbox(morpheusVersion)},

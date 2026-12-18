@@ -1,0 +1,27 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ IntentFailure() {
+	@neo.LayoutAttrs(neo.LayoutOpts{AlignItems: neo.Set(neo.AlignItemsCenter), Gap: neo.Set(neo.GapMd)}, templ.Attributes{
+		"data-signals": "{intent_fail_busy: false, intent_fail_msg: ''}",
+	}) {
+		@neo.ButtonAttrs(neo.ButtonOpts{}, templ.Attributes{
+			"aria-pressed":        "false",
+			"data-attr:aria-busy": "$intent_fail_busy ? 'true' : 'false'",
+			"data-on:click": "if (!$intent_fail_busy) { $intent_fail_msg = ''; $intent_fail_busy = true; " +
+				"setTimeout(() => { $intent_fail_busy = false; $intent_fail_msg = 'Not saved. Try again.' }, 1500) }",
+		}) {
+			@neo.IntentAttrs(templ.Attributes{"style": "--neo-intent-pressed-color: #e11d48"}) {
+				@neo.Icon("heart")
+				@neo.IconAttrs("heart-filled", templ.Attributes{
+					"data-neo-intent-busy": true,
+					"style":                "color: color-mix(in srgb, currentColor 40%, transparent)",
+				})
+				@neo.IconAttrs("heart-filled", neo.IntentPressed())
+			}
+			Like
+		}
+		<span role="status" data-text="$intent_fail_msg"></span>
+	}
+}

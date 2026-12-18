@@ -38,6 +38,13 @@ function hasNamedTheme(): boolean {
 	return false;
 }
 
+// The glyph names nothing. Inside a button, link or role="img" host, the
+// host's text or aria-label does.
+function prepareSVG(svg: Element | null): void {
+	svg?.setAttribute("part", "svg");
+	svg?.setAttribute("aria-hidden", "true");
+}
+
 // Page CSS can't cross the shadow boundary; pin the SVG sizing here.
 const ICON_SHEET = new CSSStyleSheet();
 ICON_SHEET.replaceSync(`svg { width: 100%; height: 100%; display: block; }`);
@@ -147,7 +154,7 @@ export class NeoIcon extends HTMLElement {
 		// `attachShadow` + `appendChild` are synchronous so light DOM never paints empty.
 		if (this.#shadow === null && this.firstElementChild instanceof SVGSVGElement && this.dataset.neoIconBase === base) {
 			const svg = this.firstElementChild;
-			svg.setAttribute("part", "svg");
+			prepareSVG(svg);
 			this.#shadow = this.attachShadow({ mode: "open" });
 			this.#shadow.adoptedStyleSheets = [ICON_SHEET];
 			this.#shadow.appendChild(svg);
@@ -165,7 +172,7 @@ export class NeoIcon extends HTMLElement {
 		// Only the latest render call applies.
 		if (mine !== this.#token) return;
 		this.#shadow.innerHTML = markup;
-		this.#shadow.firstElementChild?.setAttribute("part", "svg");
+		prepareSVG(this.#shadow.firstElementChild);
 		this.#renderedURL = url;
 		setState(this.#internals, "loading", false);
 	}

@@ -4,6 +4,27 @@ This file records the notable changes of each release in the format of [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+#### Components
+
+- Add `<neo-intent>`, a CSS-only element that shows 1 of its children, which can be any content, by `aria-busy` and `aria-pressed` on the enclosing button.
+
+#### Templ wrappers
+
+- Add `neo.Intent`, `neo.IntentAttrs`, `neo.IntentBusy` and `neo.IntentPressed`.
+- Add `datastar.IntentButton`, a `<neo-button>` that posts on click and binds `aria-busy` to the request.
+
+### Fixed
+
+#### Components
+
+- Hide the `<neo-icon>` SVG from assistive tech. Each icon showed as an unnamed image in the accessibility tree.
+
+#### Templ wrappers
+
+- Render `aria-hidden="true"` on the SVG `neo.Icon` inlines, which hides it before `<neo-icon>` upgrades.
+
 ## [0.10.0] - 2026-12-18
 
 ### Added

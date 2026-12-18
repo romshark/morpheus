@@ -1,0 +1,37 @@
+package neo
+
+// Intent renders <neo-intent>, which shows its children by aria-busy and
+// aria-pressed on the enclosing button. An [IntentBusy] child takes the place
+// of the others while aria-busy is "true", and an [IntentPressed] child while
+// aria-pressed is "true". The unmarked children show otherwise. Any content
+// works, from an icon to a label. aria-pressed turning "true" on the live
+// element plays a pop and a ring. No JS; visuals from morpheus.css.
+//
+//	@neo.Intent() {
+//		<span>Save</span>
+//		<span { neo.IntentBusy()... }>Saving…</span>
+//	}
+templ Intent() {
+	@IntentAttrs(nil) {
+		{ children... }
+	}
+}
+
+// IntentAttrs is [Intent] with an extra attribute set.
+templ IntentAttrs(attrs templ.Attributes) {
+	<neo-intent { attrs... }>
+		{ children... }
+	</neo-intent>
+}
+
+// IntentBusy marks the child of [Intent] shown while the enclosing button's
+// aria-busy is "true".
+func IntentBusy() templ.Attributes {
+	return templ.Attributes{"data-neo-intent-busy": true}
+}
+
+// IntentPressed marks the child of [Intent] shown while the enclosing
+// button's aria-pressed is "true".
+func IntentPressed() templ.Attributes {
+	return templ.Attributes{"data-neo-intent-pressed": true}
+}

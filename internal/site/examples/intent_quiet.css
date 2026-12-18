@@ -1,0 +1,11 @@
+.intent-quiet :is(neo-intent, [data-neo-intent-busy]) {
+	animation: none;
+}
+
+.intent-quiet neo-intent {
+	scale: none;
+}
+
+.intent-quiet neo-intent::after {
+	content: none;
+}

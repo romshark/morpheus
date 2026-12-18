@@ -1,0 +1,18 @@
+<neo-button
+  aria-pressed="false"
+  data-signals="{intent_busy: false, intent_pressed: false}"
+  data-attr:aria-busy="$intent_busy ? 'true' : 'false'"
+  data-attr:aria-pressed="$intent_pressed ? 'true' : 'false'"
+  data-on:click="if (!$intent_busy) { $intent_busy = true; setTimeout(() => { $intent_pressed = !$intent_pressed; $intent_busy = false }, 1200) }"
+>
+  <neo-intent style="--neo-intent-pressed-color: #e11d48">
+    <neo-icon name="heart"></neo-icon>
+    <neo-icon
+      name="heart-filled"
+      data-neo-intent-busy
+      style="color: color-mix(in srgb, currentColor 40%, transparent)"
+    ></neo-icon>
+    <neo-icon name="heart-filled" data-neo-intent-pressed></neo-icon>
+  </neo-intent>
+  Like
+</neo-button>

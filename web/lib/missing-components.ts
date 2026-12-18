@@ -90,6 +90,7 @@ const CSS_ONLY_TAGS = new Set<string>([
 	"neo-badge",
 	"neo-boundary",
 	"neo-card",
+	"neo-intent",
 	"neo-layout",
 	"neo-skeleton",
 ]);

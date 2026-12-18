@@ -1987,6 +1987,7 @@ templ lfMusicPlayer() {
 			_lf_music_pos: 143,
 			_lf_music_playing: true,
 			_lf_music_liked: false,
+			_lf_music_like_busy: false,
 			_lf_music_was_playing: false,
 			_lf_music_volume: 60,
 			_lf_music_vol_before_mute: 0
@@ -2016,11 +2017,26 @@ templ lfMusicPlayer() {
 				</neo-layout>
 				<neo-button
 					aria-label="Like"
-					data-attr:aria-pressed="$_lf_music_liked"
-					data-attr:class="$_lf_music_liked ? 'lf-music-liked' : ''"
-					data-on:click="$_lf_music_liked = !$_lf_music_liked"
+					aria-pressed="false"
+					data-attr:aria-busy="$_lf_music_like_busy ? 'true' : 'false'"
+					data-attr:disabled="$_lf_music_like_busy ? 'true' : 'false'"
+					data-attr:aria-pressed="$_lf_music_liked ? 'true' : 'false'"
+					data-on:click="
+						$_lf_music_like_busy = true;
+						setTimeout(() => {
+							$_lf_music_liked = !$_lf_music_liked;
+							$_lf_music_like_busy = false;
+						}, 1200)
+					"
 				>
-					@neo.Icon("heart")
+					@neo.IntentAttrs(templ.Attributes{"style": "--neo-intent-pressed-color: #ec4899"}) {
+						@neo.Icon("heart")
+						@neo.IconAttrs("heart-filled", templ.Attributes{
+							"data-neo-intent-busy": true,
+							"style":                "color: color-mix(in srgb, currentColor 40%, transparent)",
+						})
+						@neo.IconAttrs("heart-filled", neo.IntentPressed())
+					}
 				</neo-button>
 			</neo-layout>
 			@neo.SliderAttrs(neo.SliderOpts[float64]{
@@ -2723,7 +2739,8 @@ templ lfLogin() {
 			_lf_login_pwshow: false,
 			_lf_signup_email: '',
 			_lf_signup_domain: 'gmail.com',
-			_lf_signup_password: ''
+			_lf_signup_password: '',
+			_lf_signup_busy: false
 		}"
 	>
 		<div data-neo-card-inner>
@@ -2876,13 +2893,20 @@ templ lfLogin() {
 						@neo.ButtonAttrs(
 							neo.ButtonOpts{Variant: neo.Set(neo.ButtonVariantPrimary)},
 							templ.Attributes{
-								"type":               "submit",
-								"data-attr:disabled": "!$_lf_signup_email.trim() || $_lf_signup_password.length < 8",
-								"data-on:click": "NeoToast.success('Account created', " +
-									"{description: 'Welcome, ' + $_lf_signup_email + '@' + $_lf_signup_domain})",
+								"type":                "submit",
+								"data-attr:disabled":  "!$_lf_signup_email.trim() || $_lf_signup_password.length < 8",
+								"data-attr:aria-busy": "$_lf_signup_busy ? 'true' : 'false'",
+								// The timer stands in for the signup request.
+								"data-on:click": "if (!$_lf_signup_busy) { $_lf_signup_busy = true; " +
+									"setTimeout(() => { $_lf_signup_busy = false; " +
+									"NeoToast.success('Account created', " +
+									"{description: 'Welcome, ' + $_lf_signup_email + '@' + $_lf_signup_domain}) }, 1500) }",
 							},
 						) {
-							Create account
+							@neo.Intent() {
+								<span>Create account</span>
+								<span { neo.IntentBusy()... }>Creating account…</span>
+							}
 						}
 					</form>
 				}

@@ -264,6 +264,7 @@ var ComponentGroups = []NavGroup{
 	}},
 	{"Feedback", []NavLink{
 		{href.PageAlert(), "Alert", "component-alert"},
+		{href.PageIntent(), "Intent", "component-intent"},
 		{href.PageProgress(), "Progress", "component-progress"},
 		{href.PageSkeleton(), "Skeleton", "component-skeleton"},
 		{href.PageSpinner(), "Spinner", "component-spinner"},

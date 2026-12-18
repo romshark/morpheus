@@ -1,0 +1,25 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ IntentQuiet() {
+	@neo.ButtonAttrs(neo.ButtonOpts{}, templ.Attributes{
+		"class":                  "intent-quiet",
+		"aria-pressed":           "false",
+		"data-signals":           "{intent_quiet: false, intent_quiet_busy: false}",
+		"data-attr:aria-busy":    "$intent_quiet_busy ? 'true' : 'false'",
+		"data-attr:aria-pressed": "$intent_quiet ? 'true' : 'false'",
+		"data-on:click": "if (!$intent_quiet_busy) { $intent_quiet_busy = true; " +
+			"setTimeout(() => { $intent_quiet = !$intent_quiet; $intent_quiet_busy = false }, 1500) }",
+	}) {
+		@neo.IntentAttrs(templ.Attributes{"style": "--neo-intent-pressed-color: #e11d48"}) {
+			@neo.Icon("heart")
+			@neo.IconAttrs("heart-filled", templ.Attributes{
+				"data-neo-intent-busy": true,
+				"style":                "color: color-mix(in srgb, currentColor 40%, transparent)",
+			})
+			@neo.IconAttrs("heart-filled", neo.IntentPressed())
+		}
+		Like
+	}
+}

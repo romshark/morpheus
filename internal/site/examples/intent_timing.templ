@@ -1,0 +1,43 @@
+package examples
+
+import (
+	"strconv"
+
+	"github.com/romshark/morpheus/neo"
+)
+
+templ IntentTiming() {
+	@neo.LayoutAttrs(neo.LayoutOpts{Gap: neo.Set(neo.GapLg)}, templ.Attributes{
+		"data-signals": "{intent_fast: false, intent_fast_busy: false, " +
+			"intent_medium: false, intent_medium_busy: false, " +
+			"intent_slow: false, intent_slow_busy: false}",
+	}) {
+		@intentTimingButton("intent_fast", 80) {
+			80 ms
+		}
+		@intentTimingButton("intent_medium", 300) {
+			300 ms
+		}
+		@intentTimingButton("intent_slow", 1500) {
+			1.5 s
+		}
+	}
+}
+
+// intentTimingButton saves after ms. The timer stands in for the request.
+templ intentTimingButton(signal string, ms int) {
+	@neo.LayoutAttrs(neo.LayoutOpts{AlignItems: neo.Set(neo.AlignItemsCenter), Gap: neo.Set(neo.GapSm)}, nil) {
+		@neo.ButtonAttrs(neo.ButtonOpts{}, templ.Attributes{
+			"data-attr:aria-busy": "$" + signal + "_busy ? 'true' : 'false'",
+			"data-on:click": "if (!$" + signal + "_busy) { $" + signal + "_busy = true; " +
+				"setTimeout(() => { $" + signal + " = true; $" + signal + "_busy = false }, " +
+				strconv.Itoa(ms) + ") }",
+		}) {
+			@neo.Intent() {
+				<span data-text={ "$" + signal + " ? 'Saved' : 'Save'" }>Save</span>
+				<span { neo.IntentBusy()... }>Saving…</span>
+			}
+		}
+		{ children... }
+	}
+}

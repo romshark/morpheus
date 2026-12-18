@@ -1,0 +1,207 @@
+package site
+
+import (
+	"github.com/romshark/morpheus/internal/href"
+	"github.com/romshark/morpheus/internal/site/examples"
+)
+
+templ PageIntent(morpheusVersion string) {
+	@PageDoc(href.PageIntent(), "Intent", morpheusVersion) {
+		// like.js registers /intent/like/ for the Server-rendered like example.
+		<script type="module" src="/static/sim/intent/like.js"></script>
+		<section class="demo">
+			@overviewH2(href.PageIntent()) {
+				Intent
+			}
+			<p class="intro">
+				Component <code>{ "<neo-intent>" }</code> is a container that
+				shows 1 of its children by @AnchorCode("#attributes-aria-busy", "aria-busy")
+				and @AnchorCode("#attributes-aria-pressed", "aria-pressed") on the
+				enclosing button. It takes any content and needs no script. The
+				timings follow
+				<a target="_blank" href="https://romshark.github.io/ux-immediate-intent/#takeaway-animation">Inform without distracting</a>&period;
+			</p>
+			@Playground(PlaygroundOpts{
+				ID:     "intent-playground",
+				States: intentPlaygroundStates(),
+			})
+			@anchoredH2("reference") {
+				Reference
+			}
+			@ComponentDocs(intentDoc)
+			@anchoredH3("states") {
+				States
+			}
+			<ul class="demo-note">
+				<li>
+					While the button is busy, the @AnchorCode("#slots-data-neo-intent-busy", "[data-neo-intent-busy]")
+					child fades in over the others after 100 ms. A shorter busy state
+					shows nothing. After 400 ms it fades in and out, or the whole
+					element does when there is no busy child.
+				</li>
+				<li>
+					When the button turns pressed, the @AnchorCode("#slots-data-neo-intent-pressed", "[data-neo-intent-pressed]")
+					child takes the place of the others, and the element pops and
+					sends out a ring.
+				</li>
+				<li>
+					When the button stops being busy without turning pressed, the
+					busy child fades out from wherever it got to.
+				</li>
+				<li>When the button is both busy and pressed, the busy child shows.</li>
+				<li>
+					A hidden child is <code>{ `visibility: hidden` }</code>, which
+					leaves it out of the button's accessible name.
+				</li>
+				<li>With reduced motion, the loop, pop and ring are off. The fades stay.</li>
+			</ul>
+		</section>
+		<section class="demo">
+			@anchoredH2("examples") {
+				Examples
+			}
+			@anchoredH3("response-times") {
+				Response times
+			}
+			<p class="demo-note">
+				A timer in each click handler keeps <code>aria-busy</code> on for
+				the time next to its button.
+				The 80 ms save ends inside the 100 ms delay and never shows
+				<em>Saving…</em>&period; The 1.5 s one fades in and out. Click each.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     intentTimingHTML,
+				TemplSource:    intentTimingTempl,
+			}) {
+				@examples.IntentTiming()
+			}
+			@anchoredH3("failed-save") {
+				Failed save
+			}
+			<p class="demo-note">
+				The save fails. <code>aria-busy</code> turns off with the button
+				still unpressed, which fades the busy heart out. Click
+				<em>Like</em>&period;
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     intentFailureHTML,
+				TemplSource:    intentFailureTempl,
+			}) {
+				@examples.IntentFailure()
+			}
+			@anchoredH3("pressed-on-load") {
+				Pressed on load
+			}
+			<p class="demo-note">
+				The markup renders <code>{ `aria-pressed="true"` }</code>, and the
+				pressed heart shows with no pop. The pop and the ring are transitions,
+				which never run on an element's first style. Render
+				<code>aria-pressed</code> in the markup, because a binding that sets
+				it after load plays them.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     intentPressedHTML,
+				TemplSource:    intentPressedTempl,
+			}) {
+				@examples.IntentPressed()
+			}
+			@anchoredH3("heartbeat") {
+				Heartbeat
+			}
+			<p class="demo-note">
+				<code>{ `animation-name: neo-intent-beat` }</code> on the busy child
+				makes the loop scale instead of fade. With @AnchorCode("#css-variables-neo-intent-pop", "--neo-intent-pop")
+				at 1.4, both suit a small icon better than a label. Click
+				<em>Like</em>&period;
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     intentBeatHTML,
+				TemplSource:    intentBeatTempl,
+			}) {
+				@examples.IntentBeat()
+			}
+			@anchoredH3("effects-off") {
+				Effects off
+			}
+			<p class="demo-note">
+				<code>{ `animation: none` }</code> on the element and its busy child
+				turns off the loop, <code>{ `scale: none` }</code> the pop, and
+				<code>{ `content: none` }</code> on <code>::after</code> the ring.
+				The fades stay.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     intentQuietHTML,
+				TemplSource:    intentQuietTempl,
+				CSSSource:      intentQuietCSS,
+			}) {
+				@examples.IntentQuiet()
+			}
+		</section>
+		<section class="demo">
+			@anchoredH2("examples-datastar") {
+				Examples: Datastar
+			}
+			@anchoredH3("server-rendered-like") {
+				Server-rendered like
+			}
+			<p class="demo-note">
+				<code>datastar.IntentButton</code> posts on click and keeps
+				<code>aria-busy</code> on the button until the response ends.
+			</p>
+			<ul class="demo-note">
+				<li>
+					The server answers with the button rendered by the same call,
+					and the morph changes <code>aria-pressed</code> on the live
+					button, which plays the pop.
+				</li>
+				<li>
+					The morph pairs the button by its <code>id</code>&period; A
+					morph that replaces the button shows the new state without a pop.
+				</li>
+			</ul>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     intentServerHTML,
+				TemplSource:    intentServerTempl,
+				ScriptSource:   intentLikeScript,
+			}) {
+				@examples.IntentServer(false)
+			}
+		</section>
+		// like.js answers with these, in place of a Templ render on a server.
+		<template id="intent-like-false">
+			@examples.IntentServer(false)
+		</template>
+		<template id="intent-like-true">
+			@examples.IntentServer(true)
+		</template>
+	}
+}
+
+var intentDoc = ComponentDoc{
+	Attributes: []DocAttribute{
+		{Name: "aria-busy", Type: `"true" | "false"`,
+			Description: templ.Raw(`On the enclosing <code>&lt;button&gt;</code>, <code>&lt;neo-button&gt;</code> or <code>[role="button"]</code>. <code>"true"</code> shows the busy child.`)},
+		{Name: "aria-pressed", Type: `"true" | "false"`,
+			Description: templ.Raw(`On the enclosing button. <code>"true"</code> shows the pressed child, and a change to <code>"true"</code> on the live element plays the pop and the ring. Render the initial value in the markup, which keeps them from playing on load.`)},
+	},
+	Slots: []DocSlot{
+		{Name: "default",
+			Description: templ.Raw("Any content, shown at rest.")},
+		{Name: "[data-neo-intent-busy]",
+			Description: templ.Raw("Shown in place of the others while the button is busy.")},
+		{Name: "[data-neo-intent-pressed]",
+			Description: templ.Raw("Shown in place of the others while the button is pressed.")},
+	},
+	CSSProps: []DocCSSProp{
+		{Name: "--neo-intent-pop", Default: "1.2",
+			Description: templ.Raw("Peak scale of the pop. <code>1</code> turns it off.")},
+		{Name: "--neo-intent-pressed-color", Default: "currentColor",
+			Description: templ.Raw("Color of the pressed child and the ring.")},
+	},
+}

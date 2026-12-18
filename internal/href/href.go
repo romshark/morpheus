@@ -49,6 +49,7 @@ func PageIcon() string           { return "/icon/" }
 func PageIfNetwork() string      { return "/if-network/" }
 func PageIfPlatform() string     { return "/if-platform/" }
 func PageInputGroup() string     { return "/input-group/" }
+func PageIntent() string         { return "/intent/" }
 func PageKbd() string            { return "/kbd/" }
 func PageKeys() string           { return "/keys/" }
 func PageLightbox() string       { return "/lightbox/" }
