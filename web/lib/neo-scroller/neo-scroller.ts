@@ -412,11 +412,14 @@ export class NeoScroller extends HTMLElement {
 		});
 	}
 
-	// 1px of slack absorbs the fractional offsets of a zoomed page.
+	// 1px of slack absorbs the fractional offsets of a zoomed page. Both
+	// reads come first, because a layout read after a state change forces
+	// a style recalc.
 	#updateEdges() {
 		const pos = this.#pos;
+		const max = this.#max;
 		setState(this.#internals, "start", pos <= 1);
-		setState(this.#internals, "end", pos >= this.#max - 1);
+		setState(this.#internals, "end", pos >= max - 1);
 	}
 }
 
