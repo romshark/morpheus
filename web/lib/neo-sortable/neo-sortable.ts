@@ -192,7 +192,7 @@ export class NeoSortable extends HTMLElement {
 	disconnectedCallback() {
 		this.#ready = false;
 		this.#cancelPointer();
-		this.#keyboard = null;
+		this.#keyboardCancel();
 		this.#clearFlip();
 		this.#syncDragSheet();
 		// A sortable disconnected mid-drag must not leave overflow-anchor
