@@ -65,6 +65,8 @@ type SelectOpts struct {
 // patch, wrap them in a [Datalist] with id="<host-id>-options" yourself.
 // The browser component owns the trigger/panel/listbox in shadow DOM.
 // Patches target the light option data, never the live scroll container.
+// The [Option] matching Value renders aria-selected="true", which shows it
+// in the trigger before the element upgrades.
 templ Select(opts SelectOpts) {
 	@SelectAttrs(opts, nil) {
 		{ children... }
@@ -107,7 +109,9 @@ templ SelectAttrs(opts SelectOpts, attrs templ.Attributes) {
 		{ opts.PopoverFitContent.Attrs("popover-fit-content")... }
 		{ attrs... }
 	>
-		{ children... }
+		@selectionScope(selectSelection(opts.Value)) {
+			{ children... }
+		}
 	</neo-select>
 }
 
@@ -135,7 +139,7 @@ templ OptionAttrs(opts OptionOpts, attrs templ.Attributes) {
 	<neo-option
 		role="option"
 		tabindex="-1"
-		aria-selected="false"
+		aria-selected={ ariaSelected(ctx, opts.Value.Or("")) }
 		value={ opts.Value.Or("") }
 		data-neo-value={ opts.Value.Or("") }
 		{ opts.Label.Attrs("label")... }
@@ -226,7 +230,7 @@ templ SelectEmptyAttrs(attrs templ.Attributes) {
 	<neo-option
 		role="option"
 		tabindex="-1"
-		aria-selected="false"
+		aria-selected={ ariaSelected(ctx, "") }
 		value=""
 		data-neo-select-empty
 		{ attrs... }

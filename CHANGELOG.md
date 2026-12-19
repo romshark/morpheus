@@ -17,6 +17,11 @@ This file records the notable changes of each release in the format of [Keep a C
 - Stop `:state()` changes from recalculating the style of the whole page in Chrome, and skip setting a custom state that is already set. A `<neo-scroller>` rule for `<neo-sortable>` drags in `morpheus.css` made each change recalculate the whole page, and 25 `<neo-scroller>` blocked a page-wide text change for 250 ms instead of 15 ms.
 - Cancel a `<neo-sortable>` keyboard drag when the sortable leaves the page or moves. It stayed in its drag state, which blocked text selection in the list, and sent no `neo-sortable-end`.
 - Size the `<neo-select>` and `<neo-combobox>` placeholders like the upgraded trigger. Without a `placeholder` attribute they were 4px too short, and `size` didn't change them.
+- Show the option marked `aria-selected="true"` in the `<neo-select>` and single `<neo-combobox>` placeholders. They showed only the `placeholder` text, and the trigger changed width on upgrade.
+
+#### Templ wrappers
+
+- Render `aria-selected` on each `neo.Option` of `neo.Select` and `neo.Combobox`, `"true"` on the one matching `Value`, which the placeholder shows before upgrade.
 
 ## [0.10.0] - 2026-12-18
 

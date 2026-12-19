@@ -74,7 +74,9 @@ type ComboboxOpts struct {
 // from a server-driven patch, wrap them in a [Datalist] with
 // id="<host-id>-options" yourself. The browser component owns the
 // trigger/search/listbox in shadow DOM. Patches target the light option
-// data, never the live scroll container.
+// data, never the live scroll container. Each [Option] matching Value
+// renders aria-selected="true", which shows a single-value selection in the
+// trigger before the element upgrades.
 templ Combobox(opts ComboboxOpts) {
 	@ComboboxAttrs(opts, nil) {
 		{ children... }
@@ -118,7 +120,9 @@ templ ComboboxAttrs(opts ComboboxOpts, attrs templ.Attributes) {
 		{ opts.PopoverFitContent.Attrs("popover-fit-content")... }
 		{ attrs... }
 	>
-		{ children... }
+		@selectionScope(comboboxSelection(opts)) {
+			{ children... }
+		}
 	</neo-combobox>
 }
 

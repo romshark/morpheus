@@ -37,6 +37,8 @@ var optionDoc = ComponentDoc{
 			Description: templ.Raw("The value the control reports as selected when this option is chosen. Falls back to <code>data-neo-value</code>, then to an empty string. An option with <code>value=\"\"</code> serves as a clear or placeholder entry.")},
 		{Name: "label", Type: "string",
 			Description: templ.Raw("The option's plain-text label, used for type-to-search matching and as the trigger face when set (otherwise the control clones the option's body onto the trigger). Defaults to the content's trimmed text; set it when the body is rich markup or the searchable text should differ from the visible row.")},
+		{Name: "aria-selected", Type: "true | false",
+			Description: templ.Raw("Marks the option matching the control's <code>value</code>, which the trigger shows before the control upgrades. The control rewrites it after upgrade.")},
 		{Name: "disabled", Type: "boolean",
 			Description: templ.Raw("Marks the option non-selectable and skips it during keyboard navigation. When the attribute is absent, <code>aria-disabled=\"true\"</code> is honored the same way. An explicit <code>disabled=\"false\"</code> takes precedence and re-enables the option.")},
 	},
