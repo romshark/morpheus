@@ -26,6 +26,8 @@ type OTPOpts struct {
 // OTP renders <neo-otp>, a code field drawn as 1 box per character. It
 // submits the typed characters under Name, without separators. Native
 // passthrough (autocomplete, inputmode, aria-*) goes through [OTPAttrs].
+// It renders 1 hidden [data-neo-otp-preview] child per mask character, which
+// shows the boxes before the element upgrades.
 templ OTP(opts OTPOpts) {
 	@OTPAttrs(opts, nil)
 }
@@ -44,5 +46,9 @@ templ OTPAttrs(opts OTPOpts, attrs templ.Attributes) {
 		{ opts.Readonly.Attrs("readonly")... }
 		{ opts.Required.Attrs("required")... }
 		{ attrs... }
-	></neo-otp>
+	>
+		for _, ch := range otpPreview(opts.Mask, attrs) {
+			<span data-neo-otp-preview={ ch } aria-hidden="true"></span>
+		}
+	</neo-otp>
 }

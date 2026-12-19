@@ -375,8 +375,38 @@
 	<div class="case" data-name="otp: size sm">
 		<neo-otp size="sm"></neo-otp>
 	</div>
+	<div class="case" data-name="otp: preview">
+		<neo-otp>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+		</neo-otp>
+	</div>
 	<div class="case" data-name="otp: mask">
-		<neo-otp mask="###-###"></neo-otp>
+		<neo-otp mask="###-###">
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+			<span data-neo-otp-preview="-" aria-hidden="true"></span>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+		</neo-otp>
+	</div>
+	<div class="case" data-name="otp: mask with space, size lg">
+		<neo-otp mask="UU ## /#" size="lg">
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+			<span data-neo-otp-preview=" " aria-hidden="true"></span>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+			<span data-neo-otp-preview=" " aria-hidden="true"></span>
+			<span data-neo-otp-preview="/" aria-hidden="true"></span>
+			<span data-neo-otp-preview="" aria-hidden="true"></span>
+		</neo-otp>
 	</div>
 
 	<table>

@@ -228,6 +228,32 @@ neo-otp:not(:defined):is(:not([mask]), [mask=""]) {
 	width: calc(6 * var(--neo-control-height) + 5 * var(--neo-otp-gap, calc(var(--page-spacing, 0.25rem) * 2)));
 }
 
+/* CSS can't count the slots of a mask attribute. neo.OTP renders 1
+ * [data-neo-otp-preview] child per mask character instead: an empty value for
+ * a box, else the separator. */
+neo-otp:not(:defined):has(> [data-neo-otp-preview]) {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--neo-otp-gap, calc(var(--page-spacing, 0.25rem) * 2));
+}
+
+neo-otp:not(:defined) > [data-neo-otp-preview] {
+	color: var(--muted);
+}
+
+neo-otp:not(:defined) > [data-neo-otp-preview]::before {
+	content: attr(data-neo-otp-preview);
+}
+
+neo-otp:not(:defined) > [data-neo-otp-preview=""] {
+	box-sizing: border-box;
+	width: var(--neo-control-height);
+	height: var(--neo-control-height);
+	background: var(--neo-textarea-bg);
+	border: var(--neo-textarea-border-width, 1px) solid var(--neo-textarea-border-color);
+	border-radius: var(--neo-textarea-radius);
+}
+
 /* The textarea is `rows` lines (2 without the attribute, as a native one)
  * plus padding and border. ::before carries the padding token, which is a
  * shorthand calc() can't split. CSS can't read `rows` as a number, which

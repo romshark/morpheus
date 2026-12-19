@@ -25,11 +25,13 @@ This file records the notable changes of each release in the format of [Keep a C
 - Keep a `<neo-combobox multiple>` without a selection at the control height. It was 24px high and grew to 34px with the first chip.
 - Show 1 chip per selected option in the `<neo-combobox multiple>` placeholder. It showed only the `placeholder` text, and the trigger changed size on upgrade.
 - Show the chips of a `<neo-textinput chips>` value in its placeholder, from `[data-neo-textinput-preview]` children. The field grew on upgrade.
+- Draw the boxes of a `<neo-otp>` `mask` in its placeholder, from `[data-neo-otp-preview]` children. It was 0px wide until it upgraded.
 
 #### Templ wrappers
 
 - Render `aria-selected` on each `neo.Option` of `neo.Select` and `neo.Combobox`, `"true"` on the one matching `Value`, which the placeholder shows before upgrade.
 - Render 1 `[data-neo-textinput-preview]` child per chip in `neo.TextInput` with `Chips`, which the placeholder shows before upgrade.
+- Render 1 `[data-neo-otp-preview]` child per mask character in `neo.OTP`, which the placeholder shows before upgrade.
 
 ## [0.10.0] - 2026-12-18
 
