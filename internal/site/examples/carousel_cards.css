@@ -4,6 +4,8 @@
 
 .cx-vessels::part(dots) { margin-bottom: 0.5rem; }
 
+.cx-vessels:not(:defined)::after { margin-bottom: 0.5rem; }
+
 .cx-vessel {
 	height: 100%;
 	transition:

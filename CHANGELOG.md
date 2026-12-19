@@ -32,6 +32,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Size the placeholder of an `auto-resize-height` or `auto-resize-width` `<neo-textarea>` to its `value`. It grew on upgrade, 48px for a 4-line value.
 - Reserve the marks column in the placeholder of a vertical `<neo-slider>`, `<neo-slider-range>` or `<neo-progress>` with mark labels. It grew 14.4px wider on upgrade.
 - Fit a `<neo-select>` or `<neo-combobox>` placeholder in a `<neo-input-group>` to the group. It was 2px taller than the upgraded trigger.
+- Lay out the `<neo-carousel>` placeholder as a column, and reserve the dots row of a `dots` carousel. It grew 24.8px on upgrade. Migration: a page that moves the dots with `::part(dots)` resizes or hides the reserved row through `neo-carousel:not(:defined)::after`.
 
 #### Templ wrappers
 

@@ -221,3 +221,19 @@ neo-carousel[orientation="vertical"] neo-carousel-slide {
 	align-items: center;
 	gap: 0.4rem;
 }
+
+/* Placeholder: mirror the shadow :host layout and reserve the dots row
+ * (0.5rem block padding around 1 row of dots). */
+:where(neo-carousel:not(:defined)) {
+	display: flex;
+	flex-direction: column;
+	position: relative;
+	min-width: 0;
+}
+
+:where(neo-carousel:not(:defined)[dots]:not([dots="false"]))::after {
+	content: "";
+	order: 1;
+	flex: none;
+	height: calc(1rem + var(--neo-carousel-dot-size));
+}

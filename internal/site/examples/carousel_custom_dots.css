@@ -2,6 +2,8 @@
 
 .cx-bars::part(dots) { gap: 0.25rem; align-items: flex-end; }
 
+.cx-bars:not(:defined)::after { height: 1.75rem; }
+
 .cx-bars::part(dot) {
 	width: 2rem;
 	height: 0.75rem;

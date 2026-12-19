@@ -19,6 +19,9 @@
 	pointer-events: auto;
 }
 
+/* Drop the dots row the carousel reserves before it upgrades. */
+.cx-pill:not(:defined)::after { display: none; }
+
 .cx-pill > .cx-controls {
 	grid-area: controls;
 	display: flex;
