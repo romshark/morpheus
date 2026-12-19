@@ -2560,28 +2560,6 @@ neo-slider.slider-value-bar-pg:not(:defined)::before {
 	display: none;
 }
 
-/* Demo-frame source tabs are left out: the server renders their selected tab and
- * hidden panels, which the kit styles from the attributes, and they open on the Hide
- * tab, only the tab strip. The 8rem skeleton was 76px taller than that strip. */
-neo-tabs:not(:defined):not(.demo-frame-footer-tabs) {
-	display: block;
-	min-height: 8rem;
-	background: var(--neo-skeleton-bg);
-	border-radius: var(--neo-skeleton-radius);
-	animation: var(--neo-placeholder-animation);
-}
-neo-tabs:not(:defined):not(.demo-frame-footer-tabs) > * {
-	display: none;
-}
-
-/* Tab parts: hide pre-upgrade so the stacked tablist + every panel doesn't flash
- * before <neo-tabs> upgrades and applies `hidden` to inactive panels. */
-neo-tabs:not(.demo-frame-footer-tabs) > neo-tablist:not(:defined),
-neo-tabs:not(.demo-frame-footer-tabs) > neo-tablist:not(:defined) neo-tab:not(:defined),
-neo-tabs:not(.demo-frame-footer-tabs) > neo-tabpanel:not(:defined) {
-	display: none;
-}
-
 /* Theming preview + swatch grid. Vertical wrap-flex rows so each
  * component band reads distinctly yet wraps on narrow stages.
  * Swatches read var(--<token>) directly. Switching theme/mode
