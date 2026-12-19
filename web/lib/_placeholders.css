@@ -74,7 +74,7 @@ neo-spinner:not(:defined) {
 	background: var(--neo-skeleton-bg);
 	border-radius: 50%;
 	animation: var(--neo-placeholder-animation);
-	vertical-align: middle;
+	vertical-align: -0.125em;
 }
 
 /* WebKit keeps a :not(:defined) animation running on a host whose upgrade

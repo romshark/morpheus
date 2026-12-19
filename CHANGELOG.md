@@ -28,6 +28,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Draw the boxes of a `<neo-otp>` `mask` in its placeholder, from `[data-neo-otp-preview]` children. It was 0px wide until it upgraded.
 - Lay out the `<neo-tree-item>` placeholder like the upgraded row, with the chevron column, the row padding and the nested items of an `expanded` item. A tree with 2 expanded levels grew 156px on upgrade.
 - Keep the `<neo-scroller>` placeholder at least as high as the arrows, and its padding inside a page-set size. It grew 6px on upgrade with short items, and a scroller with a set height shrank 8px.
+- Align the `<neo-spinner>` placeholder in a line of text like the upgraded spinner. A 2rem spinner made its line 4px taller on upgrade.
 
 #### Templ wrappers
 
