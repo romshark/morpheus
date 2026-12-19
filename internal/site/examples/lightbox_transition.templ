@@ -1,0 +1,26 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ LightboxTransition() {
+	@neo.Layout(neo.LayoutOpts{Gap: neo.Set(neo.GapLg)}) {
+		for _, v := range []struct {
+			Transition neo.LightboxTransition
+			Img, Title string
+		}{
+			{neo.LightboxTransitionZoom, "/static/jar_4.webp", "Terracotta lekythos (oil flask)"},
+			{neo.LightboxTransitionFade, "/static/jar_6.webp", "Terracotta olpe (jug)"},
+			{neo.LightboxTransitionNone, "/static/jar_3.webp", "Terracotta amphora (jar)"},
+		} {
+			<figure class="lightbox-transition-item">
+				@neo.Lightbox(neo.LightboxOpts{Transition: neo.Set(v.Transition), AriaLabel: neo.Set(v.Title)}) {
+					<button { neo.LightboxTrigger()... } class="lightbox-transition-thumb">
+						<img src={ v.Img } alt={ v.Title }/>
+					</button>
+					<img { neo.LightboxContent()... } src={ v.Img } alt={ v.Title } class="lightbox-transition-full"/>
+				}
+				<figcaption><code>{ string(v.Transition) }</code></figcaption>
+			</figure>
+		}
+	}
+}

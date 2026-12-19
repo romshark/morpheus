@@ -1,62 +1,214 @@
 import { setAriaRef } from "../aria-ref";
 import { boolAttr, openCommand } from "../command";
 import { retryWhileParsing, stillParsing } from "../document-parsing";
+import { takeEscape } from "../native-dialog";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 import { deepActiveElement, eventEnters } from "../shadow-utils";
 
 const TRIGGER_ATTRS = ["aria-haspopup", "aria-controls", "aria-expanded", "role", "tabindex"];
 
-const FOCUSABLE =
-	'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
-	"select:not([disabled]), textarea:not([disabled]), " +
-	'[tabindex]:not([tabindex="-1"]):not([tabindex=""])';
+const SCROLLABLE = /^(auto|scroll|overlay)$/;
 
-// Module-scoped scroll lock for open screen-scope lightboxes. Mirrors
-// neo-dialog. The top layer inerts clicks but not wheel/touch scroll on
-// the page behind. CSS overflow locks reflow stickies; blocking the
-// scroll *input* outside any open surface reflows nothing. Ref-counted
-// so stacked lightboxes share one listener pair.
-const openScreen = new Set<NeoLightbox>();
-let scrollBlockBound = false;
+// The keys whose default action scrolls down (1) or up (-1).
+const SCROLL_KEYS = new Map([
+	["ArrowDown", 1],
+	["PageDown", 1],
+	["End", 1],
+	[" ", 1],
+	["ArrowUp", -1],
+	["PageUp", -1],
+	["Home", -1],
+]);
 
-function blockScrollOutsideSurface(e: WheelEvent | TouchEvent) {
-	// No open screen lightbox: never block (guards against a leaked listener).
-	if (openScreen.size === 0) return;
-	let x: number;
-	let y: number;
-	if ("clientX" in e) {
-		x = e.clientX;
-		y = e.clientY;
+// An open screen-scope lightbox. The module keeps them in open order and
+// routes page-wide input to the top one: Escape, focus that leaves it, and
+// the scroll lock. The top layer inerts clicks on the page behind but not
+// scrolling by wheel, touch or key, and a CSS overflow lock reflows sticky
+// elements. Blocking the scroll input reflows nothing.
+interface ScreenLayer {
+	host: NeoLightbox;
+	surface: HTMLElement;
+	// Opened by hover: the page behind stays usable, which leaves out the
+	// scroll lock and the focus guard.
+	peek: boolean;
+	focusIn(): void;
+}
+
+const layers: ScreenLayer[] = [];
+let lastTouch: { x: number; y: number } | null = null;
+
+function topModal(): ScreenLayer | undefined {
+	for (let i = layers.length - 1; i >= 0; i--) {
+		if (!layers[i].peek) return layers[i];
+	}
+	return undefined;
+}
+
+function addLayer(l: ScreenLayer): void {
+	if (layers.includes(l)) return;
+	layers.push(l);
+	if (layers.length > 1) return;
+	document.addEventListener("keydown", onDocKeyDown);
+	document.addEventListener("focusin", onDocFocusIn, true);
+	document.addEventListener("wheel", onScrollInput, { capture: true, passive: false });
+	document.addEventListener("touchstart", onTouchStart, { capture: true, passive: true });
+	document.addEventListener("touchmove", onScrollInput, { capture: true, passive: false });
+}
+
+function removeLayer(l: ScreenLayer): void {
+	const i = layers.indexOf(l);
+	if (i < 0) return;
+	layers.splice(i, 1);
+	if (layers.length > 0) return;
+	document.removeEventListener("keydown", onDocKeyDown);
+	document.removeEventListener("focusin", onDocFocusIn, true);
+	document.removeEventListener("wheel", onScrollInput, { capture: true });
+	document.removeEventListener("touchstart", onTouchStart, { capture: true });
+	document.removeEventListener("touchmove", onScrollInput, { capture: true });
+	lastTouch = null;
+}
+
+// Escape from outside any lightbox, as on a peek or after an open on page
+// load, closes the top one. A press inside a lightbox reaches its host first,
+// which takes the key.
+function onDocKeyDown(e: KeyboardEvent): void {
+	if (e.key !== "Escape") {
+		onScrollKey(e);
+		return;
+	}
+	const top = layers.at(-1);
+	if (top && boolAttr(top.host, "dismissible", true) && takeEscape(e)) top.host.hide();
+}
+
+// WebKit scrolls the page behind on a scroll key pressed on a control in the
+// surface. Keys that edit, press or play the focused element keep their
+// action, and so do shortcuts.
+function onScrollKey(e: KeyboardEvent): void {
+	const top = topModal();
+	let dy = SCROLL_KEYS.get(e.key);
+	if (!top || !dy || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+	const t = e.composedPath()[0];
+	if (
+		t instanceof HTMLInputElement ||
+		t instanceof HTMLTextAreaElement ||
+		t instanceof HTMLSelectElement ||
+		t instanceof HTMLMediaElement ||
+		(t instanceof HTMLElement && t.isContentEditable)
+	) {
+		return;
+	}
+	if (e.key === " ") {
+		if (t instanceof HTMLButtonElement || (t instanceof HTMLElement && t.localName === "summary")) return;
+		if (e.shiftKey) dy = -1;
+	}
+	if (!scrollsInside(e, top.surface, 0, dy)) e.preventDefault();
+}
+
+// The Tab trap keeps the light-DOM focus order inside. This catches the rest,
+// such as Tab out of a slotted component's shadow root or a script focusing
+// the page behind.
+function onDocFocusIn(e: FocusEvent): void {
+	const top = topModal();
+	if (top && !eventEnters(e, top.surface)) top.focusIn();
+}
+
+function onTouchStart(e: TouchEvent): void {
+	const t = e.touches[0];
+	lastTouch = t ? { x: t.clientX, y: t.clientY } : null;
+}
+
+function onScrollInput(e: WheelEvent | TouchEvent): void {
+	const top = topModal();
+	if (!top) return;
+	let dx = 0;
+	let dy = 0;
+	if ("deltaY" in e) {
+		// Ctrl+wheel is a trackpad pinch, which zooms the page.
+		if (e.ctrlKey) return;
+		dx = e.deltaX;
+		dy = e.deltaY;
+		// Windows and Linux scroll sideways on Shift+wheel.
+		if (e.shiftKey && dx === 0) [dx, dy] = [dy, 0];
 	} else {
-		const t = e.touches[0] ?? e.changedTouches[0];
-		if (!t) {
-			e.preventDefault();
-			return;
+		if (e.touches.length > 1) return;
+		const t = e.touches[0];
+		if (t && lastTouch) {
+			dx = lastTouch.x - t.clientX;
+			dy = lastTouch.y - t.clientY;
 		}
-		x = t.clientX;
-		y = t.clientY;
+		lastTouch = t ? { x: t.clientX, y: t.clientY } : null;
 	}
-	for (const lb of openScreen) {
-		const r = lb.surfaceRect();
-		if (r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return;
-	}
-	e.preventDefault();
+	if (!scrollsInside(e, top.surface, dx, dy) && e.cancelable) e.preventDefault();
 }
 
-function lockScroll(lb: NeoLightbox) {
-	openScreen.add(lb);
-	if (scrollBlockBound) return;
-	scrollBlockBound = true;
-	document.addEventListener("wheel", blockScrollOutsideSurface, { passive: false });
-	document.addEventListener("touchmove", blockScrollOutsideSurface, { passive: false });
+// Whether the input scrolls an element between its target and the surface.
+// Otherwise it would chain to the page behind, also from over the surface.
+function scrollsInside(e: Event, surface: HTMLElement, dx: number, dy: number): boolean {
+	for (const n of e.composedPath()) {
+		if (n instanceof Element && canScroll(n, dx, dy)) return true;
+		if (n === surface) return false;
+	}
+	return false;
 }
 
-function unlockScroll(lb: NeoLightbox) {
-	if (!openScreen.delete(lb)) return;
-	if (openScreen.size > 0 || !scrollBlockBound) return;
-	scrollBlockBound = false;
-	document.removeEventListener("wheel", blockScrollOutsideSurface);
-	document.removeEventListener("touchmove", blockScrollOutsideSurface);
+function canScroll(el: Element, dx: number, dy: number): boolean {
+	if (el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth) return false;
+	const style = getComputedStyle(el);
+	if (dy !== 0 && SCROLLABLE.test(style.overflowY)) {
+		const max = el.scrollHeight - el.clientHeight;
+		if (dy > 0 ? el.scrollTop < max - 1 : el.scrollTop > 0) return true;
+	}
+	return dx !== 0 && SCROLLABLE.test(style.overflowX) && el.scrollWidth > el.clientWidth;
+}
+
+// Honors the OS setting and the kit's :root[data-pref-reduced-motion].
+function reducedMotion(): boolean {
+	return (
+		window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+		document.documentElement.hasAttribute("data-pref-reduced-motion")
+	);
+}
+
+function focusLost(): boolean {
+	const a = document.activeElement;
+	return a === null || a === document.body;
+}
+
+// The top-left radius in px. A percentage resolves against the shorter side,
+// which is what a circle (50%) needs.
+function radiusPx(el: Element, w: number, h: number): number {
+	const v = getComputedStyle(el).borderTopLeftRadius;
+	const n = Number.parseFloat(v);
+	if (!Number.isFinite(n)) return 0;
+	return v.trim().endsWith("%") ? (n / 100) * Math.min(w, h) : n;
+}
+
+function sameItems<T>(a: readonly T[], b: readonly T[]): boolean {
+	return a.length === b.length && a.every((x, i) => x === b[i]);
+}
+
+// The Tab stops under root in flat-tree order, which takes in the open shadow
+// roots of slotted components, such as the trigger of a <neo-select>.
+function tabStops(root: Element): HTMLElement[] {
+	const out: HTMLElement[] = [];
+	const walk = (el: Element): void => {
+		if (el instanceof HTMLElement && isTabStop(el)) out.push(el);
+		const kids =
+			el.shadowRoot?.children ?? (el instanceof HTMLSlotElement ? el.assignedElements({ flatten: true }) : el.children);
+		for (const k of Array.from(kids)) walk(k);
+	};
+	walk(root);
+	return out;
+}
+
+// A disabled-looking control is skipped, which keeps the first stop on a
+// control that acts.
+function isTabStop(el: HTMLElement): boolean {
+	if (el.tabIndex < 0 || (el as HTMLButtonElement).disabled) return false;
+	// tabIndex is 0 for an <a> without href, which takes no focus.
+	if (el instanceof HTMLAnchorElement && !el.hasAttribute("href") && !el.hasAttribute("tabindex")) return false;
+	if (el.getAttribute("aria-disabled") === "true" || el.closest("[inert]")) return false;
+	return el.checkVisibility({ visibilityProperty: true });
 }
 
 // The shadow tree holds a default slot for the triggers followed by an
@@ -72,22 +224,26 @@ const LIGHTBOX_SHADOW_TEMPLATE = document.createElement("template");
 //   display beats the UA popover rule. A closed screen overlay must be
 //   explicitly none, else it stays a viewport-covering fixed box that captures
 //   pointer / scroll input. The :popover-open / [open] rules flip it to flex.
+//   It clips the zoom, which starts at the opener's box wherever that is.
 // - [data-neo-lightbox-overlay][popover]: screen scope, Popover API top layer
 //   covering the viewport.
 // - :host([contained]) [data-neo-lightbox-overlay]: container scope,
-//   absolute fill of the positioned host.
-// - [data-neo-lightbox-surface] opacity/transform: resting state, and the
-//   default for transition="zoom" / "none", which have no CSS entry animation.
-//   Zoom runs on WAAPI (flipOpen/flipClose); none is instant. The fade variant
-//   adds the scale + opacity.
+//   absolute fill of the positioned host, rounded like it. The overlay clips
+//   instead of the host, which keeps the focus rings of the triggers whole.
+// - [data-neo-lightbox-peek]: a hover-opened overlay lets the pointer through
+//   to the page, which keeps the trigger hovered. Only the surface takes it.
+// - [data-neo-lightbox-surface]: fills at most the overlay's content box and
+//   scrolls content that is larger. Text on it sits on the dark backdrop,
+//   hence the light color. opacity/transform: resting state, and the default
+//   for transition="zoom" / "none", which have no CSS entry animation. Zoom
+//   runs on WAAPI (#flipOpen / #flipClose); none is instant.
 // - [data-neo-lightbox-overlay]:popover-open [data-neo-lightbox-backdrop]:
 //   backdrop fades in for every transition mode, keyed on popover state
-//   (screen) or [open] (container). The FLIP reads its duration / easing from
+//   (screen) or [open] (container). The zoom reads its duration / easing from
 //   this transition, which keeps it themed even when the surface has no CSS
 //   transition of its own.
 // - :host([transition="fade"]) [data-neo-lightbox-surface]: the centered scale
-//   + opacity entry. The default "zoom" uses WAAPI and "none" is instant; both
-//   leave the surface at its resting opacity:1 / transform:none.
+//   + opacity entry.
 LIGHTBOX_SHADOW_TEMPLATE.innerHTML = `
 <style>
   :host { display: inline-block; }
@@ -95,7 +251,6 @@ LIGHTBOX_SHADOW_TEMPLATE.innerHTML = `
   :host([contained]:where(:not([contained="false"]))) {
     display: block;
     position: relative;
-    overflow: clip;
   }
 
   [data-neo-lightbox-overlay] {
@@ -106,6 +261,7 @@ LIGHTBOX_SHADOW_TEMPLATE.innerHTML = `
     padding: var(--neo-lightbox-screen-offset, 1rem);
     border: 0;
     margin: 0;
+    overflow: clip;
     background: transparent;
   }
 
@@ -116,7 +272,6 @@ LIGHTBOX_SHADOW_TEMPLATE.innerHTML = `
     height: 100%;
     max-width: none;
     max-height: none;
-    overflow: clip;
     transition:
       display var(--neo-lightbox-enter-duration, calc(200ms * var(--neo-duration-scale, 1))) allow-discrete,
       overlay var(--neo-lightbox-enter-duration, calc(200ms * var(--neo-duration-scale, 1))) allow-discrete;
@@ -129,11 +284,15 @@ LIGHTBOX_SHADOW_TEMPLATE.innerHTML = `
     position: absolute;
     inset: 0;
     z-index: var(--neo-lightbox-z-index, 50);
+    border-radius: inherit;
     transition: display var(--neo-lightbox-enter-duration, calc(200ms * var(--neo-duration-scale, 1))) allow-discrete;
   }
   :host([contained]:where(:not([contained="false"]))[open]) [data-neo-lightbox-overlay] {
     display: flex;
   }
+
+  [data-neo-lightbox-peek] { pointer-events: none; }
+  [data-neo-lightbox-peek] [data-neo-lightbox-surface] { pointer-events: auto; }
 
   [data-neo-lightbox-backdrop] {
     position: absolute;
@@ -151,15 +310,13 @@ LIGHTBOX_SHADOW_TEMPLATE.innerHTML = `
   [data-neo-lightbox-surface] {
     position: relative;
     box-sizing: border-box;
-    max-width: 90vw;
-    max-height: 90vh;
-    color: var(--page-fg, #111827);
-    opacity: 1;
-    transform: none;
-  }
-  :host([contained]:where(:not([contained="false"]))) [data-neo-lightbox-surface] {
     max-width: 100%;
     max-height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: #fff;
+    opacity: 1;
+    transform: none;
   }
   [data-neo-lightbox-surface]:focus { outline: none; }
   [data-neo-lightbox-surface]:focus-visible {
@@ -213,25 +370,33 @@ LIGHTBOX_SHADOW_TEMPLATE.innerHTML = `
 `;
 
 export class NeoLightbox extends HTMLElement {
-	static readonly observedAttributes = ["open", "contained", "dismissible"];
+	static readonly observedAttributes = ["open", "contained", "aria-label"];
 
 	#triggers: HTMLElement[] = [];
 	#triggerObservers: MutationObserver[] = [];
 	#content: HTMLElement | null = null;
-	#defaultSlot!: HTMLSlotElement;
-	#contentSlot!: HTMLSlotElement;
-	#overlay!: HTMLElement;
-	#surface!: HTMLElement;
-	#backdrop!: HTMLElement;
+	#defaultSlot: HTMLSlotElement;
+	#contentSlot: HTMLSlotElement;
+	#overlay: HTMLElement;
+	#surface: HTMLElement;
+	#backdrop: HTMLElement;
+	#layer: ScreenLayer;
 	#childObserver: MutationObserver | null = null;
 	#ready = false;
-	// FLIP animation morphing the surface from the opening trigger's rect
-	// (transition="zoom"). Cancelled before a new open / close.
+	// Zoom between the opener's box and the surface's (transition="zoom").
+	// Cancelled before a new open / close.
 	#flipAnim: Animation | null = null;
+	// A press that started on the backdrop, which a click there needs to
+	// dismiss. A text selection dragged out of the surface ends on the
+	// backdrop without one.
+	#pressedOutside = false;
 
 	// Rendered open state; `open` is its reflection (see command).
 	// Survives a morph strip; cleared only by a genuine dismissal.
 	#openIntent = false;
+	// Opened by hover and not clicked since: non-modal, and it closes when the
+	// pointer leaves.
+	#peek = false;
 	#reflecting = false;
 	#recoverScheduled = false;
 	// Trigger that opened the overlay; focus returns here on close.
@@ -242,6 +407,11 @@ export class NeoLightbox extends HTMLElement {
 	// re-entry can't open-then-close.
 	#hoverOpenTimer: number | null = null;
 	#hoverCloseTimer: number | null = null;
+	#pointerAt: [number, number] | null = null;
+	// A close leaves the pointer where it was, and the browser then sends a
+	// trigger pointerenter at that spot without the pointer moving. Hover
+	// opens again once the pointer leaves the trigger or enters elsewhere.
+	#hoverHold: [number, number] | null = null;
 
 	constructor() {
 		super();
@@ -255,6 +425,9 @@ export class NeoLightbox extends HTMLElement {
 		this.#backdrop = root.querySelector<HTMLElement>("[data-neo-lightbox-backdrop]")!;
 		this.#defaultSlot = root.querySelector<HTMLSlotElement>("slot:not([name])")!;
 		this.#contentSlot = root.querySelector<HTMLSlotElement>("slot[name='content']")!;
+		this.#layer = { host: this, surface: this.#surface, peek: false, focusIn: () => this.#focusSurface() };
+		this.#surface.addEventListener("pointerenter", this.#onSurfacePointerEnter);
+		this.#surface.addEventListener("pointerleave", this.#onSurfacePointerLeave);
 	}
 
 	connectedCallback() {
@@ -275,10 +448,13 @@ export class NeoLightbox extends HTMLElement {
 		}
 		this.#applyScope();
 
-		this.addEventListener("click", this.#onContentClick);
+		this.addEventListener("click", this.#onClick);
+		this.addEventListener("keydown", this.#onKeyDown);
+		this.addEventListener("pointermove", this.#onPointerTrack, { passive: true });
+		this.addEventListener("pointerdown", this.#onPointerTrack, { passive: true });
 		this.#overlay.addEventListener("pointerdown", this.#onOverlayPointerDown);
+		this.#overlay.addEventListener("click", this.#onOverlayClick);
 		this.#overlay.addEventListener("keydown", this.#onOverlayKeyDown);
-		document.addEventListener("keydown", this.#onDocKeyDown, true);
 
 		// Re-acquire refs after a fat morph swaps children; else our
 		// listeners point at detached nodes.
@@ -297,22 +473,29 @@ export class NeoLightbox extends HTMLElement {
 		this.#ready = false;
 		this.#clearHoverTimers();
 		this.#unbindTriggers();
-		this.removeEventListener("click", this.#onContentClick);
+		this.removeEventListener("click", this.#onClick);
+		this.removeEventListener("keydown", this.#onKeyDown);
+		this.removeEventListener("pointermove", this.#onPointerTrack);
+		this.removeEventListener("pointerdown", this.#onPointerTrack);
 		this.#overlay.removeEventListener("pointerdown", this.#onOverlayPointerDown);
+		this.#overlay.removeEventListener("click", this.#onOverlayClick);
 		this.#overlay.removeEventListener("keydown", this.#onOverlayKeyDown);
-		document.removeEventListener("keydown", this.#onDocKeyDown, true);
 		this.#childObserver?.disconnect();
 		this.#childObserver = null;
 		this.#cancelFlip();
-		unlockScroll(this);
-		// Browser teardown closes a top-layer popover with no event; drop
-		// our lock bookkeeping so a navigation away can't leak it.
+		// The browser hides a disconnected popover without an event, which
+		// would leave the layer and its scroll lock behind.
+		removeLayer(this.#layer);
 		this.#content = null;
 	}
 
-	attributeChangedCallback(name: string, _oldValue: string | null, _newValue: string | null) {
+	attributeChangedCallback(name: string) {
+		if (!this.#ready) return;
+		if (name === "aria-label") {
+			this.#syncLabel();
+			return;
+		}
 		if (name === "contained") {
-			if (!this.#ready) return;
 			// Re-open in the new mode so the top-layer promotion matches.
 			const wasOpen = this.#openIntent;
 			if (wasOpen) this.#teardownPresentation();
@@ -321,8 +504,7 @@ export class NeoLightbox extends HTMLElement {
 			if (wasOpen) this.#present();
 			return;
 		}
-		if (name === "dismissible") return; // read live in handlers
-		if (name !== "open" || !this.#ready || this.#reflecting) return;
+		if (name !== "open" || this.#reflecting) return;
 		const cmd = openCommand(this);
 		if (cmd === null) {
 			// Absent (morph strip): keep state; re-assert and re-establish
@@ -342,34 +524,58 @@ export class NeoLightbox extends HTMLElement {
 		}
 	}
 
+	show(trigger?: HTMLElement): void {
+		if (!this.#openIntent) this.#applyOpen({ trigger });
+	}
+
+	hide(): void {
+		if (this.#openIntent) this.#applyClose();
+	}
+
+	toggle(): void {
+		if (this.#openIntent) this.#applyClose();
+		else this.#applyOpen();
+	}
+
 	#onChildMutation = () => {
 		if (!this.#bindChildren() || !this.#ready || !this.#openIntent) return;
 		// Content may have been re-projected; re-establish the surface.
 		this.#scheduleRecover();
 	};
 
-	// contained -> popover attribute + ARIA modality. Screen (default)
-	// uses the Popover API top layer; contained stays an in-flow overlay.
+	// contained -> popover attribute. Screen (default) uses the Popover API
+	// top layer; contained stays an in-flow overlay.
 	#applyScope(): void {
 		if (this.#isContainer()) {
 			this.#overlay.removeAttribute("popover");
-			this.#surface.setAttribute("aria-modal", "false");
 		} else {
 			// "manual" so the kit owns dismissal; auto's light-dismiss would
 			// race our backdrop / Esc handling.
 			this.#overlay.setAttribute("popover", "manual");
-			this.#surface.setAttribute("aria-modal", "true");
 		}
+		this.#syncModal();
+	}
+
+	#syncModal(): void {
+		this.#surface.setAttribute("aria-modal", String(!this.#isContainer() && !this.#peek));
+		this.#overlay.toggleAttribute("data-neo-lightbox-peek", this.#peek);
+		this.#layer.peek = this.#peek;
 	}
 
 	#isContainer(): boolean {
 		return boolAttr(this, "contained", false);
 	}
 
+	// The matches under root that belong to this lightbox. A lightbox nested
+	// in the content owns its own parts.
+	#own(selector: string, root: ParentNode = this): HTMLElement[] {
+		return Array.from(root.querySelectorAll<HTMLElement>(selector)).filter((el) => el.closest("neo-lightbox") === this);
+	}
+
 	#bindChildren(): boolean {
-		const newTriggers = Array.from(this.querySelectorAll<HTMLElement>("[data-neo-lightbox-trigger]"));
-		const newContent = this.querySelector<HTMLElement>("[data-neo-lightbox-content]");
-		if (newTriggers.length === 0 || !newContent) {
+		const triggers = this.#own("[data-neo-lightbox-trigger]");
+		const content = this.#own("[data-neo-lightbox-content]")[0] ?? null;
+		if (triggers.length === 0 || !content) {
 			if ((this.#triggers.length === 0 || !this.#content) && !stillParsing()) {
 				console.warn(
 					"<neo-lightbox> requires at least one [data-neo-lightbox-trigger] and a [data-neo-lightbox-content] child.",
@@ -378,41 +584,25 @@ export class NeoLightbox extends HTMLElement {
 			return false;
 		}
 
-		this.#unbindTriggers();
-		this.#triggers = newTriggers;
-		this.#content = newContent;
-
-		for (const t of this.#triggers) {
-			t.addEventListener("click", this.#onTriggerClick);
-			t.addEventListener("mouseenter", this.#onTriggerMouseEnter);
-			t.addEventListener("mouseleave", this.#onTriggerMouseLeave);
-			this.#triggerObservers.push(observeManagedAttrs(t, TRIGGER_ATTRS, this.#syncTriggerAttrs));
+		if (!sameItems(triggers, this.#triggers)) {
+			this.#unbindTriggers();
+			this.#triggers = triggers;
+			for (const t of triggers) {
+				t.addEventListener("click", this.#onTriggerClick);
+				t.addEventListener("keydown", this.#onTriggerKeyDown);
+				t.addEventListener("pointerenter", this.#onTriggerPointerEnter);
+				t.addEventListener("pointerleave", this.#onTriggerPointerLeave);
+				this.#triggerObservers.push(observeManagedAttrs(t, TRIGGER_ATTRS, this.#syncTriggerAttrs));
+			}
 		}
+		this.#content = content;
 		this.#syncTriggerAttrs();
-
-		// Hover-close region is the visible surface.
-		this.#surface.removeEventListener("mouseenter", this.#onSurfaceMouseEnter);
-		this.#surface.removeEventListener("mouseleave", this.#onSurfaceMouseLeave);
-		this.#surface.addEventListener("mouseenter", this.#onSurfaceMouseEnter);
-		this.#surface.addEventListener("mouseleave", this.#onSurfaceMouseLeave);
-
-		// Label the dialog from a [data-neo-lightbox-title], else fall back
-		// to the host's aria-label.
-		const title = this.#content.querySelector<HTMLElement>("[data-neo-lightbox-title]");
-		if (title) {
-			setAriaRef(this.#surface, "aria-labelledby", [title]);
-			this.#surface.removeAttribute("aria-label");
-		} else {
-			this.#surface.removeAttribute("aria-labelledby");
-			const hostLabel = this.getAttribute("aria-label");
-			if (hostLabel) this.#surface.setAttribute("aria-label", hostLabel);
-			else this.#surface.removeAttribute("aria-label");
-		}
+		this.#syncLabel();
 
 		// Project content into the surface, everything else into the
 		// default slot. slot.assign only takes the host's direct children;
 		// route the top-level ancestor that contains the content.
-		const contentTop = this.#slottable(this.#content);
+		const contentTop = this.#slottable(content);
 		const others = Array.from(this.children).filter((c) => c !== contentTop);
 		this.#defaultSlot.assign(...others);
 		this.#contentSlot.assign(contentTop);
@@ -432,8 +622,9 @@ export class NeoLightbox extends HTMLElement {
 	#unbindTriggers(): void {
 		for (const t of this.#triggers) {
 			t.removeEventListener("click", this.#onTriggerClick);
-			t.removeEventListener("mouseenter", this.#onTriggerMouseEnter);
-			t.removeEventListener("mouseleave", this.#onTriggerMouseLeave);
+			t.removeEventListener("keydown", this.#onTriggerKeyDown);
+			t.removeEventListener("pointerenter", this.#onTriggerPointerEnter);
+			t.removeEventListener("pointerleave", this.#onTriggerPointerLeave);
 		}
 		for (const o of this.#triggerObservers) o.disconnect();
 		this.#triggerObservers = [];
@@ -453,37 +644,36 @@ export class NeoLightbox extends HTMLElement {
 		}
 	};
 
-	show(trigger?: HTMLElement): void {
-		if (!this.#openIntent) this.#applyOpen({ trigger });
+	// Names the dialog after the title mark, else after the host's aria-label.
+	#syncLabel(): void {
+		const title = this.#content ? this.#own("[data-neo-lightbox-title]", this.#content)[0] : undefined;
+		if (title) {
+			setAriaRef(this.#surface, "aria-labelledby", [title]);
+			this.#surface.removeAttribute("aria-label");
+			return;
+		}
+		this.#surface.removeAttribute("aria-labelledby");
+		const label = this.getAttribute("aria-label");
+		if (label) this.#surface.setAttribute("aria-label", label);
+		else this.#surface.removeAttribute("aria-label");
 	}
 
-	hide(opts: { restoreFocus?: boolean } = {}): void {
-		if (this.#openIntent) this.#applyClose(opts);
-	}
-
-	toggle(): void {
-		if (this.#openIntent) this.#applyClose({ restoreFocus: true });
-		else this.#applyOpen();
-	}
-
-	// surfaceRect feeds the module scroll-lock hit test.
-	surfaceRect(): DOMRect | null {
-		if (!this.#openIntent || this.#isContainer()) return null;
-		return this.#surface.getBoundingClientRect();
-	}
-
-	#applyOpen(opts: { trigger?: HTMLElement; silent?: boolean; noFocus?: boolean } = {}): void {
+	#applyOpen(opts: { trigger?: HTMLElement; silent?: boolean; noFocus?: boolean; peek?: boolean } = {}): void {
 		const wasOpen = this.#openIntent;
 		this.#openIntent = true;
 		this.#opener = opts.trigger ?? this.#opener ?? this.#triggers[0] ?? null;
-		if (!wasOpen) this.#previousFocus = this.#opener ?? document.activeElement;
+		if (!wasOpen) {
+			this.#peek = !!opts.peek;
+			this.#previousFocus = this.#opener ?? document.activeElement;
+		}
 		this.#reflectOpen();
 		this.#syncTriggerAttrs();
+		this.#syncModal();
 		this.#cancelFlip();
 		this.#present();
-		// Surface is laid out now; zoom it in from the opener's rect.
+		// Surface is laid out now; zoom it in from the opener's box.
 		if (this.#transitionMode() === "zoom" && !opts.silent) this.#flipOpen();
-		if (!opts.noFocus) this.#focusSurface({ preventScroll: !!opts.silent });
+		if (!opts.noFocus && !this.#peek) this.#focusSurface(!!opts.silent);
 		if (!wasOpen && !opts.silent) {
 			this.dispatchEvent(
 				new CustomEvent("neo-lightbox-open", {
@@ -494,19 +684,24 @@ export class NeoLightbox extends HTMLElement {
 		}
 	}
 
-	#applyClose(opts: { silent?: boolean; restoreFocus?: boolean } = {}): void {
+	#applyClose(opts: { silent?: boolean } = {}): void {
 		const wasOpen = this.#openIntent;
+		// Focus goes back to the opener from inside the lightbox. It also does
+		// when a modal lightbox lost focus to the page, as when a backdrop
+		// press or a morph that replaced the focused node blurred it.
+		const restoreFocus = this.#hasFocus() || (!this.#peek && focusLost());
 		this.#openIntent = false;
+		this.#peek = false;
+		this.#hoverHold = this.#pointerAt;
 		this.#clearHoverTimers();
 		this.#reflectClose();
 		this.#syncTriggerAttrs();
 		this.#cancelFlip();
-		// Surface still at its final rect; shrink it back into the opener.
+		// Surface still at its final box; shrink it back into the opener.
 		if (this.#transitionMode() === "zoom" && !opts.silent) this.#flipClose();
 		this.#teardownPresentation();
-		if (opts.restoreFocus && this.#previousFocus instanceof HTMLElement && this.#previousFocus.isConnected) {
-			this.#previousFocus.focus();
-		}
+		const prev = this.#previousFocus;
+		if (restoreFocus && prev instanceof HTMLElement && prev.isConnected) prev.focus();
 		this.#previousFocus = null;
 		this.#opener = null;
 		if (wasOpen && !opts.silent) {
@@ -514,85 +709,106 @@ export class NeoLightbox extends HTMLElement {
 		}
 	}
 
-	// Enter the presentation layer (top-layer popover + scroll lock) for
+	// A peek becomes a modal lightbox: it stops closing on hover and takes
+	// focus.
+	#promote(): void {
+		this.#peek = false;
+		this.#syncModal();
+		this.#focusSurface();
+	}
+
+	// Enter the presentation layer (top-layer popover + screen layer) for
 	// screen scope; container scope shows purely through the [open] CSS.
 	// Idempotent; callers never pre-check the presented state.
 	#present(): void {
 		if (this.#isContainer()) return;
 		if (this.isConnected && this.#overlay.hasAttribute("popover") && !this.#overlay.matches(":popover-open")) {
 			try {
-				(this.#overlay as HTMLElement & { showPopover(): void }).showPopover();
+				this.#overlay.showPopover();
 			} catch {
 				// showPopover throws if already open or disconnected; ignore.
 			}
 		}
-		lockScroll(this);
+		addLayer(this.#layer);
 	}
 
 	#teardownPresentation(): void {
-		unlockScroll(this);
+		removeLayer(this.#layer);
 		if (this.#isContainer()) return;
 		if (this.#overlay.matches(":popover-open")) {
 			try {
-				(this.#overlay as HTMLElement & { hidePopover(): void }).hidePopover();
+				this.#overlay.hidePopover();
 			} catch {
 				// ignore
 			}
 		}
 	}
 
-	// FLIP: morph the surface between the opening trigger's rect and its
-	// natural place. The surface is already laid out at its final position
-	// (present() ran / [open] is set). Measure both rects and animate the
-	// transform that maps one onto the other. The surface has no CSS entry
-	// animation in zoom mode, which leaves WAAPI as the only source of motion.
+	// FLIP: morph the surface between the opener's box and its natural place.
+	// The surface is already laid out at its final position (present() ran /
+	// [open] is set). The surface has no CSS entry animation in zoom mode,
+	// which leaves WAAPI as the only source of motion.
 	#flipOpen(): void {
-		if (this.#prefersReducedMotion()) return;
-		const from = this.#triggerTransform();
-		if (from === null) return;
-		this.#flipAnim = this.#surface.animate([{ transform: from }, { transform: "none" }], {
-			duration: this.#flipDurationMs(),
-			easing: this.#flipEasing(),
-		});
+		const from = this.#openerFrame();
+		const duration = this.#flipDurationMs();
+		if (from === null || duration === 0) return;
+		this.#flipAnim = this.#animate([from, this.#surfaceFrame()], { duration });
 	}
 
 	#flipClose(): void {
-		if (this.#prefersReducedMotion()) return;
-		const to = this.#triggerTransform();
-		if (to === null) return;
-		// forwards: hold at the trigger rect until the overlay finishes
-		// hiding (same duration); cancelFlip clears it on the next open.
-		this.#flipAnim = this.#surface.animate([{ transform: "none" }, { transform: to }], {
-			duration: this.#flipDurationMs(),
-			easing: this.#flipEasing(),
-			fill: "forwards",
-		});
+		const to = this.#openerFrame();
+		const duration = this.#flipDurationMs();
+		if (to === null || duration === 0) return;
+		// forwards: hold at the opener until the overlay finishes hiding
+		// (same duration); cancelFlip clears it on the next open.
+		this.#flipAnim = this.#animate([this.#surfaceFrame(), to], { duration, fill: "forwards" });
 	}
 
-	// Transform that maps the surface's current rect onto the opener's.
-	#triggerTransform(): string | null {
-		const trigger = this.#opener;
-		if (!trigger?.isConnected) return null;
-		const t = trigger.getBoundingClientRect();
+	#animate(frames: Keyframe[], opts: KeyframeAnimationOptions): Animation {
+		const easing = getComputedStyle(this.#backdrop).transitionTimingFunction || "ease-out";
+		try {
+			return this.#surface.animate(frames, { ...opts, easing });
+		} catch {
+			// A themed backdrop with several transitions lists several easings,
+			// which animate() rejects.
+			return this.#surface.animate(frames, { ...opts, easing: "ease-out" });
+		}
+	}
+
+	// The surface where the opener sits: scaled by 1 factor until it covers
+	// the opener's box, and clipped to that box. A scale per axis would
+	// stretch content whose aspect ratio differs from the opener's.
+	#openerFrame(): Keyframe | null {
+		const opener = this.#opener;
+		if (!opener?.isConnected) return null;
+		const o = opener.getBoundingClientRect();
 		const s = this.#surface.getBoundingClientRect();
-		if (t.width === 0 || t.height === 0 || s.width === 0 || s.height === 0) return null;
-		const sx = t.width / s.width;
-		const sy = t.height / s.height;
-		const dx = t.left + t.width / 2 - (s.left + s.width / 2);
-		const dy = t.top + t.height / 2 - (s.top + s.height / 2);
-		return `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+		if (o.width === 0 || o.height === 0 || s.width === 0 || s.height === 0) return null;
+		const k = Math.max(o.width / s.width, o.height / s.height);
+		const dx = o.left + o.width / 2 - (s.left + s.width / 2);
+		const dy = o.top + o.height / 2 - (s.top + s.height / 2);
+		// clip-path insets apply before the transform, in surface pixels.
+		const ix = (s.width - o.width / k) / 2;
+		const iy = (s.height - o.height / k) / 2;
+		const r = radiusPx(opener, o.width, o.height) / k;
+		return {
+			transform: `translate(${dx}px, ${dy}px) scale(${k})`,
+			clipPath: `inset(${iy}px ${ix}px round ${r}px)`,
+		};
 	}
 
-	// Duration / easing come from the backdrop's live transition (the
-	// surface has none in zoom mode). The FLIP then follows the theme
-	// tokens and --neo-duration-scale.
+	#surfaceFrame(): Keyframe {
+		const s = this.#surface.getBoundingClientRect();
+		return { transform: "none", clipPath: `inset(0px round ${radiusPx(this.#surface, s.width, s.height)}px)` };
+	}
+
+	// Duration from the backdrop's live transition (the surface has none in
+	// zoom mode). The zoom then follows the theme tokens and
+	// --neo-duration-scale, whose 0 under reduced motion skips it.
 	#flipDurationMs(): number {
-		const d = parseFloat(getComputedStyle(this.#backdrop).transitionDuration);
-		return Number.isFinite(d) && d > 0 ? d * 1000 : 200;
-	}
-
-	#flipEasing(): string {
-		return getComputedStyle(this.#backdrop).transitionTimingFunction || "ease-out";
+		if (reducedMotion()) return 0;
+		const d = Number.parseFloat(getComputedStyle(this.#backdrop).transitionDuration);
+		return Number.isFinite(d) ? d * 1000 : 200;
 	}
 
 	#cancelFlip(): void {
@@ -600,12 +816,8 @@ export class NeoLightbox extends HTMLElement {
 		this.#flipAnim = null;
 	}
 
-	#prefersReducedMotion(): boolean {
-		return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-	}
-
 	// Entry / exit style. Default "zoom" morphs from the opening trigger's
-	// rect (WAAPI); "fade" is the centered scale + opacity (CSS); "none" is
+	// box (WAAPI); "fade" is the centered scale + opacity (CSS); "none" is
 	// instant.
 	#transitionMode(): "zoom" | "fade" | "none" {
 		const t = this.getAttribute("transition");
@@ -625,28 +837,22 @@ export class NeoLightbox extends HTMLElement {
 		});
 	}
 
-	#focusSurface(opts: { preventScroll?: boolean }): void {
-		const target = this.#firstTabbable() ?? this.#surface;
-		target.focus({ preventScroll: opts.preventScroll });
+	#focusSurface(preventScroll = false): void {
+		(this.#tabbables()[0] ?? this.#surface).focus({ preventScroll });
 	}
 
-	// First natural focus target in the content; skips hidden / disabled /
-	// inert. Queries content (light DOM), not the surface, since slotted
-	// nodes aren't DOM descendants of the shadow surface.
-	#firstTabbable(): HTMLElement | null {
-		return this.#tabbables()[0] ?? null;
-	}
-
-	#tabbables(): HTMLElement[] {
-		if (!this.#content) return [];
-		const out: HTMLElement[] = [];
-		for (const el of this.#content.querySelectorAll<HTMLElement>(FOCUSABLE)) {
-			if (el.getAttribute("aria-disabled") === "true") continue;
-			if (el.closest("[inert]")) continue;
-			if (el.offsetParent === null && getComputedStyle(el).position !== "fixed") continue;
-			out.push(el);
+	// Whether focus is in the content or on the surface.
+	#hasFocus(): boolean {
+		for (let n: Node | null = deepActiveElement(); n; n = n instanceof ShadowRoot ? n.host : n.parentNode) {
+			if (n === this.#surface || n === this.#content) return true;
 		}
-		return out;
+		return false;
+	}
+
+	// checkVisibility tells a hidden stop, which offsetParent can't: it is
+	// null for slotted content in the fixed top-layer overlay.
+	#tabbables(): HTMLElement[] {
+		return this.#content ? tabStops(this.#content) : [];
 	}
 
 	// State -> attribute, guarded so it isn't read back as a command.
@@ -674,41 +880,62 @@ export class NeoLightbox extends HTMLElement {
 		return boolAttr(this, "dismissible", true);
 	}
 
+	#isHover(): boolean {
+		return boolAttr(this, "hover", false);
+	}
+
 	#onTriggerClick = (e: MouseEvent) => {
 		e.preventDefault();
-		const trigger = e.currentTarget as HTMLElement;
-		// Under `hover`, click always opens (the touch / keyboard path) and
-		// never toggles closed; cancel any pending hover-open so it's instant.
-		if (boolAttr(this, "hover", false)) {
-			if (this.#hoverOpenTimer !== null) {
-				clearTimeout(this.#hoverOpenTimer);
-				this.#hoverOpenTimer = null;
-			}
-			this.show(trigger);
+		this.#activate(e.currentTarget as HTMLElement);
+	};
+
+	// Enter and Space activate a trigger with no key handling of its own,
+	// such as an <img tabindex="0">. Canceling the key keeps a button's own
+	// activation from following.
+	#onTriggerKeyDown = (e: KeyboardEvent) => {
+		if (e.defaultPrevented || e.repeat || (e.key !== "Enter" && e.key !== " ")) return;
+		if (e.target !== e.currentTarget) return;
+		e.preventDefault();
+		this.#activate(e.currentTarget as HTMLElement);
+	};
+
+	#activate(trigger: HTMLElement): void {
+		if (!this.#isHover()) {
+			if (this.#openIntent) this.#applyClose();
+			else this.#applyOpen({ trigger });
 			return;
 		}
-		if (this.#openIntent) this.#applyClose({ restoreFocus: true });
-		else this.#applyOpen({ trigger });
+		// Under `hover`, a click is the touch and keyboard path: it opens and
+		// never closes, and it turns a peek modal.
+		this.#clearHoverTimers();
+		if (!this.#openIntent) this.#applyOpen({ trigger });
+		else if (this.#peek) this.#promote();
+	}
+
+	#onClick = (e: MouseEvent) => {
+		const close = (e.target as Element | null)?.closest("[data-neo-lightbox-close]");
+		if (close && close.closest("neo-lightbox") === this) this.hide();
 	};
 
-	#onContentClick = (e: MouseEvent) => {
-		const target = e.target as Element | null;
-		if (target?.closest("[data-neo-lightbox-close]")) {
-			this.hide({ restoreFocus: true });
-		}
+	#onKeyDown = (e: KeyboardEvent) => {
+		if (e.key !== "Escape" || !this.#openIntent || !this.#isDismissible()) return;
+		if (takeEscape(e)) this.hide();
 	};
 
-	// Press outside the surface (backdrop, or anywhere off the overlay for
-	// container scope) dismisses. Presses on a trigger are ignored so the
-	// trigger owns its own toggle.
 	#onOverlayPointerDown = (e: PointerEvent) => {
-		if (!this.#openIntent || !this.#isDismissible()) return;
-		if (eventEnters(e, this.#surface)) return;
-		this.hide();
+		this.#pressedOutside = !eventEnters(e, this.#surface);
+	};
+
+	#onOverlayClick = (e: MouseEvent) => {
+		const outside = this.#pressedOutside && !eventEnters(e, this.#surface);
+		this.#pressedOutside = false;
+		if (outside && this.#openIntent && this.#isDismissible()) this.hide();
 	};
 
 	#onOverlayKeyDown = (e: KeyboardEvent) => {
-		if (e.key !== "Tab" || this.#isContainer()) return; // trap only the modal scope
+		// Trap only the modal scope, and leave a lightbox stacked on top of
+		// this one to its own trap.
+		if (e.key !== "Tab" || e.defaultPrevented || topModal() !== this.#layer) return;
 		const f = this.#tabbables();
 		if (f.length === 0) {
 			e.preventDefault();
@@ -727,65 +954,63 @@ export class NeoLightbox extends HTMLElement {
 		}
 	};
 
-	#onDocKeyDown = (e: KeyboardEvent) => {
-		if (e.key !== "Escape" || !this.#openIntent || !this.#isDismissible()) return;
-		// Uncanceled, Escape also leaves macOS full screen in Safari.
-		e.preventDefault();
-		e.stopPropagation();
-		this.hide({ restoreFocus: true });
+	// Covers the triggers and the overlay, whose events reach the host.
+	#onPointerTrack = (e: PointerEvent) => {
+		this.#pointerAt = [e.clientX, e.clientY];
 	};
 
-	#onTriggerMouseEnter = (e: MouseEvent) => {
-		if (!boolAttr(this, "hover", false)) return;
-		this.#opener = e.currentTarget as HTMLElement;
-		this.#scheduleHoverOpen();
+	#onTriggerPointerEnter = (e: PointerEvent) => {
+		if (e.pointerType === "touch" || !this.#isHover()) return;
+		const hold = this.#hoverHold;
+		if (hold && hold[0] === e.clientX && hold[1] === e.clientY) return;
+		this.#hoverHold = null;
+		this.#scheduleHoverOpen(e.currentTarget as HTMLElement);
 	};
 
-	#onTriggerMouseLeave = () => {
-		if (!boolAttr(this, "hover", false)) return;
+	#onTriggerPointerLeave = (e: PointerEvent) => {
+		this.#hoverHold = null;
+		if (e.pointerType === "touch" || !this.#isHover()) return;
 		this.#scheduleHoverClose();
 	};
 
-	#onSurfaceMouseEnter = () => {
-		if (!boolAttr(this, "hover", false)) return;
+	#onSurfacePointerEnter = (e: PointerEvent) => {
+		if (e.pointerType === "touch" || this.#hoverCloseTimer === null) return;
+		clearTimeout(this.#hoverCloseTimer);
+		this.#hoverCloseTimer = null;
+	};
+
+	#onSurfacePointerLeave = (e: PointerEvent) => {
+		if (e.pointerType === "touch") return;
+		this.#scheduleHoverClose();
+	};
+
+	#scheduleHoverOpen(trigger: HTMLElement): void {
 		if (this.#hoverCloseTimer !== null) {
 			clearTimeout(this.#hoverCloseTimer);
 			this.#hoverCloseTimer = null;
 		}
-	};
-
-	#onSurfaceMouseLeave = () => {
-		if (!boolAttr(this, "hover", false)) return;
-		this.#scheduleHoverClose();
-	};
-
-	#scheduleHoverOpen(): void {
-		if (this.#openIntent) return;
-		if (this.#hoverCloseTimer !== null) {
-			clearTimeout(this.#hoverCloseTimer);
-			this.#hoverCloseTimer = null;
-		}
-		if (this.#hoverOpenTimer !== null) return;
+		if (this.#openIntent || this.#hoverOpenTimer !== null) return;
 		const delay = this.#hoverDelay("hover-open-delay", 100);
 		this.#hoverOpenTimer = window.setTimeout(() => {
 			this.#hoverOpenTimer = null;
-			if (boolAttr(this, "hover", false) && !this.#openIntent) {
-				this.#applyOpen({ trigger: this.#opener ?? undefined, noFocus: true });
+			if (this.#isHover() && !this.#openIntent) {
+				this.#applyOpen({ trigger, peek: true });
 			}
 		}, delay);
 	}
 
+	// Only a peek closes on hover; a clicked one stays until dismissed.
 	#scheduleHoverClose(): void {
 		if (this.#hoverOpenTimer !== null) {
 			clearTimeout(this.#hoverOpenTimer);
 			this.#hoverOpenTimer = null;
 		}
-		if (!this.#openIntent) return;
+		if (!this.#openIntent || !this.#peek) return;
 		if (this.#hoverCloseTimer !== null) return;
 		const delay = this.#hoverDelay("hover-close-delay", 200);
 		this.#hoverCloseTimer = window.setTimeout(() => {
 			this.#hoverCloseTimer = null;
-			if (boolAttr(this, "hover", false) && this.#openIntent) this.hide();
+			if (this.#openIntent && this.#peek) this.hide();
 		}, delay);
 	}
 

@@ -1019,7 +1019,7 @@ var carouselDoc = ComponentDoc{
 	CSSProps: []DocCSSProp{
 		{Name: "--neo-carousel-spacing", Default: "1rem",
 			Description: templ.Raw("Gap between slides.")},
-		{Name: "--neo-carousel-focus-ring", Default: "var(--accent, currentColor)",
+		{Name: "--neo-carousel-focus-ring", Default: "var(--neo-focus-ring)",
 			Description: templ.Raw("Track focus-visible outline color.")},
 		{Name: "--neo-carousel-dot-size", Default: "0.55rem",
 			Description: templ.Raw("Dot diameter.")},

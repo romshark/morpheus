@@ -14,12 +14,61 @@ This file records the notable changes of each release in the format of [Keep a C
 
 - Add `neo.List`.
 
+### Changed
+
+#### Components
+
+- Draw focus rings as a 3px translucent outline flush with the control, and color a focused control's border with the new `--neo-focus-border`. The solid 2px `--accent` ring outshone the text. New kit-wide tokens `--neo-focus-ring` and `--neo-focus-ring-width` set the outline, and every component focus-ring token defaults to `--neo-focus-ring`. `theme-default.css` sets a mid-grey `--neo-focus-border`. `prefers-contrast: more` makes both solid `--page-fg`. Migration: a theme over `theme-default.css` with its own `--accent` sets `--neo-focus-border: var(--accent)`.
+
 ### Fixed
 
 #### Components
 
-- Hide the `<neo-scroller>` arrow at an end from the 1st frame. In Chrome and Firefox it showed on page load and faded out.
 - Leave arrow keys, `Home`, `End` and typed letters to a field inside a `<neo-navgroup>` item. The arrow keys moved focus to another item, and with `typeahead` a letter typed into a `<neo-textinput>` jumped to a matching item.
+
+## [0.10.0] - 2026-12-18
+
+### Added
+
+#### Templ wrappers
+
+- Add `AriaLabel` to `neo.LightboxOpts`. It names a lightbox whose content has no title.
+
+### Changed
+
+#### Components
+
+- Open a `hover` `<neo-lightbox>` as a preview that isn't modal. Focus and page scroll stay with the page, and the preview closes when the pointer leaves. A click on the trigger makes it modal.
+- Size the `<neo-lightbox>` surface to the screen minus `--neo-lightbox-screen-offset` instead of 90vw by 90vh, and scroll content that is larger. Larger content overflowed the screen.
+- Color text on the `<neo-lightbox>` surface white, which reads on the dark backdrop. It took `--page-fg`, which is dark in light themes. Migration: a panel that sets `background` on `::part(surface)` sets `color` too.
+
+### Removed
+
+#### Components
+
+- Remove `surfaceRect()` and the `restoreFocus` option of `hide()` from `<neo-lightbox>`. `hide()` returns focus to the trigger when focus was in the lightbox. Migration: call `hide()` without arguments. Nothing replaces `surfaceRect()`, which served the old scroll lock.
+
+### Fixed
+
+#### Components
+
+- Focus the first control of the `<neo-lightbox>` content on open, and cycle `Tab` through its controls, including those in a shadow root such as the `<neo-select>` trigger. Focus went to the dialog box, and `Tab` didn't move.
+- Close only the top `<neo-lightbox>` on `Esc`, and only after an open control inside it. `Esc` closed every open lightbox, also when an open `<neo-select>` inside was meant to take it.
+- Close a `contained` `<neo-lightbox>` on `Esc` only while focus is inside it. `Esc` anywhere on the page closed it.
+- Return focus to the trigger when a backdrop press closes a `<neo-lightbox>`. Focus went to the page.
+- Open a `<neo-lightbox>` with `Enter` and `Space` on a trigger that isn't a button, such as a `<span>`. The trigger got `role="button"` but ignored the keys.
+- Stop a `hover` `<neo-lightbox>` from closing and reopening while the pointer rests on its trigger, and from reopening after `Esc` or a backdrop press until the pointer leaves the trigger.
+- Keep the page behind a `<neo-lightbox>` still under wheel, touch and scroll keys. Wheel and touch over the surface scrolled the page, and so did scroll keys in Safari.
+- Keep the aspect ratio of the `<neo-lightbox>` surface during the zoom. A trigger with another aspect ratio stretched it.
+- Skip the `<neo-lightbox>` zoom under the kit's reduced motion setting (`data-pref-reduced-motion`). Only the OS setting skipped it.
+- Draw the whole focus ring of a `contained` `<neo-lightbox>` trigger. The host clipped it.
+- Stop a `<neo-lightbox>` in the content of another from hanging the page. Both claimed the inner trigger and rewrote its ARIA in a loop.
+- Rename the `<neo-lightbox>` dialog when the host `aria-label` changes. It kept the first name.
+- Hide a `[data-neo-lightbox-content]` nested in a wrapper until the script loads. It showed next to the triggers.
+- Land a `<neo-carousel>` on its `value` when it turns visible inside a scaled element, such as a zooming `<neo-lightbox>`. It settled on another slide and wrote that one to `value`.
+- Hide the `<neo-scroller>` arrow at an end from the 1st frame. In Chrome and Firefox it showed on page load and faded out.
+- Stop focus scrolling 4px short of a scroll container's edge. `Tab` and the arrow keys scrolled the next item flush to the edge, which cut off its focus ring on that side.
+- Draw 1 focus ring on a `<neo-tree-item>`, inside its row. The kit's base ring also drew around the item and its children, and an expanded parent clipped its sides.
 
 ## [0.9.0] - 2026-12-08
 
@@ -439,7 +488,8 @@ This file records the notable changes of each release in the format of [Keep a C
 
 - Pre-render `enter` and `delete` in `neo.Kbd` with the labels the client shows. They changed after the script loaded.
 
-[Unreleased]: https://github.com/romshark/morpheus/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/romshark/morpheus/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/romshark/morpheus/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/romshark/morpheus/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/romshark/morpheus/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/romshark/morpheus/compare/v0.7.0...v0.8.0

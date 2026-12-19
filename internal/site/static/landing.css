@@ -1396,7 +1396,12 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 	 * growing the card. The send handler scrolls to the new message. */
 	max-height: 11rem;
 	overflow-y: auto;
-	padding-right: 0.25rem;
+	/* The scroller clips at its padding box. Padding 1 ring width keeps a
+	 * focused bubble's ring whole, and the matching negative margin keeps
+	 * the bubbles in place. The end gets 0.25rem more for the scrollbar. */
+	margin: calc(-1 * var(--neo-focus-ring-width));
+	padding: var(--neo-focus-ring-width);
+	padding-right: calc(0.25rem + var(--neo-focus-ring-width));
 	scrollbar-width: thin;
 	overscroll-behavior: contain;
 }

@@ -52,6 +52,10 @@ A child that is a kit element keeps its state in its own custom state set. The h
 
 Page CSS reaches an element through a part in the shadow root or a `[data-neo-*]` mark in the light DOM. Add a `--neo-*` variable only for what a selector can't set, such as a value that several declarations or elements share, a value inside a compound one, or a token shared across components. A property of 1 reachable element gets no variable.
 
+## Focus rings
+
+The base stylesheet draws a ring outside every focused button, link and `tabindex="0"` element. Draw every ring with `--neo-focus-ring` and `--neo-focus-ring-width`, flush with the edge, and give a bordered control `--neo-focus-border` as its border color. An item that fills its container draws its ring inside, with a negative `outline-offset`, because any clipping ancestor cuts a ring drawn outside it. A host that draws its ring on a shadow part turns the base ring off in its document stylesheet, because a `:host` rule loses to a document rule.
+
 ## Internal state
 
 Runtime-derived state that CSS reads goes in the element's custom state set through `setState`, never in an attribute. Attach `ElementInternals` once, in the constructor, and read state back from the component's own fields rather than from the DOM.

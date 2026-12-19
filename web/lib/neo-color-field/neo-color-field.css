@@ -35,8 +35,9 @@ neo-color-field:focus {
 }
 
 neo-color-field:focus-visible {
-	outline: 2px solid var(--accent, currentColor);
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+	outline-offset: 0;
+	border-color: var(--neo-focus-border);
 }
 
 neo-color-field[disabled]:not([disabled="false"]),

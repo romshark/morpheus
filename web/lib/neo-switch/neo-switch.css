@@ -81,10 +81,14 @@ neo-switch:dir(rtl)[checked]:where(:not([checked="false"]))::before {
 
 neo-switch:focus-visible {
 	outline: none;
-	border-color: var(--accent);
 	box-shadow:
 		0 1px 2px rgba(0, 0, 0, 0.05),
-		0 0 0 3px color-mix(in srgb, var(--accent) 50%, transparent);
+		0 0 0 var(--neo-focus-ring-width) var(--neo-focus-ring);
+}
+
+/* A checked track keeps its transparent border, which shows the accent fill. */
+neo-switch:focus-visible:where(:not([checked]:not([checked="false"]))) {
+	border-color: var(--neo-focus-border);
 }
 
 neo-switch[disabled]:not([disabled="false"]),

@@ -40,8 +40,9 @@ neo-input-group {
  * field is focus-visible whenever focused, which makes the two agree. */
 neo-input-group:has(> neo-textinput:focus-within),
 neo-input-group:has(> input:focus-visible) {
-	outline: 2px solid var(--neo-textarea-focus-ring);
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-textarea-focus-ring);
+	outline-offset: 0;
+	border-color: var(--neo-focus-border);
 }
 
 /* High contrast: an outset ring (not the inset --neo-contrast-ring used

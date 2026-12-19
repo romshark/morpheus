@@ -1146,7 +1146,7 @@ var sliderDoc = ComponentDoc{
 			Description: templ.Raw("Value text color.")},
 		{Name: "--neo-slider-unit-color", Default: "var(--muted)",
 			Description: templ.Raw("Unit text color.")},
-		{Name: "--neo-slider-focus-ring", Default: "color-mix(in srgb, var(--accent) 50%, transparent)",
+		{Name: "--neo-slider-focus-ring", Default: "var(--neo-focus-ring)",
 			Description: templ.Raw("Focus outline color.")},
 		{Name: "--neo-slider-hit-area", Default: "max(var(--neo-slider-thumb-size), 1.75rem)",
 			Description: templ.Raw("Pointer target size across the track.")},

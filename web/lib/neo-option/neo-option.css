@@ -54,13 +54,13 @@ neo-option[role="option"]:focus {
 }
 
 neo-option[role="option"]:focus-visible {
-	outline: 2px solid var(--neo-button-focus-ring);
-	outline-offset: -2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-button-focus-ring);
+	outline-offset: calc(-1 * var(--neo-focus-ring-width));
 }
 
-/* When the row is *both* selected and focus-visible, the default
- * outline colour (--neo-button-focus-ring) collides with the
- * selection background (which resolves to the same accent), and
+/* When the row is *both* selected and focus-visible, the translucent
+ * outline (--neo-button-focus-ring) fades into the accent selection
+ * background, and
  * any single replacement colour collides with one surface or the
  * other (the accent fill of the row, or the popover panel
  * around it). Use a two-tone inset ring instead, with an outer

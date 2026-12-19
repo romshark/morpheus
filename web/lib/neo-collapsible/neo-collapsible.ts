@@ -45,8 +45,8 @@ TEMPLATE.innerHTML = `
     -webkit-tap-highlight-color: transparent;
   }
   [data-neo-collapsible-summary]:focus-visible {
-    outline: 2px solid var(--focus-ring, var(--accent, Highlight));
-    outline-offset: 2px;
+    outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+    outline-offset: 0;
   }
   [data-neo-collapsible-label] {
     flex: 1 1 auto;

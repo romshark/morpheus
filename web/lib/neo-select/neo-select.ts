@@ -91,9 +91,12 @@ SELECT_SHADOW_TEMPLATE.innerHTML = `
     outline: none;
   }
   :host(:state(focus-visible)) {
-    outline: 2px solid var(--neo-button-focus-ring, currentColor);
-    outline-offset: 2px;
+    outline: var(--neo-focus-ring-width) solid var(--neo-button-focus-ring, currentColor);
+    outline-offset: 0;
     border-radius: var(--neo-button-radius, var(--page-radius, 0.5rem));
+  }
+  :host(:state(focus-visible)) [data-neo-select-trigger] {
+    border-color: var(--neo-focus-border);
   }
   :host([disabled]:not([disabled="false"])) { cursor: not-allowed; }
   [data-neo-select-trigger]:disabled {

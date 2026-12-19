@@ -108,8 +108,9 @@ TEMPLATE.innerHTML = `
     border-color: var(--danger-bg);
   }
   input:focus + [data-row] [part~="active"] {
-    outline: var(--neo-textarea-focus-outline, 2px solid var(--neo-textarea-focus-ring));
-    outline-offset: 2px;
+    outline: var(--neo-textarea-focus-outline, var(--neo-focus-ring-width) solid var(--neo-textarea-focus-ring));
+    outline-offset: 0;
+    border-color: var(--neo-focus-border);
   }
   input[readonly] + [data-row] {
     opacity: 0.75;

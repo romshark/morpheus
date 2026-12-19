@@ -70,8 +70,9 @@ TEMPLATE.innerHTML = `
   :host([hidden]) { display: none; }
   :host([rows]) { min-height: 0; }
   :host(:focus-within) {
-    outline: 2px solid var(--neo-textarea-focus-ring);
-    outline-offset: 2px;
+    outline: var(--neo-focus-ring-width) solid var(--neo-textarea-focus-ring);
+    outline-offset: 0;
+    border-color: var(--neo-focus-border);
   }
   :host([disabled]:not([disabled="false"])) {
     cursor: not-allowed;

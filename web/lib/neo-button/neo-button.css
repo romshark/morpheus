@@ -48,7 +48,7 @@
 	--neo-button-danger-color: var(--danger-fg);
 	--neo-button-danger-hover-bg: var(--danger-hover-bg);
 
-	--neo-button-focus-ring: var(--accent);
+	--neo-button-focus-ring: var(--neo-focus-ring);
 
 	--neo-link-radius: 2px;
 }
@@ -135,8 +135,9 @@ neo-button[aria-expanded="true"] {
 neo-button,
 a[data-neo-link]:where(:not([data-neo-link="false"])) {
 	&:focus-visible {
-		outline: 2px solid var(--neo-button-focus-ring);
-		outline-offset: 2px;
+		outline: var(--neo-focus-ring-width) solid var(--neo-button-focus-ring);
+		outline-offset: 0;
+		border-color: var(--neo-focus-border);
 	}
 }
 

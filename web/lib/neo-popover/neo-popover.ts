@@ -87,8 +87,8 @@ POPOVER_SHADOW_TEMPLATE.innerHTML = `
   }
   [data-neo-popover-panel]:focus { outline: none; }
   [data-neo-popover-panel]:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
+    outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+    outline-offset: 0;
   }
   @media (prefers-reduced-motion: reduce) {
     [data-neo-popover-panel] { transition: none; }

@@ -10,8 +10,9 @@ import (
 func lightboxPlaygroundStates() []PlaygroundState {
 	return []PlaygroundState{
 		{Label: "Default", HTML: lightboxDefaultHTML, CSS: lightboxDefaultCSS},
+		{Label: "Transition", HTML: lightboxTransitionHTML, CSS: lightboxTransitionCSS},
 		{Label: "Arbitrary content", HTML: lightboxContentHTML, CSS: lightboxContentCSS},
-		{Label: "Scoped to container", HTML: lightboxContainerHTML},
+		{Label: "Scoped to a container", HTML: lightboxContainerHTML, CSS: lightboxContainerCSS},
 		{Label: "Hover to open", HTML: lightboxHoverHTML, CSS: lightboxHoverCSS},
 		{Label: "Image gallery", HTML: lightboxGalleryHTML, CSS: lightboxGalleryCSS},
 	}
@@ -25,6 +26,14 @@ var lightboxDefaultTempl string
 //go:embed examples/lightbox_default.css
 var lightboxDefaultCSS string
 
+var lightboxTransitionHTML = renderExampleHTML(examples.LightboxTransition())
+
+//go:embed examples/lightbox_transition.templ
+var lightboxTransitionTempl string
+
+//go:embed examples/lightbox_transition.css
+var lightboxTransitionCSS string
+
 var lightboxContentHTML = renderExampleHTML(examples.LightboxContent())
 
 //go:embed examples/lightbox_content.templ
@@ -37,6 +46,9 @@ var lightboxContainerHTML = renderExampleHTML(examples.LightboxContainer())
 
 //go:embed examples/lightbox_container.templ
 var lightboxContainerTempl string
+
+//go:embed examples/lightbox_container.css
+var lightboxContainerCSS string
 
 var lightboxHoverHTML = renderExampleHTML(examples.LightboxHover())
 
@@ -57,50 +69,52 @@ var lightboxGalleryCSS string
 var lightboxDoc = ComponentDoc{
 	Attributes: []DocAttribute{
 		{Name: "open", Type: "boolean", Default: "false", Reflected: true, Observed: true,
-			Description: templ.Raw("Open state.")},
+			Description: templ.Raw("Whether the dialog is open.")},
 		{Name: "contained", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Where the overlay renders. Default promotes it to the top layer covering the viewport; <code>contained</code> confines it to the host's own box, which becomes the positioned containing block.")},
+			Description: templ.Raw("Shows the overlay inside the host's box instead of on the top layer. The dialog is then not modal. Tab can leave it, the page scrolls, and <neo-kbd>Esc</neo-kbd> closes it only while focus is inside.")},
 		{Name: "hover", Type: "boolean", Default: "false",
-			Description: templ.Raw("Open on trigger hover (mouse only). Click still opens, instantly, for touch and keyboard.")},
+			Description: templ.Raw("A mouse resting on a trigger opens a preview that is not modal, which closes once the pointer leaves the trigger and the surface. A click opens the dialog modal, which is also the touch and keyboard path.")},
 		{Name: "hover-open-delay", Type: "integer (ms)", Default: "100",
-			Description: templ.Raw("Delay before a hover opens the overlay.")},
+			Description: templ.Raw("How long the pointer rests on a trigger before <code>hover</code> opens the preview.")},
 		{Name: "hover-close-delay", Type: "integer (ms)", Default: "200",
-			Description: templ.Raw("Delay before a hover closes it after the pointer leaves both trigger and surface.")},
+			Description: templ.Raw("How long after the pointer leaves the trigger and the surface <code>hover</code> closes the preview.")},
 		{Name: "dismissible", Type: "boolean", Default: "true", Observed: true,
-			Description: templ.Raw("Set <code>false</code> to disable backdrop-press and <neo-kbd>Esc</neo-kbd> dismissal.")},
+			Description: templ.Raw("Set <code>false</code> to ignore backdrop presses and <neo-kbd>Esc</neo-kbd>. Close controls still work.")},
 		{Name: "transition", Type: `"zoom" | "fade" | "none"`, Default: `"zoom"`,
-			Description: templ.Raw("Entry / exit style. <code>zoom</code> morphs the surface from the opening trigger's position and size (a FLIP) and back into it on close; <code>fade</code> is a centered scale + opacity; <code>none</code> is instant. The backdrop fades in every mode. Honors reduced motion. Read when the overlay opens. A change while it is open applies on the next open.")},
+			Description: templ.Raw("How the surface enters and leaves. <code>zoom</code> grows it out of the trigger that opened it and shrinks it back on close, <code>fade</code> fades and scales it in place, and <code>none</code> shows it at once. The backdrop fades in every mode. Reduced motion makes each mode instant.")},
+		{Name: "aria-label", Type: "string", Observed: true,
+			Description: templ.Raw("Names the dialog when the content has no <a href=\"#slots-data-neo-lightbox-title\"><code>[data-neo-lightbox-title]</code></a>.")},
 	},
 	Slots: []DocSlot{
 		{Name: "[data-neo-lightbox-trigger]",
-			Description: templ.Raw("Opens the overlay. Repeat on any number of children; all open the same surface.")},
+			Description: templ.Raw("Opens the dialog on click, <neo-kbd>Enter</neo-kbd> or <neo-kbd>Space</neo-kbd>. All triggers open the same content. Gets <code>role=\"button\"</code> and <code>tabindex=\"0\"</code> unless it has its own.")},
 		{Name: "[data-neo-lightbox-content]",
-			Description: templ.Raw("Arbitrary HTML projected into the overlay surface.")},
+			Description: templ.Raw("The dialog content, shown in the <a href=\"#parts-surface\"><code>surface</code></a>. Opening moves focus to its first focusable element, or to the surface when it has none, and closing returns focus to the trigger.")},
 		{Name: "[data-neo-lightbox-close]",
-			Description: templ.Raw("Any descendant of the content; clicking it dismisses the overlay.")},
+			Description: templ.Raw("Any element in the content that closes the dialog on click.")},
 		{Name: "[data-neo-lightbox-title]",
-			Description: templ.Raw("Names the dialog; the surface's <code>aria-labelledby</code> points at it.")},
+			Description: templ.Raw("Names the dialog through <code>aria-labelledby</code>.")},
 	},
 	Events: []DocEvent{
 		{Name: "neo-lightbox-open", Detail: "{ trigger }", Bubbles: true,
-			Description: templ.Raw("Fires when the overlay opens. <code>trigger</code> is the activating element.")},
+			Description: templ.Raw("Fires when the dialog opens. <code>trigger</code> is the trigger that opened it, or the first trigger when <code>open</code> did.")},
 		{Name: "neo-lightbox-close", Bubbles: true,
-			Description: templ.Raw("Fires when the overlay closes.")},
+			Description: templ.Raw("Fires when the dialog closes.")},
 	},
 	Parts: []DocPart{
 		{Name: "backdrop", Description: templ.Raw("The dimmed layer behind the surface.")},
-		{Name: "surface", Description: templ.Raw("The centered dialog panel.")},
+		{Name: "surface", Description: templ.Raw("The dialog box. It has no background or padding and light text, fits inside the overlay and scrolls larger content. Style a panel here rather than on the content, because the scroll clips the content's shadow.")},
 	},
 	CSSProps: []DocCSSProp{
 		{Name: "--neo-lightbox-overlay-blur", Default: "0px",
-			Description: templ.Raw("Backdrop blur radius.")},
+			Description: templ.Raw("Blur of the page behind the backdrop.")},
 		{Name: "--neo-lightbox-screen-offset", Default: "1rem",
-			Description: templ.Raw("Gap kept around the overlay.")},
+			Description: templ.Raw("Gap between the surface and the edges of the overlay.")},
 		{Name: "--neo-lightbox-enter-duration", Default: "calc(200ms * var(--neo-duration-scale, 1))",
-			Description: templ.Raw("Open / close animation duration.")},
+			Description: templ.Raw("Duration of the transitions.")},
 		{Name: "--neo-lightbox-enter-scale", Default: "0.94",
-			Description: templ.Raw("Start scale for the <code>fade</code> transition.")},
+			Description: templ.Raw("Start scale of the <code>fade</code> transition.")},
 		{Name: "--neo-lightbox-z-index", Default: "50",
-			Description: templ.Raw("Overlay stacking when <code>contained</code>.")},
+			Description: templ.Raw("Stacking order of the overlay with <code>contained</code>.")},
 	},
 }

@@ -81,7 +81,12 @@ neo-radio[aria-checked="true"]::before {
 
 neo-radio:focus-visible {
 	outline: none;
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 50%, transparent);
+	box-shadow: 0 0 0 var(--neo-focus-ring-width) var(--neo-focus-ring);
+}
+
+/* A checked radio keeps the accent border that matches its fill. */
+neo-radio:focus-visible:where(:not([aria-checked="true"])) {
+	border-color: var(--neo-focus-border);
 }
 
 neo-radio[disabled]:not([disabled="false"]),

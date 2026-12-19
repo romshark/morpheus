@@ -24,8 +24,8 @@ neo-revealable {
 }
 
 neo-revealable:focus-visible {
-	outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+	outline-offset: 0;
 }
 
 /* Inline wrapper so the host has a real last line box and sits on the
