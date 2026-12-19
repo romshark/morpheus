@@ -68,8 +68,8 @@ neo-icon, svg {
 	height: var(--neo-rating-symbol-size);
 }
 :host(:focus-visible) [${SYMBOLS}] {
-	outline: 2px solid var(--accent, currentColor);
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+	outline-offset: 0;
 }
 @media (prefers-reduced-motion: reduce) {
 	[${PREVIEW}], [${FULL}] { transition: none; }

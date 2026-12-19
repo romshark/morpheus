@@ -51,7 +51,7 @@
 	--neo-slider-label-color: var(--page-fg);
 	--neo-slider-value-color: var(--page-fg);
 	--neo-slider-unit-color: var(--muted);
-	--neo-slider-focus-ring: color-mix(in srgb, var(--accent) 50%, transparent);
+	--neo-slider-focus-ring: var(--neo-focus-ring);
 }
 
 /* Manual contrast toggle. The slider's anchors/track live in the shadow,

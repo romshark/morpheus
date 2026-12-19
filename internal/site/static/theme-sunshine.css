@@ -7,6 +7,9 @@
 	--accent: #fad000;
 	--accent-hover: #ffdf3d;
 	--accent-fg: #1c1810;
+	/* The yellow accent fades into the cream bg as a ring. The link gold
+	 * reads on it, and the dark mode's yellow link reads on its dark bg. */
+	--neo-focus-border: var(--link);
 
 	--page-fg: #1c1810;
 	--page-bg: #fefaed;

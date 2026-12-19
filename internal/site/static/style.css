@@ -1323,7 +1323,7 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 }
 
 .component-playground-state-name:not([contenteditable]):focus-visible {
-	box-shadow: 0 0 0 2px var(--accent);
+	box-shadow: 0 0 0 var(--neo-focus-ring-width) var(--neo-focus-ring);
 }
 
 .component-playground-state-name[contenteditable="plaintext-only"] {
@@ -2197,8 +2197,8 @@ neo-tabs[easing][exit-animation="tabs-tilt"]:state(backward)
 	color: var(--accent);
 	vertical-align: baseline;
 	&:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
+		outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+		outline-offset: 0;
 		border-radius: 0.25rem;
 	}
 	& > .component-link-name {
@@ -2449,8 +2449,8 @@ neo-tabs[easing][exit-animation="tabs-tilt"]:state(backward)
 }
 
 .keys-demo:focus-visible {
-	outline: 2px solid var(--neo-focus-ring, color-mix(in srgb, var(--page-fg) 50%, transparent));
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+	outline-offset: 0;
 }
 
 .keys-demo p {

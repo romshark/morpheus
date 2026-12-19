@@ -54,7 +54,7 @@ Page CSS reaches an element through a part in the shadow root or a `[data-neo-*]
 
 ## Focus rings
 
-The base stylesheet draws a ring outside every focused button, link and `tabindex="0"` element. An item that fills its container draws its ring inside, with a negative `outline-offset`, because any clipping ancestor cuts a ring drawn outside it. A host that draws its ring on a shadow part turns the base ring off in its document stylesheet, because a `:host` rule loses to a document rule.
+The base stylesheet draws a ring outside every focused button, link and `tabindex="0"` element. Draw every ring with `--neo-focus-ring` and `--neo-focus-ring-width`, flush with the edge, and give a bordered control `--neo-focus-border` as its border color. An item that fills its container draws its ring inside, with a negative `outline-offset`, because any clipping ancestor cuts a ring drawn outside it. A host that draws its ring on a shadow part turns the base ring off in its document stylesheet, because a `:host` rule loses to a document rule.
 
 ## Internal state
 

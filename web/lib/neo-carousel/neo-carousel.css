@@ -12,7 +12,7 @@
 :root {
 	--neo-carousel-spacing: 1rem;
 	--neo-carousel-per-view: 1;
-	--neo-carousel-focus-ring: var(--accent, currentColor);
+	--neo-carousel-focus-ring: var(--neo-focus-ring);
 	--neo-carousel-dot-size: 0.55rem;
 	--neo-carousel-dot-bg: color-mix(in srgb, var(--page-fg) 25%, transparent);
 	--neo-carousel-dot-active-bg: var(--accent, currentColor);
@@ -66,8 +66,8 @@ neo-carousel-track:focus {
 }
 
 neo-carousel-track:focus-visible {
-	outline: 2px solid var(--neo-carousel-focus-ring);
-	outline-offset: -4px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-carousel-focus-ring);
+	outline-offset: calc(-1 * var(--neo-focus-ring-width));
 }
 
 neo-carousel-track::-webkit-scrollbar {

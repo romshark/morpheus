@@ -84,8 +84,8 @@ CAROUSEL_TEMPLATE.innerHTML = `
   }
   [data-neo-carousel-dots] > button:focus { outline: none; }
   [data-neo-carousel-dots] > button:focus-visible {
-    outline: 2px solid var(--neo-carousel-focus-ring, var(--accent, currentColor));
-    outline-offset: 2px;
+    outline: var(--neo-focus-ring-width) solid var(--neo-carousel-focus-ring, var(--neo-focus-ring));
+    outline-offset: 0;
   }
   :host(:state(autoplay)) [data-neo-carousel-dots] > button[aria-current="true"] {
     position: relative;

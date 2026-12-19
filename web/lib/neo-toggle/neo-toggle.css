@@ -50,8 +50,9 @@ neo-toggle:active:where(:not([disabled]:not([disabled="false"]), [aria-disabled=
 }
 
 neo-toggle:focus-visible {
-	outline: 2px solid var(--neo-button-focus-ring);
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-button-focus-ring);
+	outline-offset: 0;
+	border-color: var(--neo-focus-border);
 }
 
 neo-toggle[variant="ghost"] {

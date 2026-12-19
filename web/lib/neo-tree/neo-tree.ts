@@ -46,8 +46,8 @@ ITEM_TEMPLATE.innerHTML = `
     background: rgba(127, 127, 127, 0.12);
   }
   :host(:focus-visible) [data-neo-tree-row] {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
+    outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+    outline-offset: calc(-1 * var(--neo-focus-ring-width));
   }
   [data-neo-tree-chevron] {
     display: inline-flex;

@@ -25,7 +25,7 @@
 	--neo-avatars-overflow-color: var(--page-fg);
 	--neo-avatars-overflow-font-size: 0.8125rem;
 	--neo-avatars-overflow-font-weight: 650;
-	--neo-avatars-focus-ring: var(--accent, currentColor);
+	--neo-avatars-focus-ring: var(--neo-focus-ring);
 }
 
 neo-avatar {
@@ -106,8 +106,8 @@ neo-avatars > :where(a, button) {
 }
 
 neo-avatars > :where(a, button):focus-visible {
-	outline: 2px solid var(--neo-avatars-focus-ring);
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-avatars-focus-ring);
+	outline-offset: 0;
 	z-index: 1;
 }
 

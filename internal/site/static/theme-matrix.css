@@ -12,6 +12,8 @@
 	--accent: #00ff41;
 	--accent-hover: #5cffac;
 	--accent-fg: #001a08;
+	/* theme-default.css sets a grey focus ring. */
+	--neo-focus-border: var(--accent);
 
 	--page-fg: #00ff41;
 	--page-bg: #000a04;
