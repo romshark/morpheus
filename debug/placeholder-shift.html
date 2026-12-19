@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Layout shift between placeholder and upgraded element</title>
+	<link rel="stylesheet" href="../min/morpheus.css">
+	<link rel="stylesheet" href="../min/theme-default.css">
+	<style>
+		body {
+			max-width: 46rem;
+			margin: 2rem auto;
+			padding: 0 1rem;
+			font: 16px/1.5 system-ui, sans-serif;
+		}
+
+		.case {
+			display: flow-root;
+			padding: 0.5rem 0;
+			border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+		}
+
+		.case::before {
+			content: attr(data-name);
+			display: block;
+			font: 12px/1.4 monospace;
+			opacity: 0.6;
+		}
+
+		.font {
+			display: block;
+			font-size: 0.8em;
+			opacity: 0.7;
+		}
+
+		table {
+			width: 100%;
+			margin-top: 2rem;
+			border-collapse: collapse;
+			font: 13px/1.4 monospace;
+		}
+
+		th,
+		td {
+			padding: 0.15rem 0.4rem;
+			border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+			text-align: right;
+		}
+
+		th:first-child,
+		td:first-child {
+			text-align: left;
+		}
+
+		tr.shift td {
+			color: #c00;
+		}
+	</style>
+</head>
+<body>
+	<h1>Placeholder layout shift</h1>
+	<p>
+		Each case records its box before the bundle loads, then loads <code>../min/bundle.js</code> and records it
+		again. Red rows change size on upgrade. <code>?hold</code> keeps the bundle out to show the placeholders.
+	</p>
+
+	<div class="case" data-name="select: value">
+		<neo-select value="de">
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="en" data-neo-value="en">English</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="de" data-neo-value="de">Deutsch</neo-option>
+		</neo-select>
+	</div>
+	<div class="case" data-name="select: placeholder">
+		<neo-select placeholder="Pick a language">
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="en" data-neo-value="en">English</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="de" data-neo-value="de">Deutsch</neo-option>
+		</neo-select>
+	</div>
+	<div class="case" data-name="select: value, placeholder" style="font-size: 14px">
+		<neo-select value="de" placeholder="Pick a language">
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="en" data-neo-value="en">English</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="de" data-neo-value="de">Deutsch</neo-option>
+		</neo-select>
+	</div>
+	<div class="case" data-name="select: value, 14px">
+		<neo-select value="de" style="font-size: 14px">
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="en" data-neo-value="en">English</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="de" data-neo-value="de">Deutsch</neo-option>
+		</neo-select>
+	</div>
+	<div class="case" data-name="select: size sm, lg">
+		<neo-select value="de" size="sm">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="de" data-neo-value="de">Deutsch</neo-option>
+		</neo-select>
+		<neo-select value="de" size="lg">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="de" data-neo-value="de">Deutsch</neo-option>
+		</neo-select>
+	</div>
+	<div class="case" data-name="select: value, min-width 0">
+		<neo-select value="50" style="--neo-select-min-width: 0">
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="10" data-neo-value="10">10</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="50" data-neo-value="50">50 per page</neo-option>
+		</neo-select>
+		<span>next to it</span>
+	</div>
+	<div class="case" data-name="select: long value">
+		<neo-select value="long">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="long" data-neo-value="long">Portuguese (Brazil), the language of the settings page</neo-option>
+		</neo-select>
+	</div>
+	<div class="case" data-name="select: label">
+		<neo-select value="eu">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="eu" data-neo-value="eu" label="EU"><b>Europe</b> <small>3 regions</small></neo-option>
+		</neo-select>
+	</div>
+	<div class="case" data-name="select: option trigger">
+		<neo-select value="ada">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="ada" data-neo-value="ada">
+				<span data-neo-option-trigger><b>Ada</b></span>
+				<div>Ada Lovelace<br>Analyst</div>
+			</neo-option>
+		</neo-select>
+	</div>
+	<div class="case" data-name="select: rich option">
+		<neo-select value="serif">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="serif" data-neo-value="serif">
+				<span>Serif</span>
+				<span class="font" style="font-family: serif">The quick brown fox</span>
+			</neo-option>
+		</neo-select>
+	</div>
+	<div class="case" data-name="select: optgroup">
+		<neo-select value="de">
+			<neo-optgroup role="group" label="Europe" aria-label="Europe">
+				<neo-option role="option" tabindex="-1" aria-selected="true" value="de" data-neo-value="de">Deutsch</neo-option>
+			</neo-optgroup>
+		</neo-select>
+	</div>
+	<div class="case" data-name="select: empty option">
+		<neo-select>
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="" data-neo-value="">None</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="de" data-neo-value="de">Deutsch</neo-option>
+		</neo-select>
+	</div>
+	<div class="case" data-name="select: nothing selected, min-width 0">
+		<neo-select style="--neo-select-min-width: 0">
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="de" data-neo-value="de">Deutsch</neo-option>
+		</neo-select>
+	</div>
+	<div class="case" data-name="select: empty face">
+		<neo-select style="--neo-select-min-width: 0">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="" data-neo-select-empty><i>Any language</i></neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="de" data-neo-value="de">Deutsch</neo-option>
+		</neo-select>
+	</div>
+	<div class="case" data-name="select: datalist">
+		<neo-select value="de">
+			<neo-datalist>
+				<neo-option role="option" tabindex="-1" aria-selected="true" value="de" data-neo-value="de">Deutsch</neo-option>
+			</neo-datalist>
+		</neo-select>
+	</div>
+
+	<div class="case" data-name="combobox: value">
+		<neo-combobox value="de">
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="en" data-neo-value="en">English</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="de" data-neo-value="de">Deutsch</neo-option>
+		</neo-combobox>
+	</div>
+	<div class="case" data-name="combobox: placeholder">
+		<neo-combobox placeholder="Search a language">
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="en" data-neo-value="en">English</neo-option>
+		</neo-combobox>
+	</div>
+	<div class="case" data-name="combobox: rich option">
+		<neo-combobox value="serif">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="serif" data-neo-value="serif">
+				<span>Serif</span>
+				<span class="font" style="font-family: serif">The quick brown fox</span>
+			</neo-option>
+		</neo-combobox>
+	</div>
+	<div class="case" data-name="combobox: label">
+		<neo-combobox value="eu" style="--neo-combobox-min-width: 0">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="eu" data-neo-value="eu" label="EU">Europe, 3 regions</neo-option>
+		</neo-combobox>
+	</div>
+	<div class="case" data-name="combobox: option trigger">
+		<neo-combobox value="ada" style="--neo-combobox-min-width: 0">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="ada" data-neo-value="ada">
+				<span data-neo-option-trigger><b>Ada</b> L.</span>
+				<div>Ada Lovelace<br>Analyst</div>
+			</neo-option>
+		</neo-combobox>
+	</div>
+	<div class="case" data-name="combobox: empty face">
+		<neo-combobox style="--neo-combobox-min-width: 0">
+			<div data-neo-combobox-empty><i>Unassigned</i></div>
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="ada" data-neo-value="ada">Ada</neo-option>
+		</neo-combobox>
+	</div>
+	<div class="case" data-name="combobox: multiple">
+		<neo-combobox multiple value="en,de">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="en" data-neo-value="en">English</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="de" data-neo-value="de">Deutsch</neo-option>
+		</neo-combobox>
+	</div>
+
+	<div class="case" data-name="collapsible">
+		<neo-collapsible>
+			<span slot="summary">Shipping</span>
+			<p>Orders ship within 2 business days.</p>
+		</neo-collapsible>
+	</div>
+	<div class="case" data-name="collapsible: open">
+		<neo-collapsible open>
+			<span slot="summary">Shipping</span>
+			<p>Orders ship within 2 business days.</p>
+		</neo-collapsible>
+	</div>
+	<div class="case" data-name="collapsible: summary padding">
+		<neo-collapsible style="--neo-collapsible-summary-padding: 1rem 0.75rem">
+			<span slot="summary">Shipping</span>
+			<p>Orders ship within 2 business days.</p>
+		</neo-collapsible>
+	</div>
+	<div class="case" data-name="collapsible: shrink-to-fit">
+		<div style="width: max-content">
+			<neo-collapsible>
+				<span slot="summary">Shipping</span>
+				<p>Orders ship within 2 business days.</p>
+			</neo-collapsible>
+		</div>
+	</div>
+	<div class="case" data-name="collapsible: heading summary">
+		<neo-collapsible>
+			<h3 slot="summary" style="margin: 0.25rem 0; font-size: 1.5rem">Shipping</h3>
+			<p>Orders ship within 2 business days.</p>
+		</neo-collapsible>
+	</div>
+	<div class="case" data-name="collapsible: open, summary-open">
+		<neo-collapsible open>
+			<span slot="summary">Show details</span>
+			<span slot="summary-open">Hide the shipping details<br>and the return policy</span>
+			<p>Orders ship within 2 business days.</p>
+		</neo-collapsible>
+	</div>
+	<div class="case" data-name="collapsible: wrapping summary" style="width: 15rem">
+		<neo-collapsible>
+			<span slot="summary">Shipping and returns for orders outside the EU</span>
+			<p>Orders ship within 2 business days.</p>
+		</neo-collapsible>
+	</div>
+
+	<div class="case" data-name="textinput">
+		<neo-textinput></neo-textinput>
+	</div>
+	<div class="case" data-name="textinput: value, placeholder">
+		<neo-textinput value="Ada" placeholder="Name"></neo-textinput>
+		<span>next to it</span>
+	</div>
+	<div class="case" data-name="textinput: size sm, lg">
+		<neo-textinput size="sm"></neo-textinput>
+		<neo-textinput size="lg"></neo-textinput>
+	</div>
+	<div class="case" data-name="textinput: width 100%">
+		<neo-textinput style="width: 100%"></neo-textinput>
+	</div>
+	<div class="case" data-name="textinput: width 8rem">
+		<neo-textinput style="width: 8rem"></neo-textinput>
+	</div>
+	<div class="case" data-name="textinput: stepper">
+		<neo-textinput format="number" stepper value="4"></neo-textinput>
+	</div>
+	<div class="case" data-name="textinput: display block">
+		<neo-textinput style="display: block"></neo-textinput>
+	</div>
+	<div class="case" data-name="textinput: in input group">
+		<neo-input-group>
+			<span>https://</span>
+			<neo-textinput value="example.com"></neo-textinput>
+		</neo-input-group>
+	</div>
+	<div class="case" data-name="textinput: chips, empty">
+		<neo-textinput chips=","></neo-textinput>
+	</div>
+	<div class="case" data-name="textinput: chips">
+		<neo-textinput chips="," value="red,green"></neo-textinput>
+	</div>
+
+	<div class="case" data-name="otp">
+		<neo-otp></neo-otp>
+	</div>
+	<div class="case" data-name="otp: size sm">
+		<neo-otp size="sm"></neo-otp>
+	</div>
+	<div class="case" data-name="otp: mask">
+		<neo-otp mask="###-###"></neo-otp>
+	</div>
+
+	<table>
+		<thead>
+			<tr><th>case</th><th>before</th><th>after</th><th>dw</th><th>dh</th><th>row dh</th></tr>
+		</thead>
+		<tbody id="results"></tbody>
+	</table>
+
+	<script>
+		(() => {
+			const cases = [...document.querySelectorAll(".case")];
+			// Every element child counts, for cases with 2 components in a row.
+			const boxes = () =>
+				cases.map((c) => ({
+					els: [...c.children].map((el) => {
+						const r = el.getBoundingClientRect();
+						return { w: r.width, h: r.height };
+					}),
+					row: c.getBoundingClientRect().height,
+				}));
+			const before = boxes();
+			if (new URLSearchParams(location.search).has("hold")) return;
+
+			const frame = () => new Promise((r) => requestAnimationFrame(r));
+			const report = (after) => {
+				const fmt = (b) => `${b.w.toFixed(1)}x${b.h.toFixed(1)}`;
+				const rows = [];
+				cases.forEach((c, i) => {
+					before[i].els.forEach((b, j) => {
+						const a = after[i].els[j];
+						rows.push({
+							name: c.dataset.name + (before[i].els.length > 1 ? ` #${j + 1}` : ""),
+							before: fmt(b),
+							after: fmt(a),
+							dw: a.w - b.w,
+							dh: a.h - b.h,
+							row: after[i].row - before[i].row,
+						});
+					});
+				});
+				const out = document.getElementById("results");
+				for (const r of rows) {
+					const tr = out.insertRow();
+					if ([r.dw, r.dh, r.row].some((d) => Math.abs(d) > 0.5)) tr.className = "shift";
+					for (const v of [r.name, r.before, r.after, r.dw.toFixed(1), r.dh.toFixed(1), r.row.toFixed(1)]) {
+						tr.insertCell().textContent = v;
+					}
+				}
+				window.placeholderShift = rows;
+			};
+
+			const s = document.createElement("script");
+			s.src = "../min/bundle.js";
+			s.onload = async () => {
+				const tags = new Set();
+				for (const c of cases) for (const el of c.querySelectorAll("*")) if (el.localName.includes("-")) tags.add(el.localName);
+				const timeout = new Promise((r) => setTimeout(r, 2000));
+				await Promise.race([Promise.all([...tags].map((t) => customElements.whenDefined(t))), timeout]);
+				for (let i = 0; i < 3; i++) await frame();
+				report(boxes());
+			};
+			document.head.append(s);
+		})();
+	</script>
+</body>
+</html>
