@@ -28,7 +28,6 @@ neo-combobox:not(:defined) {
 	align-items: center;
 	gap: 0.5rem;
 	min-width: var(--neo-combobox-min-width);
-	font: inherit;
 	line-height: 1;
 	padding: var(--neo-button-padding);
 	border-radius: var(--neo-button-radius);
@@ -36,6 +35,8 @@ neo-combobox:not(:defined) {
 	background: var(--neo-button-bg);
 	color: var(--neo-button-color);
 	box-sizing: border-box;
+	/* The floor of a rich trigger face. */
+	min-height: var(--neo-control-height);
 }
 
 neo-combobox:not(:defined)::before {
@@ -48,11 +49,24 @@ neo-combobox:not(:defined)::before {
 	min-width: 0;
 }
 
+/* The trigger's text without a placeholder. */
+neo-combobox:not(:defined):is(:not([placeholder]), [placeholder=""])::before {
+	content: "Select\2026";
+}
+
+/* Takes the box of the shadow caret icon, 1 host em wide with a 0.5rem margin. */
 neo-combobox:not(:defined)::after {
 	content: "▾";
 	flex: 0 0 auto;
+	width: calc(1em / 0.75);
+	margin-left: 0.5rem;
+	text-align: center;
 	opacity: 0.6;
 	font-size: 0.75em;
+}
+
+neo-combobox:not(:defined)[caret=""]::after {
+	display: none;
 }
 
 neo-combobox:not(:defined) > * {

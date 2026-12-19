@@ -27,7 +27,6 @@ neo-select:not(:defined) {
 	align-items: center;
 	gap: 0.5rem;
 	min-width: var(--neo-select-min-width);
-	font: inherit;
 	/* Match the shadow trigger <button>'s line-height so the host
 	 * doesn't shrink/grow when the element upgrades and renders it. */
 	line-height: 1;
@@ -37,6 +36,8 @@ neo-select:not(:defined) {
 	background: var(--neo-button-bg);
 	color: var(--neo-button-color);
 	box-sizing: border-box;
+	/* The floor of a rich trigger face. */
+	min-height: var(--neo-control-height);
 }
 
 neo-select:not(:defined)::before {
@@ -49,11 +50,24 @@ neo-select:not(:defined)::before {
 	min-width: 0;
 }
 
+/* The trigger's text without a placeholder. */
+neo-select:not(:defined):is(:not([placeholder]), [placeholder=""])::before {
+	content: "Select\2026";
+}
+
+/* Takes the box of the shadow caret icon, 1 host em wide with a 0.5rem margin. */
 neo-select:not(:defined)::after {
 	content: "▾";
 	flex: 0 0 auto;
+	width: calc(1em / 0.75);
+	margin-left: 0.5rem;
+	text-align: center;
 	opacity: 0.6;
 	font-size: 0.75em;
+}
+
+neo-select:not(:defined)[caret=""]::after {
+	display: none;
 }
 
 neo-select:not(:defined) > * {
