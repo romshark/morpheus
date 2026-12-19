@@ -199,6 +199,15 @@ neo-progress:not(:defined):not([vertical]:not([vertical="false"])):has(> [data-n
 	margin-block: calc(var(--neo-slider-thumb-size, 1rem) / 2);
 }
 
+/* A mark with a label adds the marks column after the gap, 1 line of the
+ * mark font wide. The labels overflow it. */
+:is(neo-slider, neo-slider-range):not(:defined)[vertical]:not([vertical="false"]):has(
+	> [data-neo-slider-mark]:not(:empty)
+)::after,
+neo-progress:not(:defined)[vertical]:not([vertical="false"]):has(> [data-neo-progress-mark]:not(:empty))::after {
+	margin-inline-end: calc(0.75rem + 1.2 * var(--neo-slider-mark-label-font-size, 0.75rem));
+}
+
 /* A collapsed header still leaves its empty grid row and row gap above the
  * vertical rail; keep ::before as a 0-size item to match. */
 :is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical]:not([vertical="false"]):is(
