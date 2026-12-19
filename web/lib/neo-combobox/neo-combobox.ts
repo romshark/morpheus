@@ -56,11 +56,12 @@ const COMBOBOX_SHADOW_TEMPLATE = document.createElement("template");
 //   (1 chip / 1-line face) would leave the bordered trigger shorter than a
 //   single-select trigger. min-height keeps them equal; taller content still
 //   grows.
-// - :host([multiple]) [data-neo-combobox-trigger]: multi-select fills the
-//   trigger with chips, each carrying its own pill padding, which makes the
-//   trigger's own vertical padding redundant. It would push a single chip row
-//   past the single-select height. Trim it; min-height holds the floor, and
-//   wrapped chip rows still grow it.
+// - :host([multiple]:state(trigger-rich)) [data-neo-combobox-trigger]:
+//   multi-select fills the trigger with chips, each carrying its own pill
+//   padding, which makes the trigger's own vertical padding redundant. It would
+//   push a single chip row past the single-select height. Trim it; min-height
+//   holds the floor, and wrapped chip rows still grow it. The placeholder text
+//   keeps the padding, because no floor applies without trigger-rich.
 // - :host([popover-fit-content]) [data-neo-combobox-list]: the positioner
 //   leaves width unset in this mode. Size to the option rows instead of
 //   forcing the trigger width, floored by min-width (trigger width) and capped
@@ -163,7 +164,7 @@ COMBOBOX_SHADOW_TEMPLATE.innerHTML = `
   }
   :host(:state(trigger-rich)) { min-height: var(--neo-control-height); }
   :host(:state(trigger-rich)) [data-neo-combobox-trigger] { height: auto; min-height: var(--neo-control-height); }
-  :host([multiple]:not([multiple="false"])) [data-neo-combobox-trigger] { padding-block: 0.15rem; }
+  :host([multiple]:not([multiple="false"]):state(trigger-rich)) [data-neo-combobox-trigger] { padding-block: 0.15rem; }
   [data-neo-combobox-caret] {
     display: inline-flex;
     align-items: center;

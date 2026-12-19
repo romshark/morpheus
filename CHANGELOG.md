@@ -22,6 +22,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Add a `<neo-textinput>` placeholder, which draws the empty field. The element was 0x0 until it upgraded.
 - Align a `<neo-textinput>` in a line of text by its text, like `<input>` and `<neo-button>`. It sat 11px higher.
 - Size the `<neo-otp>` placeholder to the 6 boxes of the default mask. It was 0px wide until it upgraded.
+- Keep a `<neo-combobox multiple>` without a selection at the control height. It was 24px high and grew to 34px with the first chip.
 
 #### Templ wrappers
 
