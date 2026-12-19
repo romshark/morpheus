@@ -23,6 +23,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Align a `<neo-textinput>` in a line of text by its text, like `<input>` and `<neo-button>`. It sat 11px higher.
 - Size the `<neo-otp>` placeholder to the 6 boxes of the default mask. It was 0px wide until it upgraded.
 - Keep a `<neo-combobox multiple>` without a selection at the control height. It was 24px high and grew to 34px with the first chip.
+- Show 1 chip per selected option in the `<neo-combobox multiple>` placeholder. It showed only the `placeholder` text, and the trigger changed size on upgrade.
 
 #### Templ wrappers
 

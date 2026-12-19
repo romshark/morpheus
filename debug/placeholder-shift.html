@@ -205,6 +205,51 @@
 			<neo-option role="option" tabindex="-1" aria-selected="true" value="de" data-neo-value="de">Deutsch</neo-option>
 		</neo-combobox>
 	</div>
+	<div class="case" data-name="combobox: multiple, label">
+		<neo-combobox multiple value="en,fr">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="en" data-neo-value="en" label="English"><b>English</b> (UK)</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="de" data-neo-value="de" label="Deutsch">Deutsch</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="fr" data-neo-value="fr" label="French">French</neo-option>
+		</neo-combobox>
+	</div>
+	<div class="case" data-name="combobox: multiple, rich">
+		<neo-combobox multiple value="en,de">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="en" data-neo-value="en">
+				<span>English</span>
+				<small>Default</small>
+			</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="de" data-neo-value="de">
+				<span>Deutsch</span>
+			</neo-option>
+		</neo-combobox>
+	</div>
+	<div class="case" data-name="combobox: multiple, option trigger">
+		<neo-combobox multiple value="en,de">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="en" data-neo-value="en">
+				<span data-neo-option-trigger><b>EN</b> English</span>
+				<span>English, the default language</span>
+			</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="de" data-neo-value="de">
+				<span data-neo-option-trigger><b>DE</b> Deutsch</span>
+				<span>German</span>
+			</neo-option>
+		</neo-combobox>
+	</div>
+	<div class="case" data-name="combobox: multiple, wrapping">
+		<neo-combobox multiple value="en,de,fr,es,it" style="width: 16rem">
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="en" data-neo-value="en">English</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="de" data-neo-value="de">Deutsch</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="fr" data-neo-value="fr">French</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="es" data-neo-value="es">Spanish</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="true" value="it" data-neo-value="it">Italian</neo-option>
+		</neo-combobox>
+	</div>
+	<div class="case" data-name="combobox: multiple, none selected">
+		<neo-combobox multiple placeholder="Languages">
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="en" data-neo-value="en">English</neo-option>
+			<neo-option role="option" tabindex="-1" aria-selected="false" value="de" data-neo-value="de">Deutsch</neo-option>
+		</neo-combobox>
+	</div>
 
 	<div class="case" data-name="collapsible">
 		<neo-collapsible>

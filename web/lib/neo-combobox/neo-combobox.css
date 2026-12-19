@@ -110,11 +110,11 @@ neo-combobox > [data-neo-combobox-trigger-view] {
 	overflow: hidden;
 }
 
-/* The selected option of a single-value combobox stands in for the trigger
- * face, laid out as the trigger shows it. neo.Combobox marks it with
- * aria-selected="true", as the element does after upgrade. With none, the
- * empty-state face stands in. */
-neo-combobox:not(:defined):not([multiple]:not([multiple="false"])):is(
+/* The selected options stand in for the trigger face, laid out as the trigger
+ * shows them: 1 option of a single-value combobox, 1 chip per option of a
+ * multiple one. neo.Combobox marks them with aria-selected="true", as the
+ * element does after upgrade. With none, the empty-state face stands in. */
+neo-combobox:not(:defined):is(
 	:has(neo-option[aria-selected="true"]),
 	:has(> [data-neo-combobox-empty]:not(template))
 )::before {
@@ -123,11 +123,8 @@ neo-combobox:not(:defined):not([multiple]:not([multiple="false"])):is(
 
 /* An inline <neo-datalist> or <neo-optgroup> lets the option through,
  * without the group's ::before header. */
-neo-combobox:not(:defined):not([multiple]:not([multiple="false"]))
-	> :not(neo-option, [data-neo-async-placeholder]):has(neo-option[aria-selected="true"]),
-neo-combobox:not(:defined):not([multiple]:not([multiple="false"]))
-	> *
-	> neo-optgroup:has(> neo-option[aria-selected="true"]) {
+neo-combobox:not(:defined) > :not(neo-option, [data-neo-async-placeholder]):has(neo-option[aria-selected="true"]),
+neo-combobox:not(:defined) > * > neo-optgroup:has(> neo-option[aria-selected="true"]) {
 	display: contents;
 
 	&::before,
@@ -145,8 +142,7 @@ neo-combobox:not(:defined):not([multiple]:not([multiple="false"]))
 }
 
 neo-combobox:not(:defined):not([multiple]:not([multiple="false"])) neo-option[aria-selected="true"],
-neo-combobox:not(:defined):not([multiple]:not([multiple="false"])):not(:has(neo-option[aria-selected="true"]))
-	> [data-neo-combobox-empty]:not(template) {
+neo-combobox:not(:defined):not(:has(neo-option[aria-selected="true"])) > [data-neo-combobox-empty]:not(template) {
 	flex: 1 1 auto;
 	min-width: 0;
 	padding: 0;
@@ -211,7 +207,8 @@ neo-combobox:not(:defined):not([multiple]:not([multiple="false"])):not(:has(neo-
 }
 
 /* Multi-select chips, 1 pill per selected option. */
-neo-combobox [data-neo-combobox-trigger-chip] {
+neo-combobox [data-neo-combobox-trigger-chip],
+neo-combobox:not(:defined)[multiple]:not([multiple="false"]) neo-option[aria-selected="true"] {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.3rem;
@@ -223,6 +220,69 @@ neo-combobox [data-neo-combobox-trigger-chip] {
 	line-height: 1.4;
 	white-space: nowrap;
 	overflow: hidden;
+}
+
+/* The trimmed padding of a multi-select trigger with chips or an empty face. */
+neo-combobox:not(:defined)[multiple]:not([multiple="false"]):is(
+	:has(neo-option[aria-selected="true"]),
+	:has(> [data-neo-combobox-empty]:not(template))
+) {
+	padding-block: 0.15rem;
+}
+
+/* Before upgrade, a selected option draws its chip: the trigger face, or else
+ * the label, or else the text. The chips wrap beside the caret column, which a
+ * transparent end border reserves on every row. The outline draws the border.
+ * The caret's margins cancel its size and gap in the row, and left moves it
+ * into the column. */
+neo-combobox:not(:defined)[multiple]:not([multiple="false"]):has(neo-option[aria-selected="true"]) {
+	flex-wrap: wrap;
+	gap: 0.3rem var(--neo-select-option-gap, 0.5rem);
+	border-color: transparent;
+	border-inline-end: calc(var(--neo-button-border-width, 1px) + 1rem + 1em) solid transparent;
+	outline: var(--neo-button-border-width, 1px) solid var(--neo-button-border-color);
+	outline-offset: calc(-1 * var(--neo-button-border-width, 1px));
+
+	&::after {
+		position: relative;
+		left: calc(1rem - var(--neo-select-option-gap, 0.5rem));
+		margin-left: auto;
+		margin-right: calc(-1 * var(--neo-select-option-gap, 0.5rem) - 1em / 0.75);
+	}
+
+	& neo-option[aria-selected="true"] {
+		color: inherit;
+
+		&:not([label], :has(> [data-neo-option-trigger])) * {
+			display: contents;
+			font: inherit;
+			color: inherit;
+		}
+
+		&[label]:not(:has(> [data-neo-option-trigger])),
+		&:has(> [data-neo-option-trigger]) {
+			font-size: 0;
+
+			& > :not([data-neo-option-trigger]) {
+				display: none;
+			}
+		}
+
+		/* A block, because text beside the hidden children would add a flex gap. */
+		&[label]:not(:has(> [data-neo-option-trigger])) {
+			display: block;
+
+			&::before {
+				content: attr(label);
+				font-size: calc(var(--_neo-combobox-font-size) * 0.9);
+			}
+		}
+
+		& > [data-neo-option-trigger] {
+			display: contents;
+			font-size: calc(var(--_neo-combobox-font-size) * 0.9);
+		}
+	}
 }
 
 /* Loading content is cloned into a light-DOM slot projected into the shadow popover.
