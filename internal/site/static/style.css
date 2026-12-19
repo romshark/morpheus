@@ -2517,7 +2517,7 @@ neo-tabs[easing][exit-animation="tabs-tilt"]:state(backward)
 /* WebKit keeps a :not(:defined) animation running on a host whose upgrade
  * attaches a shadow root. An explicit `animation` on the defined host cancels it.
  * Add every shadow host a skeleton below animates. */
-:is(neo-slider, neo-slider-range, neo-progress, neo-tree, neo-textinput):defined {
+:is(neo-slider, neo-slider-range, neo-progress):defined {
 	animation: none;
 }
 
@@ -2563,16 +2563,14 @@ neo-slider.slider-value-bar-pg:not(:defined)::before {
 /* Demo-frame source tabs are left out: the server renders their selected tab and
  * hidden panels, which the kit styles from the attributes, and they open on the Hide
  * tab, only the tab strip. The 8rem skeleton was 76px taller than that strip. */
-neo-tabs:not(:defined):not(.demo-frame-footer-tabs),
-neo-tree:not(:defined) {
+neo-tabs:not(:defined):not(.demo-frame-footer-tabs) {
 	display: block;
 	min-height: 8rem;
 	background: var(--neo-skeleton-bg);
 	border-radius: var(--neo-skeleton-radius);
 	animation: var(--neo-placeholder-animation);
 }
-neo-tabs:not(:defined):not(.demo-frame-footer-tabs) > *,
-neo-tree:not(:defined) > * {
+neo-tabs:not(:defined):not(.demo-frame-footer-tabs) > * {
 	display: none;
 }
 
@@ -2582,27 +2580,6 @@ neo-tabs:not(.demo-frame-footer-tabs) > neo-tablist:not(:defined),
 neo-tabs:not(.demo-frame-footer-tabs) > neo-tablist:not(:defined) neo-tab:not(:defined),
 neo-tabs:not(.demo-frame-footer-tabs) > neo-tabpanel:not(:defined) {
 	display: none;
-}
-
-/* Hide tree-items pre-upgrade so an undefined (flat) subtree under an
- * already-upgraded ancestor doesn't leak content the parent's `> *`
- * rule would otherwise miss. */
-neo-tree neo-tree-item:not(:defined) {
-	display: none;
-}
-
-/* Text input: the templ helper emits the inner <input> up front,
- * but pre-upgrade the field shows raw browser styling instead of the kit styling.
- * Cover with a same-sized placeholder. */
-neo-textinput:not(:defined) {
-	display: inline-block;
-	box-sizing: border-box;
-	width: var(--neo-input-min-width, 12rem);
-	height: 2.25rem;
-	background: var(--neo-skeleton-bg);
-	border-radius: var(--neo-textarea-radius, var(--page-radius, 0.25rem));
-	animation: var(--neo-placeholder-animation);
-	vertical-align: middle;
 }
 
 /* Theming preview + swatch grid. Vertical wrap-flex rows so each
