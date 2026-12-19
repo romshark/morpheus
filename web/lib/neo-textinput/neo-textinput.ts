@@ -409,6 +409,8 @@ const SHADOW_TEMPLATE = document.createElement("template");
 // - input:focus-visible outline: the token lets neo-input-group draw 1 ring.
 // - :host([chips]) owns the field border, which chips and the live query share
 //   across wrapped rows. The input becomes a small, borderless flex item.
+// - [data-neo-textinput-chips]: none outside chips mode. As an empty first flex
+//   item it would put the host's baseline at its bottom edge, not at the text.
 // - --_row-height: chips and the query share 1 row height, the control height
 //   less the border and padding. Rows then sit evenly spaced, and 1 row keeps
 //   the field at the control height. The token's em resolves where it's used,
@@ -529,6 +531,7 @@ SHADOW_TEMPLATE.innerHTML = `
     outline: none;
   }
   :host([chips]:not([chips=""])) input:focus-visible { outline: none; }
+  [data-neo-textinput-chips] { display: none; }
   :host([chips]:not([chips=""])) [data-neo-textinput-chips] { display: contents; }
   [data-neo-textinput-chip] {
     display: inline-flex;
