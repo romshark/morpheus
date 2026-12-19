@@ -57,7 +57,7 @@
 	transition: scroll-snap-type 0s 200ms allow-discrete;
 }
 
-:where(neo-scroller:has(neo-sortable:state(active)))::part(viewport) {
+:where(neo-scroller:state(sorting))::part(viewport) {
 	scroll-snap-type: none;
 	mask-image: none;
 	transition: none;

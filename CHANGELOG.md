@@ -10,6 +10,12 @@ This file records the notable changes of each release in the format of [Keep a C
 
 - Draw focus rings as a 3px translucent outline flush with the control, and color a focused control's border with the new `--neo-focus-border`. The solid 2px `--accent` ring outshone the text. New kit-wide tokens `--neo-focus-ring` and `--neo-focus-ring-width` set the outline, and every component focus-ring token defaults to `--neo-focus-ring`. `theme-default.css` sets a mid-grey `--neo-focus-border`. `prefers-contrast: more` makes both solid `--page-fg`. Migration: a theme over `theme-default.css` with its own `--accent` sets `--neo-focus-border: var(--accent)`.
 
+### Fixed
+
+#### Components
+
+- Stop `:state()` changes from recalculating the style of the whole page in Chrome, and skip setting a custom state that is already set. A `<neo-scroller>` rule for `<neo-sortable>` drags in `morpheus.css` made each change recalculate the whole page, and 25 `<neo-scroller>` blocked a page-wide text change for 250 ms instead of 15 ms.
+
 ## [0.10.0] - 2026-12-18
 
 ### Added

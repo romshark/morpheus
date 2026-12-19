@@ -202,6 +202,7 @@ export class NeoScroller extends HTMLElement {
 	#positioned = false;
 	#edgeFrame = 0;
 	#readyFrame = 0;
+	#sorting = false;
 
 	constructor() {
 		super();
@@ -216,6 +217,9 @@ export class NeoScroller extends HTMLElement {
 		root.querySelector("[data-neo-scroller-prev]")?.addEventListener("click", () => this.#step(-1));
 		root.querySelector("[data-neo-scroller-next]")?.addEventListener("click", () => this.#step(1));
 		this.#viewport.addEventListener("scroll", () => this.#scheduleEdges(), { passive: true });
+		// <neo-sortable> sets :state(active) before it sends either event.
+		this.addEventListener("neo-sortable-start", () => this.#syncSorting());
+		this.addEventListener("neo-sortable-end", () => this.#syncSorting());
 	}
 
 	connectedCallback() {
@@ -269,7 +273,17 @@ export class NeoScroller extends HTMLElement {
 			this.#current = current;
 			if (current) this.#reveal(current);
 		}
+		// A sortable removed mid-drag sends no end event to this host.
+		if (this.#sorting) this.#syncSorting();
 		this.#updateEdges();
+	}
+
+	// Not neo-scroller:has(neo-sortable:state(active)) in CSS. In Chrome,
+	// a :state() inside :has() makes every custom state change on the page
+	// recalc the style of the whole document.
+	#syncSorting() {
+		this.#sorting = this.querySelector("neo-sortable:state(active)") !== null;
+		setState(this.#internals, "sorting", this.#sorting);
 	}
 
 	#onResize() {

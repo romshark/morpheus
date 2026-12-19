@@ -11,6 +11,8 @@
 // configuration the server sets and the interactive state (`open`, `checked`, `value`)
 // the template is expected to render.
 export function setState(internals: ElementInternals, name: string, on: boolean): void {
+	// Chrome recalcs style on every add, also of a state already set.
+	if (internals.states.has(name) === on) return;
 	if (on) internals.states.add(name);
 	else internals.states.delete(name);
 }
