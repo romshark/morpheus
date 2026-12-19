@@ -1,12 +1,16 @@
 /* Before upgrade, lay the items out in 1 clipped row with the shadow
  * track's gap and padding, which keeps the box from changing size
- * when the shadow viewport takes over. :where() keeps the rules at
- * 0 specificity. */
+ * when the shadow viewport takes over. The padding sits inside a
+ * page-set size, as the track's does, and the arrows, which share the
+ * viewport's grid cell, set the minimum height. :where() keeps the rules
+ * at 0 specificity. */
 
 :where(neo-scroller:not(:defined)) {
 	display: flex;
 	align-items: center;
 	gap: var(--neo-scroller-gap, calc(var(--page-spacing, 0.25rem) * 1));
+	box-sizing: border-box;
+	min-height: var(--neo-scroller-button-size, 2rem);
 	padding: var(--neo-scroller-padding, calc(var(--page-spacing, 0.25rem) * 1));
 	overflow: hidden;
 }
@@ -22,6 +26,11 @@
 :where(neo-scroller[orientation="vertical"]:not(:defined)) {
 	flex-direction: column;
 	align-items: stretch;
+	min-height: calc(
+		var(--neo-scroller-button-size, 2rem) +
+		2 *
+		var(--neo-scroller-button-inset, calc(var(--page-spacing, 0.25rem) * 1))
+	);
 }
 
 /* A [data-neo-scroller-items] child lays out its own children as the
