@@ -2,6 +2,8 @@ package neo
 
 import (
 	"maps"
+	"slices"
+	"strings"
 
 	"github.com/a-h/templ"
 )
@@ -204,4 +206,23 @@ func textInputMergedAttrs(opts TextInputOpts, attrs templ.Attributes) templ.Attr
 	maps.Copy(a, opts.Required.Attrs("required"))
 	maps.Copy(a, attrs)
 	return a
+}
+
+// textInputChips returns the chips of a chips field's value as <neo-textinput>
+// parses them: split at the separator, trimmed, without empty or repeated
+// values. attrs is the merged attribute map.
+func textInputChips(attrs templ.Attributes) []string {
+	separator, _ := attrs["chips"].(string)
+	value, _ := attrs["value"].(string)
+	if separator == "" || value == "" {
+		return nil
+	}
+	var chips []string
+	for v := range strings.SplitSeq(value, separator) {
+		v = strings.TrimSpace(v)
+		if v != "" && !slices.Contains(chips, v) {
+			chips = append(chips, v)
+		}
+	}
+	return chips
 }

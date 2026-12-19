@@ -532,7 +532,7 @@ var textInputDoc = ComponentDoc{
 		{Name: "list", Type: "string", Observed: true,
 			Description: templ.Raw(`References a shared <a href="` + href.PageDatalist() + `"><code>&lt;neo-datalist&gt;</code></a> by its <code>id</code> (like native <code>&lt;input list&gt;</code>) to source the autocomplete <code>suggestions</code>. Inline suggestion options take precedence.`)},
 		{Name: "chips", Type: "string", Observed: true,
-			Description: templ.Raw("Separator that splits <code>value</code> into removable chips, as in <code>chips=\",\"</code>. A chip value can't contain it.")},
+			Description: templ.Raw("Separator that splits <code>value</code> into removable chips, as in <code>chips=\",\"</code>. A chip value can't contain it. Before upgrade, 1 child <code>&lt;span data-neo-textinput-preview=\"red\" aria-hidden=\"true\"&gt;</code> per chip shows the chips.")},
 		{Name: "chips-wrap", Type: "boolean", Default: "true", Observed: true,
 			Description: templ.Raw("<code>false</code> keeps the chips on 1 row that scrolls horizontally.")},
 		{Name: "chip-remove-icon", Type: "string", Default: `"x"`, Observed: true,

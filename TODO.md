@@ -7,7 +7,6 @@
 - Alert: OS `prefers-contrast: more` (`neo-alert.css:108`, specificity 0,0,1) loses to the variant border colors (`neo-alert.css:40-62`, 0,1,1), which leaves a variant alert with its tinted border. The `:root[data-pref-contrast-more]` toggle (`neo-alert.css:115`, 0,2,1) pins every alert's border to the accent.
 - Popover: `#firstTabbable` (`neo-popover.ts:626`) skips every slotted control, because `offsetParent` is null under the shadow panel. On open, WebKit leaves focus on the trigger. A `<span data-neo-popover-trigger>` gets `role="button"` and `tabindex="0"` (`neo-popover.ts:342-345`) but opens on neither `Enter` nor `Space`, in Chromium and WebKit. `neo-lightbox.ts` handles both (`tabStops`, `#onTriggerKeyDown`).
 - Placeholder layout shift on upgrade, measured by `debug/placeholder-shift.html` in Chromium and WebKit:
-  - Textinput `chips` with a value: 34 -> 64.4 px high. The placeholder draws 1 empty row.
   - OTP with a `mask`: 0 -> 259.2 px wide. CSS can't count the mask's slots (`_placeholders.css`, `neo-otp:not(:defined)`).
 Carousel doc page:
   - live example and simple example "No touch": buttons are not vertically centered.

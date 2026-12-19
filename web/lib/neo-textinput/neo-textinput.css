@@ -49,6 +49,106 @@ neo-textinput[chips]:where(:not([chips=""]))[chips-wrap="false"] {
 	display: none;
 }
 
+/* Registered, which resolves the em of the control height at the host, as the
+ * shadow chips get it. */
+@property --_neo-textinput-row-height {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
+/* A chips field before upgrade, drawn as the shadow :host rule draws it: the
+ * host is the field, each [data-neo-textinput-preview] child a chip, and
+ * ::before the query input after them. neo.TextInput renders 1 child per chip. */
+:where(neo-textinput:not(:defined)[chips]:not([chips=""])) {
+	box-sizing: border-box;
+	gap: 0.3rem;
+	width: var(--neo-input-min-width, 12rem);
+	min-width: min(100%, var(--neo-input-min-width, 12rem));
+	max-width: 100%;
+	min-height: var(--neo-input-height, var(--neo-control-height));
+	padding: var(--neo-textinput-chips-padding, 0.2rem);
+	background: var(--neo-textarea-bg);
+	color: var(--neo-textarea-color);
+	border: var(--neo-textarea-border-width, 1px) solid var(--neo-textarea-border-color);
+	border-radius: var(--neo-textarea-radius);
+	--_neo-textinput-row-height: calc(
+		var(--neo-control-height) -
+		2 *
+		var(--neo-textarea-border-width, 1px) -
+		2 *
+		var(--neo-textinput-chips-padding, 0.2rem)
+	);
+}
+
+:where(neo-textinput:not(:defined)[chips]:not([chips=""])[chips-wrap="false"]) {
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+
+/* The width of the shadow input, whose floor is its placeholder's width. The
+ * zero-width space gives an empty field the input's text baseline. */
+:where(neo-textinput:not(:defined)[chips]:not([chips=""]))::before {
+	content: "\200b" attr(placeholder);
+	display: flex;
+	align-items: center;
+	order: 1;
+	flex: 1 0 auto;
+	width: max-content;
+	min-width: var(--neo-textinput-query-min-width, 5rem);
+	max-width: 100%;
+	height: var(--_neo-textinput-row-height);
+	padding: 0 0.2rem;
+	background: none;
+	border: 0;
+	border-radius: 0;
+	color: var(--muted);
+	white-space: pre;
+}
+
+neo-textinput:not(:defined)[chips]:not([chips=""]) > [data-neo-textinput-preview] {
+	display: inline-flex;
+	align-items: center;
+	flex: 0 0 auto;
+	gap: 0.25rem;
+	box-sizing: border-box;
+	min-width: 0;
+	max-width: 100%;
+	min-height: var(--_neo-textinput-row-height);
+	padding: 0.15rem 0.25rem 0.15rem 0.5rem;
+	border-radius: var(
+		--neo-textinput-chip-radius,
+		max(
+			var(--neo-textarea-radius) /
+			2,
+			var(--neo-textarea-radius) -
+			var(--neo-textarea-border-width, 1px) -
+			var(--neo-textinput-chips-padding, 0.2rem)
+		)
+	);
+	background: var(--neo-textinput-chip-bg, color-mix(in srgb, currentColor 8%, transparent));
+	font-size: var(--neo-textinput-chip-font-size, 0.9em);
+	line-height: 1.35;
+	white-space: nowrap;
+
+	&::before {
+		content: attr(data-neo-textinput-preview);
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* The remove button. */
+	&::after {
+		content: "\00d7";
+		flex: 0 0 auto;
+		width: 1.25em;
+		height: 1.25em;
+		line-height: 1.25em;
+		text-align: center;
+	}
+}
+
 /* Include chip padding and consumer-supplied ::part borders in max-width. */
 neo-textinput::part(chip) {
 	box-sizing: border-box;

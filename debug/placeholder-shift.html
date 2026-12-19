@@ -330,7 +330,43 @@
 		<neo-textinput chips=","></neo-textinput>
 	</div>
 	<div class="case" data-name="textinput: chips">
-		<neo-textinput chips="," value="red,green"></neo-textinput>
+		<neo-textinput chips="," value="red,green">
+			<span data-neo-textinput-preview="red" aria-hidden="true"></span>
+			<span data-neo-textinput-preview="green" aria-hidden="true"></span>
+		</neo-textinput>
+	</div>
+	<div class="case" data-name="textinput: chips, placeholder">
+		<neo-textinput chips="," value="red" placeholder="Add a color">
+			<span data-neo-textinput-preview="red" aria-hidden="true"></span>
+		</neo-textinput>
+	</div>
+	<div class="case" data-name="textinput: chips, wide">
+		<neo-textinput chips="," value="red,green,blue,yellow,purple,orange" style="width: 100%">
+			<span data-neo-textinput-preview="red" aria-hidden="true"></span>
+			<span data-neo-textinput-preview="green" aria-hidden="true"></span>
+			<span data-neo-textinput-preview="blue" aria-hidden="true"></span>
+			<span data-neo-textinput-preview="yellow" aria-hidden="true"></span>
+			<span data-neo-textinput-preview="purple" aria-hidden="true"></span>
+			<span data-neo-textinput-preview="orange" aria-hidden="true"></span>
+		</neo-textinput>
+	</div>
+	<div class="case" data-name="textinput: chips, long chip">
+		<neo-textinput chips="," value="a very long chip label that does not fit the field">
+			<span data-neo-textinput-preview="a very long chip label that does not fit the field" aria-hidden="true"></span>
+		</neo-textinput>
+	</div>
+	<div class="case" data-name="textinput: chips, no wrap">
+		<neo-textinput chips="," chips-wrap="false" value="red,green,blue">
+			<span data-neo-textinput-preview="red" aria-hidden="true"></span>
+			<span data-neo-textinput-preview="green" aria-hidden="true"></span>
+			<span data-neo-textinput-preview="blue" aria-hidden="true"></span>
+		</neo-textinput>
+	</div>
+	<div class="case" data-name="textinput: chips, size lg">
+		<neo-textinput chips="," size="lg" value="red,green">
+			<span data-neo-textinput-preview="red" aria-hidden="true"></span>
+			<span data-neo-textinput-preview="green" aria-hidden="true"></span>
+		</neo-textinput>
 	</div>
 
 	<div class="case" data-name="otp">

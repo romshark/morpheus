@@ -2,7 +2,9 @@ package neo
 
 // TextInput renders <neo-textinput>. The native field lives in the
 // component's shadow root. The host carries the options/passthrough
-// attributes and the light DOM stays empty; the field appears on upgrade.
+// attributes; the field appears on upgrade. A chips field renders 1 hidden
+// [data-neo-textinput-preview] child per chip of Value, which shows the chips
+// before the element upgrades.
 templ TextInput(opts TextInputOpts) {
 	@TextInputAttrs(opts, nil)
 }
@@ -12,5 +14,9 @@ templ TextInput(opts TextInputOpts) {
 // Datastar bindings) and overrides any colliding typed field.
 templ TextInputAttrs(opts TextInputOpts, attrs templ.Attributes) {
 	{{ merged := textInputMergedAttrs(opts, attrs) }}
-	<neo-textinput { merged... }></neo-textinput>
+	<neo-textinput { merged... }>
+		for _, chip := range textInputChips(merged) {
+			<span data-neo-textinput-preview={ chip } aria-hidden="true"></span>
+		}
+	</neo-textinput>
 }
