@@ -87,6 +87,7 @@ neo-input-group > neo-combobox {
 
 neo-input-group > neo-select:not(:defined),
 neo-input-group > neo-combobox:not(:defined) {
+	min-height: 0;
 	border: 0;
 	background: transparent;
 }

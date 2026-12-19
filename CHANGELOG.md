@@ -31,6 +31,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Align the `<neo-spinner>` placeholder in a line of text like the upgraded spinner. A 2rem spinner made its line 4px taller on upgrade.
 - Size the placeholder of an `auto-resize-height` or `auto-resize-width` `<neo-textarea>` to its `value`. It grew on upgrade, 48px for a 4-line value.
 - Reserve the marks column in the placeholder of a vertical `<neo-slider>`, `<neo-slider-range>` or `<neo-progress>` with mark labels. It grew 14.4px wider on upgrade.
+- Fit a `<neo-select>` or `<neo-combobox>` placeholder in a `<neo-input-group>` to the group. It was 2px taller than the upgraded trigger.
 
 #### Templ wrappers
 

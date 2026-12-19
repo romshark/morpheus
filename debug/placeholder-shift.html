@@ -757,6 +757,107 @@
 		</neo-select>
 	</div>
 
+	<div class="case" data-name="select: in input group">
+		<neo-input-group>
+			<neo-textinput inputmode="numeric" placeholder="0"></neo-textinput>
+			<neo-select value="lt" aria-label="Comparison operator">
+				<neo-option role="option" tabindex="-1" aria-selected="false" value="eq" data-neo-value="eq">==</neo-option>
+				<neo-option role="option" tabindex="-1" aria-selected="true" value="lt" data-neo-value="lt">&lt;</neo-option>
+			</neo-select>
+		</neo-input-group>
+	</div>
+	<div class="case" data-name="combobox: in input group">
+		<neo-input-group>
+			<neo-textinput placeholder="Amount"></neo-textinput>
+			<neo-combobox value="kg" aria-label="Unit">
+				<neo-option role="option" tabindex="-1" aria-selected="true" value="kg" data-neo-value="kg">kg</neo-option>
+				<neo-option role="option" tabindex="-1" aria-selected="false" value="t" data-neo-value="t">t</neo-option>
+			</neo-combobox>
+		</neo-input-group>
+	</div>
+
+	<div class="case" data-name="kbd: keys">
+		Press <neo-kbd key="esc"></neo-kbd> <neo-kbd key="enter"></neo-kbd> <neo-kbd key="space"></neo-kbd> <neo-kbd key="up"></neo-kbd> <neo-kbd key="del"></neo-kbd>
+	</div>
+	<div class="case" data-name="kbd: mod group">
+		Search <neo-kbd-group><neo-kbd key="mod"></neo-kbd><neo-kbd key="k"></neo-kbd></neo-kbd-group>
+	</div>
+	<div class="case" data-name="kbd: text">
+		Press <neo-kbd>Tab</neo-kbd>
+	</div>
+
+	<div class="case" data-name="breadcrumb">
+		<neo-breadcrumb aria-label="Breadcrumb">
+			<a href="#">Home</a>
+			<span data-neo-breadcrumb-sep aria-hidden="true">/</span>
+			<a href="#">Catalog</a>
+			<span data-neo-breadcrumb-sep aria-hidden="true">/</span>
+			<span aria-current="page">Laptops</span>
+		</neo-breadcrumb>
+	</div>
+	<div class="case" data-name="breadcrumb: deep, narrow" style="width: 16rem">
+		<neo-breadcrumb aria-label="Breadcrumb">
+			<a href="#">Home</a>
+			<span data-neo-breadcrumb-sep aria-hidden="true">/</span>
+			<a href="#">Catalog</a>
+			<span data-neo-breadcrumb-sep aria-hidden="true">/</span>
+			<a href="#">Electronics</a>
+			<span data-neo-breadcrumb-sep aria-hidden="true">/</span>
+			<a href="#">Computers</a>
+			<span data-neo-breadcrumb-sep aria-hidden="true">/</span>
+			<a href="#">Laptops</a>
+			<span data-neo-breadcrumb-sep aria-hidden="true">/</span>
+			<span aria-current="page">UltraBook 12</span>
+		</neo-breadcrumb>
+	</div>
+
+	<div class="case" data-name="rating">
+		<neo-rating role="slider" value="3" label="Overall rating" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3" aria-valuetext="3 / 5" aria-label="Overall rating" tabindex="0"><div data-neo-rating-symbols aria-hidden="true"><span data-neo-rating-symbol><span data-neo-rating-empty><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span> <span data-neo-rating-preview style="width: 0%"><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span> <span data-neo-rating-full style="width: 100%;"><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span></span><span data-neo-rating-symbol><span data-neo-rating-empty><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span> <span data-neo-rating-preview style="width: 0%"><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span> <span data-neo-rating-full style="width: 100%;"><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span></span><span data-neo-rating-symbol><span data-neo-rating-empty><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span> <span data-neo-rating-preview style="width: 0%"><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span> <span data-neo-rating-full style="width: 100%;"><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span></span><span data-neo-rating-symbol><span data-neo-rating-empty><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span> <span data-neo-rating-preview style="width: 0%"><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span> <span data-neo-rating-full style="width: 0%;"><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span></span><span data-neo-rating-symbol><span data-neo-rating-empty><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span> <span data-neo-rating-preview style="width: 0%"><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span> <span data-neo-rating-full style="width: 0%;"><neo-icon name="star"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+</neo-icon></span></span></div></neo-rating>
+	</div>
+
+	<div class="case" data-name="tabs: icons, labels">
+		<neo-tabs value="inbox">
+			<neo-tablist aria-label="Mailbox section">
+				<neo-tab value="inbox" aria-selected="true" tabindex="0"><neo-icon name="heart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16"/></svg></neo-icon><span>Inbox</span></neo-tab>
+				<neo-tab value="messages" aria-selected="false" tabindex="-1"><span>Messages</span></neo-tab>
+				<neo-tab value="trash" disabled aria-selected="false" tabindex="-1"><span>Trash</span></neo-tab>
+			</neo-tablist>
+			<neo-tabpanel value="inbox"><h3>Inbox</h3><p>Your incoming mail, threaded by sender.</p></neo-tabpanel>
+			<neo-tabpanel value="messages" hidden><h3>Messages</h3><p>Direct messages and chat threads.</p></neo-tabpanel>
+			<neo-tabpanel value="trash" hidden><h3>Trash</h3><p>Deleted mail.</p></neo-tabpanel>
+		</neo-tabs>
+	</div>
+	<div class="case" data-name="tabs: vertical">
+		<neo-tabs value="general" orientation="vertical">
+			<neo-tablist aria-label="Settings">
+				<neo-tab value="general" aria-selected="true" tabindex="0">General</neo-tab>
+				<neo-tab value="privacy" aria-selected="false" tabindex="-1">Privacy</neo-tab>
+			</neo-tablist>
+			<neo-tabpanel value="general"><p>Language and region.</p></neo-tabpanel>
+			<neo-tabpanel value="privacy" hidden><p>Tracking and cookies.</p></neo-tabpanel>
+		</neo-tabs>
+	</div>
+
+	<div class="case" data-name="if-platform">
+		<neo-if-platform chromeos linux windows>Ctrl-based shortcuts (Windows, Linux and ChromeOS).</neo-if-platform>
+		<neo-if-platform ios macos>Command-based shortcuts (macOS and iOS).</neo-if-platform>
+	</div>
+
 	<table>
 		<thead>
 			<tr><th>case</th><th>before</th><th>after</th><th>dw</th><th>dh</th><th>row dh</th></tr>
