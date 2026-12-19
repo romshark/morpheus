@@ -254,8 +254,8 @@ neo-otp:not(:defined) > [data-neo-otp-preview=""] {
 	border-radius: var(--neo-textarea-radius);
 }
 
-/* The textarea is `rows` lines (2 without the attribute, as a native one)
- * plus padding and border. ::before carries the padding token, which is a
+/* The textarea is at least `rows` lines (2 without the attribute, as a native
+ * one) plus padding and border. ::before carries the padding token, which is a
  * shorthand calc() can't split. CSS can't read `rows` as a number, which
  * is why each value from 1 to 10 has a rule. */
 neo-textarea:not(:defined) {
@@ -273,37 +273,61 @@ neo-textarea:not(:defined)[rows] {
 neo-textarea:not(:defined)::before {
 	content: "\200b";
 	box-sizing: content-box;
-	height: 2lh;
+	min-height: 2lh;
 	padding: var(--neo-textarea-padding);
 }
 
+/* Auto-resize grows the field to its value. The value as transparent text,
+ * wrapped as the field wraps it, sizes ::before the same way. Inline-size
+ * containment keeps the text from widening the host. */
+neo-textarea:not(:defined)[auto-resize-height]:not([auto-resize-height="false"])::before {
+	content: attr(value) "\200b";
+	flex: 1 1 0;
+	min-width: 0;
+	contain: inline-size;
+	color: transparent;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+/* The field's scrollWidth, which sets the width, leaves out its inline-end
+ * padding in Chrome and WebKit. */
+neo-textarea:not(:defined)[auto-resize-width]:not([auto-resize-width="false"])::before {
+	content: attr(value) "\200b";
+	flex: none;
+	contain: none;
+	padding-inline-end: 0;
+	color: transparent;
+	white-space: pre;
+}
+
 neo-textarea:not(:defined)[rows="1"]::before {
-	height: 1lh;
+	min-height: 1lh;
 }
 neo-textarea:not(:defined)[rows="2"]::before {
-	height: 2lh;
+	min-height: 2lh;
 }
 neo-textarea:not(:defined)[rows="3"]::before {
-	height: 3lh;
+	min-height: 3lh;
 }
 neo-textarea:not(:defined)[rows="4"]::before {
-	height: 4lh;
+	min-height: 4lh;
 }
 neo-textarea:not(:defined)[rows="5"]::before {
-	height: 5lh;
+	min-height: 5lh;
 }
 neo-textarea:not(:defined)[rows="6"]::before {
-	height: 6lh;
+	min-height: 6lh;
 }
 neo-textarea:not(:defined)[rows="7"]::before {
-	height: 7lh;
+	min-height: 7lh;
 }
 neo-textarea:not(:defined)[rows="8"]::before {
-	height: 8lh;
+	min-height: 8lh;
 }
 neo-textarea:not(:defined)[rows="9"]::before {
-	height: 9lh;
+	min-height: 9lh;
 }
 neo-textarea:not(:defined)[rows="10"]::before {
-	height: 10lh;
+	min-height: 10lh;
 }
