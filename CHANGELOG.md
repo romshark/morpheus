@@ -39,6 +39,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Render `aria-selected` on each `neo.Option` of `neo.Select` and `neo.Combobox`, `"true"` on the one matching `Value`, which the placeholder shows before upgrade.
 - Render 1 `[data-neo-textinput-preview]` child per chip in `neo.TextInput` with `Chips`, which the placeholder shows before upgrade.
 - Render 1 `[data-neo-otp-preview]` child per mask character in `neo.OTP`, which the placeholder shows before upgrade.
+- Mirror `Spacing` of `neo.Carousel` into `--_neo-carousel-spacing` in `style`, which the placeholder uses before upgrade. With a `Spacing` other than 1rem, slides changed width on upgrade.
 
 ## [0.10.0] - 2026-12-18
 

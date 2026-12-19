@@ -134,7 +134,7 @@ templ CarouselAttrs(opts CarouselOpts, attrs templ.Attributes) {
 		{ opts.SlideLabel.Attrs("slide-label")... }
 		{ opts.AutoActivate.Attrs("auto-activate")... }
 		{ opts.Step.Attrs("step")... }
-		{ attrs... }
+		{ carouselRenderAttrs(opts.Spacing, attrs)... }
 	>
 		{ children... }
 	</neo-carousel>

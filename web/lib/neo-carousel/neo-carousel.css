@@ -231,6 +231,12 @@ neo-carousel[orientation="vertical"] neo-carousel-slide {
 	min-width: 0;
 }
 
+/* The Templ wrapper mirrors `spacing` into --_neo-carousel-spacing. The
+ * 1rem fallback is the :root default, for markup without the wrapper. */
+:where(neo-carousel:not(:defined)[spacing]) {
+	--neo-carousel-spacing: var(--_neo-carousel-spacing, 1rem);
+}
+
 :where(neo-carousel:not(:defined)[dots]:not([dots="false"]))::after {
 	content: "";
 	order: 1;
