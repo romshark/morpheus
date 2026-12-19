@@ -223,6 +223,11 @@ neo-otp:not(:defined) {
 	vertical-align: middle;
 }
 
+/* The default mask's 6 boxes. CSS can't count the slots of a mask attribute. */
+neo-otp:not(:defined):is(:not([mask]), [mask=""]) {
+	width: calc(6 * var(--neo-control-height) + 5 * var(--neo-otp-gap, calc(var(--page-spacing, 0.25rem) * 2)));
+}
+
 /* The textarea is `rows` lines (2 without the attribute, as a native one)
  * plus padding and border. ::before carries the padding token, which is a
  * shorthand calc() can't split. CSS can't read `rows` as a number, which

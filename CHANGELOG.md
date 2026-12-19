@@ -21,6 +21,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Size the `<neo-collapsible>` placeholder with `--neo-collapsible-summary-padding`, room for the icon, the `summary-open` label and contained child margins. It grew on upgrade.
 - Add a `<neo-textinput>` placeholder, which draws the empty field. The element was 0x0 until it upgraded.
 - Align a `<neo-textinput>` in a line of text by its text, like `<input>` and `<neo-button>`. It sat 11px higher.
+- Size the `<neo-otp>` placeholder to the 6 boxes of the default mask. It was 0px wide until it upgraded.
 
 #### Templ wrappers
 
