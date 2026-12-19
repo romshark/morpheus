@@ -50,8 +50,12 @@
 	margin-left: calc(var(--page-spacing, 0.25rem) * 5);
 }
 
+/* The children of a collapsed item still count toward the tree's width, as
+ * they do in the upgraded 0fr row. */
 neo-tree-item:not(:defined):not([expanded]) > neo-tree-item {
-	display: none;
+	height: 0;
+	overflow: hidden;
+	visibility: hidden;
 }
 
 /* The shadow row draws the ring inside itself. The base ring would also
