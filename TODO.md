@@ -10,6 +10,8 @@ Carousel doc page:
   - live example and simple example "No touch": buttons are not vertically centered.
   - example "Card deck": broken incorrect styles.
   - examples "Autoplay + loop", "Custom navigation styling", "100 slides" and "Custom easing" - preview resizable are too short in height by default.
+- Slider, slider range, progress: a vertical placeholder reserves a 6em header (`_placeholders.css:148`). The upgraded header is as wide as the label plus the formatted value, which grows `<neo-slider vertical label="Volume" value="65" unit="%">` from 96px to 104.4px and the range "Range 5 - 22°C" from 96px to 131.5px. CSS can't read the formatted value (`formatNumber`, `neo-slider.ts:1183`).
+- Avatars: WebKit sizes `<neo-avatars>` (`neo-avatar.css:66`, `width: fit-content`) wider than its avatars, before and after upgrade. The first group on /avatars/ is 526px in WebKit and 180px in Chrome.
 
 Carousel:
 

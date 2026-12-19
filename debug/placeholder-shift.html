@@ -409,6 +409,343 @@
 		</neo-otp>
 	</div>
 
+	<div class="case" data-name="spinner: inline">
+		Loading results <neo-spinner aria-hidden="true"></neo-spinner>
+	</div>
+	<div class="case" data-name="spinner: size">
+		<neo-spinner aria-hidden="true" style="--neo-spinner-size: 2rem"></neo-spinner>
+	</div>
+	<div class="case" data-name="spinner: determinate">
+		<neo-spinner role="progressbar" value="25" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" aria-label="Upload"></neo-spinner>
+	</div>
+
+	<div class="case" data-name="toaster">
+		<neo-toaster position="bottom-right"></neo-toaster>
+	</div>
+
+	<div class="case" data-name="revealable">
+		API key <neo-revealable>sk-live-4f9a2c71e8</neo-revealable>
+	</div>
+	<div class="case" data-name="revealable: open">
+		API key <neo-revealable open>sk-live-4f9a2c71e8</neo-revealable>
+	</div>
+	<div class="case" data-name="revealable: blur-content">
+		API key <neo-revealable blur-content>sk-live-4f9a2c71e8</neo-revealable>
+	</div>
+
+	<div class="case" data-name="slider">
+		<neo-slider min="10" max="200" step="1" value="50" label="Bitrate" unit="kbps"></neo-slider>
+	</div>
+	<div class="case" data-name="slider: hide-value, no label">
+		<neo-slider min="0" max="100" step="1" value="45" hide-value aria-label="Roughness"></neo-slider>
+	</div>
+	<div class="case" data-name="slider: marks">
+		<neo-slider min="0" max="100" step="5" value="40" label="Quality" unit="%"><span data-neo-slider-mark="0">Low</span><span data-neo-slider-mark="50">Good</span><span data-neo-slider-mark="100">Best</span></neo-slider>
+	</div>
+	<div class="case" data-name="slider: empty marks">
+		<neo-slider min="0" max="5" step="0.5" value="2.5" label="Gain" unit="dB"><span data-neo-slider-mark="0"></span><span data-neo-slider-mark="1"></span><span data-neo-slider-mark="2"></span><span data-neo-slider-mark="3"></span><span data-neo-slider-mark="4"></span><span data-neo-slider-mark="5"></span></neo-slider>
+	</div>
+	<div class="case" data-name="slider: vertical">
+		<neo-slider min="0" max="100" step="1" value="65" label="Volume" unit="%" vertical></neo-slider>
+	</div>
+	<div class="case" data-name="slider: vertical, marks, hide-value">
+		<neo-slider min="-20" max="40" step="5" value="15" unit="°C" hide-value vertical><span data-neo-slider-mark="-20">-20</span><span data-neo-slider-mark="0">0</span><span data-neo-slider-mark="20">20</span><span data-neo-slider-mark="40">40</span></neo-slider>
+	</div>
+	<div class="case" data-name="slider-range">
+		<neo-slider-range min="0" max="100" step="1" value-min="20" value-max="70" label="Brightness" unit="%"></neo-slider-range>
+	</div>
+	<div class="case" data-name="slider-range: marks">
+		<neo-slider-range min="0" max="5" step="0.1" value-min="1.2" value-max="3.8" label="Gain" unit="dB"><span data-neo-slider-mark="0">0</span><span data-neo-slider-mark="1">1</span><span data-neo-slider-mark="5">5</span></neo-slider-range>
+	</div>
+	<div class="case" data-name="slider-range: vertical, marks">
+		<neo-slider-range min="-20" max="40" step="1" value-min="5" value-max="22" label="Range" unit="°C" vertical><span data-neo-slider-mark="-20">Cold</span><span data-neo-slider-mark="0">Freezing</span><span data-neo-slider-mark="20">Comfort</span><span data-neo-slider-mark="40">Hot</span></neo-slider-range>
+	</div>
+	<div class="case" data-name="progress">
+		<neo-progress role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" aria-label="Upload" min="0" max="100" value="65" label="Upload" unit="%"></neo-progress>
+	</div>
+	<div class="case" data-name="progress: hide-value, no label">
+		<neo-progress role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" min="0" max="100" value="72" hide-value></neo-progress>
+	</div>
+	<div class="case" data-name="progress: indeterminate">
+		<neo-progress role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Connecting" min="0" max="100" label="Connecting" hide-value indeterminate></neo-progress>
+	</div>
+	<div class="case" data-name="progress: marks">
+		<neo-progress role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" aria-label="Quality" min="0" max="100" value="60" label="Quality" unit="%"><span data-neo-progress-mark="35">Minimum</span><span data-neo-progress-mark="70">Recommended</span></neo-progress>
+	</div>
+	<div class="case" data-name="progress: vertical, marks">
+		<neo-progress role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55" aria-label="Battery" min="0" max="100" value="55" label="Battery" unit="%" vertical><span data-neo-progress-mark="0">Empty</span><span data-neo-progress-mark="50">Half</span><span data-neo-progress-mark="100">Full</span></neo-progress>
+	</div>
+
+	<div class="case" data-name="pagination">
+		<neo-pagination page="5" pages="25"></neo-pagination>
+	</div>
+	<div class="case" data-name="pagination: size sm">
+		<neo-pagination page="2" pages="5" size="sm"></neo-pagination>
+	</div>
+
+	<div class="case" data-name="textarea">
+		<neo-textarea placeholder="Notes"></neo-textarea>
+	</div>
+	<div class="case" data-name="textarea: rows 3">
+		<neo-textarea placeholder="Fixed, no resize handle" rows="3"></neo-textarea>
+	</div>
+	<div class="case" data-name="textarea: rows 1, value">
+		<neo-textarea rows="1" value="This note is locked while the report is archived."></neo-textarea>
+	</div>
+	<div class="case" data-name="textarea: auto-resize-height">
+		<neo-textarea auto-resize-height="" placeholder="Grows as you type" rows="2" value="1&#10;2&#10;3&#10;4"></neo-textarea>
+	</div>
+	<div class="case" data-name="textarea: auto-resize-height, wrapping">
+		<neo-textarea auto-resize-height="" rows="2" value="The quarterly report covers revenue, churn and the hiring plan for the next 2 quarters, with notes from the finance review."></neo-textarea>
+	</div>
+	<div class="case" data-name="textarea: auto-resize-height, short value">
+		<neo-textarea auto-resize-height="" rows="3" value="Done"></neo-textarea>
+	</div>
+	<div class="case" data-name="textarea: auto-resize-height, width 100%">
+		<neo-textarea auto-resize-height="" rows="1" style="width: 100%" value="The quarterly report covers revenue, churn and the hiring plan for the next 2 quarters, with notes from the finance review and the board."></neo-textarea>
+	</div>
+	<div class="case" data-name="textarea: auto-resize-width">
+		<neo-textarea auto-resize-width="" rows="2" value="SELECT id, name, email FROM customers WHERE created_at &gt; now() - interval '30 days'"></neo-textarea>
+	</div>
+	<div class="case" data-name="textarea: auto-resize-width, empty">
+		<neo-textarea auto-resize-width="" rows="2" placeholder="Query"></neo-textarea>
+	</div>
+
+	<div class="case" data-name="scroller: overflowing items">
+		<neo-scroller aria-label="Dietary filters" role="group">
+			<neo-icon name="chevron-left" slot="prev"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></neo-icon>
+			<neo-icon name="chevron-right" slot="next"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></neo-icon>
+			<neo-toggle role="button" aria-pressed="false" tabindex="0" size="sm">Vegan</neo-toggle>
+			<neo-toggle role="button" aria-pressed="false" tabindex="0" size="sm">Vegetarian</neo-toggle>
+			<neo-toggle role="button" aria-pressed="false" tabindex="0" size="sm">Gluten-free</neo-toggle>
+			<neo-toggle role="button" aria-pressed="false" tabindex="0" size="sm">Dairy-free</neo-toggle>
+			<neo-toggle role="button" aria-pressed="false" tabindex="0" size="sm">Nut-free</neo-toggle>
+			<neo-toggle role="button" aria-pressed="false" tabindex="0" size="sm">Halal</neo-toggle>
+			<neo-toggle role="button" aria-pressed="false" tabindex="0" size="sm">Kosher</neo-toggle>
+			<neo-toggle role="button" aria-pressed="false" tabindex="0" size="sm">Low sodium</neo-toggle>
+			<neo-toggle role="button" aria-pressed="false" tabindex="0" size="sm">Low sugar</neo-toggle>
+			<neo-toggle role="button" aria-pressed="false" tabindex="0" size="sm">Pescatarian</neo-toggle>
+			<neo-toggle role="button" aria-pressed="false" tabindex="0" size="sm">Paleo</neo-toggle>
+		</neo-scroller>
+	</div>
+	<div class="case" data-name="scroller: fitting items">
+		<neo-scroller aria-label="Sort" role="group">
+			<neo-button>Newest</neo-button>
+			<neo-button>Oldest</neo-button>
+		</neo-scroller>
+	</div>
+	<div class="case" data-name="scroller: items child">
+		<neo-scroller aria-label="Tags" role="group">
+			<div data-neo-scroller-items>
+				<neo-badge>design</neo-badge>
+				<neo-badge>accessibility</neo-badge>
+				<neo-badge>performance</neo-badge>
+				<neo-badge>internationalization</neo-badge>
+				<neo-badge>server rendering</neo-badge>
+				<neo-badge>progressive enhancement</neo-badge>
+				<neo-badge>custom elements</neo-badge>
+				<neo-badge>shadow DOM</neo-badge>
+			</div>
+		</neo-scroller>
+	</div>
+	<div class="case" data-name="scroller: vertical">
+		<neo-scroller orientation="vertical" aria-label="Log" role="group" style="height: 6rem">
+			<p>09:00 Opening keynote</p>
+			<p>09:45 Streaming HTML with server-sent events</p>
+			<p>10:30 Custom elements without a framework</p>
+			<p>11:15 Coffee break</p>
+		</neo-scroller>
+	</div>
+	<div class="case" data-name="scroller: vertical, auto height">
+		<neo-scroller orientation="vertical" aria-label="Log" role="group">
+			<span>09:00 Opening keynote</span>
+		</neo-scroller>
+	</div>
+	<div class="case" data-name="scroller: width">
+		<neo-scroller aria-label="Sort" role="group" style="width: 12rem">
+			<neo-badge>design</neo-badge>
+			<neo-badge>accessibility</neo-badge>
+			<neo-badge>performance</neo-badge>
+		</neo-scroller>
+	</div>
+
+	<div class="case" data-name="avatars">
+		<neo-avatars aria-label="Maintainers">
+			<neo-avatar><img src="../internal/site/static/avatar/avatar_1.svg" alt="Diego Vega" width="40" height="40"></neo-avatar>
+			<neo-avatar><img src="../internal/site/static/avatar/avatar_2.svg" alt="Jan O'Sullivan" width="40" height="40"></neo-avatar>
+			<neo-avatar><img src="../internal/site/static/avatar/avatar_3.svg" alt="Evelyn Kone" width="40" height="40"></neo-avatar>
+		</neo-avatars>
+	</div>
+	<div class="case" data-name="avatars: collapse-at 3">
+		<neo-avatars collapse-at="3" aria-label="Project members">
+			<neo-avatar><img src="../internal/site/static/avatar/avatar_1.svg" alt="Diego Vega" width="40" height="40"></neo-avatar>
+			<neo-avatar><img src="../internal/site/static/avatar/avatar_2.svg" alt="Jan O'Sullivan" width="40" height="40"></neo-avatar>
+			<neo-avatar><img src="../internal/site/static/avatar/avatar_3.svg" alt="Evelyn Kone" width="40" height="40"></neo-avatar>
+			<neo-avatar><img src="../internal/site/static/avatar/avatar_4.svg" alt="Samira Khalil" width="40" height="40"></neo-avatar>
+			<neo-avatar><img src="../internal/site/static/avatar/avatar_5.svg" alt="Alice Larsson" width="40" height="40"></neo-avatar>
+			<neo-avatar><img src="../internal/site/static/avatar/avatar_6.svg" alt="Camila Duarte" width="40" height="40"></neo-avatar>
+		</neo-avatars>
+	</div>
+	<div class="case" data-name="avatars: overflow-count">
+		<neo-avatars collapse-at="2" overflow-count="21" aria-label="Customers">
+			<neo-avatar><img src="../internal/site/static/avatar/avatar_1.svg" alt="Diego Vega" width="40" height="40"></neo-avatar>
+			<neo-avatar><img src="../internal/site/static/avatar/avatar_2.svg" alt="Jan O'Sullivan" width="40" height="40"></neo-avatar>
+		</neo-avatars>
+	</div>
+	<div class="case" data-name="avatars: initials">
+		<neo-avatars aria-label="Reviewers">
+			<neo-avatar>DV</neo-avatar>
+			<neo-avatar>JO</neo-avatar>
+		</neo-avatars>
+	</div>
+
+	<div class="case" data-name="popover">
+		<neo-popover>
+			<neo-button data-neo-popover-trigger>Share</neo-button>
+			<div data-neo-popover-content>Copy link</div>
+		</neo-popover>
+	</div>
+	<div class="case" data-name="tooltip: text">
+		<neo-tooltip text="Save changes"><neo-button>Save</neo-button></neo-tooltip>
+	</div>
+	<div class="case" data-name="tooltip: content">
+		<neo-tooltip><neo-button>Save</neo-button><span data-neo-tooltip-content>Save changes</span></neo-tooltip>
+	</div>
+
+	<div class="case" data-name="icon: inline svg">
+		<neo-icon name="heart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg></neo-icon>
+	</div>
+	<div class="case" data-name="icon: fetched">
+		<neo-icon name="heart" base="../internal/site/static/icons"></neo-icon>
+	</div>
+
+	<div class="case" data-name="compare">
+		<neo-compare>
+			<img slot="before" src="../internal/site/static/jar_1.webp" alt="Lekythos, unedited photo" width="320" height="240" style="filter: grayscale(1)">
+			<img slot="after" src="../internal/site/static/jar_1.webp" alt="Lekythos, edited photo" width="320" height="240">
+		</neo-compare>
+	</div>
+	<div class="case" data-name="compare: vertical">
+		<neo-compare vertical style="width: 16rem">
+			<img slot="before" src="../internal/site/static/jar_1.webp" alt="Lekythos, unedited photo" width="320" height="240" style="filter: grayscale(1)">
+			<img slot="after" src="../internal/site/static/jar_1.webp" alt="Lekythos, edited photo" width="320" height="240">
+		</neo-compare>
+	</div>
+
+	<div class="case" data-name="lightbox">
+		<neo-lightbox>
+			<button data-neo-lightbox-trigger><img src="../internal/site/static/cheshire_cat.webp" alt="Cheshire cat" width="160" height="161"></button>
+			<figure data-neo-lightbox-content>
+				<img src="../internal/site/static/cheshire_cat.webp" alt="Cheshire cat" width="500" height="503">
+				<figcaption data-neo-lightbox-title>The Cheshire Cat, drawn by John Tenniel</figcaption>
+			</figure>
+		</neo-lightbox>
+	</div>
+
+	<div class="case" data-name="elastic">
+		<neo-elastic>
+			<ul>
+				<li>First item</li>
+				<li>Second item</li>
+			</ul>
+		</neo-elastic>
+	</div>
+	<div class="case" data-name="elastic: open false">
+		<neo-elastic open="false">
+			<p>Loaded details</p>
+		</neo-elastic>
+	</div>
+
+	<div class="case" data-name="resizable">
+		<neo-resizable handles="right" width="14rem" min-width="12rem" max-width="22rem" style="--_neo-resizable-width:14rem;--_neo-resizable-min-width:12rem;--_neo-resizable-max-width:22rem;">
+			<p>Drag the right edge</p>
+			<span data-neo-resizable-handle="right"></span>
+		</neo-resizable>
+	</div>
+	<div class="case" data-name="resizable: width, height">
+		<neo-resizable handles="bottom-right" width="22rem" height="11rem" style="--_neo-resizable-width:22rem;--_neo-resizable-height:11rem;">
+			<p>Drag the corner</p>
+			<span data-neo-resizable-handle="bottom-right"></span>
+		</neo-resizable>
+	</div>
+	<div class="case" data-name="resizable: no size">
+		<neo-resizable handles="bottom">
+			<p>Drag the bottom edge</p>
+			<span data-neo-resizable-handle="bottom"></span>
+		</neo-resizable>
+	</div>
+
+	<div class="case" data-name="sidebar: shell" style="display: flex; height: 12rem">
+		<neo-sidebar overlay-breakpoint="30rem">
+			<header data-neo-sidebar-header><span>Nav</span></header>
+			<nav data-neo-sidebar-content aria-label="Main"><p>Inbox</p><p>Drafts</p></nav>
+		</neo-sidebar>
+		<main style="flex: 1">Workspace</main>
+	</div>
+	<div class="case" data-name="sidebar: closed, minimized" style="display: flex; height: 12rem">
+		<neo-sidebar open="false" overlay-breakpoint="30rem">
+			<header data-neo-sidebar-header><span>Nav</span></header>
+			<nav data-neo-sidebar-content aria-label="Main"><p>Inbox</p><p>Drafts</p></nav>
+			<div data-neo-sidebar-minimized><span>I</span><span>D</span></div>
+		</neo-sidebar>
+		<main style="flex: 1">Workspace</main>
+	</div>
+	<div class="case" data-name="sidebar: closed" style="display: flex; height: 12rem">
+		<neo-sidebar open="false" overlay-breakpoint="30rem">
+			<header data-neo-sidebar-header><span>Nav</span></header>
+			<nav data-neo-sidebar-content aria-label="Main"><p>Inbox</p><p>Drafts</p></nav>
+		</neo-sidebar>
+		<main style="flex: 1">Workspace</main>
+	</div>
+
+	<div class="case" data-name="tree: expanded">
+		<neo-tree role="tree">
+			<neo-tree-item role="treeitem" tabindex="-1" expanded>
+				<div data-neo-tree-label>src</div>
+				<neo-tree-item role="treeitem" tabindex="-1" expanded>
+					<div data-neo-tree-label>components</div>
+					<neo-tree-item role="treeitem" tabindex="-1"><div data-neo-tree-label>Button.tsx</div></neo-tree-item>
+					<neo-tree-item role="treeitem" tabindex="-1"><div data-neo-tree-label>Card.tsx</div></neo-tree-item>
+				</neo-tree-item>
+				<neo-tree-item role="treeitem" tabindex="-1">
+					<div data-neo-tree-label>hooks</div>
+					<neo-tree-item role="treeitem" tabindex="-1"><div data-neo-tree-label>useFetch.ts</div></neo-tree-item>
+				</neo-tree-item>
+			</neo-tree-item>
+			<neo-tree-item role="treeitem" tabindex="-1"><div data-neo-tree-label>package.json</div></neo-tree-item>
+		</neo-tree>
+	</div>
+	<div class="case" data-name="tree: icons">
+		<neo-tree role="tree">
+			<neo-tree-item role="treeitem" tabindex="-1" expanded>
+				<neo-icon name="menu" slot="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M4 6h16M4 18h16"/></svg></neo-icon>
+				<div data-neo-tree-label><span data-neo-tree-text>Reading</span></div>
+				<neo-tree-item role="treeitem" tabindex="-1">
+					<neo-icon name="menu" slot="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M4 6h16M4 18h16"/></svg></neo-icon>
+					<div data-neo-tree-label><span data-neo-tree-text>Articles</span></div>
+				</neo-tree-item>
+			</neo-tree-item>
+		</neo-tree>
+	</div>
+	<div class="case" data-name="tree: collapsed">
+		<neo-tree role="tree">
+			<neo-tree-item role="treeitem" tabindex="-1">
+				<div data-neo-tree-label>Animals</div>
+				<neo-tree-item role="treeitem" tabindex="-1"><div data-neo-tree-label>Mammals</div></neo-tree-item>
+			</neo-tree-item>
+			<neo-tree-item role="treeitem" tabindex="-1"><div data-neo-tree-label>Plants</div></neo-tree-item>
+		</neo-tree>
+	</div>
+
+	<div class="case" data-name="select: optgroup">
+		<neo-select value="de">
+			<neo-optgroup label="Europe">
+				<neo-option role="option" tabindex="-1" aria-selected="true" value="de" data-neo-value="de">Deutsch</neo-option>
+				<neo-option role="option" tabindex="-1" aria-selected="false" value="fr" data-neo-value="fr">Français</neo-option>
+			</neo-optgroup>
+		</neo-select>
+	</div>
+
 	<table>
 		<thead>
 			<tr><th>case</th><th>before</th><th>after</th><th>dw</th><th>dh</th><th>row dh</th></tr>
@@ -417,7 +754,8 @@
 	</table>
 
 	<script>
-		(() => {
+		// Images change their box when they load. Measure after.
+		addEventListener("load", () => {
 			const cases = [...document.querySelectorAll(".case")];
 			// Every element child counts, for cases with 2 components in a row.
 			const boxes = () =>
@@ -438,6 +776,10 @@
 				cases.forEach((c, i) => {
 					before[i].els.forEach((b, j) => {
 						const a = after[i].els[j];
+						// A box with no area paints nothing, before and after.
+						if (b.w * b.h === 0 && a.w * a.h === 0) {
+							b = a;
+						}
 						rows.push({
 							name: c.dataset.name + (before[i].els.length > 1 ? ` #${j + 1}` : ""),
 							before: fmt(b),
@@ -470,7 +812,7 @@
 				report(boxes());
 			};
 			document.head.append(s);
-		})();
+		});
 	</script>
 </body>
 </html>

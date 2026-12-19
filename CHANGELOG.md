@@ -26,6 +26,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Show 1 chip per selected option in the `<neo-combobox multiple>` placeholder. It showed only the `placeholder` text, and the trigger changed size on upgrade.
 - Show the chips of a `<neo-textinput chips>` value in its placeholder, from `[data-neo-textinput-preview]` children. The field grew on upgrade.
 - Draw the boxes of a `<neo-otp>` `mask` in its placeholder, from `[data-neo-otp-preview]` children. It was 0px wide until it upgraded.
+- Lay out the `<neo-tree-item>` placeholder like the upgraded row, with the chevron column, the row padding and the nested items of an `expanded` item. A tree with 2 expanded levels grew 156px on upgrade.
 
 #### Templ wrappers
 

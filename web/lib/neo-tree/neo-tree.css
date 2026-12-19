@@ -14,9 +14,43 @@
 	--neo-tree-duration: calc(200ms * var(--neo-duration-scale, 1));
 }
 
-/* Before hydration nested items would otherwise show as a flat list
- * while the shadow hasn't installed its slots. */
-neo-tree-item:not(:defined) > neo-tree-item {
+/* Before upgrade the item lays out its shadow row: the chevron column, which
+ * also holds a slot="icon" child, the label padded like the row, and the
+ * nested items indented below it. :where() keeps page CSS ahead. */
+:where(neo-tree-item:not(:defined)) {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+}
+
+:where(neo-tree-item:not(:defined):is(:has(> neo-tree-item), :has(> [slot="icon"])))::before {
+	content: "";
+	grid-area: 1 / 1;
+	width: var(--neo-tree-chevron-size);
+	height: var(--neo-tree-chevron-size);
+	margin-inline: calc(var(--page-spacing, 0.25rem) * 2) var(--neo-tree-row-gap);
+}
+
+:where(neo-tree-item:not(:defined) > [slot="icon"]) {
+	grid-area: 1 / 1;
+	justify-self: center;
+}
+
+:where(neo-tree-item:not(:defined) > [data-neo-tree-label]) {
+	grid-area: 1 / 2;
+	padding: calc(var(--page-spacing, 0.25rem) * 1.25) calc(var(--page-spacing, 0.25rem) * 2);
+}
+
+:where(neo-tree-item:not(:defined):is(:has(> neo-tree-item), :has(> [slot="icon"])) > [data-neo-tree-label]) {
+	padding-inline-start: 0;
+}
+
+:where(neo-tree-item:not(:defined) > neo-tree-item) {
+	grid-column: 1 / -1;
+	margin-left: calc(var(--page-spacing, 0.25rem) * 5);
+}
+
+neo-tree-item:not(:defined):not([expanded]) > neo-tree-item {
 	display: none;
 }
 
