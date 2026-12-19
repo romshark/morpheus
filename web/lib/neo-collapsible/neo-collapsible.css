@@ -2,19 +2,23 @@
  * which keeps the box from changing height when the shadow panel takes over.
  * :where() keeps the rules at 0 specificity. */
 
+/* flow-root contains child margins like the shadow summary and panel do. */
 :where(neo-collapsible:not(:defined)) {
+	display: flow-root;
+}
+
+/* The margin takes the box of the shadow icon and its gap. */
+:where(neo-collapsible:not(:defined) > [slot="summary"]),
+:where(neo-collapsible:not(:defined)[open]:not([open="false"]) > [slot="summary-open"]) {
 	display: block;
+	margin-inline-end: calc(
+		var(--neo-collapsible-icon-size, 1em) +
+		var(--neo-collapsible-gap, calc(var(--page-spacing, 0.25rem) * 2))
+	);
+	padding: var(--neo-collapsible-summary-padding, calc(var(--page-spacing, 0.25rem) * 2) 0);
 }
 
-:where(neo-collapsible:not(:defined) > [slot="summary"]) {
-	display: block;
-	padding: calc(var(--page-spacing, 0.25rem) * 2) 0;
-}
-
-:where(neo-collapsible:not(:defined):is(:not([open]), [open="false"]) > :not([slot="summary"])) {
-	display: none;
-}
-
-:where(neo-collapsible:not(:defined) > [slot="summary-open"]) {
+:where(neo-collapsible:not(:defined):is(:not([open]), [open="false"]) > :not([slot="summary"])),
+:where(neo-collapsible:not(:defined)[open]:not([open="false"]):has(> [slot="summary-open"]) > [slot="summary"]) {
 	display: none;
 }

@@ -18,6 +18,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Cancel a `<neo-sortable>` keyboard drag when the sortable leaves the page or moves. It stayed in its drag state, which blocked text selection in the list, and sent no `neo-sortable-end`.
 - Size the `<neo-select>` and `<neo-combobox>` placeholders like the upgraded trigger. Without a `placeholder` attribute they were 4px too short, and `size` didn't change them.
 - Show the option marked `aria-selected="true"` in the `<neo-select>` and single `<neo-combobox>` placeholders. They showed only the `placeholder` text, and the trigger changed width on upgrade.
+- Size the `<neo-collapsible>` placeholder with `--neo-collapsible-summary-padding`, room for the icon, the `summary-open` label and contained child margins. It grew on upgrade.
 
 #### Templ wrappers
 
