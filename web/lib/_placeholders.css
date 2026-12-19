@@ -21,9 +21,8 @@
  * For dialog the modal is closed pre-upgrade and the trigger is just a
  * styled <neo-button>; there is nothing visible to placeholder.
  *
- * `neo-select:not(:defined)` lives in neo-select.css because its
- * placeholder needs the trigger-button styling verbatim and renders the
- * placeholder text via `attr(placeholder)`. */
+ * The neo-select, neo-combobox, neo-textinput and neo-collapsible
+ * placeholders live in their own sheets, next to the styling they copy. */
 
 /* The skeleton pulse, shared with <neo-skeleton>. It lives here because
  * this sheet ships in every bundle and neo-skeleton.css only with the component.

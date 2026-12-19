@@ -19,6 +19,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Size the `<neo-select>` and `<neo-combobox>` placeholders like the upgraded trigger. Without a `placeholder` attribute they were 4px too short, and `size` didn't change them.
 - Show the option marked `aria-selected="true"` in the `<neo-select>` and single `<neo-combobox>` placeholders. They showed only the `placeholder` text, and the trigger changed width on upgrade.
 - Size the `<neo-collapsible>` placeholder with `--neo-collapsible-summary-padding`, room for the icon, the `summary-open` label and contained child margins. It grew on upgrade.
+- Add a `<neo-textinput>` placeholder, which draws the empty field. The element was 0x0 until it upgraded.
 - Align a `<neo-textinput>` in a line of text by its text, like `<input>` and `<neo-button>`. It sat 11px higher.
 
 #### Templ wrappers

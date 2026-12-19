@@ -28,6 +28,27 @@ neo-textinput[chips]:where(:not([chips=""]))[chips-wrap="false"] {
 	flex-wrap: nowrap;
 }
 
+/* Before upgrade, ::before draws the empty field with the box and text baseline
+ * of the shadow input. */
+:where(neo-textinput:not(:defined))::before {
+	content: "\200b";
+	display: block;
+	box-sizing: border-box;
+	width: var(--neo-input-min-width, 12rem);
+	min-width: 100%;
+	max-width: 100%;
+	height: var(--neo-input-height, var(--neo-control-height));
+	padding: var(--neo-textarea-padding);
+	background: var(--neo-textarea-bg);
+	border: var(--neo-textarea-border-width, 1px) solid var(--neo-textarea-border-color);
+	border-radius: var(--neo-textarea-radius);
+	line-height: 1;
+}
+
+:where(neo-textinput:not(:defined)) > * {
+	display: none;
+}
+
 /* Include chip padding and consumer-supplied ::part borders in max-width. */
 neo-textinput::part(chip) {
 	box-sizing: border-box;
