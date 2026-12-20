@@ -134,6 +134,22 @@ func TestKbdServerPrerender(t *testing.T) {
 	}
 }
 
+// TestKbdNeutralLabel tests that without a User-Agent a label that is the
+// same on every platform renders, and a platform-specific one does not.
+func TestKbdNeutralLabel(t *testing.T) {
+	for _, tc := range []struct{ key, want string }{
+		{"i", `<neo-kbd key="i">I</neo-kbd>`},
+		{"up", `<neo-kbd key="up">↑</neo-kbd>`},
+		{"space", `<neo-kbd key="space">Space</neo-kbd>`},
+		{"mod", `<neo-kbd key="mod"></neo-kbd>`},
+		{"enter", `<neo-kbd key="enter"></neo-kbd>`},
+	} {
+		if got := renderComponent(t, Kbd(KbdOpts{Key: Set(tc.key)})); got != tc.want {
+			t.Errorf("key %q: want %s, got %s", tc.key, tc.want, got)
+		}
+	}
+}
+
 func TestIfPlatformServerPrerender(t *testing.T) {
 	opts := IfPlatformOpts{MacOS: Set(true), IOS: Set(true), Windows: Set(false)}
 	opts.UserAgent = Set("Mozilla/5.0 (Macintosh)")

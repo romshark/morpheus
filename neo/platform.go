@@ -157,6 +157,13 @@ var modifierLabelsOther = map[string]string{
 	"win":     "Win",
 }
 
+// neutralKeyLabel returns the label of token when it is the same on every
+// platform, which [Kbd] renders without a User-Agent.
+func neutralKeyLabel(token string) (string, bool) {
+	label := formatKey(token, PlatformMacOS)
+	return label, label != "" && label == formatKey(token, PlatformOther)
+}
+
 // formatKey renders a single key token as a platform label, either a
 // modifier glyph (⌘, ⇧, ...) or, via keyLabel, a named key (↩, Esc) or
 // letter. Empty

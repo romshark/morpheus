@@ -36,6 +36,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Count the host padding when `auto-resize-height` or `auto-resize-width` sizes a `<neo-textarea>`. With padding on the host, the field came out that much too small and scrolled.
 - Inset the `<neo-tree-item>` placeholder label with margin, as the upgraded row does. Page padding on `[data-neo-tree-label]` replaced the row padding, and the row grew 10px on upgrade.
 - Hold the `<neo-breadcrumb>` row at the overflow menu height, 1.5em. A breadcrumb grew 1.6px when it collapsed crumbs, on upgrade and on resize.
+- Reserve 1 glyph and the text baseline in an empty `<neo-kbd key>` until upgrade, and the "Space" label for `key="space"`. It grew 4.7px on upgrade. A label that differs by platform, such as Ctrl, still grows on Windows and Linux.
 
 #### Templ wrappers
 
@@ -43,6 +44,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Render 1 `[data-neo-textinput-preview]` child per chip in `neo.TextInput` with `Chips`, which the placeholder shows before upgrade.
 - Render 1 `[data-neo-otp-preview]` child per mask character in `neo.OTP`, which the placeholder shows before upgrade.
 - Mirror `Spacing` of `neo.Carousel` into `--_neo-carousel-spacing` in `style`, which the placeholder uses before upgrade. With a `Spacing` other than 1rem, slides changed width on upgrade.
+- Render the `Key` label of `neo.Kbd` without `UserAgent` when it is the same on every platform, such as a letter, a digit, an arrow or Space.
 
 ## [0.10.0] - 2026-12-18
 
