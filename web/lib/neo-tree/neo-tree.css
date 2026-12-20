@@ -15,7 +15,7 @@
 }
 
 /* Before upgrade the item lays out its shadow row: the chevron column, which
- * also holds a slot="icon" child, the label padded like the row, and the
+ * also holds a slot="icon" child, the label inset like the row, and the
  * nested items indented below it. :where() keeps page CSS ahead. */
 :where(neo-tree-item:not(:defined)) {
 	display: grid;
@@ -36,13 +36,15 @@
 	justify-self: center;
 }
 
+/* Margin, not padding: the shadow row pads outside the label, which leaves the
+ * label's own padding and background to page CSS. */
 :where(neo-tree-item:not(:defined) > [data-neo-tree-label]) {
 	grid-area: 1 / 2;
-	padding: calc(var(--page-spacing, 0.25rem) * 1.25) calc(var(--page-spacing, 0.25rem) * 2);
+	margin: calc(var(--page-spacing, 0.25rem) * 1.25) calc(var(--page-spacing, 0.25rem) * 2);
 }
 
 :where(neo-tree-item:not(:defined):is(:has(> neo-tree-item), :has(> [slot="icon"])) > [data-neo-tree-label]) {
-	padding-inline-start: 0;
+	margin-inline-start: 0;
 }
 
 :where(neo-tree-item:not(:defined) > neo-tree-item) {
