@@ -16,6 +16,9 @@ neo-breadcrumb {
 	gap: calc(var(--page-spacing, 0.25rem) * 2);
 	min-width: 0;
 	overflow: hidden;
+	/* The overflow menu's height, which keeps the row from growing when the
+	 * script collapses crumbs into it on upgrade or resize. */
+	min-height: 1.5em;
 	color: var(--neo-breadcrumb-color);
 	font-size: inherit;
 	line-height: 1.2;

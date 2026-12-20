@@ -35,6 +35,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Lay out the `<neo-carousel>` placeholder as a column, and reserve the dots row of a `dots` carousel. It grew 24.8px on upgrade. Migration: a page that moves the dots with `::part(dots)` resizes or hides the reserved row through `neo-carousel:not(:defined)::after`.
 - Count the host padding when `auto-resize-height` or `auto-resize-width` sizes a `<neo-textarea>`. With padding on the host, the field came out that much too small and scrolled.
 - Inset the `<neo-tree-item>` placeholder label with margin, as the upgraded row does. Page padding on `[data-neo-tree-label]` replaced the row padding, and the row grew 10px on upgrade.
+- Hold the `<neo-breadcrumb>` row at the overflow menu height, 1.5em. A breadcrumb grew 1.6px when it collapsed crumbs, on upgrade and on resize.
 
 #### Templ wrappers
 
