@@ -4,11 +4,14 @@ This file records the notable changes of each release in the format of [Keep a C
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-20
+
 ### Changed
 
 #### Components
 
 - Draw focus rings as a 3px translucent outline flush with the control, and color a focused control's border with the new `--neo-focus-border`. The solid 2px `--accent` ring outshone the text. New kit-wide tokens `--neo-focus-ring` and `--neo-focus-ring-width` set the outline, and every component focus-ring token defaults to `--neo-focus-ring`. `theme-default.css` sets a mid-grey `--neo-focus-border`. `prefers-contrast: more` makes both solid `--page-fg`. Migration: a theme over `theme-default.css` with its own `--accent` sets `--neo-focus-border: var(--accent)`.
+- Lay out the `<neo-carousel>` placeholder as a column, and reserve the dots row of a `dots` carousel. It grew 24.8px on upgrade. Migration: a page that moves the dots with `::part(dots)` resizes or hides the reserved row through `neo-carousel:not(:defined)::after`.
 
 ### Fixed
 
@@ -32,7 +35,6 @@ This file records the notable changes of each release in the format of [Keep a C
 - Size the placeholder of an `auto-resize-height` or `auto-resize-width` `<neo-textarea>` to its `value`. It grew on upgrade, 48px for a 4-line value.
 - Reserve the marks column in the placeholder of a vertical `<neo-slider>`, `<neo-slider-range>` or `<neo-progress>` with mark labels. It grew 14.4px wider on upgrade.
 - Fit a `<neo-select>` or `<neo-combobox>` placeholder in a `<neo-input-group>` to the group. It was 2px taller than the upgraded trigger.
-- Lay out the `<neo-carousel>` placeholder as a column, and reserve the dots row of a `dots` carousel. It grew 24.8px on upgrade. Migration: a page that moves the dots with `::part(dots)` resizes or hides the reserved row through `neo-carousel:not(:defined)::after`.
 - Count the host padding when `auto-resize-height` or `auto-resize-width` sizes a `<neo-textarea>`. With padding on the host, the field came out that much too small and scrolled.
 - Inset the `<neo-tree-item>` placeholder label with margin, as the upgraded row does. Page padding on `[data-neo-tree-label]` replaced the row padding, and the row grew 10px on upgrade.
 - Hold the `<neo-breadcrumb>` row at the overflow menu height, 1.5em. A breadcrumb grew 1.6px when it collapsed crumbs, on upgrade and on resize.
@@ -508,7 +510,8 @@ This file records the notable changes of each release in the format of [Keep a C
 
 - Pre-render `enter` and `delete` in `neo.Kbd` with the labels the client shows. They changed after the script loaded.
 
-[Unreleased]: https://github.com/romshark/morpheus/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/romshark/morpheus/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/romshark/morpheus/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/romshark/morpheus/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/romshark/morpheus/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/romshark/morpheus/compare/v0.8.0...v0.8.1
