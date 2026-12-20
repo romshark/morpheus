@@ -395,6 +395,7 @@ templ lfStageFigure(num, title, desc, html string, current bool) {
 				<div data-neo-card-media class="lf-stage-media">
 					<site-codemirror language="html" readonly>
 						<template>{ html }</template>
+						<pre class="site-codemirror-fallback" aria-hidden="true">{ html }</pre>
 					</site-codemirror>
 				</div>
 				<figcaption>
@@ -468,6 +469,7 @@ templ landingTemplWrappers() {
 				</figcaption>
 				<site-codemirror language="go" readonly>
 					<template>{ lfTemplComboboxSource }</template>
+					<pre class="site-codemirror-fallback" aria-hidden="true">{ lfTemplComboboxSource }</pre>
 				</site-codemirror>
 			</figure>
 		</neo-card>
@@ -722,6 +724,7 @@ templ landingCustomCode(source, signal string) {
 		>
 			<site-codemirror language="html" readonly>
 				<template>{ source }</template>
+				<pre class="site-codemirror-fallback" aria-hidden="true">{ source }</pre>
 			</site-codemirror>
 		</div>
 	}
