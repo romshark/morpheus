@@ -510,6 +510,12 @@
 	<div class="case" data-name="textarea: auto-resize-width, empty">
 		<neo-textarea auto-resize-width="" rows="2" placeholder="Query"></neo-textarea>
 	</div>
+	<div class="case" data-name="textarea: auto-resize-height, host padding">
+		<neo-textarea auto-resize-height="" rows="2" style="padding: 0 1rem 1rem 0.25rem" value="1&#10;2&#10;3&#10;4"></neo-textarea>
+	</div>
+	<div class="case" data-name="textarea: auto-resize-width, host padding">
+		<neo-textarea auto-resize-width="" rows="2" style="padding: 0 1rem 1rem 0.25rem" value="SELECT id, name FROM customers"></neo-textarea>
+	</div>
 
 	<div class="case" data-name="scroller: overflowing items">
 		<neo-scroller aria-label="Dietary filters" role="group">

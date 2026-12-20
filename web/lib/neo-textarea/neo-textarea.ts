@@ -286,15 +286,15 @@ export class NeoTextarea extends HTMLElement {
 			// a long placeholder also widens scrollWidth. An empty field stays put.
 			this.#hostStyle.setProperty("width", "auto", "important");
 			if (ta.value.length > 0)
-				this.#hostStyle.setProperty("width", `${ta.scrollWidth + this.#borderX()}px`, "important");
+				this.#hostStyle.setProperty("width", `${ta.scrollWidth + this.#frameX()}px`, "important");
 		} else {
 			this.#hostStyle.removeProperty("width");
 		}
 		if (boolAttr(this, "auto-resize-height", false)) {
-			// scrollHeight is the field's content box (incl. its padding) but
-			// excludes the host border; add it back so the box doesn't shrink.
+			// scrollHeight covers the field and its padding. The host is
+			// border-box: add its border and padding, or the field scrolls.
 			this.#hostStyle.setProperty("height", "auto", "important");
-			this.#hostStyle.setProperty("height", `${ta.scrollHeight + this.#borderY()}px`, "important");
+			this.#hostStyle.setProperty("height", `${ta.scrollHeight + this.#frameY()}px`, "important");
 		} else {
 			this.#hostStyle.removeProperty("height");
 		}
@@ -306,14 +306,24 @@ export class NeoTextarea extends HTMLElement {
 		else this.#hostStyle.removeProperty(name);
 	}
 
-	#borderX(): number {
+	#frameX(): number {
 		const cs = getComputedStyle(this);
-		return parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+		return (
+			parseFloat(cs.borderLeftWidth) +
+			parseFloat(cs.borderRightWidth) +
+			parseFloat(cs.paddingLeft) +
+			parseFloat(cs.paddingRight)
+		);
 	}
 
-	#borderY(): number {
+	#frameY(): number {
 		const cs = getComputedStyle(this);
-		return parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+		return (
+			parseFloat(cs.borderTopWidth) +
+			parseFloat(cs.borderBottomWidth) +
+			parseFloat(cs.paddingTop) +
+			parseFloat(cs.paddingBottom)
+		);
 	}
 }
 
