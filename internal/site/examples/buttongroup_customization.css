@@ -1,0 +1,57 @@
+.buttongroup-customization {
+	--neo-button-color: color-mix(in srgb, var(--page-fg) 20%, var(--muted));
+	--neo-button-active-color: var(--page-fg);
+	--neo-button-primary-color: var(--page-fg);
+	--neo-button-bg: transparent;
+	--neo-button-hover-bg: transparent;
+	--neo-button-active-bg: transparent;
+	--neo-button-primary-bg: transparent;
+	--neo-button-primary-hover-bg: transparent;
+	--neo-button-primary-active-bg: transparent;
+	--neo-button-border-color: transparent;
+	--neo-button-shadow: none;
+	--neo-button-hover-shadow: none;
+	--neo-button-active-shadow: none;
+	--neo-button-hover-lift: 0px;
+	--neo-button-active-lift: 0px;
+	position: relative;
+	isolation: isolate;
+	padding: 0.25rem;
+	border-radius: calc(var(--neo-button-radius) + 0.25rem);
+	background: color-mix(in srgb, var(--page-fg) 6%, var(--page-bg));
+}
+
+.buttongroup-customization > neo-button:hover {
+	color: var(--page-fg);
+}
+
+.buttongroup-customization > [aria-checked="true"] {
+	anchor-name: --buttongroup-customization-selected;
+	font-weight: 600;
+}
+
+.buttongroup-customization-label {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+/* Reserves the bold width, which keeps the segments from resizing on selection. */
+.buttongroup-customization-label::after {
+	content: attr(data-label);
+	height: 0;
+	overflow: hidden;
+	visibility: hidden;
+	font-weight: 600;
+}
+
+.buttongroup-customization::before {
+	content: "";
+	position: absolute;
+	position-anchor: --buttongroup-customization-selected;
+	inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+	z-index: -1;
+	border-radius: var(--neo-button-radius);
+	background: color-mix(in srgb, var(--page-fg) 12%, var(--page-bg));
+	transition: inset calc(250ms * var(--neo-duration-scale, 1)) var(--neo-easing, ease);
+}

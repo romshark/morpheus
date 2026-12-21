@@ -84,6 +84,31 @@ templ PageButtonGroup(morpheusVersion string) {
 			}) {
 				@examples.ButtongroupVertical()
 			}
+			@anchoredH3("customization") {
+				Customization
+			}
+			<p class="demo-note">The selection is styled in CSS alone:</p>
+			<ul class="demo-note">
+				<li>
+					The background is the host's <code>::before</code>, anchored
+					to the <code>{ `[aria-checked="true"]` }</code> segment with
+					<a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning">anchor positioning</a>.
+					Its <code>inset</code> transitions as the anchor moves. Pick
+					another theme to see it slide.
+				</li>
+				<li>
+					A hidden bold copy of the label, from <code>data-label</code>,
+					reserves the bold width, which keeps the segments from resizing.
+				</li>
+			</ul>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     buttongroupCustomizationHTML,
+				TemplSource:    buttongroupCustomizationTempl,
+				CSSSource:      buttongroupCustomizationCSS,
+			}) {
+				@examples.ButtongroupCustomization()
+			}
 		</section>
 	}
 }

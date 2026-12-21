@@ -11,6 +11,7 @@ func buttongroupPlaygroundStates() []PlaygroundState {
 		{Label: "Default", HTML: buttongroupPlaygroundDefaultHTML},
 		{Label: "Horizontal", HTML: buttongroupHorizontalHTML},
 		{Label: "Vertical", HTML: buttongroupVerticalHTML},
+		{Label: "Customization", HTML: buttongroupCustomizationHTML, CSS: buttongroupCustomizationCSS},
 	}
 }
 
@@ -26,3 +27,11 @@ var buttongroupVerticalHTML = renderExampleHTML(examples.ButtongroupVertical())
 
 //go:embed examples/buttongroup_vertical.templ
 var buttongroupVerticalTempl string
+
+var buttongroupCustomizationHTML = renderExampleHTML(examples.ButtongroupCustomization())
+
+//go:embed examples/buttongroup_customization.templ
+var buttongroupCustomizationTempl string
+
+//go:embed examples/buttongroup_customization.css
+var buttongroupCustomizationCSS string
