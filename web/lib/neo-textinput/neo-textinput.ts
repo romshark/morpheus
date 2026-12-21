@@ -76,16 +76,34 @@ function optionChipData(el: HTMLElement): { value: string; label: string } {
 
 const warnedChipSeparatorValues = new Set<string>();
 
-// The query input of each placeholder measure. A chips field reserves the
-// placeholder's width for the input, which wraps it instead of clipping the
-// placeholder. The observer catches a web font that loads after the first layout.
-const placeholderInputs = new WeakMap<Element, HTMLInputElement>();
-const placeholderObserver = new ResizeObserver((entries) => {
+// The input of each measure and the property that takes its width. A chips
+// field reserves the placeholder's width for the query input, which wraps it
+// instead of clipping the placeholder. A masked field fits its mask. The
+// observer catches a web font that loads after the first layout.
+const measureTargets = new WeakMap<Element, { input: HTMLInputElement; prop: string }>();
+const measureObserver = new ResizeObserver((entries) => {
 	for (const entry of entries) {
+		const target = measureTargets.get(entry.target);
+		if (!target) continue;
 		const width = Math.ceil(entry.borderBoxSize[0]?.inlineSize ?? 0);
-		placeholderInputs.get(entry.target)?.style.setProperty("--_placeholder-width", `${width}px`);
+		// A hidden measure is 0 wide and leaves the fallback width.
+		if (width) target.input.style.setProperty(target.prop, `${width}px`);
+		else target.input.style.removeProperty(target.prop);
 	}
 });
+
+// The widest text a mask takes. A digit is "0" because the field sets
+// tabular-nums, and any other slot is a wide letter.
+function widestMaskText(mask: string): string {
+	let text = "";
+	for (const slot of parseMask(mask)) {
+		if (slot.kind === "literal") text += slot.ch;
+		else if (slot.token === "#") text += "0";
+		else if (slot.token === "l" || slot.token === "a") text += "m";
+		else text += "W";
+	}
+	return text;
+}
 
 // Native booleans. They follow the command contract, which means x="false"
 // removes the field's attribute instead of being copied to it.
@@ -401,6 +419,9 @@ const SHADOW_TEMPLATE = document.createElement("template");
 //   width, such as its own, a grid or flex track, or display: block. A min-width
 //   floor would beat an explicit width and push the stepper and scrub handle,
 //   positioned against the host, into the text.
+// - :host(:state(mask)) input width: the width of [data-neo-textinput-mask-measure],
+//   a hidden copy of the field's box holding the mask's widest text and the
+//   placeholder. The stepper and scrub rules pad both alike.
 // - input border: the width token lets neo-input-group zero it and draw 1 border.
 // - input height: an <input> floors its content box at the font's normal line
 //   height, ~2px over a button. The shared control height lines up single-line
@@ -459,6 +480,9 @@ SHADOW_TEMPLATE.innerHTML = `
     font-variant-numeric: tabular-nums;
     line-height: 1;
     transition: border-color var(--neo-duration-hover, calc(120ms * var(--neo-duration-scale, 1))) var(--neo-easing, ease);
+  }
+  :host(:state(mask)) input {
+    width: var(--_mask-width, var(--neo-input-min-width, 12rem));
   }
   input::placeholder {
     color: var(--muted);
@@ -557,11 +581,18 @@ SHADOW_TEMPLATE.innerHTML = `
     outline-offset: calc(-1 * var(--neo-focus-ring-width));
   }
   [data-neo-textinput-measure] { display: none; }
-  :host([chips]:not([chips=""])) [data-neo-textinput-measure] { display: block; }
+  :host([chips]:not([chips=""])) [data-neo-textinput-measure],
+  :host(:state(mask)) [data-neo-textinput-measure] { display: block; }
   [data-neo-textinput-measure] > span {
     position: absolute;
     padding: 0 0.2rem;
     white-space: pre;
+  }
+  [data-neo-textinput-measure] > [data-neo-textinput-mask-measure] {
+    box-sizing: border-box;
+    padding: var(--neo-textarea-padding);
+    border: var(--neo-textarea-border-width, 1px) solid;
+    font-variant-numeric: tabular-nums;
   }
   [data-neo-textinput-chip-status],
   [data-neo-textinput-measure] {
@@ -620,7 +651,8 @@ SHADOW_TEMPLATE.innerHTML = `
     position: relative;
     --neo-textinput-stepper-inset: calc(min(var(--neo-textinput-stepper-radius, max(0px, calc(var(--neo-textarea-radius) - var(--neo-textarea-border-width, 1px)))), var(--neo-control-height) / 2) * 0.3);
   }
-  :host(:state(stepper)) input {
+  :host(:state(stepper)) input,
+  :host(:state(stepper)) [data-neo-textinput-mask-measure] {
     padding-inline-end: calc(var(--neo-textinput-stepper-width, calc(1.5em + var(--neo-textinput-stepper-inset))) + var(--page-spacing, 0.25rem) * 2);
   }
   [data-neo-textinput-stepper] {
@@ -680,13 +712,16 @@ SHADOW_TEMPLATE.innerHTML = `
   :host(:state(scrub)) {
     position: relative;
   }
-  :host(:state(scrub):not(:state(scrub-end))) input {
+  :host(:state(scrub):not(:state(scrub-end))) input,
+  :host(:state(scrub):not(:state(scrub-end))) [data-neo-textinput-mask-measure] {
     padding-inline-start: var(--neo-textinput-scrub-width, 1.75em);
   }
-  :host(:state(scrub-end)) input {
+  :host(:state(scrub-end)) input,
+  :host(:state(scrub-end)) [data-neo-textinput-mask-measure] {
     padding-inline-end: var(--neo-textinput-scrub-width, 1.75em);
   }
-  :host(:state(scrub-end):state(stepper)) input {
+  :host(:state(scrub-end):state(stepper)) input,
+  :host(:state(scrub-end):state(stepper)) [data-neo-textinput-mask-measure] {
     padding-inline-end: calc(var(--neo-textinput-stepper-width, calc(1.5em + var(--neo-textinput-stepper-inset))) + var(--neo-textinput-scrub-width, 1.75em));
   }
   [data-neo-textinput-scrub] {
@@ -787,7 +822,7 @@ SHADOW_TEMPLATE.innerHTML = `
 <div data-neo-textinput-chips></div>
 <input />
 <div data-neo-textinput-chip-status role="status" aria-live="polite" aria-atomic="true"></div>
-<div data-neo-textinput-measure aria-hidden="true"><span></span></div>
+<div data-neo-textinput-measure aria-hidden="true"><span></span><span data-neo-textinput-mask-measure></span></div>
 <div data-neo-suggest-list role="listbox" hidden>
   <slot name="suggestions"></slot>
 </div>
@@ -846,6 +881,7 @@ export class NeoTextInput extends HTMLElement {
 	#chipsEl!: HTMLElement;
 	#chipStatusEl!: HTMLElement;
 	#placeholderMeasure!: HTMLElement;
+	#maskMeasure!: HTMLElement;
 	#chipItems: TextInputChip[] = [];
 	#chipEls = new WeakMap<TextInputChip, HTMLElement>();
 	// Options and groups the component hid because they are chips already.
@@ -916,6 +952,7 @@ export class NeoTextInput extends HTMLElement {
 		this.#chipsEl = root.querySelector("[data-neo-textinput-chips]")!;
 		this.#chipStatusEl = root.querySelector("[data-neo-textinput-chip-status]")!;
 		this.#placeholderMeasure = root.querySelector("[data-neo-textinput-measure] > span")!;
+		this.#maskMeasure = root.querySelector("[data-neo-textinput-mask-measure]")!;
 		this.#suggestList = root.querySelector("[data-neo-suggest-list]")!;
 		this.#suggestSlot = root.querySelector('slot[name="suggestions"]')!;
 		// biome-ignore lint/plugin/no-id-write: the list is in the shadow root
@@ -940,8 +977,12 @@ export class NeoTextInput extends HTMLElement {
 		this.#chipsEl.addEventListener("click", this.#onChipRemoveClick);
 		this.#chipsEl.addEventListener("keydown", this.#onChipKeyDown);
 		this.#chipsEl.addEventListener("focusin", this.#onChipFocusIn);
-		if (this.#innerInput) placeholderInputs.set(this.#placeholderMeasure, this.#innerInput);
-		placeholderObserver.observe(this.#placeholderMeasure);
+		if (this.#innerInput) {
+			measureTargets.set(this.#placeholderMeasure, { input: this.#innerInput, prop: "--_placeholder-width" });
+			measureTargets.set(this.#maskMeasure, { input: this.#innerInput, prop: "--_mask-width" });
+		}
+		measureObserver.observe(this.#placeholderMeasure);
+		measureObserver.observe(this.#maskMeasure);
 		this.#suggestSlot.addEventListener("slotchange", this.#onSuggestionsChanged);
 		document.addEventListener("pointerdown", this.#onDocPointerDown, true);
 		document.addEventListener("focusin", this.#onDocFocusIn, true);
@@ -979,7 +1020,8 @@ export class NeoTextInput extends HTMLElement {
 		this.#chipsEl.removeEventListener("click", this.#onChipRemoveClick);
 		this.#chipsEl.removeEventListener("keydown", this.#onChipKeyDown);
 		this.#chipsEl.removeEventListener("focusin", this.#onChipFocusIn);
-		placeholderObserver.unobserve(this.#placeholderMeasure);
+		measureObserver.unobserve(this.#placeholderMeasure);
+		measureObserver.unobserve(this.#maskMeasure);
 		this.#suggestSlot.removeEventListener("slotchange", this.#onSuggestionsChanged);
 		document.removeEventListener("pointerdown", this.#onDocPointerDown, true);
 		document.removeEventListener("focusin", this.#onDocFocusIn, true);
@@ -1058,6 +1100,7 @@ export class NeoTextInput extends HTMLElement {
 					this.#applyValue(valueBefore);
 				}
 				this.#syncOnePassthrough("required");
+				this.#syncMaskMeasure();
 				this.#updateRole();
 				return;
 			}
@@ -1088,6 +1131,7 @@ export class NeoTextInput extends HTMLElement {
 		}
 		// The rest shape the formatter, which reparses the shown text.
 		this.#rebuildFormatter();
+		this.#syncMaskMeasure();
 		this.#applyRaw(this.#formatter.extractRaw(this.#innerInput.value));
 		this.#updateRole();
 	}
@@ -1312,9 +1356,21 @@ export class NeoTextInput extends HTMLElement {
 		const v = this.getAttribute(attr);
 		if (v === null) inp.removeAttribute(attr);
 		else inp.setAttribute(attr, v);
-		if (attr === "placeholder" && this.#placeholderMeasure.textContent !== (v ?? "")) {
-			this.#placeholderMeasure.textContent = v ?? "";
+		if (attr === "placeholder") {
+			if (this.#placeholderMeasure.textContent !== (v ?? "")) this.#placeholderMeasure.textContent = v ?? "";
+			this.#syncMaskMeasure();
 		}
+	}
+
+	// The 2 lines of the measure make it as wide as the wider of the mask's
+	// widest text and the placeholder.
+	#syncMaskMeasure() {
+		const mask =
+			this.#formatter instanceof MaskFormatter && !this.#chipsEnabled() ? this.getAttribute(ATTR_MASK) : null;
+		setState(this.#internals, "mask", mask !== null);
+		const text =
+			mask === null ? "" : `${this.prefix}${widestMaskText(mask)}\n${this.getAttribute("placeholder") ?? ""}`;
+		if (this.#maskMeasure.textContent !== text) this.#maskMeasure.textContent = text;
 	}
 
 	// A number field's value is already the canonical number. Chips submit like

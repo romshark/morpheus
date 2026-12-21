@@ -4,6 +4,12 @@ This file records the notable changes of each release in the format of [Keep a C
 
 ## [Unreleased]
 
+### Changed
+
+#### Components
+
+- Size a masked `<neo-textinput>` to the widest value its mask takes, or its placeholder if that is wider, instead of the 12rem `--neo-input-min-width`. A card number mask was cut off, and a short mask left empty space. A `width` on the element still wins.
+
 ## [0.11.0] - 2026-12-20
 
 ### Changed
