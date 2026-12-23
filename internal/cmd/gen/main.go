@@ -174,6 +174,7 @@ func buildPages(
 		{href.PageCarousel(), site.PageCarousel(morpheusVersion)},
 		{href.PageCheckbox(), site.PageCheckbox(morpheusVersion)},
 		{href.PageClipcopy(), site.PageClipcopy(morpheusVersion)},
+		{href.PageCodearea(), site.PageCodearea(morpheusVersion)},
 		{href.PageCollapsible(), site.PageCollapsible(morpheusVersion)},
 		{href.PageCombobox(), site.PageCombobox(morpheusVersion)},
 		{href.PageCompare(), site.PageCompare(morpheusVersion)},
@@ -217,6 +218,7 @@ func buildPages(
 		{href.PageSwitch(), site.PageSwitch(morpheusVersion)},
 		{href.PageTabs(), site.PageTabs(morpheusVersion)},
 		{href.PageTextarea(), site.PageTextarea(morpheusVersion)},
+		{href.PageTextDiff(), site.PageTextDiff(morpheusVersion)},
 		{href.PageToaster(), site.PageToaster(morpheusVersion)},
 		{href.PageToggle(), site.PageToggle(morpheusVersion)},
 		{href.PageToggleGroup(), site.PageToggleGroup(morpheusVersion)},
@@ -224,6 +226,13 @@ func buildPages(
 		{href.PageTree(), site.PageTree(morpheusVersion)},
 		{href.PageDebug(), site.PageDebug(morpheusVersion)},
 		{href.PageDebugBorders(), site.PageDebugBorders(morpheusVersion)},
+		{href.PageDebugCodearea(), site.PageDebugCodearea()},
+		{href.PageDebugCodeareaPerf(), site.PageDebugCodeareaPerf()},
+		{href.PageDebugTextdiff(), site.PageDebugTextdiff()},
+		{href.PageDebugTextdiffLazy(), site.PageDebugTextdiffLazy()},
+		{href.PageDebugTextdiffPerf(), site.PageDebugTextdiffPerf()},
+		{href.PageDebugTextdiffPerfLazy(), site.PageDebugTextdiffPerfLazy()},
+		{href.PageDebugTextdiffICU(), site.PageDebugTextdiffICU()},
 	}
 	pages := make([]pageEntry, 0, len(specs))
 	for _, s := range specs {

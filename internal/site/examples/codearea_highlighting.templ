@@ -1,0 +1,136 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+const codeareaHighlightingJSON = `{
+  "this": "is a JSON example",
+  "port": 8443,
+  "debug": false,
+  "origins": [{"url": "https://shop.example.com"}]
+}`
+
+const codeareaHighlightingJS = `// This is a JavaScript example.
+export function describe(language = "JavaScript", year = 1995) {
+  const info = { language, year };
+  return info.language + " since " + info.year;
+}`
+
+const codeareaHighlightingTS = `// This is a TypeScript example.
+interface Language {
+  name: string;
+  year?: number;
+}
+export const typescript: Language = { name: "TypeScript", year: 2012 };`
+
+const codeareaHighlightingHTML = `<!-- This is an HTML example. -->
+<p>With <em>CSS</em> and <em>JavaScript</em> inside.</p>
+<style>
+  @scope { em { color: teal; } }
+</style>
+<script type="module">
+  console.log("Hello from HTML");
+</script>`
+
+const codeareaHighlightingCSS = `/* This is a CSS example. */
+.example[data-language="css"] {
+  color: #c62828;
+  font-weight: 600;
+}
+@media (width < 40rem) {
+  .example { font-size: 0.875rem; }
+}`
+
+const codeareaHighlightingGo = `// This is a Go example.
+func main() {
+	for i, word := range []string{"This", "is", "Go"} {
+		fmt.Println(i, word)
+	}
+}`
+
+// The templ CLI reads a raw string line that starts with "templ " as a
+// declaration.
+const codeareaHighlightingTempl = "// This is a templ example.\n" +
+	"templ Greeting(name string, admin bool) {\n" +
+	"\t<p class=\"greeting\">Hello, { name }!</p>\n" +
+	"\tif admin {\n" +
+	"\t\t@neo.Badge(neo.BadgeOpts{}) {\n" +
+	"\t\t\tAdmin\n" +
+	"\t\t}\n" +
+	"\t}\n" +
+	"}"
+
+const codeareaHighlightingYAML = `# This is a YAML example.
+name: yaml
+version: 1.2
+strict: false
+features:
+  - anchors
+  - comments`
+
+const codeareaHighlightingMarkdown = `## This is a Markdown example
+
+- It has **bold** and *italic* text.
+- It has a [link](https://commonmark.org).
+
+> And a quote.`
+
+const codeareaHighlightingICU = `{count, plural,
+  =0 {This ICU message counts no items.}
+  one {This ICU message counts # item.}
+  other {This ICU message counts # items.}
+}`
+
+templ CodeareaHighlighting() {
+	<script type="module" src="/static/min/lang/json.js"></script>
+	<script type="module" src="/static/min/lang/javascript.js"></script>
+	<script type="module" src="/static/min/lang/typescript.js"></script>
+	<script type="module" src="/static/min/lang/html.js"></script>
+	<script type="module" src="/static/min/lang/css.js"></script>
+	<script type="module" src="/static/min/lang/go.js"></script>
+	<script type="module" src="/static/min/lang/templ.js"></script>
+	<script type="module" src="/static/min/lang/yaml.js"></script>
+	<script type="module" src="/static/min/lang/markdown.js"></script>
+	<script type="module" src="/static/min/lang/icu.js"></script>
+	<neo-layout column gap="md">
+		@neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingJSON),
+			Language: neo.Set("json"),
+		}, templ.Attributes{"aria-label": "JSON example"})
+		@neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingJS),
+			Language: neo.Set("javascript"),
+		}, templ.Attributes{"aria-label": "JavaScript example"})
+		@neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingTS),
+			Language: neo.Set("typescript"),
+		}, templ.Attributes{"aria-label": "TypeScript example"})
+		@neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingHTML),
+			Language: neo.Set("html"),
+		}, templ.Attributes{"aria-label": "HTML example"})
+		@neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingCSS),
+			Language: neo.Set("css"),
+		}, templ.Attributes{"aria-label": "CSS example"})
+		@neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingGo),
+			Language: neo.Set("go"),
+		}, templ.Attributes{"aria-label": "Go example"})
+		@neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingTempl),
+			Language: neo.Set("templ"),
+		}, templ.Attributes{"aria-label": "templ example"})
+		@neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingYAML),
+			Language: neo.Set("yaml"),
+		}, templ.Attributes{"aria-label": "YAML example"})
+		@neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingMarkdown),
+			Language: neo.Set("markdown"),
+		}, templ.Attributes{"aria-label": "Markdown example"})
+		@neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingICU),
+			Language: neo.Set("icu"),
+		}, templ.Attributes{"aria-label": "ICU example"})
+	</neo-layout>
+}

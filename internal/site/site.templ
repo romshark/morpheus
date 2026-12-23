@@ -127,7 +127,7 @@ templ LandingPage() {
 			</div>
 			<neo-toaster id="lf-toaster" position="bottom-right"></neo-toaster>
 			<script type="module" defer src={ href.Asset("min/landing.js") }></script>
-			<script type="module" defer src={ href.Asset("min/site_codemirror_loader.js") }></script>
+			@codeLanguages()
 		</body>
 	</html>
 }
@@ -293,8 +293,17 @@ templ Page(currentPath, title, morpheusVersion string) {
 				></neo-toaster>
 			</div>
 			<script type="module" src={ href.Asset("min/site_docs.js") }></script>
+			@codeLanguages()
 		</body>
 	</html>
+}
+
+// codeLanguages defines the languages of the site's code. html.js and
+// templ.js load and define css, go and javascript too.
+templ codeLanguages() {
+	<script type="module" src={ href.Asset("min/lang/html.js") }></script>
+	<script type="module" src={ href.Asset("min/lang/templ.js") }></script>
+	<script type="module" src={ href.Asset("min/lang/typescript.js") }></script>
 }
 
 // siteCommandPalette is the site-wide Mod+K page jumper, mounted once in
@@ -1043,9 +1052,9 @@ templ demoTabsFooter(opts DemoFrameOpts) {
 			MinHeight: neo.Set("8rem"),
 			// `max-content` rather than a hardcoded length makes the cap the active
 			// tabpanel's natural height. Drag up stops once everything's visible
-			// (no overshoot into empty space below the codemirror); drag past content
-			// is impossible. CodeMirror's own scroll is the fallback when the user
-			// shrinks below content. When the Hide tab is active its panel is empty
+			// (no overshoot into empty space below the code); drag past content
+			// is impossible. The code scrolls when the user shrinks it below its
+			// height. When the Hide tab is active its panel is empty
 			// and max-content collapses to about the tablist height.
 			// With the `:has(neo-tab:first-child...)` rule in style.css that drops
 			// `min-height` for that case, the footer shrinks to the tab strip.
@@ -1144,20 +1153,19 @@ templ demoTabsFooter(opts DemoFrameOpts) {
 	</div>
 }
 
-// sourceCodeEditor renders a read-only editor with a <pre> fallback until it mounts.
-// A trailing newline would add an empty editor line the <pre> doesn't render,
-// which makes the 2 differ in height.
+// sourceCodeEditor renders source read-only, highlighted as language. No file
+// in min/lang/ defines bash, which shows as plain text. A trailing newline
+// would add an empty last line.
 templ sourceCodeEditor(language, source string) {
-	{{ source = strings.TrimRight(source, "\n") }}
-	<site-codemirror language={ language } readonly lazy>
-		<template>{ source }</template>
-		<pre class="site-codemirror-fallback" aria-hidden="true">{ source }</pre>
-		<div class="site-codemirror-loading" aria-hidden="true">
-			<div class="site-codemirror-loading-chip">
-				<neo-spinner></neo-spinner>
-			</div>
-		</div>
-	</site-codemirror>
+	<neo-codearea
+		if language != "bash" {
+			language={ language }
+		}
+		value={ strings.TrimRight(source, "\n") }
+		aria-label={ language + " code" }
+		readonly
+		wrap="off"
+	></neo-codearea>
 }
 
 templ personCard(title, description, initials, color string) {

@@ -1,0 +1,25 @@
+.textdiff-unchanged {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 0.5rem 1.5rem;
+	margin: 0;
+}
+
+.textdiff-unchanged dt {
+	color: var(--muted);
+}
+
+.textdiff-unchanged dd {
+	margin: 0;
+}
+
+.textdiff-unchanged neo-textdiff:not(:state(changed)) {
+	color: var(--muted);
+}
+
+.textdiff-unchanged neo-textdiff:not(:state(changed))::after {
+	content: "unchanged";
+	margin-inline-start: 0.5rem;
+	font-size: 0.8em;
+	font-style: italic;
+}

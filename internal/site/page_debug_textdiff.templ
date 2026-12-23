@@ -1,0 +1,775 @@
+package site
+
+const (
+	dtdBefore = "The quick brown fox jumps over the lazy dog.\n" +
+		"It was the best of times, it was the worst of times.\n" +
+		"Colour is spelled differently in British English.\n" +
+		"This line stays.\n" +
+		"Spacing  is  off.\n" +
+		"We had ice cream at 3pm.\n" +
+		"This line goes away.\n" +
+		"The end."
+	dtdAfter = "The quick red fox leaps over the lazy dog.\n" +
+		"It was the best of times, it was the worst of times.\n" +
+		"Color is spelled differently in American English.\n" +
+		"This line stays.\n" +
+		"Spacing is off.\n" +
+		"We had icecream at 3 pm.\n" +
+		"A new line arrives.\n" +
+		"And 1 more.\n" +
+		"The end."
+)
+
+// PageDebugTextdiff renders the hidden /debug-neo-textdiff/ harness for
+// <neo-textdiff>: 1 live diff in the TOKI page stylesheet with controls for
+// granularity, a hidden side and ignored whitespace, then fixed edge cases.
+// Not linked from navigation.
+templ PageDebugTextdiff() {
+	<!DOCTYPE html>
+	<html lang="en">
+		@pageHead("Debug: <neo-textdiff> granularity, CSS-defined rendering, edge cases and load.")
+		<body class="db-body">
+			@debugBar("Text diff debug")
+			<main class="db-main dtd-main">
+				<section>
+					<h2 class="db-section-title">Input</h2>
+					<div class="dtd-inputs">
+						<label>
+							Before
+							<textarea id="dtd-before" rows="8" spellcheck="false">{ dtdBefore }</textarea>
+						</label>
+						<label>
+							After
+							<textarea id="dtd-after" rows="8" spellcheck="false">{ dtdAfter }</textarea>
+						</label>
+					</div>
+					<div class="dtd-row">
+						<button type="button" id="dtd-swap">Swap</button>
+						<output id="dtd-time" class="dtd-note"></output>
+					</div>
+				</section>
+				<section>
+					<h2 class="db-section-title">Diff</h2>
+					<div class="dtd-controls">
+						<neo-input-group>
+							<span>Granularity</span>
+							<neo-select id="dtd-granularity" value="word" aria-label="Granularity">
+								<neo-option value="char">Character</neo-option>
+								<neo-option value="word">Word</neo-option>
+								<neo-option value="line">Line</neo-option>
+							</neo-select>
+						</neo-input-group>
+						<neo-input-group>
+							<span>Line layout</span>
+							<neo-select id="dtd-layout" value="inline" aria-label="Line layout" disabled>
+								<neo-option value="inline">Inline</neo-option>
+								<neo-option value="unified">Unified</neo-option>
+								<neo-option value="split">Side by side</neo-option>
+							</neo-select>
+						</neo-input-group>
+						<neo-input-group>
+							<span>Hide</span>
+							<neo-select id="dtd-hide" value="nothing" aria-label="Hide">
+								<neo-option value="nothing">Nothing</neo-option>
+								<neo-option value="delete">Deletions</neo-option>
+								<neo-option value="insert">Insertions</neo-option>
+							</neo-select>
+						</neo-input-group>
+						<neo-input-group>
+							<span>Ignore</span>
+							<neo-select id="dtd-ignore-ws" value="nothing" aria-label="Ignore">
+								<neo-option value="nothing">Nothing</neo-option>
+								<neo-option value="spacing">Spacing changes</neo-option>
+								<neo-option value="all">All whitespace</neo-option>
+							</neo-select>
+							<neo-popover placement="bottom-end">
+								<neo-button data-neo-popover-trigger aria-label="About ignoring whitespace">
+									<neo-icon name="info"></neo-icon>
+								</neo-button>
+								<div data-neo-popover-content class="dtd-info" aria-labelledby="dtd-ws-info-title">
+									<h3 id="dtd-ws-info-title">Ignore whitespace</h3>
+									<p>
+										<strong>Spacing changes</strong> ignores whitespace that changed only in kind or amount, such as 2 spaces to 1,
+										a tab to spaces, a space to a line break, or spaces at the start or end of a line.
+									</p>
+									<p>
+										<strong>All whitespace</strong> also ignores whitespace that appears or disappears between 2 characters,
+										as in "ice cream" to "icecream".
+									</p>
+									<p>
+										An ignored change shows as unchanged text from the after side, or from the before side while
+										insertions are hidden. Zero-width characters are not whitespace and always show.
+									</p>
+								</div>
+							</neo-popover>
+						</neo-input-group>
+					</div>
+					<neo-textdiff id="dtd-view" class="dtd-toki dtd-view" before={ dtdBefore } after={ dtdAfter }></neo-textdiff>
+				</section>
+				<section>
+					<h2 class="db-section-title">Edge cases</h2>
+					<div class="db-grid dtd-grid">
+						@dtdCard("Identical, :state(changed) unset") {
+							<neo-textdiff class="dtd-track dtd-nochange" before="Same text." after="Same text."></neo-textdiff>
+						}
+						@dtdCard("Empty before") {
+							<neo-textdiff class="dtd-track" before="" after="All of this is new."></neo-textdiff>
+						}
+						@dtdCard("Empty after") {
+							<neo-textdiff class="dtd-track" before="All of this goes." after=""></neo-textdiff>
+						}
+						@dtdCard("char: grapheme clusters stay whole") {
+							<neo-textdiff class="dtd-track" granularity="char" before="👍🏽 👨‍👩‍👧 café" after="👍🏿 👨‍👩‍👦 cafe"></neo-textdiff>
+						}
+						@dtdCard("word: Chinese, no spaces") {
+							<neo-textdiff class="dtd-track" before="我喜欢吃苹果和香蕉。" after="我喜欢吃橙子和香蕉。"></neo-textdiff>
+						}
+						@dtdCard("word: right to left") {
+							<neo-textdiff class="dtd-track" dir="rtl" before="مرحبا بالعالم الجميل" after="مرحبا بالعالم الكبير"></neo-textdiff>
+						}
+						@dtdCard("line: trailing newline added") {
+							<neo-textdiff class="dtd-unified" granularity="line" before={ "a\nb" } after={ "a\nb\n" }></neo-textdiff>
+						}
+						@dtdCard("Unknown granularity, warns once") {
+							<neo-textdiff class="dtd-track" granularity="sentence" before="One. Two." after="One. Three."></neo-textdiff>
+						}
+					</div>
+				</section>
+				<section>
+					<h2 class="db-section-title">Whitespace and invisible characters</h2>
+					<div class="db-grid dtd-grid">
+						@dtdCard("Spaces moved") {
+							<neo-textdiff class="dtd-track dtd-ws" before="a b  c" after="a  b c"></neo-textdiff>
+						}
+						@dtdCard("Tab to spaces") {
+							<neo-textdiff class="dtd-track dtd-ws" before={ "\tindented" } after="    indented"></neo-textdiff>
+						}
+						@dtdCard("Trailing spaces added") {
+							<neo-textdiff class="dtd-track dtd-ws" before="end" after="end   "></neo-textdiff>
+						}
+						@dtdCard("Space to line break") {
+							<neo-textdiff class="dtd-track dtd-ws" before="one two" after={ "one\ntwo" }></neo-textdiff>
+						}
+						@dtdCard("Space to no-break space") {
+							<neo-textdiff class="dtd-track dtd-ws" before="100 km" after={ "100\u00a0km" }></neo-textdiff>
+						}
+						@dtdCard("Zero-width space added") {
+							<neo-textdiff class="dtd-track dtd-ws" before="zerowidth" after={ "zero\u200bwidth" }></neo-textdiff>
+						}
+						@dtdCard("Shadow defaults: line break, zero-width space") {
+							<neo-textdiff before="one two zerowidth" after={ "one\ntwo zero\u200bwidth" }></neo-textdiff>
+						}
+						@dtdCard("Same, whitespace-only changes ignored") {
+							<neo-textdiff class="dtd-track dtd-ignore-ws" before="one two zerowidth" after={ "one\ntwo zero\u200bwidth" }></neo-textdiff>
+						}
+						@dtdCard("TOKI: every kind at once") {
+							<neo-textdiff
+								class="dtd-toki"
+								before={ "a b  c\n\tindented\nend\none two\n100 km\nzerowidth" }
+								after={ "a  b c\n    indented\nend   \none\ntwo\n100\u00a0km\nzero\u200bwidth" }
+							></neo-textdiff>
+						}
+						@dtdCard("TOKI, line: re-indented") {
+							<neo-textdiff class="dtd-toki" granularity="line" before={ "if x {\n\treturn\n}\nremoved line" } after={ "if x {\n    return\n}\nadded line" }></neo-textdiff>
+						}
+						@dtdCard("line: re-indented, whitespace shown") {
+							<neo-textdiff class="dtd-unified dtd-ws-if-only" granularity="line" before={ "if x {\n\treturn\n}" } after={ "if x {\n    return\n}" }></neo-textdiff>
+						}
+					</div>
+				</section>
+				<section>
+					<h2 class="db-section-title">Load</h2>
+					<div class="dtd-row">
+						<button type="button" data-dtd-load="lines">5000 lines, 100 changed</button>
+						<button type="button" data-dtd-load="words">3000 words, 5% changed</button>
+						<button type="button" data-dtd-load="cap">3000 lines, shuffled (past the edit cap)</button>
+						<button type="button" data-dtd-load="many">500 small diffs</button>
+						<button type="button" data-dtd-load="clear">Clear</button>
+					</div>
+					<output id="dtd-load-time" class="dtd-note"></output>
+					<div id="dtd-load" class="dtd-load"></div>
+				</section>
+			</main>
+			@debugBordersStyle()
+			@debugTextdiffStyle()
+			@debugTextdiffScript()
+		</body>
+	</html>
+}
+
+templ dtdCard(label string) {
+	<div class="db-cell">
+		<span class="db-label">{ label }</span>
+		{ children... }
+	</div>
+}
+
+templ debugTextdiffStyle() {
+	<style>
+		.dtd-main {
+			max-width: 72rem;
+			margin: 0 auto;
+		}
+		.dtd-inputs {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 1rem;
+		}
+		.dtd-inputs label {
+			display: flex;
+			flex-direction: column;
+			gap: 0.25rem;
+		}
+		.dtd-inputs textarea {
+			font: 0.85rem/1.4 ui-monospace, monospace;
+			resize: vertical;
+		}
+		.dtd-row {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.5rem;
+			margin-top: 0.5rem;
+		}
+		.dtd-note {
+			color: var(--muted);
+			font-size: 0.85rem;
+		}
+		.dtd-grid {
+			grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+		}
+		.dtd-load {
+			display: flex;
+			flex-direction: column;
+			gap: 0.5rem;
+			margin-top: 0.5rem;
+		}
+		.dtd-scroll {
+			max-height: 24rem;
+			overflow: auto;
+		}
+
+		.dtd-track::part(delete),
+		.dtd-track::part(insert) {
+			background: none;
+			text-decoration-thickness: 2px;
+		}
+		.dtd-track::part(delete) {
+			color: color-mix(in oklab, #d32f2f 80%, var(--page-fg));
+		}
+		.dtd-track::part(insert) {
+			color: color-mix(in oklab, #2e7d32 80%, var(--page-fg));
+			text-underline-offset: 3px;
+		}
+
+		.dtd-nochange:not(:state(changed))::before {
+			content: "No changes. ";
+			font-style: italic;
+			color: var(--muted);
+		}
+
+		.dtd-ws::part(space),
+		.dtd-ws::part(tab),
+		.dtd-ws::part(nbsp),
+		.dtd-ws-if-only::part(space),
+		.dtd-ws-if-only::part(tab) {
+			position: relative;
+		}
+		.dtd-ws::part(space)::before,
+		.dtd-ws::part(tab)::before,
+		.dtd-ws::part(nbsp)::before,
+		.dtd-ws-if-only::part(space)::before,
+		.dtd-ws-if-only::part(tab)::before {
+			position: absolute;
+			inset-inline: 0;
+			text-align: center;
+			opacity: 0.7;
+		}
+		.dtd-ws::part(space)::before {
+			content: "\00b7";
+		}
+		.dtd-ws::part(tab)::before {
+			content: "\2192";
+			text-align: start;
+		}
+		.dtd-ws::part(nbsp)::before {
+			content: "\00b0";
+		}
+		.dtd-ws::part(newline)::before {
+			content: "\21b5";
+		}
+
+		/* TOKI: text reaches 4.5:1 on its tint on every theme in both modes.
+		 * Without color (1.4.1) an insertion shows a solid underline and a
+		 * deletion a dotted one, in the text color; a line diff has its signs
+		 * instead. Forced colors drop the tints but draw the transparent
+		 * outline. */
+		.dtd-toki {
+			--dtd-toki-del-fg: light-dark(#b42318, #ffa399);
+			--dtd-toki-del-bg: light-dark(#fdecea, #3b1518);
+			--dtd-toki-ins-fg: light-dark(#116329, #7ee093);
+			--dtd-toki-ins-bg: light-dark(#e6f6ea, #11291a);
+		}
+		.dtd-toki::part(delete),
+		.dtd-toki::part(insert) {
+			padding-inline: 0.08em;
+			border-radius: 0.2em;
+			-webkit-box-decoration-break: clone;
+			box-decoration-break: clone;
+			outline: 1px solid transparent;
+			outline-offset: -1px;
+			text-decoration-thickness: 1px;
+			text-underline-offset: 0.2em;
+		}
+		.dtd-toki::part(delete) {
+			color: var(--dtd-toki-del-fg);
+			background: var(--dtd-toki-del-bg);
+			text-decoration-line: underline;
+			text-decoration-style: dotted;
+		}
+		.dtd-toki::part(insert) {
+			color: var(--dtd-toki-ins-fg);
+			background: var(--dtd-toki-ins-bg);
+			text-decoration-line: underline;
+			margin-inline-start: 0.1em;
+		}
+		.dtd-toki[granularity="line"]::part(delete),
+		.dtd-toki[granularity="line"]::part(insert) {
+			text-decoration: none;
+			margin-inline-start: 0;
+		}
+		/* Only a whitespace-only change shows whitespace glyphs. Inside a word
+		 * change a space stays a space. The glyph reaches the whitespace part
+		 * through an inherited custom property, as ::part() can't select a
+		 * part inside another. */
+		.dtd-toki::part(whitespace-only) {
+			--dtd-toki-glyph: currentColor;
+			--dtd-toki-newline: "\21b5";
+		}
+		.dtd-toki[granularity="line"]::part(whitespace-only) {
+			--dtd-toki-newline: none;
+		}
+		.dtd-toki::part(whitespace) {
+			position: relative;
+		}
+		.dtd-toki::part(whitespace)::before {
+			content: "\2423";
+			position: absolute;
+			inset-inline: 0;
+			text-align: center;
+			color: var(--dtd-toki-glyph, transparent);
+		}
+		.dtd-toki::part(space)::before {
+			content: "\00b7";
+			font-weight: 700;
+		}
+		.dtd-toki::part(nbsp)::before {
+			content: "\00b0";
+		}
+		.dtd-toki::part(tab)::before {
+			content: "\2192";
+		}
+		.dtd-toki::part(newline)::before {
+			content: var(--dtd-toki-newline, none);
+			position: static;
+		}
+		/* An invisible character has no width. Without its glyph a change of
+		 * 1 looks like no change. */
+		.dtd-toki::part(invisible)::before {
+			content: "\00a6";
+		}
+
+		.dtd-ignore-ws::part(delete whitespace-only) {
+			display: none;
+		}
+		.dtd-ignore-ws::part(insert whitespace-only) {
+			color: inherit;
+			background: none;
+			text-decoration: none;
+		}
+		.dtd-ignore-ws::part(newline)::before {
+			content: none;
+		}
+
+		.dtd-ws-if-only::part(whitespace-only) {
+			--dtd-space: "\00b7";
+			--dtd-tab: "\2192";
+		}
+		.dtd-ws-if-only::part(space)::before {
+			content: var(--dtd-space, none);
+		}
+		.dtd-ws-if-only::part(tab)::before {
+			content: var(--dtd-tab, none);
+			text-align: start;
+		}
+
+		@counter-style dtd-pad {
+			system: extends decimal;
+			pad: 4 " ";
+		}
+		.dtd-unified {
+			font: 0.8rem/1.5 ui-monospace, monospace;
+			counter-reset: dtd-a dtd-b dtd-add dtd-del;
+			border: 1px solid color-mix(in srgb, var(--page-fg) 15%, transparent);
+			border-radius: 0.375rem;
+			overflow-x: auto;
+		}
+		.dtd-unified::part(equal) {
+			counter-increment: dtd-a dtd-b;
+		}
+		.dtd-unified::part(delete) {
+			counter-increment: dtd-a dtd-del;
+			background: color-mix(in oklab, #d73a49 16%, var(--page-bg));
+		}
+		.dtd-unified::part(insert) {
+			counter-increment: dtd-b dtd-add;
+			background: color-mix(in oklab, #22863a 16%, var(--page-bg));
+		}
+		.dtd-unified::part(equal)::before,
+		.dtd-unified::part(delete)::before,
+		.dtd-unified::part(insert)::before {
+			color: var(--muted);
+			padding-inline-end: 0.5rem;
+		}
+		.dtd-unified::part(equal)::before {
+			content: counter(dtd-a, dtd-pad) " " counter(dtd-b, dtd-pad) "   ";
+		}
+		.dtd-unified::part(delete)::before {
+			content: counter(dtd-a, dtd-pad) "      - ";
+		}
+		.dtd-unified::part(insert)::before {
+			content: "     " counter(dtd-b, dtd-pad) " + ";
+		}
+		.dtd-unified::after {
+			content: "+" counter(dtd-add) " -" counter(dtd-del) " lines";
+			display: block;
+			padding: 0.25rem 0.5rem;
+			border-top: 1px solid color-mix(in srgb, var(--page-fg) 15%, transparent);
+			color: var(--muted);
+		}
+
+		.dtd-controls {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.75rem 1.5rem;
+			margin-bottom: 0.75rem;
+		}
+		/* neo-popover wraps its trigger, which hides the info button from the
+		 * group's `> neo-button` addon rules. The popover passes the same
+		 * tokens down and stretches the button to the group height. */
+		.dtd-controls neo-input-group > neo-popover {
+			display: flex;
+			--neo-button-border-width: 0;
+			--neo-button-border-color: transparent;
+			--neo-button-bg: var(--neo-input-group-addon-bg);
+			--neo-button-padding: 0 0.6rem;
+			--neo-button-radius: 0 calc(var(--neo-textarea-radius) - 1px) calc(var(--neo-textarea-radius) - 1px) 0;
+			--neo-button-shadow: none;
+			--neo-button-hover-shadow: none;
+			--neo-button-active-shadow: none;
+			--neo-button-hover-lift: 0px;
+			--neo-button-active-lift: 0px;
+		}
+		/* neo-input-group fades itself only for a disabled text input. The
+		 * select fades its own trigger, which leaves the label to match. */
+		.dtd-controls neo-input-group:has(> neo-select[disabled]:not([disabled="false"])) > span {
+			opacity: 0.55;
+		}
+		.dtd-info {
+			max-width: 22rem;
+			font-size: 0.875rem;
+		}
+		.dtd-info h3 {
+			margin: 0;
+			font-size: 0.95rem;
+		}
+		.dtd-info p {
+			margin: 0.5rem 0 0;
+		}
+		.dtd-view {
+			padding: 0.75rem 1rem;
+			border-radius: 0.5rem;
+			box-shadow: 0 0 0 1px color-mix(in srgb, var(--page-fg) 14%, transparent);
+			line-height: 1.6;
+		}
+
+		/* A line's prefix and counter steps come from custom properties, which
+		 * the layouts set and which an ignored change's kept side points at the
+		 * equal line's. */
+		.dtd-view[granularity="line"] {
+			--dtd-pre-equal: "  ";
+			--dtd-pre-delete: "- ";
+			--dtd-pre-insert: "+ ";
+		}
+		.dtd-view[granularity="line"]::part(equal)::before {
+			content: var(--dtd-pre-equal);
+		}
+		.dtd-view[granularity="line"]::part(delete)::before {
+			content: var(--dtd-pre-delete);
+		}
+		.dtd-view[granularity="line"]::part(insert)::before {
+			content: var(--dtd-pre-insert);
+		}
+		.dtd-view[data-dtd-layout] {
+			--dtd-row-pad: 0.75rem;
+			padding: 0.25rem 0;
+			font: 0.85rem/1.5 ui-monospace, monospace;
+		}
+		.dtd-view[data-dtd-layout]::part(equal),
+		.dtd-view[data-dtd-layout]::part(delete),
+		.dtd-view[data-dtd-layout]::part(insert) {
+			padding-inline: var(--dtd-row-pad);
+			border-radius: 0;
+		}
+
+		/* Unified: old and new line numbers, and totals, from CSS counters. */
+		.dtd-view[data-dtd-layout="unified"] {
+			--dtd-pre-equal: counter(dtd-a, dtd-pad) " " counter(dtd-b, dtd-pad) "   ";
+			--dtd-pre-delete: counter(dtd-a, dtd-pad) "      - ";
+			--dtd-pre-insert: "     " counter(dtd-b, dtd-pad) " + ";
+			--dtd-inc-equal: dtd-a dtd-b;
+			--dtd-inc-delete: dtd-a dtd-del;
+			--dtd-inc-insert: dtd-b dtd-add;
+			counter-reset: dtd-a dtd-b dtd-add dtd-del;
+		}
+		.dtd-view[data-dtd-layout="unified"]::part(equal) {
+			counter-increment: var(--dtd-inc-equal);
+		}
+		.dtd-view[data-dtd-layout="unified"]::part(delete) {
+			counter-increment: var(--dtd-inc-delete);
+		}
+		.dtd-view[data-dtd-layout="unified"]::part(insert) {
+			counter-increment: var(--dtd-inc-insert);
+		}
+		.dtd-view[data-dtd-layout="unified"]::after {
+			content: "+" counter(dtd-add) " -" counter(dtd-del) " lines";
+			display: block;
+			margin-top: 0.25rem;
+			padding: 0.25rem var(--dtd-row-pad) 0;
+			border-top: 1px solid color-mix(in srgb, var(--page-fg) 14%, transparent);
+			color: var(--muted);
+		}
+
+		/* Side by side: an equal line spans both columns, and a change is a
+		 * subgrid row with deletions left and insertions right. */
+		.dtd-view[data-dtd-layout="split"] {
+			--dtd-pre-equal: none;
+			--dtd-pre-delete: none;
+			--dtd-pre-insert: none;
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+		}
+		.dtd-view[data-dtd-layout="split"]::part(equal) {
+			grid-column: 1 / -1;
+		}
+		.dtd-view[data-dtd-layout="split"]::part(change) {
+			display: grid;
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
+			grid-auto-flow: dense;
+		}
+		.dtd-view[data-dtd-layout="split"]::part(delete) {
+			grid-column: 1;
+		}
+		.dtd-view[data-dtd-layout="split"]::part(insert) {
+			grid-column: 2;
+		}
+
+		/* A hidden side folds into a wedge that opens on hover. */
+		.dtd-view[data-dtd-hide="delete"]::part(delete) {
+			--dtd-fold: var(--dtd-toki-del-fg);
+		}
+		.dtd-view[data-dtd-hide="insert"]::part(insert) {
+			--dtd-fold: var(--dtd-toki-ins-fg);
+		}
+		.dtd-view[data-dtd-hide="delete"]::part(delete):not(:hover),
+		.dtd-view[data-dtd-hide="insert"]::part(insert):not(:hover) {
+			font-size: 0;
+			padding: 0;
+			margin: 0;
+			background: none;
+			text-decoration: none;
+		}
+		.dtd-view[data-dtd-hide="delete"]::part(delete)::before,
+		.dtd-view[data-dtd-hide="insert"]::part(insert)::before {
+			content: "";
+			display: inline-block;
+			font-size: 1rem;
+			border: 0.3em solid transparent;
+			border-top-color: var(--dtd-fold);
+			vertical-align: 0.6em;
+			cursor: help;
+		}
+
+		/* An ignored change shows the side data-dtd-keep names as unchanged
+		 * text, and in line mode as an equal line, with its prefix, counter
+		 * steps and full row. Spacing ignores spacing-only changes, All every
+		 * whitespace-only change, a superset. */
+		.dtd-view[data-dtd-ignore-ws="all"][data-dtd-keep="after"]::part(delete whitespace-only),
+		.dtd-view[data-dtd-ignore-ws="all"][data-dtd-keep="before"]::part(insert whitespace-only),
+		.dtd-view[data-dtd-ignore-ws="spacing"][data-dtd-keep="after"]::part(delete spacing-only),
+		.dtd-view[data-dtd-ignore-ws="spacing"][data-dtd-keep="before"]::part(insert spacing-only) {
+			display: none;
+		}
+		.dtd-view[data-dtd-ignore-ws="all"][data-dtd-keep="after"]::part(insert whitespace-only),
+		.dtd-view[data-dtd-ignore-ws="all"][data-dtd-keep="before"]::part(delete whitespace-only),
+		.dtd-view[data-dtd-ignore-ws="spacing"][data-dtd-keep="after"]::part(insert spacing-only),
+		.dtd-view[data-dtd-ignore-ws="spacing"][data-dtd-keep="before"]::part(delete spacing-only) {
+			--dtd-toki-glyph: transparent;
+			--dtd-toki-newline: none;
+			--dtd-pre-delete: var(--dtd-pre-equal);
+			--dtd-pre-insert: var(--dtd-pre-equal);
+			--dtd-inc-delete: var(--dtd-inc-equal);
+			--dtd-inc-insert: var(--dtd-inc-equal);
+			grid-column: 1 / -1;
+			padding-inline: var(--dtd-row-pad, 0);
+			margin: 0;
+			color: inherit;
+			background: none;
+			text-decoration: none;
+		}
+	</style>
+}
+
+templ debugTextdiffScript() {
+	<script>
+		(() => {
+			const $ = (id) => document.getElementById(id);
+			const before = $("dtd-before");
+			const after = $("dtd-after");
+			const diffView = $("dtd-view");
+			let granularity = "word";
+			let layout = "inline";
+			let hide = "nothing";
+			let ignoreWS = "nothing";
+
+			// The component renders in a microtask queued by setAttribute. A
+			// microtask queued after it resolves once the diff has rendered.
+			const rendered = () => new Promise((r) => queueMicrotask(r));
+
+			async function sync() {
+				const t0 = performance.now();
+				diffView.setAttribute("before", before.value);
+				diffView.setAttribute("after", after.value);
+				diffView.setAttribute("granularity", granularity);
+				await rendered();
+				$("dtd-time").textContent = `Diff in ${(performance.now() - t0).toFixed(1)} ms`;
+			}
+			// The line layouts need 1 element per line, which only line
+			// granularity renders. Side by side shows both sides, which leaves
+			// nothing to hide. An ignored whitespace-only change keeps the
+			// after side, except while insertions are hidden.
+			function applyView() {
+				const lines = granularity === "line";
+				const shown = lines ? layout : "inline";
+				$("dtd-layout").toggleAttribute("disabled", !lines);
+				if (shown === "inline") diffView.removeAttribute("data-dtd-layout");
+				else diffView.setAttribute("data-dtd-layout", shown);
+				$("dtd-hide").toggleAttribute("disabled", shown === "split");
+				if (shown === "split" && hide !== "nothing") {
+					hide = "nothing";
+					$("dtd-hide").setAttribute("value", hide);
+				}
+				if (hide === "nothing") diffView.removeAttribute("data-dtd-hide");
+				else diffView.setAttribute("data-dtd-hide", hide);
+				if (ignoreWS === "nothing") {
+					diffView.removeAttribute("data-dtd-ignore-ws");
+					diffView.removeAttribute("data-dtd-keep");
+				} else {
+					diffView.setAttribute("data-dtd-ignore-ws", ignoreWS);
+					diffView.setAttribute("data-dtd-keep", hide === "insert" ? "before" : "after");
+				}
+			}
+			before.addEventListener("input", sync);
+			after.addEventListener("input", sync);
+			$("dtd-granularity").addEventListener("neo-select-change", (e) => {
+				granularity = e.detail.value ?? "word";
+				sync();
+				applyView();
+			});
+			$("dtd-layout").addEventListener("neo-select-change", (e) => {
+				layout = e.detail.value ?? "inline";
+				applyView();
+			});
+			$("dtd-hide").addEventListener("neo-select-change", (e) => {
+				hide = e.detail.value ?? "nothing";
+				applyView();
+			});
+			$("dtd-ignore-ws").addEventListener("neo-select-change", (e) => {
+				ignoreWS = e.detail.value ?? "nothing";
+				applyView();
+			});
+			$("dtd-swap").addEventListener("click", () => {
+				[before.value, after.value] = [after.value, before.value];
+				sync();
+			});
+
+			const LOREM = "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua".split(" ");
+			const words = (seed, n) => Array.from({ length: n }, (_, i) => LOREM[(seed * 7 + i * 3) % LOREM.length]);
+
+			function view(cls, granularity, a, b) {
+				const el = document.createElement("neo-textdiff");
+				el.className = cls;
+				if (granularity) el.setAttribute("granularity", granularity);
+				el.setAttribute("before", a);
+				el.setAttribute("after", b);
+				return el;
+			}
+
+			const loads = {
+				lines() {
+					const a = [];
+					const b = [];
+					for (let i = 1; i <= 5000; i++) {
+						const line = `${i}: ${words(i, 8).join(" ")}\n`;
+						a.push(line);
+						b.push(i % 50 === 0 ? `${i}: ${words(i + 3, 8).join(" ")}\n` : line);
+					}
+					return [view("dtd-unified dtd-scroll", "line", a.join(""), b.join(""))];
+				},
+				words() {
+					const a = words(1, 3000);
+					const b = a.map((w, i) => (i % 20 === 7 ? LOREM[(i * 5) % LOREM.length].toUpperCase() : w));
+					return [view("dtd-track dtd-scroll", "", a.join(" "), b.join(" "))];
+				},
+				cap() {
+					const a = [];
+					const b = [];
+					for (let i = 1; i <= 3000; i++) {
+						a.push(`line ${i}\n`);
+						b.push(`line ${((i * 7919) % 3000) + 1}\n`);
+					}
+					return [view("dtd-unified dtd-scroll", "line", a.join(""), b.join(""))];
+				},
+				many() {
+					return Array.from({ length: 500 }, (_, i) =>
+						view("dtd-track", "", words(i, 10).join(" "), words(i + (i % 3), 10).join(" ")),
+					);
+				},
+				clear() {
+					return [];
+				},
+			};
+			for (const btn of document.querySelectorAll("[data-dtd-load]")) {
+				btn.addEventListener("click", async () => {
+					const name = btn.dataset.dtdLoad;
+					const box = $("dtd-load");
+					box.replaceChildren();
+					const els = loads[name]();
+					const t0 = performance.now();
+					box.append(...els);
+					await rendered();
+					const t1 = performance.now();
+					requestAnimationFrame(() =>
+						setTimeout(() => {
+							const t2 = performance.now();
+							$("dtd-load-time").textContent =
+								name === "clear" ? "" : `${name}: diff ${(t1 - t0).toFixed(1)} ms, to next frame ${(t2 - t0).toFixed(1)} ms`;
+						}),
+					);
+				});
+			}
+		})();
+	</script>
+}

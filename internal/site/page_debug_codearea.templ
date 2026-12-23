@@ -1,0 +1,386 @@
+package site
+
+// PageDebugCodearea renders the hidden /debug-codearea/ harness for
+// <neo-codearea>, with the languages of [debugCodeareaLanguages]. Not
+// linked from navigation.
+templ PageDebugCodearea() {
+	<!DOCTYPE html>
+	<html lang="en">
+		@pageHead("Debug: <neo-codearea> editing, highlighting, error marks, morphs and load.")
+		<body class="db-body">
+			@debugBar("Codearea debug")
+			<main class="db-main dce-main">
+				<section class="dce-section">
+					<h2 class="db-section-title">Editable ICU message</h2>
+					<neo-codearea
+						id="dce-main"
+						language="icu"
+						aria-label="ICU message"
+						value={ "{count, plural,\n  =0 {No files}\n  one {# file for {name}}\n  other {# files for {name}}\n}" }
+					></neo-codearea>
+					<div class="dce-row">
+						<button type="button" data-dce-marks="none">No marks</button>
+						<button type="button" data-dce-marks="name">Mark 1st name</button>
+						<button type="button" data-dce-marks="end">Unexpected end</button>
+						<button type="button" id="dce-server-value">Server value in 2s</button>
+						<button type="button" id="dce-readonly">Toggle readonly</button>
+						<button type="button" id="dce-lines">Toggle line numbers</button>
+					</div>
+					<pre id="dce-log" class="dce-log"></pre>
+				</section>
+				<section class="dce-section">
+					<h2 class="db-section-title">Error marks from the server</h2>
+					<neo-codearea language="icu" aria-label="ICU message with an unknown argument" value="Hello {nme}!">
+						<neo-code-mark start="7" end="10">Unknown argument nme</neo-code-mark>
+					</neo-codearea>
+					<neo-codearea language="icu" aria-label="ICU message with an unexpected end" value="{count, plural, one {#}">
+						<neo-code-mark start="23">Unexpected end of message</neo-code-mark>
+					</neo-codearea>
+				</section>
+				<section class="dce-section">
+					<h2 class="db-section-title">Read-only</h2>
+					<neo-codearea
+						language="icu"
+						readonly
+						aria-label="Read-only ICU message"
+						value={ "{gender, select, female {She} male {He} other {They}} liked {count, number} posts." }
+					></neo-codearea>
+				</section>
+				<section class="dce-section">
+					<h2 class="db-section-title">No line numbers</h2>
+					<neo-codearea
+						language="icu"
+						line-numbers="false"
+						aria-label="ICU message without line numbers"
+						value={ "Hello {name}, you have {count, plural, one {# message} other {# messages}}." }
+					></neo-codearea>
+				</section>
+				<section class="dce-section">
+					<h2 class="db-section-title">Wrapping, with max-height scrolling</h2>
+					<neo-codearea
+						class="dce-narrow"
+						language="icu"
+						aria-label="Long ICU message"
+						value={ "{count, plural, one {Your subscription renews on {date, date, long} and you will be charged {amount, number, currency}.} other {Your # subscriptions renew on {date, date, long}.}}\nAVeryLongWordWithoutAnyBreakOpportunityThatMustWrapInsideTheWord\n\nLine after an empty line\n4\n5\n6\n7\n8\n9\n10\n11" }
+					></neo-codearea>
+				</section>
+				<section class="dce-section">
+					<h2 class="db-section-title">Mixed directions</h2>
+					<neo-codearea
+						language="icu"
+						aria-label="Right-to-left ICU message"
+						value={ "{count, plural, one {لديك رسالة واحدة} other {لديك # رسائل}}\nשלום {name}\nLeft to right" }
+					></neo-codearea>
+				</section>
+				<section class="dce-section">
+					<h2 class="db-section-title">No-break spaces and unmatched braces</h2>
+					<neo-codearea
+						language="icu"
+						aria-label="ICU message with no-break spaces"
+						value={ "Prix\u00a0: {price, number, currency}\u202f!\n{unclosed, select, a {x}\n}} extra" }
+					></neo-codearea>
+				</section>
+				<section class="dce-section">
+					<h2 class="db-section-title">JSON</h2>
+					<neo-codearea
+						language="json"
+						aria-label="JSON document"
+						value={ "{\n  \"name\": \"morpheus\",\n  \"version\": 1.5,\n  \"tags\": [\"ui\", \"kit\"],\n  \"private\": true,\n  \"parent\": null\n}" }
+					></neo-codearea>
+				</section>
+				<section class="dce-section">
+					<h2 class="db-section-title">Unknown language (warns in the console after load)</h2>
+					<neo-codearea language="klingon" aria-label="Unknown language" value="{plain} text"></neo-codearea>
+				</section>
+				<section class="dce-section">
+					<h2 class="db-section-title">Reorder</h2>
+					<p class="dce-note">Type in an editor, then reorder. Text, focus and undo history should stay.</p>
+					<div class="dce-row">
+						<button type="button" data-dce-rotate="moveBefore">Rotate with moveBefore</button>
+						<button type="button" data-dce-rotate="insertBefore">Rotate with insertBefore</button>
+					</div>
+					<div id="dce-reorder" class="dce-stack">
+						<neo-codearea language="icu" aria-label="Message A" value="A {a}"></neo-codearea>
+						<neo-codearea language="icu" aria-label="Message B" value="B {b, number}"></neo-codearea>
+						<neo-codearea language="icu" aria-label="Message C" value={ "C {c, select,\n  x {X}\n  other {?}\n}" }></neo-codearea>
+					</div>
+				</section>
+				<section class="dce-section">
+					<h2 class="db-section-title">Load</h2>
+					<div class="dce-row">
+						<label>Editors <input id="dce-count" type="number" value="500" min="1" max="5000"/></label>
+						<button type="button" id="dce-render">Render</button>
+						<button type="button" id="dce-type">Type in the last one</button>
+						<button type="button" id="dce-clear">Clear</button>
+					</div>
+					<pre id="dce-stats" class="dce-log"></pre>
+					<div id="dce-stress" class="dce-stack"></div>
+				</section>
+			</main>
+			@debugBordersStyle()
+			@debugCodeareaStyle()
+			@debugCodeareaLanguages()
+			@debugCodeareaScript()
+		</body>
+	</html>
+}
+
+templ debugCodeareaStyle() {
+	<style>
+		.dce-main {
+			max-width: 48rem;
+			margin: 0 auto;
+		}
+		.dce-section {
+			display: flex;
+			flex-direction: column;
+			gap: 0.5rem;
+			margin-bottom: 1.5rem;
+		}
+		.dce-row {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.5rem;
+		}
+		.dce-stack {
+			display: flex;
+			flex-direction: column;
+			gap: 0.5rem;
+		}
+		.dce-narrow {
+			width: 18rem;
+			max-height: 12rem;
+		}
+		.dce-note {
+			margin: 0;
+			color: var(--muted);
+		}
+		.dce-log {
+			max-height: 10rem;
+			overflow: auto;
+			margin: 0;
+			padding: 0.5rem;
+			font-size: 0.8rem;
+			background: color-mix(in srgb, var(--page-fg) 5%, transparent);
+			border-radius: 0.25rem;
+		}
+	</style>
+}
+
+// debugCodeareaLanguages registers 2 demo languages, "icu" and "json", the
+// way a page plugs in its own.
+templ debugCodeareaLanguages() {
+	<script>
+		(() => {
+			// tokenizeICU follows the tokenizer of Toki's editor: argument names,
+			// keywords, selectors, # and numbers inside braces, quoted text and
+			// brackets. Text outside braces stays plain.
+			const sticky = (src) => new RegExp(src, "y");
+			const RE = {
+				header: sticky("\\{\\s*[A-Za-z_]\\w*\\s*(?:,|\\})"),
+				type: sticky("(?:plural|select|selectordinal|offset|number|date|time)\\b"),
+				selector: sticky("(?:=\\d+|zero|one|two|few|many|other)\\b"),
+				style: sticky("(?:integer|currency|percent|scientific|short|medium|long|full)\\b"),
+				number: sticky("\\d+"),
+				name: sticky("[A-Za-z_]\\w*"),
+			};
+			function tokenizeICU(text) {
+				const out = [];
+				const headers = [];
+				let headerName = 0;
+				let depth = 0;
+				let pos = 0;
+				const at = (re) => {
+					re.lastIndex = pos;
+					const m = re.exec(text);
+					return m ? m[0].length : 0;
+				};
+				const emit = (len, type) => {
+					if (type) out.push({ start: pos, end: pos + len, type });
+					pos += len;
+				};
+				while (pos < text.length) {
+					const ch = text[pos];
+					if (ch === "'") {
+						if (text[pos + 1] === "'") emit(2, "string");
+						else {
+							const close = text.indexOf("'", pos + 1);
+							emit((close < 0 ? text.length : close + 1) - pos, "string");
+						}
+						continue;
+					}
+					if (/\s/.test(ch)) {
+						pos++;
+						continue;
+					}
+					if (ch === "{") {
+						depth++;
+						if (at(RE.header)) {
+							headers.push(depth);
+							headerName = depth;
+						}
+						emit(1, "bracket");
+						continue;
+					}
+					if (ch === "}") {
+						if (headers.at(-1) === depth) {
+							headers.pop();
+							if (headerName === depth) headerName = 0;
+						}
+						depth--;
+						emit(1, "bracket");
+						continue;
+					}
+					if (depth > 0 && depth === headers.at(-1)) {
+						let n;
+						if (headerName === depth && (n = at(RE.name))) {
+							headerName = 0;
+							emit(n, "variable");
+						} else if (ch === ",") emit(1, "punctuation");
+						else if ((n = at(RE.type))) emit(n, "keyword");
+						else if ((n = at(RE.selector))) emit(n, "constant");
+						else if ((n = at(RE.style))) emit(n, "keyword");
+						else if ((n = at(RE.name))) {
+							const next = text.slice(pos + n).trimStart()[0];
+							emit(n, next === "{" ? "constant" : null);
+						} else pos++;
+						continue;
+					}
+					if (depth > 0 && ch === "#") emit(1, "constant");
+					else if (depth > 0 && at(RE.number)) emit(at(RE.number), "number");
+					else pos++;
+				}
+				return out;
+			}
+
+			// Each capture group of JSON_RE is the token type at the same index of
+			// JSON_TYPES.
+			const JSON_RE =
+				/("(?:[^"\\\n]|\\.)*")(?=\s*:)|("(?:[^"\\\n]|\\.)*")|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b|([{}[\]])|([,:])/g;
+			const JSON_TYPES = ["property", "string", "number", "constant", "bracket", "punctuation"];
+			function tokenizeJSON(text) {
+				const out = [];
+				for (const m of text.matchAll(JSON_RE)) {
+					const group = m.findIndex((g, i) => i > 0 && g !== undefined);
+					out.push({ start: m.index, end: m.index + m[0].length, type: JSON_TYPES[group - 1] });
+				}
+				return out;
+			}
+
+			customElements.whenDefined("neo-codearea").then((Editor) => {
+				Editor.defineLanguage("icu", { tokenize: tokenizeICU });
+				Editor.defineLanguage("json", { tokenize: tokenizeJSON });
+			});
+		})();
+	</script>
+}
+
+templ debugCodeareaScript() {
+	<script>
+		(() => {
+			const main = document.getElementById("dce-main");
+			const log = document.getElementById("dce-log");
+			const note = (line) => {
+				log.textContent = `${new Date().toISOString().slice(11, 23)} ${line}\n${log.textContent}`.slice(0, 4000);
+			};
+			main.addEventListener("neo-codearea-input", (e) => note(`input  ${JSON.stringify(e.detail.value).slice(0, 60)}`));
+			main.addEventListener("neo-codearea-change", (e) =>
+				note(`change ${JSON.stringify(e.detail.value).slice(0, 60)} attr=${main.getAttribute("value") === e.detail.value}`),
+			);
+			const mark = (start, end, text) => {
+				const m = document.createElement("neo-code-mark");
+				m.setAttribute("start", start);
+				if (end !== undefined) m.setAttribute("end", end);
+				m.textContent = text;
+				return m;
+			};
+			const MARKS = {
+				none: () => [],
+				name: () => {
+					const i = main.value.indexOf("{name}");
+					return i < 0 ? [] : [mark(i + 1, i + 5, "Unknown argument name")];
+				},
+				end: () => [mark(main.value.length, undefined, "Unexpected end of message")],
+			};
+			for (const b of document.querySelectorAll("[data-dce-marks]")) {
+				b.addEventListener("click", () => main.replaceChildren(...MARKS[b.dataset.dceMarks]()));
+			}
+			document.getElementById("dce-server-value").addEventListener("click", () => {
+				setTimeout(() => {
+					main.setAttribute("value", `{count, plural, one {# server file} other {# server files}}\n${new Date().toISOString()}`);
+					note("server value set");
+				}, 2000);
+			});
+			document.getElementById("dce-readonly").addEventListener("click", () => {
+				main.setAttribute("readonly", main.getAttribute("readonly") === "true" ? "false" : "true");
+			});
+			document.getElementById("dce-lines").addEventListener("click", () => {
+				main.setAttribute("line-numbers", main.getAttribute("line-numbers") === "false" ? "true" : "false");
+			});
+
+			const stack = document.getElementById("dce-reorder");
+			for (const b of document.querySelectorAll("[data-dce-rotate]")) {
+				b.addEventListener("click", () => {
+					const last = stack.lastElementChild;
+					if (b.dataset.dceRotate === "moveBefore" && stack.moveBefore) stack.moveBefore(last, stack.firstElementChild);
+					else stack.insertBefore(last, stack.firstElementChild);
+				});
+			}
+
+			const SAMPLES = [
+				"{count, plural, one {# new message} other {# new messages}}",
+				"Hello {name}!",
+				"{gender, select, female {She} male {He} other {They}} replied.",
+				"Saved on {date, date, long} at {time, time, short}.",
+				"{n, plural, =0 {Nothing} one {One item for {user}} other {# items for {user}}}\nSecond line",
+				"Plain text without any argument.",
+			];
+			const stress = document.getElementById("dce-stress");
+			const stats = document.getElementById("dce-stats");
+			const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
+			const ranges = () => {
+				let n = 0;
+				if (CSS.highlights) for (const h of CSS.highlights.values()) n += h.size;
+				return n;
+			};
+			document.getElementById("dce-render").addEventListener("click", async () => {
+				const count = Number(document.getElementById("dce-count").value) || 500;
+				stress.replaceChildren();
+				await frame();
+				const t0 = performance.now();
+				const frag = document.createDocumentFragment();
+				for (let i = 0; i < count; i++) {
+					const ed = document.createElement("neo-codearea");
+					ed.setAttribute("language", "icu");
+					ed.setAttribute("aria-label", `Message ${i + 1}`);
+					if (i % 3 === 0) ed.setAttribute("readonly", "");
+					ed.setAttribute("value", SAMPLES[i % SAMPLES.length]);
+					frag.append(ed);
+				}
+				stress.append(frag);
+				const t1 = performance.now();
+				await frame();
+				const t2 = performance.now();
+				stats.textContent = `${count} editors: append ${(t1 - t0).toFixed(1)} ms, to next frame ${(t2 - t0).toFixed(1)} ms, ${ranges()} highlight ranges`;
+			});
+			document.getElementById("dce-type").addEventListener("click", async () => {
+				const ed = [...stress.children].reverse().find((e) => !e.hasAttribute("readonly"));
+				if (!ed) return;
+				ed.focus();
+				const content = ed.shadowRoot.querySelector("[part=content]");
+				document.getSelection().collapse(content, content.childNodes.length);
+				const times = [];
+				for (let i = 0; i < 20; i++) {
+					const t0 = performance.now();
+					document.execCommand("insertText", false, "x");
+					await frame();
+					times.push(performance.now() - t0);
+				}
+				times.sort((a, b) => a - b);
+				stats.textContent += `\n20 keystrokes: median ${times[10].toFixed(1)} ms, max ${times[19].toFixed(1)} ms per keystroke and frame`;
+			});
+			document.getElementById("dce-clear").addEventListener("click", () => stress.replaceChildren());
+		})();
+	</script>
+}

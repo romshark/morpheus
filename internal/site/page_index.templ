@@ -393,10 +393,7 @@ templ lfStageFigure(num, title, desc, html string, current bool) {
 		<figure data-neo-card-inner class="lf-stage" neo-width="100%" neo-min-width="0">
 			<neo-layout class="lf-stage-layout" column gap="none" neo-width="100%" neo-min-width="0">
 				<div data-neo-card-media class="lf-stage-media">
-					<site-codemirror language="html" readonly>
-						<template>{ html }</template>
-						<pre class="site-codemirror-fallback" aria-hidden="true">{ html }</pre>
-					</site-codemirror>
+					<neo-codearea language="html" value={ html } aria-label="HTML code" readonly wrap="off"></neo-codearea>
 				</div>
 				<figcaption>
 					<span class="lf-stage-title">
@@ -467,10 +464,9 @@ templ landingTemplWrappers() {
 				<figcaption>
 					<span class="lf-stage-title">template.templ</span>
 				</figcaption>
-				<site-codemirror language="go" readonly>
-					<template>{ lfTemplComboboxSource }</template>
-					<pre class="site-codemirror-fallback" aria-hidden="true">{ lfTemplComboboxSource }</pre>
-				</site-codemirror>
+				<div class="landing-templ-code">
+					<neo-codearea language="templ" value={ lfTemplComboboxSource } aria-label="templ code" readonly wrap="off"></neo-codearea>
+				</div>
 			</figure>
 		</neo-card>
 	</section>
@@ -722,10 +718,7 @@ templ landingCustomCode(source, signal string) {
 			data-show={ "$" + signal }
 			style="display: none;"
 		>
-			<site-codemirror language="html" readonly>
-				<template>{ source }</template>
-				<pre class="site-codemirror-fallback" aria-hidden="true">{ source }</pre>
-			</site-codemirror>
+			<neo-codearea language="html" value={ source } aria-label="HTML code" readonly wrap="off"></neo-codearea>
 		</div>
 	}
 }

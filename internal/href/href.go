@@ -36,6 +36,7 @@ func PageCard() string           { return "/card/" }
 func PageCarousel() string       { return "/carousel/" }
 func PageCheckbox() string       { return "/checkbox/" }
 func PageClipcopy() string       { return "/clipcopy/" }
+func PageCodearea() string       { return "/codearea/" }
 func PageCollapsible() string    { return "/collapsible/" }
 func PageCombobox() string       { return "/combobox/" }
 func PageCompare() string        { return "/compare/" }
@@ -79,6 +80,7 @@ func PageSwitch() string         { return "/switch/" }
 func PageTabs() string           { return "/tabs/" }
 func PageTextInput() string      { return "/text-input/" }
 func PageTextarea() string       { return "/textarea/" }
+func PageTextDiff() string       { return "/text-diff/" }
 func PageToaster() string        { return "/toaster/" }
 func PageToggle() string         { return "/toggle/" }
 func PageToggleGroup() string    { return "/toggle-group/" }
@@ -86,3 +88,11 @@ func PageTooltip() string        { return "/tooltip/" }
 func PageTree() string           { return "/tree/" }
 func PageDebug() string          { return "/debug/" }
 func PageDebugBorders() string   { return "/debug-borders/" }
+
+func PageDebugCodearea() string         { return "/debug-codearea/" }
+func PageDebugCodeareaPerf() string     { return "/debug-codearea-perf/" }
+func PageDebugTextdiff() string         { return "/debug-neo-textdiff/" }
+func PageDebugTextdiffLazy() string     { return "/debug-neo-textdiff-lazy/" }
+func PageDebugTextdiffPerf() string     { return "/debug-neo-textdiff-perf/" }
+func PageDebugTextdiffPerfLazy() string { return "/debug-neo-textdiff-perf-lazy/" }
+func PageDebugTextdiffICU() string      { return "/debug-neo-textdiff-icu/" }

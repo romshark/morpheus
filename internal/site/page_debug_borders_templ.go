@@ -45,7 +45,7 @@ func PageDebugBorders(morpheusVersion string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = debugBordersBar().Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = debugBar("Border debug").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -876,10 +876,10 @@ func dbCell(label string) templ.Component {
 	})
 }
 
-// debugBordersBar renders sticky controls that flip theme, color mode,
+// debugBar renders sticky controls that flip theme, color mode,
 // and high contrast. It combines the signal wiring of [siteTheme] and
 // [siteA11yPrefs], which hold the canonical versions, into 1 bar.
-func debugBordersBar() templ.Component {
+func debugBar(title string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -896,7 +896,20 @@ func debugBordersBar() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<header class=\"db-bar\" data-signals=\"{\n\t\t\t_theme: window.neoTheme.saved().theme,\n\t\t\t_mode: window.neoTheme.saved().mode,\n\t\t\t_a11y_contrast: window.neoA11y.saved().contrast\n\t\t}\" data-effect=\"\n\t\t\twindow.neoTheme.apply($_theme, $_mode);\n\t\t\tdocument.documentElement.toggleAttribute('data-pref-contrast-more', $_a11y_contrast);\n\t\t\ttry {\n\t\t\t\tlocalStorage.setItem('neo-theme', $_theme);\n\t\t\t\tlocalStorage.setItem('neo-mode', $_mode);\n\t\t\t\tlocalStorage.setItem('neo-a11y-contrast', $_a11y_contrast ? '1' : '0');\n\t\t\t} catch (_) {}\n\t\t\"><strong class=\"db-title\">Border debug</strong> <neo-select aria-label=\"Theme\" data-attr:value=\"$_theme\" data-on:neo-select-change=\"$_theme = evt.detail.value\"><neo-option value=\"default\">Default</neo-option> <neo-option value=\"sunshine\">Sunshine</neo-option> <neo-option value=\"ocean\">Ocean</neo-option> <neo-option value=\"matrix\">Matrix</neo-option> <neo-option value=\"rose\">Rose</neo-option></neo-select> <neo-buttongroup value=\"system\" aria-label=\"Color mode\" data-attr:value=\"$_mode\" data-on:neo-buttongroup-change=\"$_mode = evt.detail.value\"><neo-button value=\"light\" aria-label=\"Light\">☀</neo-button> <neo-button value=\"system\" aria-label=\"System\">◐</neo-button> <neo-button value=\"dark\" aria-label=\"Dark\">☾</neo-button></neo-buttongroup> <label class=\"db-contrast\"><neo-switch size=\"sm\" aria-label=\"High contrast\" data-attr:checked=\"$_a11y_contrast ? 'true' : 'false'\" data-on:neo-switch-change=\"$_a11y_contrast = evt.detail.checked\"></neo-switch> <span>High contrast</span></label></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<header class=\"db-bar\" data-signals=\"{\n\t\t\t_theme: window.neoTheme.saved().theme,\n\t\t\t_mode: window.neoTheme.saved().mode,\n\t\t\t_a11y_contrast: window.neoA11y.saved().contrast\n\t\t}\" data-effect=\"\n\t\t\twindow.neoTheme.apply($_theme, $_mode);\n\t\t\tdocument.documentElement.toggleAttribute('data-pref-contrast-more', $_a11y_contrast);\n\t\t\ttry {\n\t\t\t\tlocalStorage.setItem('neo-theme', $_theme);\n\t\t\t\tlocalStorage.setItem('neo-mode', $_mode);\n\t\t\t\tlocalStorage.setItem('neo-a11y-contrast', $_a11y_contrast ? '1' : '0');\n\t\t\t} catch (_) {}\n\t\t\"><strong class=\"db-title\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var40 string
+		templ_7745c5c3_Var40, templ_7745c5c3_Err = templ.JoinStringErrs(title)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_borders.templ`, Line: 258, Col: 34}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var40))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</strong> <neo-select aria-label=\"Theme\" data-attr:value=\"$_theme\" data-on:neo-select-change=\"$_theme = evt.detail.value\"><neo-option value=\"default\">Default</neo-option> <neo-option value=\"sunshine\">Sunshine</neo-option> <neo-option value=\"ocean\">Ocean</neo-option> <neo-option value=\"matrix\">Matrix</neo-option> <neo-option value=\"rose\">Rose</neo-option></neo-select> <neo-buttongroup value=\"system\" aria-label=\"Color mode\" data-attr:value=\"$_mode\" data-on:neo-buttongroup-change=\"$_mode = evt.detail.value\"><neo-button value=\"light\" aria-label=\"Light\">☀</neo-button> <neo-button value=\"system\" aria-label=\"System\">◐</neo-button> <neo-button value=\"dark\" aria-label=\"Dark\">☾</neo-button></neo-buttongroup> <label class=\"db-contrast\"><neo-switch size=\"sm\" aria-label=\"High contrast\" data-attr:checked=\"$_a11y_contrast ? 'true' : 'false'\" data-on:neo-switch-change=\"$_a11y_contrast = evt.detail.checked\"></neo-switch> <span>High contrast</span></label></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -921,7 +934,7 @@ func debugBordersStyle() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "<style>\n\t\t/* Standalone page: defeat the site-wide html/body height clamp. */\n\t\thtml:has(> .db-body) {\n\t\t\theight: auto;\n\t\t\toverflow: auto;\n\t\t}\n\t\t.db-body {\n\t\t\tfont-family: var(--neo-font-family, system-ui, sans-serif);\n\t\t\tbackground: var(--page-bg, #fafafa);\n\t\t\tcolor: var(--page-fg, #111);\n\t\t\tmin-height: 100vh;\n\t\t\theight: auto;\n\t\t\toverflow: auto;\n\t\t\tmargin: 0;\n\t\t}\n\t\t.db-bar {\n\t\t\tposition: sticky;\n\t\t\ttop: 0;\n\t\t\tz-index: 1000;\n\t\t\tdisplay: flex;\n\t\t\talign-items: center;\n\t\t\tflex-wrap: wrap;\n\t\t\tgap: 1rem;\n\t\t\tpadding: 0.75rem 1.25rem;\n\t\t\tbackground: color-mix(in srgb, var(--page-bg) 86%, var(--page-fg));\n\t\t\tborder-bottom: 1px solid color-mix(in srgb, var(--page-fg) 14%, transparent);\n\t\t\tbackdrop-filter: blur(6px);\n\t\t}\n\t\t.db-title {\n\t\t\tfont-size: 1rem;\n\t\t\tmargin-right: auto;\n\t\t}\n\t\t.db-contrast {\n\t\t\tdisplay: inline-flex;\n\t\t\talign-items: center;\n\t\t\tgap: 0.5rem;\n\t\t\tcursor: pointer;\n\t\t}\n\t\t.db-main {\n\t\t\tpadding: 1.5rem 1.25rem 4rem;\n\t\t}\n\t\t.db-section-title {\n\t\t\tfont-size: 0.95rem;\n\t\t\tfont-weight: 700;\n\t\t\tletter-spacing: 0.02em;\n\t\t\tmargin: 1.5rem 0 0.75rem;\n\t\t}\n\t\t.db-grid {\n\t\t\tdisplay: grid;\n\t\t\tgrid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));\n\t\t\tgap: 1rem;\n\t\t\talign-items: start;\n\t\t}\n\t\t.db-cell {\n\t\t\tdisplay: flex;\n\t\t\tflex-direction: column;\n\t\t\tgap: 0.5rem;\n\t\t\tpadding: 0.9rem;\n\t\t\tborder-radius: 0.5rem;\n\t\t\tbackground: var(--page-bg);\n\t\t\tbox-shadow: 0 0 0 1px color-mix(in srgb, var(--page-fg) 8%, transparent);\n\t\t}\n\t\t.db-label {\n\t\t\tfont-size: 0.72rem;\n\t\t\tfont-weight: 600;\n\t\t\tletter-spacing: 0.04em;\n\t\t\ttext-transform: uppercase;\n\t\t\tcolor: var(--muted, color-mix(in srgb, var(--page-fg) 55%, transparent));\n\t\t}\n\t\t.db-control {\n\t\t\tdisplay: flex;\n\t\t\tflex-wrap: wrap;\n\t\t\talign-items: center;\n\t\t\tgap: 0.6rem;\n\t\t}\n\t\t/* Input groups should span the cell so addon seams are easy to read. */\n\t\t.db-control neo-input-group {\n\t\t\twidth: 100%;\n\t\t}\n\t\t.db-control neo-textinput,\n\t\t.db-control neo-textarea {\n\t\t\tflex: 1 1 8rem;\n\t\t}\n\t\t.db-control neo-radio-group label {\n\t\t\tdisplay: inline-flex;\n\t\t\talign-items: center;\n\t\t\tgap: 0.3rem;\n\t\t}\n\t</style>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<style>\n\t\t/* Standalone page: defeat the site-wide html/body height clamp. */\n\t\thtml:has(> .db-body) {\n\t\t\theight: auto;\n\t\t\toverflow: auto;\n\t\t}\n\t\t.db-body {\n\t\t\tfont-family: var(--neo-font-family, system-ui, sans-serif);\n\t\t\tbackground: var(--page-bg, #fafafa);\n\t\t\tcolor: var(--page-fg, #111);\n\t\t\tmin-height: 100vh;\n\t\t\theight: auto;\n\t\t\toverflow: auto;\n\t\t\tmargin: 0;\n\t\t}\n\t\t.db-bar {\n\t\t\tposition: sticky;\n\t\t\ttop: 0;\n\t\t\tz-index: 1000;\n\t\t\tdisplay: flex;\n\t\t\talign-items: center;\n\t\t\tflex-wrap: wrap;\n\t\t\tgap: 1rem;\n\t\t\tpadding: 0.75rem 1.25rem;\n\t\t\tbackground: color-mix(in srgb, var(--page-bg) 86%, var(--page-fg));\n\t\t\tborder-bottom: 1px solid color-mix(in srgb, var(--page-fg) 14%, transparent);\n\t\t\tbackdrop-filter: blur(6px);\n\t\t}\n\t\t.db-title {\n\t\t\tfont-size: 1rem;\n\t\t\tmargin-right: auto;\n\t\t}\n\t\t.db-contrast {\n\t\t\tdisplay: inline-flex;\n\t\t\talign-items: center;\n\t\t\tgap: 0.5rem;\n\t\t\tcursor: pointer;\n\t\t}\n\t\t.db-main {\n\t\t\tpadding: 1.5rem 1.25rem 4rem;\n\t\t}\n\t\t.db-section-title {\n\t\t\tfont-size: 0.95rem;\n\t\t\tfont-weight: 700;\n\t\t\tletter-spacing: 0.02em;\n\t\t\tmargin: 1.5rem 0 0.75rem;\n\t\t}\n\t\t.db-grid {\n\t\t\tdisplay: grid;\n\t\t\tgrid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));\n\t\t\tgap: 1rem;\n\t\t\talign-items: start;\n\t\t}\n\t\t.db-cell {\n\t\t\tdisplay: flex;\n\t\t\tflex-direction: column;\n\t\t\tgap: 0.5rem;\n\t\t\tpadding: 0.9rem;\n\t\t\tborder-radius: 0.5rem;\n\t\t\tbackground: var(--page-bg);\n\t\t\tbox-shadow: 0 0 0 1px color-mix(in srgb, var(--page-fg) 8%, transparent);\n\t\t}\n\t\t.db-label {\n\t\t\tfont-size: 0.72rem;\n\t\t\tfont-weight: 600;\n\t\t\tletter-spacing: 0.04em;\n\t\t\ttext-transform: uppercase;\n\t\t\tcolor: var(--muted, color-mix(in srgb, var(--page-fg) 55%, transparent));\n\t\t}\n\t\t.db-control {\n\t\t\tdisplay: flex;\n\t\t\tflex-wrap: wrap;\n\t\t\talign-items: center;\n\t\t\tgap: 0.6rem;\n\t\t}\n\t\t/* Input groups should span the cell so addon seams are easy to read. */\n\t\t.db-control neo-input-group {\n\t\t\twidth: 100%;\n\t\t}\n\t\t.db-control neo-textinput,\n\t\t.db-control neo-textarea {\n\t\t\tflex: 1 1 8rem;\n\t\t}\n\t\t.db-control neo-radio-group label {\n\t\t\tdisplay: inline-flex;\n\t\t\talign-items: center;\n\t\t\tgap: 0.3rem;\n\t\t}\n\t</style>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

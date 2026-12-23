@@ -1,0 +1,20 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+const codeareaTabValue = `{
+  "service": "checkout",
+  "listen": {
+    "host": "0.0.0.0",
+    "port": 8443
+  }
+}`
+
+templ CodeareaTab() {
+	<script type="module" src="/static/min/lang/json.js"></script>
+	@neo.CodeareaAttrs(neo.CodeareaOpts{
+		Value:    neo.Set(codeareaTabValue),
+		Language: neo.Set("json"),
+		Tab:      neo.Set(neo.CodeareaTabIndent),
+	}, templ.Attributes{"aria-label": "Service settings"})
+}

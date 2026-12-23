@@ -1,0 +1,10 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ TextDiffOneSide() {
+	@neo.TextDiffAttrs(neo.TextDiffOpts{
+		Before: neo.Set("We store your data in the EU and delete it 90 days after you close your account."),
+		After:  neo.Set("We store your data in Germany and delete it 30 days after you close your account, or on request."),
+	}, templ.Attributes{"class": "textdiff-one-side"})
+}

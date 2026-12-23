@@ -1,0 +1,79 @@
+/* The editor's text, gutter and highlights live in its shadow root
+ * (neo-codearea.css). The host's box is styled here, in the light DOM,
+ * which gives the element the same box before and after upgrade.
+ *
+ * Each token color mixes a hue with --page-fg, which darkens it on a light
+ * page and lightens it on a dark one. */
+
+:root {
+	--neo-code-padding-block: calc(var(--page-spacing, 0.25rem) * 2);
+	--neo-code-padding-inline: calc(var(--page-spacing, 0.25rem) * 3);
+	--neo-code-comment: var(--muted, GrayText);
+	--neo-code-keyword: color-mix(in oklab, #d73a49 70%, var(--page-fg, CanvasText));
+	--neo-code-string: color-mix(in oklab, #22863a 75%, var(--page-fg, CanvasText));
+	--neo-code-number: color-mix(in oklab, #1f6feb 75%, var(--page-fg, CanvasText));
+	--neo-code-constant: color-mix(in oklab, #8250df 75%, var(--page-fg, CanvasText));
+	--neo-code-variable: color-mix(in oklab, #d4690a 70%, var(--page-fg, CanvasText));
+	--neo-code-function: color-mix(in oklab, #8250df 75%, var(--page-fg, CanvasText));
+	--neo-code-type: color-mix(in oklab, #0f8a8a 70%, var(--page-fg, CanvasText));
+	--neo-code-property: color-mix(in oklab, #1f6feb 75%, var(--page-fg, CanvasText));
+	--neo-code-tag: color-mix(in oklab, #22863a 75%, var(--page-fg, CanvasText));
+	--neo-code-attribute: color-mix(in oklab, #8250df 75%, var(--page-fg, CanvasText));
+	--neo-code-operator: color-mix(in oklab, #d73a49 70%, var(--page-fg, CanvasText));
+	--neo-code-punctuation: color-mix(in oklab, var(--page-fg, CanvasText) 70%, transparent);
+	--neo-code-error: var(--danger-bg, #d73a49);
+	--neo-code-match: color-mix(in srgb, var(--page-fg, CanvasText) 15%, transparent);
+	--neo-code-space: color-mix(in srgb, var(--page-fg, CanvasText) 12%, transparent);
+}
+
+neo-codearea {
+	display: block;
+	box-sizing: border-box;
+	overflow: auto;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	line-height: 1.5;
+	background: var(--neo-textarea-bg);
+	color: var(--neo-textarea-color);
+	border: var(--neo-textarea-border-width, 1px) solid var(--neo-textarea-border-color);
+	border-radius: var(--neo-textarea-radius);
+}
+
+/* The error marks are data. Before upgrade they would render as text. */
+neo-code-mark {
+	display: none;
+}
+
+/* [disabled] covers the element before upgrade, where :disabled can't match. */
+neo-codearea:is(:disabled, [disabled]) {
+	cursor: not-allowed;
+	opacity: 0.55;
+	background-image: var(--neo-disabled-overlay);
+}
+
+neo-codearea:focus-within {
+	outline: var(--neo-focus-ring-width) solid var(--neo-textarea-focus-ring);
+	outline-offset: 0;
+	border-color: var(--neo-focus-border);
+}
+
+/* The value as text, wrapped and padded as the upgraded editor wraps it,
+ * gives the host its final height before upgrade. The inline-start padding
+ * stands in for a 1-digit gutter. */
+neo-codearea:not(:defined)::before {
+	content: attr(value) "\200b";
+	display: block;
+	padding-block: var(--neo-code-padding-block);
+	padding-inline: calc(var(--neo-code-padding-inline) * 2 + 1ch) var(--neo-code-padding-inline);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	unicode-bidi: plaintext;
+}
+
+neo-codearea:not(:defined)[wrap="off"]::before {
+	white-space: pre;
+	overflow-wrap: normal;
+}
+
+neo-codearea:not(:defined)[line-numbers="false"]::before {
+	padding-inline-start: var(--neo-code-padding-inline);
+}

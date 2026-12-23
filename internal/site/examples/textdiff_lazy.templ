@@ -1,0 +1,26 @@
+package examples
+
+import (
+	"fmt"
+
+	"github.com/romshark/morpheus/neo"
+)
+
+var textDiffLazyProducts = []string{
+	"Oak desk", "Walnut shelf", "Linen armchair", "Steel floor lamp",
+	"Wool rug", "Pine bed frame", "Ceramic vase", "Glass coffee table",
+}
+
+templ TextDiffLazy() {
+	<div class="textdiff-lazy-list">
+		for i := range 300 {
+			{{ product := textDiffLazyProducts[i%len(textDiffLazyProducts)] }}
+			{{ price := 49 + i*37%400 }}
+			@neo.TextDiff(neo.TextDiffOpts{
+				Before:  neo.Set(fmt.Sprintf("SKU %05d: %s, €%d, ships in 3 days", 10200+i, product, price)),
+				After:   neo.Set(fmt.Sprintf("SKU %05d: %s, €%d, ships in %d days", 10200+i, product, price+(i%5-2)*10, 1+i%3)),
+				Loading: neo.Set(neo.TextDiffLoadingLazy),
+			})
+		}
+	</div>
+}

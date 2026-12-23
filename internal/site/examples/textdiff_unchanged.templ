@@ -1,0 +1,21 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+var textDiffUnchangedFields = []struct{ label, before, after string }{
+	{"Name", "Amira Haddad", "Amira Haddad"},
+	{"Email", "amira.haddad@example.com", "amira@haddad.dev"},
+	{"Phone", "+44 20 7946 0958", "+44 20 7946 0958"},
+	{"City", "Leeds", "Manchester"},
+}
+
+templ TextDiffUnchanged() {
+	<dl class="textdiff-unchanged">
+		for _, f := range textDiffUnchangedFields {
+			<dt>{ f.label }</dt>
+			<dd>
+				@neo.TextDiff(neo.TextDiffOpts{Before: neo.Set(f.before), After: neo.Set(f.after)})
+			</dd>
+		}
+	</dl>
+}

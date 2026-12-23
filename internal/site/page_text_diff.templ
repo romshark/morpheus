@@ -1,0 +1,390 @@
+package site
+
+import (
+	"github.com/romshark/morpheus/internal/href"
+	"github.com/romshark/morpheus/internal/site/examples"
+)
+
+templ PageTextDiff(morpheusVersion string) {
+	@PageDoc(href.PageTextDiff(), "Text diff", morpheusVersion) {
+		<section class="demo">
+			@overviewH2(href.PageTextDiff()) {
+				Text diff
+			}
+			<p class="intro">
+				Component <code>{ "<neo-textdiff>" }</code> is the difference
+				between 2 texts, set as its @AnchorCode("#attributes-before", "before")
+				and @AnchorCode("#attributes-after", "after")
+				attributes. It renders the diff as parts, and page CSS decides
+				how each part looks and which parts show.
+			</p>
+			@Playground(PlaygroundOpts{
+				ID:     "textdiff-playground",
+				States: textDiffPlaygroundStates(),
+			})
+			@anchoredH2("reference") {
+				Reference
+			}
+			@ComponentDocs(textDiffDoc)
+			@anchoredH3("diffing") {
+				Diffing
+			}
+			<ul class="demo-note">
+				<li>
+					Words come from <code>Intl.Segmenter</code>, which also
+					splits scripts without spaces, such as Japanese and Thai.
+				</li>
+				<li>
+					Unchanged text shorter than the changes on both sides joins
+					them, which shows "quick brown" to "slow red" as 1 change,
+					not 2 around a kept space. A line diff keeps every unchanged
+					line.
+				</li>
+				<li>
+					A line diff pairs a re-indented line with its old self, as a
+					change of its own.
+				</li>
+				<li>
+					Inside a deletion or insertion, each whitespace, control and
+					format character is a part of its own. The default styles
+					show a changed line break as ↵ and a changed zero-width
+					character in a dashed box.
+				</li>
+				<li>
+					The diff runs in a microtask after an attribute changes. A
+					morph that sets both texts diffs once.
+				</li>
+				<li>Texts more than 2000 edits apart show as 1 change.</li>
+				<li>
+					Deletions render as <code>{ "<del>" }</code> and insertions as <code>{ "<ins>" }</code>&period; The
+					default styles tell them apart by decoration as well as
+					color, which also holds in forced colors.
+				</li>
+			</ul>
+		</section>
+		<section class="demo">
+			@anchoredH2("examples") {
+				Examples
+			}
+			@anchoredH3("characters") {
+				Characters
+			}
+			<p class="demo-note">
+				@AnchorCode("#attributes-granularity", "granularity")
+				{ " " }<code>char</code> compares graphemes, which keeps an emoji with
+				its skin tone whole. The new tone replaces the whole wave.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     textDiffCharactersHTML,
+				TemplSource:    textDiffCharactersTempl,
+			}) {
+				@examples.TextDiffCharacters()
+			}
+			@anchoredH3("lines") {
+				Lines
+			}
+			<p class="demo-note">
+				With @AnchorCode("#attributes-granularity", "granularity")
+				{ " " }<code>line</code>, each line is 1 part, which the default
+				styles show as a block with a <code>-</code> or <code>+</code>
+				sign. The re-indented port line pairs with its old self.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     textDiffLinesHTML,
+				TemplSource:    textDiffLinesTempl,
+			}) {
+				@examples.TextDiffLines()
+			}
+			@anchoredH3("line-numbers") {
+				Line numbers
+			}
+			<p class="demo-note">
+				@AnchorCode("#attributes-line-numbers", "line-numbers")
+				numbers each line in the before text, the after text or both,
+				as @AnchorCode("#parts-line-number", "line-number")
+				parts. The numbers are left out of copied text and hidden from
+				screen readers.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     textDiffLineNumbersHTML,
+				TemplSource:    textDiffLineNumbersTempl,
+			}) {
+				@examples.TextDiffLineNumbers()
+			}
+			@anchoredH3("syntax-highlighting") {
+				Syntax highlighting
+			}
+			<p class="demo-note">
+				@AnchorCode("#attributes-language", "language")
+				{ " " }<code>json</code> highlights the texts with the language the
+				script defines.
+			</p>
+			<ul class="demo-note">
+				<li>
+					<code>tokenize</code> returns the tokens of the whole text as
+					<code>{ "{start, end, type}" }</code>&period; The type is 1 of
+					<code>comment</code>, <code>keyword</code>, <code>string</code>,
+					<code>number</code>, <code>constant</code>, <code>variable</code>,
+					<code>function</code>, <code>type</code>, <code>property</code>,
+					<code>tag</code>, <code>attribute</code>, <code>operator</code>,
+					<code>punctuation</code> and <code>bracket</code>, and takes its
+					color from <code>{ "--neo-code-<type>" }</code>&period;
+				</li>
+				<li>
+					Deleted text takes the tokens of the before text, equal and
+					inserted text those of the after text.
+				</li>
+				<li>
+					<code>{ "<neo-codearea>" }</code> shares the languages and
+					colors. A language defined through either element serves both.
+					The token rules and Lezer grammars are in
+					<a href={ templ.SafeURL(href.PageCodearea() + "#defining-a-language") }>Defining a language</a>&period;
+				</li>
+				<li>
+					The highlights are ranges in <code>CSS.highlights</code>, which
+					leave the DOM as it is. A diff more than 1 viewport from view
+					keeps its ranges out.
+				</li>
+				<li>
+					Ready languages ship as module scripts in <code>min/lang/</code>&period;
+					<code>icu.js</code> is 0.8 KB gzip and <code>json.js</code> 0.4 KB.
+					The others parse with Lezer and import <code>lezer.js</code> (21 KB),
+					which every Lezer language on the page shares. They are
+					<code>css.js</code> (8.1 KB), <code>go.js</code> (11 KB),
+					<code>html.js</code> (6.3 KB), <code>javascript.js</code> (30 KB),
+					<code>markdown.js</code> (12 KB), <code>templ.js</code> (2.5 KB),
+					<code>typescript.js</code> (0.3 KB) and <code>yaml.js</code> (5.2 KB).
+					<code>html.js</code> colors <code>{ "<style>" }</code> and
+					<code>{ "<script>" }</code> content with <code>css.js</code> and
+					<code>javascript.js</code>, which load with it. <code>templ.js</code>
+					also loads <code>go.js</code>, which colors its Go.
+					<code>typescript.js</code> defines <code>typescript</code> and
+					<code>tsx</code> with the grammar of <code>javascript.js</code>,
+					which it loads.
+				</li>
+			</ul>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     textDiffCodeHTML,
+				TemplSource:    textDiffCodeTempl,
+			}) {
+				@examples.TextDiffCode()
+			}
+			@anchoredH3("lazy-loading") {
+				Lazy loading
+			}
+			<p class="demo-note">
+				With @AnchorCode("#attributes-loading", "loading")
+				{ " " }<code>lazy</code>, a diff more than 1 viewport from view shows
+				its after text and @AnchorCode("#states-pending", ":state(pending)")
+				until scrolling brings it near, or the page prints. CSS
+				counters over the state count the computed diffs. Scroll the
+				list.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     textDiffLazyHTML,
+				TemplSource:    textDiffLazyTempl,
+				CSSSource:      textDiffLazyCSS,
+			}) {
+				@examples.TextDiffLazy()
+			}
+		</section>
+		<section class="demo">
+			@anchoredH2("customization") {
+				Customization
+			}
+			@anchoredH3("styling-parts") {
+				Styling parts
+			}
+			<p class="demo-note">
+				@AnchorCode("#parts-delete", "::part(delete)")
+				and @AnchorCode("#parts-insert", "::part(insert)")
+				get a color on a tint and a dotted or solid underline, which
+				tells them apart without color.
+			</p>
+			<ul class="demo-note">
+				<li>
+					@AnchorCode("#parts-whitespace-only", "::part(whitespace-only)")
+					sets a custom property that the glyphs of @AnchorCode("#parts-space", "::part(space)")
+					and @AnchorCode("#parts-tab", "::part(tab)")
+					inherit, because <code>::part()</code> can't select a part
+					inside another.
+				</li>
+				<li>
+					Whitespace changes show as · and →, and spaces inside other
+					changes stay blank.
+				</li>
+			</ul>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     textDiffStyledHTML,
+				TemplSource:    textDiffStyledTempl,
+				CSSSource:      textDiffStyledCSS,
+			}) {
+				@examples.TextDiffStyled()
+			}
+			@anchoredH3("one-side") {
+				One side
+			}
+			<p class="demo-note">
+				Hiding @AnchorCode("#parts-delete", "::part(delete)")
+				leaves the after text with its insertions marked. Hiding @AnchorCode("#parts-insert", "::part(insert)")
+				instead leaves the before text with its deletions marked.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     textDiffOneSideHTML,
+				TemplSource:    textDiffOneSideTempl,
+				CSSSource:      textDiffOneSideCSS,
+			}) {
+				@examples.TextDiffOneSide()
+			}
+			@anchoredH3("ignoring-whitespace") {
+				Ignoring whitespace
+			}
+			<p class="demo-note">
+				@AnchorCode("#parts-spacing-only", "::part(spacing-only)")
+				marks a change of only the kind or amount of whitespace, here
+				the 2 spaces after each period. Hiding its deletion and
+				unstyling its insertion shows it as unchanged text. @AnchorCode("#parts-whitespace-only", "::part(whitespace-only)")
+				also covers whitespace added or removed between 2 characters,
+				as in "ice cream" to "icecream".
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     textDiffIgnoreWhitespaceHTML,
+				TemplSource:    textDiffIgnoreWhitespaceTempl,
+				CSSSource:      textDiffIgnoreWhitespaceCSS,
+			}) {
+				@examples.TextDiffIgnoreWhitespace()
+			}
+			@anchoredH3("side-by-side") {
+				Side by side
+			}
+			<p class="demo-note">
+				A grid puts deletions in the first column and insertions in the
+				second. Each @AnchorCode("#parts-change", "::part(change)")
+				is a subgrid row, which lines up its deleted and inserted lines.
+				An equal line is 1 element and spans both columns.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     textDiffSideBySideHTML,
+				TemplSource:    textDiffSideBySideTempl,
+				CSSSource:      textDiffSideBySideCSS,
+			}) {
+				@examples.TextDiffSideBySide()
+			}
+			@anchoredH3("unchanged-texts") {
+				Unchanged texts
+			}
+			<p class="demo-note">
+				@AnchorCode("#states-changed", ":state(changed)")
+				is unset while the 2 texts are equal, which here mutes and
+				labels the unchanged fields.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     textDiffUnchangedHTML,
+				TemplSource:    textDiffUnchangedTempl,
+				CSSSource:      textDiffUnchangedCSS,
+			}) {
+				@examples.TextDiffUnchanged()
+			}
+		</section>
+		<section class="demo">
+			@anchoredH2("examples-datastar") {
+				Examples: Datastar
+			}
+			@anchoredH3("morphing-the-texts") {
+				Morphing the texts
+			}
+			<p class="demo-note">
+				Each state diffs a revision of the opening hours against the
+				one before. A morph sets both attributes, and the element diffs
+				once for both. Switch the state.
+			</p>
+			@Playground(PlaygroundOpts{
+				ID:     "textdiff-morph-playground",
+				States: textDiffMorphStates(),
+			})
+			@anchoredH3("live-diff") {
+				Live diff
+			}
+			<p class="demo-note">
+				The textarea writes the draft to a signal, which <code>data-attr:after</code>
+				binds to @AnchorCode("#attributes-after", "after")&period; Edit the text.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     textDiffLiveHTML,
+				TemplSource:    textDiffLiveTempl,
+			}) {
+				@examples.TextDiffLive()
+			}
+		</section>
+	}
+}
+
+var textDiffDoc = ComponentDoc{
+	Attributes: []DocAttribute{
+		{Name: "before", Type: "string", Default: `""`, Observed: true,
+			Description: templ.Raw("The old text.")},
+		{Name: "after", Type: "string", Default: `""`, Observed: true,
+			Description: templ.Raw("The new text.")},
+		{Name: "granularity", Type: `"char" | "word" | "line"`, Default: `"word"`, Observed: true,
+			Description: templ.Raw("The unit the diff compares: graphemes, words or lines.")},
+		{Name: "loading", Type: `"eager" | "lazy"`, Default: `"eager"`, Observed: true,
+			Description: templ.Raw("<code>lazy</code> computes the diff once the element comes within 1 viewport of view, or the page prints. Until then it shows the after text.")},
+		{Name: "language", Type: "string", Default: `""`, Observed: true,
+			Description: templ.Raw("The name of a language defined with <code>NeoTextdiff.defineLanguage(name, {tokenize})</code> or by a file in <code>min/lang/</code>, which highlights the texts as code. See <a href=\"#syntax-highlighting\">Syntax highlighting</a>.")},
+		{Name: "line-numbers", Type: "boolean", Default: "false", Observed: true,
+			Description: templ.Raw("Numbers the lines of a diff with <code>granularity</code> <code>line</code>. Other granularities warn and show no numbers.")},
+	},
+	States: []DocState{
+		{Name: "changed",
+			Description: templ.Raw("Set while <code>before</code> and <code>after</code> differ.")},
+		{Name: "pending",
+			Description: templ.Raw("Set while a lazy diff shows the after text in place of the diff.")},
+	},
+	Parts: []DocPart{
+		{Name: "equal",
+			Description: templ.Raw("Unchanged text. A line diff renders 1 per line.")},
+		{Name: "change",
+			Description: templ.Raw("1 change, which holds its <code>delete</code> and <code>insert</code> parts.")},
+		{Name: "delete",
+			Description: templ.Raw("Deleted text, a <code>&lt;del&gt;</code>. A line diff renders 1 per line.")},
+		{Name: "insert",
+			Description: templ.Raw("Inserted text, an <code>&lt;ins&gt;</code>. A line diff renders 1 per line.")},
+		{Name: "whitespace-only",
+			Description: templ.Raw("Added to <code>change</code>, <code>delete</code> and <code>insert</code> when the change only adds, removes or changes whitespace.")},
+		{Name: "spacing-only",
+			Description: templ.Raw("Added with <code>whitespace-only</code> when the change only alters the kind or amount of whitespace, such as 2 spaces to 1, a tab to spaces or a re-indented line.")},
+		{Name: "whitespace",
+			Description: templ.Raw("A whitespace character in a deletion or insertion.")},
+		{Name: "space",
+			Description: templ.Raw("A space, also <code>whitespace</code>.")},
+		{Name: "tab",
+			Description: templ.Raw("A tab, also <code>whitespace</code>.")},
+		{Name: "newline",
+			Description: templ.Raw("A line break, <code>\\r\\n</code> included, also <code>whitespace</code>.")},
+		{Name: "nbsp",
+			Description: templ.Raw("A no-break space, U+00A0, U+2007 or U+202F, also <code>whitespace</code>.")},
+		{Name: "invisible",
+			Description: templ.Raw("A control or format character, such as a zero-width space, in a deletion or insertion.")},
+		{Name: "line-number",
+			Description: templ.Raw("The number of a line, first in an <code>equal</code>, <code>delete</code> or <code>insert</code> line. An equal line has both, a deleted line the <code>before</code> one and an inserted line the <code>after</code> one.")},
+		{Name: "before",
+			Description: templ.Raw("The line's number in the before text, also <code>line-number</code>.")},
+		{Name: "after",
+			Description: templ.Raw("The line's number in the after text, also <code>line-number</code>.")},
+	},
+	CSSProps: []DocCSSProp{
+		{Name: "--neo-textdiff-digits",
+			Description: templ.Raw("Set by the element while it shows line numbers: the digit count of the largest number. The default styles size the number columns with it.")},
+	},
+}

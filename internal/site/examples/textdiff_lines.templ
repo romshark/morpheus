@@ -1,0 +1,28 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+const textDiffLinesBefore = `services:
+  web:
+    image: nginx:1.25
+    ports:
+      - "8080:80"
+    restart: always
+`
+
+const textDiffLinesAfter = `services:
+  web:
+    image: nginx:1.27
+    ports:
+        - "8080:80"
+    restart: unless-stopped
+    read_only: true
+`
+
+templ TextDiffLines() {
+	@neo.TextDiffAttrs(neo.TextDiffOpts{
+		Before:      neo.Set(textDiffLinesBefore),
+		After:       neo.Set(textDiffLinesAfter),
+		Granularity: neo.Set(neo.TextDiffGranularityLine),
+	}, templ.Attributes{"style": "font-family: ui-monospace, monospace"})
+}

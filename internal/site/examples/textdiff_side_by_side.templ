@@ -1,0 +1,25 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+const textDiffSideBySideBefore = `def total(items):
+    sum = 0
+    for item in items:
+        sum += item.price
+    return sum
+`
+
+const textDiffSideBySideAfter = `def total(items, tax=0.0):
+    sum = 0
+    for item in items:
+        sum += item.price * item.quantity
+    return sum * (1 + tax)
+`
+
+templ TextDiffSideBySide() {
+	@neo.TextDiffAttrs(neo.TextDiffOpts{
+		Before:      neo.Set(textDiffSideBySideBefore),
+		After:       neo.Set(textDiffSideBySideAfter),
+		Granularity: neo.Set(neo.TextDiffGranularityLine),
+	}, templ.Attributes{"class": "textdiff-side-by-side"})
+}

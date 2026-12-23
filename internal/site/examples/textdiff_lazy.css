@@ -1,0 +1,30 @@
+.textdiff-lazy-list {
+	height: 20rem;
+	overflow-y: auto;
+	padding-inline: 0.75rem;
+	counter-reset: textdiff-lazy-done textdiff-lazy-all;
+	font-variant-numeric: tabular-nums;
+}
+
+.textdiff-lazy-list neo-textdiff {
+	padding-block: 0.25rem;
+	counter-increment: textdiff-lazy-all;
+}
+
+.textdiff-lazy-list neo-textdiff:not(:state(pending)) {
+	counter-increment: textdiff-lazy-all textdiff-lazy-done;
+}
+
+.textdiff-lazy-list neo-textdiff:state(pending) {
+	color: var(--muted);
+}
+
+.textdiff-lazy-list::after {
+	content: counter(textdiff-lazy-done) " of " counter(textdiff-lazy-all) " diffs computed";
+	position: sticky;
+	bottom: 0;
+	display: block;
+	padding-block: 0.5rem;
+	background: var(--page-bg);
+	color: var(--muted);
+}

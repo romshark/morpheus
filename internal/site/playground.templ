@@ -142,18 +142,22 @@ templ Playground(opts PlaygroundOpts) {
 							}
 						</div>
 						@neo.TabPanel("html", "html") {
-							<site-codemirror
+							<neo-codearea
 								language="html"
 								data-editor="html"
-								label="Preview HTML"
-							></site-codemirror>
+								aria-label="Preview HTML"
+								wrap="off"
+								tab="indent"
+							></neo-codearea>
 						}
 						@neo.TabPanel("css", "html") {
-							<site-codemirror
+							<neo-codearea
 								language="css"
 								data-editor="css"
-								label="Preview CSS"
-							></site-codemirror>
+								aria-label="Preview CSS"
+								wrap="off"
+								tab="indent"
+							></neo-codearea>
 						}
 					}
 					<footer>

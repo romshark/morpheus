@@ -1,0 +1,93 @@
+/* Adopted into each <neo-textdiff> shadow root. Page CSS overrides every rule
+ * here through ::part(), because an outer ::part() rule beats a shadow rule.
+ *
+ * Delete and insert differ by decoration as well as color, which keeps them
+ * apart in forced colors. Line diffs mark each line with a sign instead,
+ * because a decoration over a whole line hides its text.
+ *
+ * Every change stays visible by default: a changed line break shows a return
+ * sign outside line diffs, and a changed zero-width character a dashed box. */
+
+:host {
+	display: block;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+:host([hidden]) {
+	display: none;
+}
+
+[part~="delete"],
+[part~="insert"] {
+	color: inherit;
+}
+
+[part~="delete"] {
+	background: color-mix(in oklab, #d73a49 20%, transparent);
+	text-decoration: line-through;
+}
+
+[part~="insert"] {
+	background: color-mix(in oklab, #22863a 20%, transparent);
+	text-decoration: underline;
+}
+
+:host(:not([granularity="line"])) [part~="newline"]::before {
+	content: "\21b5";
+}
+
+[part~="invisible"] {
+	outline: 1px dashed;
+	outline-offset: -1px;
+	padding-inline: 0.15em;
+}
+
+:host([granularity="line"]) :is([part~="equal"], [part~="change"], [part~="delete"], [part~="insert"]) {
+	display: block;
+	text-decoration: none;
+}
+
+:host([granularity="line"]) :is([part~="equal"], [part~="delete"], [part~="insert"])::before {
+	content: "  ";
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+:host([granularity="line"]) [part~="delete"]::before {
+	content: "- ";
+}
+
+:host([granularity="line"]) [part~="insert"]::before {
+	content: "+ ";
+}
+
+/* Line numbers and the sign sit in a gutter in the line's start padding,
+ * which keeps wrapped rows aligned with the text. --neo-textdiff-digits is
+ * the digit count of the largest number, which the element sets. */
+:host([granularity="line"][line-numbers]:not([line-numbers="false" i]))
+	:is([part~="equal"], [part~="delete"], [part~="insert"]) {
+	position: relative;
+	padding-inline-start: calc((var(--neo-textdiff-digits) * 2 + 4) * 1ch);
+}
+
+:host([granularity="line"][line-numbers]:not([line-numbers="false" i]))
+	:is([part~="equal"], [part~="delete"], [part~="insert"])::before {
+	position: absolute;
+	inset-inline-start: calc((var(--neo-textdiff-digits) * 2 + 2) * 1ch);
+}
+
+[part~="line-number"] {
+	position: absolute;
+	inset-inline-start: 0;
+	width: calc(var(--neo-textdiff-digits) * 1ch);
+	text-align: end;
+	color: var(--muted, GrayText);
+	font-variant-numeric: tabular-nums;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+[part~="line-number"][part~="after"] {
+	inset-inline-start: calc((var(--neo-textdiff-digits) + 1) * 1ch);
+}

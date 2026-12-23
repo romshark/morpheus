@@ -1,0 +1,3 @@
+.textdiff-one-side::part(delete) {
+	display: none;
+}

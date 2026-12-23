@@ -4,6 +4,19 @@ This file records the notable changes of each release in the format of [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+#### Components
+
+- Add `<neo-codearea>`, a light code editor for pages with hundreds of instances. It edits plain text with the browser's own caret, undo and IME, highlights through the CSS Custom Highlight API without touching the DOM, numbers wrapped lines (`wrap="off"` turns wrapping off), matches brackets and underlines the errors given as `<neo-code-mark start end>` children. Enter keeps the indent, `Mod+]` and `Mod+[` indent and outdent the selected lines, and `F8` and `Shift+F8` move to the next and previous mark. With `tab="indent"`, Tab indents and Shift+Tab outdents, and Escape, then Tab, moves the focus. `indent` sets the indent step to `tab` or 1 to 8 spaces, which the text's indentation gives otherwise. Backspace in a line's indent deletes back to the previous step. Past 200 lines it colors and numbers only the lines near the view. In a form it submits under `name`, follows `disabled` and resets to the last value the page set. A page defines a language with `NeoCodearea.defineLanguage(name, {tokenize})` or loads 1 from `min/lang/`.
+- Add `<neo-textdiff>`, the difference between its `before` and `after` texts by character, word or line. It renders the diff as parts that page CSS styles and hides, and marks whitespace-only changes. `loading="lazy"` computes a diff only near the viewport. `language` highlights the texts as code. It shares the languages and colors of `<neo-codearea>`, and `NeoTextdiff.defineLanguage` defines a language for both. `line-numbers` numbers the lines of a line diff in the before and after texts.
+- Add the languages `css`, `go`, `html`, `icu`, `javascript`, `json`, `markdown`, `templ`, `tsx`, `typescript` and `yaml` in `min/lang/` for `<neo-codearea>` and `<neo-textdiff>`. A page loads each as a module script, before or after the bundle. All but `icu.js` and `json.js` parse with Lezer and import `min/lang/lezer.js`, which every Lezer language on a page shares. `html.js` loads `css.js` and `javascript.js` for `<style>` and `<script>` content, and `templ.js` also loads `go.js` for the Go. `typescript.js` defines `typescript` and `tsx` with the grammar of `javascript.js`, which it loads. `lezerLanguage(parser)` from `lezer.js` makes a language of any other Lezer grammar.
+
+#### Templ wrappers
+
+- Add `neo.TextDiff` for `<neo-textdiff>`.
+- Add `neo.Codearea` and `neo.CodeMark` for `<neo-codearea>` and its error marks.
+
 ### Changed
 
 #### Components

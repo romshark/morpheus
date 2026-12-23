@@ -1,0 +1,38 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+const codeareaLanguageValue = `# Checkout service
+PORT=8443
+DEBUG=false
+HOST=shop.example.com
+ORIGINS="https://shop.example.com,https://admin.example.com"
+TIMEOUT_MS=2500`
+
+templ CodeareaLanguage() {
+	@neo.CodeareaAttrs(neo.CodeareaOpts{
+		Value:    neo.Set(codeareaLanguageValue),
+		Language: neo.Set("dotenv"),
+	}, templ.Attributes{"aria-label": "Environment file"})
+	<script>
+		(() => {
+			// Each capture group is the token type at the same index of types.
+			const re = /^([ \t]*#.*)|^(\w+)(=)(?:("[^"\n]*")|(-?\d+(?:\.\d+)?)$|(true|false)$|(\S+))?/gm;
+			const types = [null, "comment", "property", "operator", "string", "number", "constant", "string"];
+			function* tokenize(text) {
+				for (const m of text.matchAll(re)) {
+					let at = m.index;
+					for (let i = 1; i < m.length; i++) {
+						if (m[i] === undefined) continue;
+						const start = text.indexOf(m[i], at);
+						at = start + m[i].length;
+						yield { start, end: at, type: types[i] };
+					}
+				}
+			}
+			customElements.whenDefined("neo-codearea").then((Codearea) => {
+				Codearea.defineLanguage("dotenv", { tokenize });
+			});
+		})();
+	</script>
+}

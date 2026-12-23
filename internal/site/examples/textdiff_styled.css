@@ -1,0 +1,50 @@
+.textdiff-styled {
+	--textdiff-styled-del-fg: light-dark(#b42318, #ffa399);
+	--textdiff-styled-del-bg: light-dark(#fdecea, #3b1518);
+	--textdiff-styled-ins-fg: light-dark(#116329, #7ee093);
+	--textdiff-styled-ins-bg: light-dark(#e6f6ea, #11291a);
+}
+
+.textdiff-styled::part(delete),
+.textdiff-styled::part(insert) {
+	padding-inline: 0.08em;
+	border-radius: 0.2em;
+	text-decoration-line: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+.textdiff-styled::part(delete) {
+	color: var(--textdiff-styled-del-fg);
+	background: var(--textdiff-styled-del-bg);
+	text-decoration-style: dotted;
+}
+
+.textdiff-styled::part(insert) {
+	color: var(--textdiff-styled-ins-fg);
+	background: var(--textdiff-styled-ins-bg);
+}
+
+.textdiff-styled::part(whitespace-only) {
+	--textdiff-styled-glyph: currentColor;
+}
+
+.textdiff-styled::part(whitespace) {
+	position: relative;
+}
+
+.textdiff-styled::part(space)::before,
+.textdiff-styled::part(tab)::before {
+	position: absolute;
+	inset-inline: 0;
+	text-align: center;
+	color: var(--textdiff-styled-glyph, transparent);
+}
+
+.textdiff-styled::part(space)::before {
+	content: "\00b7";
+}
+
+.textdiff-styled::part(tab)::before {
+	content: "\2192";
+}

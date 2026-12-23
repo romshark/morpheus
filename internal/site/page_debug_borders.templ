@@ -12,7 +12,7 @@ templ PageDebugBorders(morpheusVersion string) {
 	<html lang="en">
 		@pageHead("Debug: border width/color consistency audit across all bordered controls.")
 		<body id="debug-borders-body" class="db-body">
-			@debugBordersBar()
+			@debugBar("Border debug")
 			<main class="db-main">
 				<h2 class="db-section-title">Standalone controls</h2>
 				<div class="db-grid">
@@ -234,10 +234,10 @@ templ dbCell(label string) {
 	</neo-layout>
 }
 
-// debugBordersBar renders sticky controls that flip theme, color mode,
+// debugBar renders sticky controls that flip theme, color mode,
 // and high contrast. It combines the signal wiring of [siteTheme] and
 // [siteA11yPrefs], which hold the canonical versions, into 1 bar.
-templ debugBordersBar() {
+templ debugBar(title string) {
 	<header
 		class="db-bar"
 		data-signals="{
@@ -255,7 +255,7 @@ templ debugBordersBar() {
 			} catch (_) {}
 		"
 	>
-		<strong class="db-title">Border debug</strong>
+		<strong class="db-title">{ title }</strong>
 		<neo-select aria-label="Theme" data-attr:value="$_theme" data-on:neo-select-change="$_theme = evt.detail.value">
 			<neo-option value="default">Default</neo-option>
 			<neo-option value="sunshine">Sunshine</neo-option>

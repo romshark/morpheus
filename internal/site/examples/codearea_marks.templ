@@ -1,0 +1,24 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+const codeareaMarksValue = `{
+  "service": "checkout",
+  "port": "8443",
+  "replicas": -1
+}`
+
+templ CodeareaMarks() {
+	<script type="module" src="/static/min/lang/json.js"></script>
+	@neo.CodeareaAttrs(neo.CodeareaOpts{
+		Value:    neo.Set(codeareaMarksValue),
+		Language: neo.Set("json"),
+	}, templ.Attributes{"aria-label": "Service config"}) {
+		@neo.CodeMark(neo.CodeMarkOpts{Start: neo.Set(37), End: neo.Set(43)}) {
+			port must be a number
+		}
+		@neo.CodeMark(neo.CodeMarkOpts{Start: neo.Set(59), End: neo.Set(61)}) {
+			replicas must be at least 1
+		}
+	}
+}

@@ -1,0 +1,319 @@
+package site
+
+import "strconv"
+
+// PageDebugCodeareaPerf renders the hidden /debug-codearea-perf/ harness:
+// 1000 <neo-codearea> instances with different ICU messages on 1 page. It
+// times the page load and the actions of its controls. Not linked from
+// navigation.
+templ PageDebugCodeareaPerf() {
+	<!DOCTYPE html>
+	<html lang="en">
+		@pageHead("Debug: 1000 <neo-codearea> instances on 1 page, load, update and typing timings.")
+		<body class="db-body">
+			@debugCodeareaPerfProbe()
+			@debugBar("Codearea perf")
+			<main class="db-main dcp-main">
+				<div class="dcp-controls">
+					<button type="button" data-dcp="rotate">Rotate texts</button>
+					<button type="button" data-dcp="same">Same texts again</button>
+					<button type="button" data-dcp="type">Type 20 keys in the middle editor</button>
+					<button type="button" data-dcp="add">Add 1000</button>
+					<button type="button" data-dcp="reattach">Detach and reattach</button>
+					<label>
+						<input type="checkbox" id="dcp-cv"/>
+						content-visibility: auto on cards
+					</label>
+					<button type="button" data-dcp="baseline">Plain text instead (baseline, reload to undo)</button>
+				</div>
+				<table class="dcp-runs">
+					<thead>
+						<tr>
+							<th>Action</th>
+							<th>Editors</th>
+							<th>Upgrade ms</th>
+							<th>Script ms</th>
+							<th>Style + layout ms</th>
+							<th>Paint, to next frame ms</th>
+							<th>Total ms</th>
+							<th>Highlight ranges</th>
+							<th>JS heap MB</th>
+						</tr>
+					</thead>
+					<tbody id="dcp-runs"></tbody>
+				</table>
+				<div id="dcp-list" class="dcp-list">
+					for i, m := range codeareaPerfMessages(codeareaPerfCount) {
+						<div class="dcp-card">
+							<span class="dcp-n">{ strconv.Itoa(i + 1) }</span>
+							<neo-codearea
+								language="icu"
+								aria-label={ "Message " + strconv.Itoa(i+1) }
+								value={ m.Value }
+								readonly?={ m.Readonly }
+							>
+								for _, mk := range m.Marks {
+									<neo-code-mark start={ strconv.Itoa(mk.Start) } end={ strconv.Itoa(mk.End) }>{ mk.Text }</neo-code-mark>
+								}
+							</neo-codearea>
+						</div>
+					}
+				</div>
+			</main>
+			@debugBordersStyle()
+			@debugCodeareaPerfStyle()
+			@debugCodeareaLanguages()
+			@debugCodeareaPerfScript()
+		</body>
+	</html>
+}
+
+// debugCodeareaPerfProbe wraps customElements.define before the bundle, a
+// deferred module, runs. The define call upgrades the parsed editors. The
+// language registration waits on whenDefined, which queues it as a microtask
+// during the call. The 2 marker microtasks queued around the call bracket it.
+templ debugCodeareaPerfProbe() {
+	<script>
+		(() => {
+			const t = (window.dcpLoad = {});
+			const define = customElements.define.bind(customElements);
+			customElements.define = (name, ctor, opts) => {
+				if (name !== "neo-codearea") return define(name, ctor, opts);
+				queueMicrotask(() => {
+					t.scriptStart = performance.now();
+				});
+				t.defineStart = performance.now();
+				define(name, ctor, opts);
+				t.defineEnd = performance.now();
+				queueMicrotask(() => {
+					t.scriptEnd = performance.now();
+				});
+			};
+		})();
+	</script>
+}
+
+templ debugCodeareaPerfStyle() {
+	<style>
+		.dcp-main {
+			max-width: 90rem;
+			margin: 0 auto;
+		}
+		.dcp-controls {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.5rem;
+		}
+		.dcp-runs {
+			border-collapse: collapse;
+			margin-block: 0.75rem 1.25rem;
+			font: 0.8rem/1.4 ui-monospace, monospace;
+		}
+		.dcp-runs th,
+		.dcp-runs td {
+			padding: 0.2rem 0.6rem;
+			text-align: end;
+			border-bottom: 1px solid color-mix(in srgb, var(--page-fg) 12%, transparent);
+		}
+		.dcp-runs th:first-child,
+		.dcp-runs td:first-child {
+			text-align: start;
+		}
+		.dcp-list {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
+			align-items: start;
+			gap: 0.5rem;
+		}
+		.dcp-card {
+			display: flex;
+			align-items: start;
+			gap: 0.5rem;
+			font-size: 0.85rem;
+		}
+		.dcp-n {
+			min-width: 2.5rem;
+			padding-block: var(--neo-code-padding-block);
+			text-align: end;
+			color: var(--muted);
+			font-variant-numeric: tabular-nums;
+		}
+		.dcp-card neo-codearea,
+		.dcp-plain {
+			flex: 1;
+			min-width: 0;
+		}
+		.dcp-plain {
+			padding: var(--neo-code-padding-block) var(--neo-code-padding-inline);
+			font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+			line-height: 1.5;
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
+		}
+		.dcp-cv .dcp-card {
+			content-visibility: auto;
+			contain-intrinsic-size: auto 6rem;
+		}
+	</style>
+}
+
+templ debugCodeareaPerfScript() {
+	<script>
+		(() => {
+			const list = document.getElementById("dcp-list");
+			const runs = document.getElementById("dcp-runs");
+			const editors = () => list.querySelectorAll("neo-codearea");
+
+			// A microtask queued after the mutation runs after the microtasks it
+			// queued. A timeout queued in a frame callback runs once that frame is
+			// painted.
+			const settled = () => new Promise((r) => queueMicrotask(r));
+			const painted = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
+			const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
+
+			function addRow(action, t) {
+				let ranges = 0;
+				if (globalThis.CSS?.highlights) for (const h of CSS.highlights.values()) ranges += h.size;
+				const ms = (v) => (v === undefined ? "-" : v.toFixed(1));
+				const heap = performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(0) : "n/a";
+				const tr = document.createElement("tr");
+				for (const v of [action, editors().length, ms(t.upgrade), ms(t.script), ms(t.layout), ms(t.paint), ms(t.total), ranges, heap]) {
+					const td = document.createElement("td");
+					td.textContent = v;
+					tr.append(td);
+				}
+				runs.append(tr);
+			}
+
+			async function measure(action, mutate) {
+				const t0 = performance.now();
+				mutate();
+				await settled();
+				const t1 = performance.now();
+				document.body.getBoundingClientRect();
+				const t2 = performance.now();
+				await painted();
+				const t3 = performance.now();
+				addRow(action, { script: t1 - t0, layout: t2 - t1, paint: t3 - t2, total: t3 - t0 });
+			}
+
+			(async () => {
+				await customElements.whenDefined("neo-codearea");
+				await settled();
+				const t = window.dcpLoad;
+				const t1 = performance.now();
+				document.body.getBoundingClientRect();
+				const t2 = performance.now();
+				await painted();
+				const t3 = performance.now();
+				addRow("Page load, total since navigation", {
+					upgrade: t.defineEnd - t.defineStart,
+					script: t.scriptEnd - t.scriptStart,
+					layout: t2 - t1,
+					paint: t3 - t2,
+					total: t3,
+				});
+			})();
+
+			const actions = {
+				// Each editor takes the next one's text and marks.
+				rotate() {
+					const els = [...editors()];
+					const values = els.map((el) => el.getAttribute("value"));
+					const marks = els.map((el) => [...el.children].map((m) => m.cloneNode(true)));
+					return measure("Rotate texts", () => {
+						els.forEach((el, i) => {
+							const k = (i + 1) % els.length;
+							el.setAttribute("value", values[k]);
+							if (el.children.length > 0 || marks[k].length > 0) el.replaceChildren(...marks[k]);
+						});
+					});
+				},
+				same() {
+					const els = [...editors()];
+					const values = els.map((el) => el.getAttribute("value"));
+					return measure("Same texts again", () => {
+						els.forEach((el, i) => el.setAttribute("value", values[i]));
+					});
+				},
+				// Script is the input handler, run inside execCommand.
+				async type() {
+					const els = [...editors()];
+					const i = els.findIndex((el, k) => k >= els.length >> 1 && !el.hasAttribute("readonly"));
+					if (i < 0) return;
+					const el = els[i];
+					el.scrollIntoView({ block: "center" });
+					el.focus();
+					document.getSelection().collapse(el.shadowRoot.querySelector("[part=content]"), 0);
+					await painted();
+					const script = [];
+					const total = [];
+					for (let k = 0; k < 20; k++) {
+						const t0 = performance.now();
+						document.execCommand("insertText", false, "x");
+						script.push(performance.now() - t0);
+						await painted();
+						total.push(performance.now() - t0);
+					}
+					addRow(`Type 20 keys in #${i + 1}, median per key`, { script: median(script), total: median(total) });
+				},
+				add() {
+					const cards = [...list.children].slice(0, 1000);
+					const from = list.children.length;
+					return measure("Add 1000", () => {
+						const frag = document.createDocumentFragment();
+						cards.forEach((card, i) => {
+							const copy = card.cloneNode(true);
+							copy.firstElementChild.textContent = from + i + 1;
+							copy.lastElementChild.setAttribute("aria-label", `Message ${from + i + 1}`);
+							frag.append(copy);
+						});
+						list.append(frag);
+					});
+				},
+				reattach() {
+					return measure("Detach and reattach", () => {
+						const parent = list.parentNode;
+						list.remove();
+						parent.append(list);
+					});
+				},
+				// The same text in 1 plain element each, padded like the editor
+				// text without its gutter: the layout cost without the component.
+				baseline() {
+					const els = [...editors()];
+					return measure("Plain text instead (baseline)", () => {
+						for (const el of els) {
+							const div = document.createElement("div");
+							div.className = "dcp-plain";
+							div.textContent = el.value;
+							el.replaceWith(div);
+						}
+					});
+				},
+			};
+
+			let busy = false;
+			const run = async (fn) => {
+				if (busy) return;
+				busy = true;
+				try {
+					await fn();
+				} finally {
+					busy = false;
+				}
+			};
+			for (const btn of document.querySelectorAll("[data-dcp]")) {
+				btn.addEventListener("click", () => run(actions[btn.dataset.dcp]));
+			}
+			document.getElementById("dcp-cv").addEventListener("change", (e) =>
+				run(() =>
+					measure(`content-visibility ${e.target.checked ? "on" : "off"}`, () => {
+						list.classList.toggle("dcp-cv", e.target.checked);
+					}),
+				),
+			);
+		})();
+	</script>
+}

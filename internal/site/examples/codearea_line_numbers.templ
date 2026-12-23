@@ -1,0 +1,17 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+const codeareaLineNumbersValue = `{
+  "name": "checkout",
+  "description": "Takes the cart, reserves the stock and charges the card. A failed charge is retried 3 times.",
+  "owner": "payments"
+}`
+
+templ CodeareaLineNumbers() {
+	<script type="module" src="/static/min/lang/json.js"></script>
+	@neo.CodeareaAttrs(neo.CodeareaOpts{
+		Value:    neo.Set(codeareaLineNumbersValue),
+		Language: neo.Set("json"),
+	}, templ.Attributes{"aria-label": "Service description", "style": "max-width: 22rem"})
+}

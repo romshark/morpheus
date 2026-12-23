@@ -1,0 +1,48 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+const textDiffCodeBefore = `{
+  "service": "checkout",
+  "port": 8080,
+  "debug": true,
+  "origins": ["https://shop.example.com"],
+  "retries": null
+}
+`
+
+const textDiffCodeAfter = `{
+  "service": "checkout",
+  "port": 8443,
+  "debug": false,
+  "origins": ["https://shop.example.com", "https://admin.example.com"],
+  "retries": 3,
+  "timeoutMs": 2500
+}
+`
+
+templ TextDiffCode() {
+	@neo.TextDiffAttrs(neo.TextDiffOpts{
+		Before:      neo.Set(textDiffCodeBefore),
+		After:       neo.Set(textDiffCodeAfter),
+		Granularity: neo.Set(neo.TextDiffGranularityLine),
+		Language:    neo.Set("json"),
+	}, templ.Attributes{"style": "font-family: ui-monospace, monospace"})
+	<script>
+		(() => {
+			// Each capture group is the token type at the same index of types.
+			const re =
+				/("(?:[^"\\\n]|\\.)*")(?=\s*:)|("(?:[^"\\\n]|\\.)*")|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b|([{}[\]])|([,:])/g;
+			const types = ["property", "string", "number", "constant", "bracket", "punctuation"];
+			const tokenize = (text) =>
+				Array.from(text.matchAll(re), (m) => ({
+					start: m.index,
+					end: m.index + m[0].length,
+					type: types[m.findIndex((g, i) => i > 0 && g !== undefined) - 1],
+				}));
+			customElements.whenDefined("neo-textdiff").then((TextDiff) => {
+				TextDiff.defineLanguage("json", { tokenize });
+			});
+		})();
+	</script>
+}

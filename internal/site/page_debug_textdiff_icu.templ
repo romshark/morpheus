@@ -1,0 +1,259 @@
+package site
+
+import "strconv"
+
+// dtiCase is 1 revision of an ICU message on /debug-neo-textdiff-icu/.
+type dtiCase struct {
+	Label       string
+	Granularity string
+	Before      string
+	After       string
+}
+
+var dtiCases = []dtiCase{
+	{"Plural branch added", "word",
+		"{count, plural, one {# file} other {# files}}",
+		"{count, plural, =0 {No files} one {# file} other {# files}}"},
+	{"Argument renamed", "word",
+		"Hello {name}, welcome back!",
+		"Hello {firstName}, welcome back!"},
+	{"char: keyword split across equal and inserted text", "char",
+		"{place, select, one {#st} other {#th}}",
+		"{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}"},
+	{"Number style", "word",
+		"Total: {amount, number, currency}",
+		"Total: {amount, number, integer}"},
+	{"Date style", "word",
+		"Ships on {date, date, short}.",
+		"Ships on {date, date, long}."},
+	{"Select reworded", "word",
+		"{gender, select, female {She replied} male {He replied} other {They replied}}",
+		"{gender, select, female {She answered} male {He answered} other {They answered}}"},
+	{"Offset and exact matches added", "word",
+		"{count, plural, one {You and # other} other {You and # others}}",
+		"{count, plural, offset:1 =0 {Nobody} =1 {You} one {You and # other} other {You and # others}}"},
+	{"Braces quoted: equal text turns into a string", "char",
+		"Use {braces} here",
+		"Use '{braces}' here"},
+	{"Apostrophes doubled: a string turns into text and an argument", "char",
+		"It's {name}'s turn",
+		"It''s {name}''s turn"},
+	{"Closing brace deleted", "char",
+		"{count, plural, one {# item} other {# items}}",
+		"{count, plural, one {# item} other {# items}"},
+	{"Spacing only", "word",
+		"{count,plural,one {#} other {#}}",
+		"{count, plural, one {#} other {#}}"},
+	{"Nested select in plural", "word",
+		"{count, plural, one {{gender, select, female {her file} other {their file}}} other {# files}}",
+		"{count, plural, one {{gender, select, female {her document} male {his document} other {their document}}} other {# documents}}"},
+	{"line: multi-line message", "line",
+		"{count, plural,\n  one {# file}\n  other {# files}\n}",
+		"{count, plural,\n  =0 {No files}\n  one {# file}\n  other {# files}\n}"},
+	{"Right to left", "word",
+		"{count, plural, one {لديك رسالة واحدة} other {لديك # رسائل}}",
+		"{count, plural, one {لديك رسالة جديدة} other {لديك # رسائل جديدة}}"},
+	{"Identical", "word",
+		"Hello {name}!",
+		"Hello {name}!"},
+}
+
+// dtiLoadCount is the number of diffs in the load section, the cases repeated.
+const dtiLoadCount = 300
+
+// PageDebugTextdiffICU renders the hidden /debug-neo-textdiff-icu/ harness for
+// <neo-textdiff language="icu">: 2 <neo-codearea> inputs feeding 1 live
+// diff, fixed ICU message revisions, and a load section with a live count of
+// the ranges in CSS.highlights. The ICU tokenizer is the one of
+// [debugCodeareaLanguages], which both elements share. Not linked from
+// navigation.
+templ PageDebugTextdiffICU() {
+	<!DOCTYPE html>
+	<html lang="en">
+		@pageHead(`Debug: <neo-textdiff language="icu">, ICU message diffs highlighted like <neo-codearea>.`)
+		<body class="db-body">
+			@debugBar("Text diff ICU")
+			<main class="db-main dtd-main dti-main">
+				<section>
+					<h2 class="db-section-title">Input</h2>
+					<div class="dtd-inputs">
+						<div class="dti-input">
+							<span>Before</span>
+							<neo-codearea id="dti-before" language="icu" aria-label="Before" value={ dtiCases[0].Before }></neo-codearea>
+						</div>
+						<div class="dti-input">
+							<span>After</span>
+							<neo-codearea id="dti-after" language="icu" aria-label="After" value={ dtiCases[0].After }></neo-codearea>
+						</div>
+					</div>
+					<div class="dtd-row">
+						<button type="button" id="dti-swap">Swap</button>
+					</div>
+				</section>
+				<section>
+					<h2 class="db-section-title">Diff</h2>
+					<div class="dtd-controls">
+						<neo-input-group>
+							<span>Granularity</span>
+							<neo-select id="dti-granularity" value="word" aria-label="Granularity">
+								<neo-option value="char">Character</neo-option>
+								<neo-option value="word">Word</neo-option>
+								<neo-option value="line">Line</neo-option>
+							</neo-select>
+						</neo-input-group>
+						<neo-input-group>
+							<span>Language</span>
+							<neo-select id="dti-language" value="icu" aria-label="Language">
+								<neo-option value="icu">ICU</neo-option>
+								<neo-option value="">None</neo-option>
+							</neo-select>
+						</neo-input-group>
+						<neo-input-group>
+							<span>Style</span>
+							<neo-select id="dti-style" value="toki" aria-label="Style">
+								<neo-option value="toki">TOKI</neo-option>
+								<neo-option value="default">Default</neo-option>
+							</neo-select>
+						</neo-input-group>
+					</div>
+					<neo-textdiff
+						id="dti-view"
+						class="dtd-toki dtd-view"
+						language="icu"
+						before={ dtiCases[0].Before }
+						after={ dtiCases[0].After }
+					></neo-textdiff>
+				</section>
+				<section>
+					<h2 class="db-section-title">Revisions</h2>
+					<p class="dtd-note">
+						Deleted text takes the tokens of the before text, equal and inserted text those of the after text.
+					</p>
+					<div class="db-grid dtd-grid">
+						for _, c := range dtiCases {
+							@dtdCard(c.Label) {
+								@dtiDiff(c)
+							}
+						}
+					</div>
+				</section>
+				<section>
+					<h2 class="db-section-title">Load</h2>
+					<p class="dtd-note">
+						{ strconv.Itoa(dtiLoadCount) } eager diffs. Only those within 1 viewport of view keep their ranges in
+						<code>CSS.highlights</code>. Scroll and watch the count.
+					</p>
+					<div class="dti-list">
+						for i := range dtiLoadCount {
+							<div class="dti-item">
+								<span class="dti-n">{ strconv.Itoa(i + 1) }</span>
+								@dtiDiff(dtiCases[i%len(dtiCases)])
+							</div>
+						}
+					</div>
+				</section>
+			</main>
+			<div id="dti-status" class="dti-status"></div>
+			@debugBordersStyle()
+			@debugTextdiffStyle()
+			@debugTextdiffICUStyle()
+			@debugCodeareaLanguages()
+			@debugTextdiffICUScript()
+		</body>
+	</html>
+}
+
+templ dtiDiff(c dtiCase) {
+	<neo-textdiff class="dtd-toki" language="icu" granularity={ c.Granularity } before={ c.Before } after={ c.After }></neo-textdiff>
+}
+
+templ debugTextdiffICUStyle() {
+	<style>
+		.dti-main neo-textdiff,
+		.dti-main neo-codearea {
+			font: 0.9rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		}
+		.dti-input {
+			display: flex;
+			flex-direction: column;
+			gap: 0.25rem;
+		}
+		.dti-list {
+			display: flex;
+			flex-direction: column;
+			gap: 0.5rem;
+		}
+		.dti-item {
+			display: flex;
+			gap: 0.5rem;
+		}
+		.dti-n {
+			min-width: 2.5rem;
+			text-align: end;
+			color: var(--muted);
+			font-variant-numeric: tabular-nums;
+		}
+		.dti-item neo-textdiff {
+			flex: 1;
+			min-width: 0;
+		}
+		.dti-status {
+			position: fixed;
+			right: 1rem;
+			bottom: 1rem;
+			padding: 0.5rem 0.75rem;
+			border-radius: 0.375rem;
+			background: color-mix(in srgb, var(--page-bg) 86%, var(--page-fg));
+			box-shadow: 0 0 0 1px color-mix(in srgb, var(--page-fg) 14%, transparent);
+			font: 0.8rem/1.5 ui-monospace, monospace;
+			white-space: pre;
+		}
+	</style>
+}
+
+templ debugTextdiffICUScript() {
+	<script>
+		(() => {
+			const $ = (id) => document.getElementById(id);
+			const view = $("dti-view");
+			const before = $("dti-before");
+			const after = $("dti-after");
+			before.addEventListener("neo-codearea-input", (e) => view.setAttribute("before", e.detail.value));
+			after.addEventListener("neo-codearea-input", (e) => view.setAttribute("after", e.detail.value));
+			$("dti-swap").addEventListener("click", () => {
+				[before.value, after.value] = [after.value, before.value];
+				view.setAttribute("before", before.value);
+				view.setAttribute("after", after.value);
+			});
+			$("dti-granularity").addEventListener("neo-select-change", (e) => {
+				view.setAttribute("granularity", e.detail.value || "word");
+			});
+			$("dti-language").addEventListener("neo-select-change", (e) => {
+				view.setAttribute("language", e.detail.value ?? "");
+			});
+			$("dti-style").addEventListener("neo-select-change", (e) => {
+				view.classList.toggle("dtd-toki", e.detail.value === "toki");
+			});
+
+			// The count iterates every range of every highlight, which is cheap
+			// next to painting them.
+			const status = $("dti-status");
+			const diffs = document.querySelectorAll(".dti-main neo-textdiff");
+			const update = () => {
+				const hosts = new Set();
+				let ranges = 0;
+				for (const h of CSS.highlights?.values() ?? []) {
+					for (const r of h) {
+						const host = r.startContainer.getRootNode().host;
+						if (host?.localName !== "neo-textdiff") continue;
+						ranges++;
+						hosts.add(host);
+					}
+				}
+				status.textContent = `${String(ranges).padStart(5)} ranges in CSS.highlights\n${String(hosts.size).padStart(5)} of ${diffs.length} diffs highlighted`;
+			};
+			update();
+			setInterval(update, 250);
+		})();
+	</script>
+}

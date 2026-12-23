@@ -1,0 +1,31 @@
+.textdiff-side-by-side {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	width: 100%;
+	font: 0.85rem/1.5 ui-monospace, monospace;
+}
+
+.textdiff-side-by-side::part(equal) {
+	grid-column: 1 / -1;
+}
+
+.textdiff-side-by-side::part(change) {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	grid-auto-flow: dense;
+}
+
+.textdiff-side-by-side::part(delete) {
+	grid-column: 1;
+}
+
+.textdiff-side-by-side::part(insert) {
+	grid-column: 2;
+}
+
+.textdiff-side-by-side::part(equal)::before,
+.textdiff-side-by-side::part(delete)::before,
+.textdiff-side-by-side::part(insert)::before {
+	content: none;
+}

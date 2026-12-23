@@ -105,7 +105,7 @@ class SitePlayground extends HTMLElement {
 		this.addEventListener("neo-toggle-change", this.#onToggle);
 		this.addEventListener("neo-menuitem-select", this.#onMenuSelect);
 		this.addEventListener("neo-sortable-end", this.#onSortEnd);
-		this.addEventListener("site-codemirror-input", this.#onCodeInput);
+		this.addEventListener("neo-codearea-input", this.#onCodeInput);
 		this.addEventListener("neo-textinput-change", this.#onSignalInput);
 		this.addEventListener("neo-textinput-input", this.#onSignalScrub);
 		this.addEventListener("neo-switch-change", this.#onSwitchChange);
@@ -135,7 +135,7 @@ class SitePlayground extends HTMLElement {
 		this.removeEventListener("neo-toggle-change", this.#onToggle);
 		this.removeEventListener("neo-menuitem-select", this.#onMenuSelect);
 		this.removeEventListener("neo-sortable-end", this.#onSortEnd);
-		this.removeEventListener("site-codemirror-input", this.#onCodeInput);
+		this.removeEventListener("neo-codearea-input", this.#onCodeInput);
 		this.removeEventListener("neo-textinput-change", this.#onSignalInput);
 		this.removeEventListener("neo-textinput-input", this.#onSignalScrub);
 		this.removeEventListener("neo-switch-change", this.#onSwitchChange);
@@ -155,11 +155,11 @@ class SitePlayground extends HTMLElement {
 	}
 
 	get #editor(): HTMLElement {
-		return this.querySelector<HTMLElement>('.component-playground-code site-codemirror[data-editor="html"]')!;
+		return this.querySelector<HTMLElement>('.component-playground-code neo-codearea[data-editor="html"]')!;
 	}
 
 	get #cssEditor(): HTMLElement {
-		return this.querySelector<HTMLElement>('.component-playground-code site-codemirror[data-editor="css"]')!;
+		return this.querySelector<HTMLElement>('.component-playground-code neo-codearea[data-editor="css"]')!;
 	}
 
 	get #codeSync(): HTMLElement {
@@ -773,7 +773,7 @@ class SitePlayground extends HTMLElement {
 
 	#onCodeInput = (event: Event): void => {
 		const target = event.target as HTMLElement;
-		const editor = target.closest<HTMLElement>(".component-playground-code site-codemirror");
+		const editor = target.closest<HTMLElement>(".component-playground-code neo-codearea");
 		if (!editor) return;
 		const state = this.#activeState();
 		if (!state) return;

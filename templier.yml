@@ -1,5 +1,5 @@
 proxy-timeout: 10s
-templier-host: "localhost:9090"
+templier-host: ":16000"
 debounce:
 lint: true
 format: true
@@ -30,8 +30,8 @@ app:
   dir-src-root: .
   dir-cmd: ./internal/cmd/fileserve
   dir-work: .
-  host: http://0.0.0.0:8080
-  flags: "-addr 0.0.0.0:8080"
+  host: http://0.0.0.0:16001
+  flags: "-addr 0.0.0.0:16001"
   exclude:
     # fileserve has no embedded state and only serves dst/ from disk.
     # Nothing in this repo should ever cause templier to rebuild and restart it.

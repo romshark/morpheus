@@ -1,0 +1,7 @@
+.codearea-colors {
+	--neo-code-property: color-mix(in oklab, #c2185b 75%, var(--page-fg));
+	--neo-code-string: color-mix(in oklab, #00838f 75%, var(--page-fg));
+	--neo-code-number: color-mix(in oklab, #6a1b9a 75%, var(--page-fg));
+	--neo-code-constant: color-mix(in oklab, #e65100 75%, var(--page-fg));
+	--neo-code-bracket: var(--muted);
+}

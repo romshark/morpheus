@@ -226,6 +226,7 @@ var ComponentGroups = []NavGroup{
 	}},
 	{"Input", []NavLink{
 		{href.PageCheckbox(), "Checkbox", "component-checkbox"},
+		{href.PageCodearea(), "Codearea", "component-codearea"},
 		{href.PageColorField(), "Color field", "component-color-field"},
 		{href.PageCombobox(), "Combobox", "component-combobox"},
 		{href.PageInputGroup(), "Input group", "component-input-group"},
@@ -279,6 +280,7 @@ var ComponentGroups = []NavGroup{
 		{href.PageKbd(), "Kbd", "component-kbd"},
 		{href.PageOdometer(), "Odometer", "component-odometer"},
 		{href.PageRevealable(), "Revealable", "component-revealable"},
+		{href.PageTextDiff(), "Text diff", "component-text-diff"},
 	}},
 	{"Layout", []NavLink{
 		{href.PageAutohide(), "Autohide", "component-autohide"},

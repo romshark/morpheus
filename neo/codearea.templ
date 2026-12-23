@@ -1,0 +1,110 @@
+package neo
+
+import "strconv"
+
+// CodeareaWrap is how a <neo-codearea> breaks lines longer than the field.
+type CodeareaWrap string
+
+const (
+	CodeareaWrapSoft CodeareaWrap = "soft"
+	CodeareaWrapOff  CodeareaWrap = "off"
+)
+
+// CodeareaTab is what Tab does in a <neo-codearea>.
+type CodeareaTab string
+
+const (
+	CodeareaTabFocus  CodeareaTab = "focus"
+	CodeareaTabIndent CodeareaTab = "indent"
+)
+
+// CodeareaIndent is the indent step of a <neo-codearea>: [CodeareaIndentTab]
+// or [CodeareaIndentSpaces].
+type CodeareaIndent string
+
+const CodeareaIndentTab CodeareaIndent = "tab"
+
+// CodeareaIndentSpaces returns a step of n spaces, from 1 to 8.
+func CodeareaIndentSpaces(n int) CodeareaIndent {
+	return CodeareaIndent(strconv.Itoa(n))
+}
+
+type CodeareaOpts struct {
+	// Name is the name a form submits the text under.
+	Name  Attr[string]
+	Value Attr[string]
+	// Language names the language that highlights the text, defined in the
+	// page with NeoCodearea.defineLanguage or by a file in min/lang/.
+	Language Attr[string]
+	Readonly Attr[bool]
+	// Disabled renders disabled only when true. The browser disables a
+	// form-associated element for any disabled attribute, "false" included.
+	Disabled Attr[bool]
+	// LineNumbers false hides the line numbers. Unset is true.
+	LineNumbers Attr[bool]
+	// Wrap off keeps each line on 1 row and scrolls the field sideways. Unset
+	// is soft.
+	Wrap Attr[CodeareaWrap]
+	// Tab indent makes Tab indent and Shift+Tab outdent. Escape, then Tab,
+	// moves the focus. Unset is focus.
+	Tab Attr[CodeareaTab]
+	// Indent is the step of Tab, Enter and Backspace. Unset takes it from
+	// the text.
+	Indent Attr[CodeareaIndent]
+	// Spellcheck turns on the browser's spell check. Unset is false.
+	Spellcheck Attr[bool]
+}
+
+// Codearea renders <neo-codearea>, a text field for code. Its children are
+// the [CodeMark] errors it underlines:
+//
+//	@neo.Codearea(neo.CodeareaOpts{
+//		Value:    neo.Set(config.Text),
+//		Language: neo.Set("json"),
+//	}) {
+//		for _, e := range config.Errors {
+//			@neo.CodeMark(neo.CodeMarkOpts{Start: neo.Set(e.Start), End: neo.Set(e.End)}) {
+//				{ e.Text }
+//			}
+//		}
+//	}
+templ Codearea(opts CodeareaOpts) {
+	@CodeareaAttrs(opts, nil) {
+		{ children... }
+	}
+}
+
+// CodeareaAttrs is [Codearea] with an extra attribute set.
+templ CodeareaAttrs(opts CodeareaOpts, attrs templ.Attributes) {
+	<neo-codearea
+		{ opts.Name.Attrs("name")... }
+		{ opts.Value.Attrs("value")... }
+		{ opts.Language.Attrs("language")... }
+		{ opts.Readonly.Attrs("readonly")... }
+		disabled?={ opts.Disabled.Or(false) }
+		{ opts.LineNumbers.Attrs("line-numbers")... }
+		{ opts.Wrap.Attrs("wrap")... }
+		{ opts.Tab.Attrs("tab")... }
+		{ opts.Indent.Attrs("indent")... }
+		{ opts.Spellcheck.Attrs("spellcheck")... }
+		{ attrs... }
+	>
+		{ children... }
+	</neo-codearea>
+}
+
+type CodeMarkOpts struct {
+	// Start is the offset of the 1st marked character, in UTF-16 code units.
+	Start Attr[int]
+	// End is the offset after the last marked character. Unset or equal to
+	// Start marks the character before Start.
+	End Attr[int]
+}
+
+// CodeMark renders <neo-code-mark>, an error a [Codearea] underlines. Its
+// children are the error's text, which describes the field while it shows.
+templ CodeMark(opts CodeMarkOpts) {
+	<neo-code-mark { opts.Start.Attrs("start")... } { opts.End.Attrs("end")... }>
+		{ children... }
+	</neo-code-mark>
+}

@@ -1,0 +1,10 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ TextDiffStyled() {
+	@neo.TextDiffAttrs(neo.TextDiffOpts{
+		Before: neo.Set("Hi Maria,\nthe invoice  is attached.\tPayment is due within 14 days."),
+		After:  neo.Set("Hi Maria,\nthe invoice is attached. Payment is due within 30 days of receipt."),
+	}, templ.Attributes{"class": "textdiff-styled"})
+}

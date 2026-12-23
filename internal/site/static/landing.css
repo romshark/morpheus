@@ -20,18 +20,9 @@
 	min-height: 100dvh;
 	overflow-x: clip;
 	overflow-y: visible;
-	/* <site-codemirror> renders in shadow DOM; its gutter reads these
-	 * inherited properties. The sticky gutter must be opaque, or code
-	 * scrolled horizontally shows through the line numbers. */
-	--site-cm-gutter-bg: color-mix(in srgb, var(--page-bg) 98%, var(--page-fg));
-	--site-cm-gutter-border: 1px solid color-mix(in srgb, var(--page-fg) 12%, transparent);
 	background: var(--page-bg);
 	color: var(--page-fg);
 	font-family: var(--page-font-family);
-}
-
-:root.dark .landing-body {
-	--site-cm-gutter-bg: color-mix(in srgb, var(--page-bg) 94%, var(--page-fg));
 }
 
 .landing-main {
@@ -542,14 +533,9 @@ neo-option[role="option"][aria-selected="true"] .ship-icon {
 	color: var(--neo-select-option-selected-color);
 }
 
-.landing-custom-example site-codemirror {
-	display: block;
-	min-width: 0;
-	width: 100%;
-	max-width: 100%;
+.landing-custom-example neo-codearea {
 	font-size: 0.72rem;
-	background: color-mix(in srgb, var(--page-fg) 6%, transparent);
-	overflow: hidden;
+	--neo-textarea-bg: color-mix(in srgb, var(--page-fg) 6%, var(--neo-card-bg));
 }
 
 @media (max-width: 58rem) {
@@ -958,15 +944,9 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 		}
 	}
 
-	& site-codemirror {
-		display: block;
-		min-width: 0;
-		/* Reserve height so a fat-morph swap (cm-editor -> authored
-		 * <template display:none> -> MutationObserver remount) doesn't
-		 * collapse the box. Sized for the longest docs (14 lines @ 0.76rem). */
-		min-height: 13rem;
+	& neo-codearea {
 		font-size: 0.76rem;
-		background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+		--neo-textarea-bg: color-mix(in srgb, var(--page-fg) 6%, var(--neo-card-bg));
 	}
 }
 
@@ -993,12 +973,9 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 		font-weight: 700;
 	}
 
-	& site-codemirror {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
+	& neo-codearea {
 		font-size: 0.76rem;
-		background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+		--neo-textarea-bg: color-mix(in srgb, var(--page-fg) 6%, var(--neo-card-bg));
 	}
 }
 
@@ -1033,7 +1010,7 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 	.landing-how-stages {
 		/* minmax(0,...), not the 1fr shorthand, because a bare 1fr is
 		 * minmax(auto,1fr), whose min-content track lets the wide
-		 * CodeMirror block overflow the viewport on mobile. */
+		 * code block overflow the viewport on mobile. */
 		grid-template-columns: minmax(0, 1fr);
 	}
 

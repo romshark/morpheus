@@ -1,0 +1,23 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+const textDiffLiveSaved = "Our office is open Monday to Friday, 9:00 to 17:00. Call us at +49 30 901820."
+
+const textDiffLiveDraft = "Our office is open Monday to Saturday, 8:00 to 18:00. Call us at +49 30 901820."
+
+templ TextDiffLive() {
+	<neo-layout column gap="md" data-signals={ "{textdiff_draft: '" + textDiffLiveDraft + "'}" }>
+		@neo.TextareaAttrs(neo.TextareaOpts{
+			Value: neo.Set(textDiffLiveDraft),
+			Rows:  neo.Set(3),
+		}, templ.Attributes{
+			"aria-label":    "Opening hours",
+			"data-on:input": "$textdiff_draft = el.value",
+		})
+		@neo.TextDiffAttrs(neo.TextDiffOpts{
+			Before: neo.Set(textDiffLiveSaved),
+			After:  neo.Set(textDiffLiveDraft),
+		}, templ.Attributes{"data-attr:after": "$textdiff_draft"})
+	</neo-layout>
+}

@@ -1,0 +1,29 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+const textDiffLineNumbersBefore = `server {
+    listen 80;
+    server_name example.com;
+    root /var/www/html;
+    gzip off;
+}
+`
+
+const textDiffLineNumbersAfter = `server {
+    listen 443 ssl;
+    server_name example.com www.example.com;
+    root /var/www/html;
+    gzip on;
+    gzip_types text/css application/javascript;
+}
+`
+
+templ TextDiffLineNumbers() {
+	@neo.TextDiffAttrs(neo.TextDiffOpts{
+		Before:      neo.Set(textDiffLineNumbersBefore),
+		After:       neo.Set(textDiffLineNumbersAfter),
+		Granularity: neo.Set(neo.TextDiffGranularityLine),
+		LineNumbers: neo.Set(true),
+	}, templ.Attributes{"style": "font-family: ui-monospace, monospace"})
+}

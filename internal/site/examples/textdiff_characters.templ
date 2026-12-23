@@ -1,0 +1,11 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ TextDiffCharacters() {
+	@neo.TextDiff(neo.TextDiffOpts{
+		Before:      neo.Set("Runing late, see you at 6:30 👋"),
+		After:       neo.Set("Running late, see you at 6:30 👋🏽"),
+		Granularity: neo.Set(neo.TextDiffGranularityChar),
+	})
+}

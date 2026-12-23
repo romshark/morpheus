@@ -22,6 +22,7 @@ templ PageTextarea(morpheusVersion string) {
 				stays fully native (form participation, IME, selection).
 				Because it lives in the shadow, a fat morph can
 				re-render the host without disturbing the live field.
+				For syntax highlighting, line numbers and error marks, use @ComponentLink("neo-codearea", href.PageCodearea())&period;
 			</p>
 			@Playground(PlaygroundOpts{
 				ID:     "textarea-playground",

@@ -1,0 +1,20 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+const codeareaNoWrapValue = `{
+  "name": "checkout",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --minify --format=esm --outfile=dist/checkout.js",
+    "test": "vitest run --coverage --reporter=dot"
+  }
+}`
+
+templ CodeareaNoWrap() {
+	<script type="module" src="/static/min/lang/json.js"></script>
+	@neo.CodeareaAttrs(neo.CodeareaOpts{
+		Value:    neo.Set(codeareaNoWrapValue),
+		Language: neo.Set("json"),
+		Wrap:     neo.Set(neo.CodeareaWrapOff),
+	}, templ.Attributes{"aria-label": "Package scripts", "style": "max-width: 22rem"})
+}

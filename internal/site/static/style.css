@@ -943,7 +943,7 @@ neo-textinput.text-input-demo-live {
 
 /* The footer body is both the scroll container and the field grid
  * (no inner wrapper). Keep it shrinkable so live params never widen the
- * frame; wide code scrolls in CodeMirror's own scroller. */
+ * frame; wide code scrolls in its <neo-codearea>. */
 .demo-frame-footer-body {
 	flex: 1 1 auto;
 	min-height: 0;
@@ -956,69 +956,37 @@ neo-textinput.text-input-demo-live {
 	overflow-x: hidden;
 }
 
-/* `disabled` on <site-codemirror> dims the editor and shows a
- * not-allowed cursor over the host. `readonly` is left visually
- * normal because static source-code samples use it. */
-site-codemirror[disabled] {
-	opacity: 0.55;
-	cursor: not-allowed;
-}
-
-/* The not-allowed cursor over the editor internals lives in the shadow sheet
- * (:host([disabled]) .cm-editor). */
-
-site-codemirror {
+/* A code block fills its box, which draws the border and the focus ring.
+ * The ring is an overlay inside the box, because the box clips anything
+ * outside it, and the line numbers of wrap="off" paint over any outline of
+ * the field itself: they stick over the text at z-index 1. Each block sets
+ * an opaque background, or the text would show through the numbers. */
+:is(
+	.demo-frame-footer-code,
+	.component-playground-code neo-tabpanel,
+	.theming-source,
+	.lf-stage-media,
+	.landing-templ-code,
+	.landing-custom-code
+) {
 	position: relative;
-}
+	isolation: isolate;
 
-.site-codemirror-fallback {
-	box-sizing: border-box;
-	width: 100%;
-	height: 100%;
-	min-height: inherit;
-	max-height: inherit;
-	margin: 0;
-	/* The block padding (.cm-content) and line-height (.cm-scroller) match
-	 * the mounted editor, which keeps the swap from moving the page. */
-	padding: 4px 1rem;
-	overflow: auto;
-	background: transparent;
-	color: var(--page-fg);
-	font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-	font-size: inherit;
-	line-height: 1.5;
-	white-space: pre;
-	tab-size: 2;
-}
+	& > neo-codearea {
+		border: 0;
+		border-radius: 0;
+		outline: none;
+	}
 
-.site-codemirror-loading {
-	position: absolute;
-	inset: 0;
-	display: none;
-	align-items: center;
-	justify-content: center;
-	color: var(--muted);
-	background: color-mix(in srgb, var(--page-bg) 20%, transparent);
-	pointer-events: none;
-}
-
-site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
-	display: flex;
-}
-
-.site-codemirror-loading-chip {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 0.45rem;
-	border: 1px solid color-mix(in srgb, var(--page-fg) 12%, transparent);
-	border-radius: 999px;
-	background: color-mix(in srgb, var(--page-bg) 82%, transparent);
-	box-shadow: 0 0.35rem 1rem color-mix(in srgb, #000 14%, transparent);
-}
-
-.site-codemirror-loading-chip neo-spinner {
-	--neo-spinner-size: 1rem;
+	&:has(> neo-codearea:focus-within)::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		outline: var(--neo-focus-ring-width) solid var(--neo-textarea-focus-ring);
+		outline-offset: calc(-1 * var(--neo-focus-ring-width));
+		pointer-events: none;
+	}
 }
 
 /* Tabbed footer for demos with HTML / Templ source samples. Kit
@@ -1082,11 +1050,11 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 	& > neo-tabpanel[hidden] {
 		display: none;
 	}
-	/* Flex column at every level (body -> site-codemirror -> host ->
-	 * cm-editor) so the resizable's bounded height reaches cm-editor;
-	 * the injected host div would break the chain as a plain block. */
+	/* Flex column, which bounds the code to the resizable's height. A
+	 * margin, not a padding, keeps the box to the code's for its ring. */
 	& .demo-frame-footer-code {
-		padding: 0.6rem 0 0;
+		margin-top: 0.6rem;
+		padding: 0;
 		display: flex;
 		flex-direction: column;
 		flex: 1 1 auto;
@@ -1096,20 +1064,11 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 	}
 }
 
-/* Editor internals are styled in the shadow sheet (see site-codemirror.ts);
- * size the host here and pass the gutter tint in via custom properties. */
-.demo-frame-footer-code site-codemirror {
-	display: flex;
-	flex-direction: column;
+.demo-frame-footer-code neo-codearea {
 	flex: 1 1 auto;
 	min-height: 0;
-	min-width: 0;
-	width: 100%;
 	font-size: 0.78rem;
-	background: color-mix(in srgb, var(--page-fg) 4%, transparent);
-	overflow: hidden;
-	--site-cm-gutter-bg: color-mix(in srgb, var(--page-fg) 6%, var(--btn-bg));
-	--site-cm-gutter-border: 1px solid var(--btn-border);
+	--neo-textarea-bg: color-mix(in srgb, var(--page-fg) 4%, var(--btn-bg));
 }
 
 /* tabindex="-1" sinks are focused only by stray clicks, never
@@ -1587,20 +1546,11 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 	}
 }
 
-/* Editor internals are styled in the shadow sheet (see site-codemirror.ts);
- * size the host here and pass the accent focus ring + gutter tint in via
- * custom properties. */
-.component-playground-code site-codemirror {
-	display: flex;
-	flex-direction: column;
+.component-playground-code neo-codearea {
 	flex: 1 1 auto;
 	min-height: 0;
-	min-width: 0;
 	font-size: 0.8rem;
-	overflow: hidden;
-	--site-cm-focus: 2px solid var(--accent);
-	--site-cm-gutter-bg: color-mix(in srgb, var(--page-fg) 6%, var(--btn-bg));
-	--site-cm-gutter-border: 1px solid var(--btn-border);
+	--neo-textarea-bg: var(--btn-bg);
 }
 
 .component-playground-signal-list {
@@ -2613,27 +2563,18 @@ neo-slider.slider-value-bar-pg:not(:defined)::before {
 	text-overflow: ellipsis;
 }
 
-/* Read-only viewer for theme-default.css on the Theming page.
- * Capped height with internal scroll keeps the page navigable; the
- * cm-editor flex chain mirrors the demo-frame footer's so the bounded
- * outer height propagates to the scroller. */
+/* Read-only code in the prose of a page. The capped height keeps a long
+ * file such as theme-default.css from pushing the page down. */
 .theming-source {
 	margin-bottom: 1.5rem;
 	border: 1px solid var(--btn-border);
 	border-radius: var(--page-radius, 0.5rem);
 	overflow: hidden;
-	background: color-mix(in srgb, var(--page-fg) 4%, transparent);
-	
-	/* Editor internals are styled in the shadow sheet (see site-codemirror.ts);
-	 * cap the host height here and pass the gutter tint in via custom properties. */
-	& site-codemirror {
-		display: flex;
-		flex-direction: column;
+
+	& neo-codearea {
 		max-height: 28rem;
-		min-height: 0;
 		font-size: 0.78rem;
-		--site-cm-gutter-bg: color-mix(in srgb, var(--page-fg) 6%, var(--btn-bg));
-		--site-cm-gutter-border: 1px solid var(--btn-border);
+		--neo-textarea-bg: color-mix(in srgb, var(--page-fg) 4%, var(--page-bg));
 	}
 }
 

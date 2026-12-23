@@ -1,0 +1,13 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ CodeareaReadonly() {
+	<script type="module" src="/static/min/lang/json.js"></script>
+	@neo.CodeareaAttrs(neo.CodeareaOpts{
+		Value:       neo.Set(`{"id": "ord_8f3k2", "status": "shipped", "total": 49.9}`),
+		Language:    neo.Set("json"),
+		Readonly:    neo.Set(true),
+		LineNumbers: neo.Set(false),
+	}, templ.Attributes{"aria-label": "Order"})
+}

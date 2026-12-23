@@ -1,0 +1,18 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+const codeareaColorsValue = `{
+  "theme": "dark",
+  "fontSize": 14,
+  "lineNumbers": true,
+  "rulers": [80, 120]
+}`
+
+templ CodeareaColors() {
+	<script type="module" src="/static/min/lang/json.js"></script>
+	@neo.CodeareaAttrs(neo.CodeareaOpts{
+		Value:    neo.Set(codeareaColorsValue),
+		Language: neo.Set("json"),
+	}, templ.Attributes{"aria-label": "Editor settings", "class": "codearea-colors"})
+}

@@ -4,9 +4,8 @@
 // TypeScript (the kit -> ../min/bundle.js, the bundle builder ->
 // ../min/bundlebuilder.min.js and ../min/brotli_worker.js, the landing-page
 // graph -> ../min/bundle_graph.js, the landing-page bundle ->
-// ../min/landing.js, the docs UI bundle -> ../min/site_docs.js, the
-// CodeMirror loader -> ../min/site_codemirror_loader.js and the editor
-// bundle -> ../min/site_codemirror.js), then minifies every top-level CSS
+// ../min/landing.js, the docs UI bundle -> ../min/site_docs.js and the code
+// languages -> ../min/lang/), then minifies every top-level CSS
 // entry in ../internal/site/static/ into ../min/. Local @imports
 // (including morpheus/*.css modules) are bundled into their top-level entry.
 //
@@ -103,6 +102,23 @@ const skipFolderIndex: Plugin = {
 	},
 };
 
+// Leave a Lezer grammar's runtime imports to ../min/lang/lezer.js, which
+// re-exports the runtime, and an import of a sibling language to its module.
+// Bundled, every grammar would carry its own copy of both.
+const lezerRuntime: Plugin = {
+	name: "lezer-runtime",
+	setup(build) {
+		build.onResolve({ filter: /^(@lezer\/(common|lr|highlight)|\.\/lezer)$/ }, () => ({
+			path: "./lezer.js",
+			external: true,
+		}));
+		build.onResolve({ filter: /^\.\/(css|go|javascript)$/ }, (args) => ({
+			path: `${args.path}.js`,
+			external: true,
+		}));
+	},
+};
+
 const args = new Set(process.argv.slice(2));
 const all = args.size === 0;
 if (all) console.log("building ALL");
@@ -123,6 +139,30 @@ async function buildJS() {
 		loader: { ".css": "text" },
 		plugins: [skipFolderIndex, minifyCssText, minifyInlineStyles],
 		outfile: path.join(MIN_DIR, "bundle.js"),
+	});
+
+	// Languages for <neo-codearea> and <neo-textdiff>, 1 module each in
+	// ../min/lang/. A page loads only the languages it uses.
+	const langDir = path.join(MIN_DIR, "lang");
+	esbuild.buildSync({
+		...commonBuildOptions,
+		entryPoints: ["lib/lang/icu.ts", "lib/lang/json.ts", "lib/lang/lezer.ts"],
+		outdir: langDir,
+	});
+	await esbuild.build({
+		...commonBuildOptions,
+		entryPoints: [
+			"lib/lang/css.ts",
+			"lib/lang/go.ts",
+			"lib/lang/html.ts",
+			"lib/lang/javascript.ts",
+			"lib/lang/markdown.ts",
+			"lib/lang/templ.ts",
+			"lib/lang/typescript.ts",
+			"lib/lang/yaml.ts",
+		],
+		plugins: [lezerRuntime],
+		outdir: langDir,
 	});
 
 	// The /bundle-builder page's in-browser builder.
@@ -161,31 +201,11 @@ async function buildJS() {
 		external: ["/static/datasim.js"],
 	});
 
-	// Docs UI shell: playground and command palette. The CodeMirror graph
-	// is intentionally excluded so normal page load doesn't parse the
-	// editor bundle until a source editor is requested.
+	// Docs UI shell: playground and command palette.
 	esbuild.buildSync({
 		...commonBuildOptions,
 		entryPoints: ["site/site-docs.ts"],
 		outfile: path.join(MIN_DIR, "site_docs.js"),
-	});
-
-	// Shared lightweight CodeMirror loader for pages that show code but do
-	// not need the rest of the docs shell, such as the landing page.
-	esbuild.buildSync({
-		...commonBuildOptions,
-		entryPoints: ["site/site-codemirror-loader.ts"],
-		outfile: path.join(MIN_DIR, "site_codemirror_loader.js"),
-	});
-
-	// Heavy CodeMirror implementation, loaded dynamically by
-	// site-codemirror-loader.ts. CodeMirror itself is bundled here so docs
-	// editors don't depend on esm.sh availability at runtime.
-	esbuild.buildSync({
-		...commonBuildOptions,
-		entryPoints: ["site/site-codemirror.ts"],
-		outfile: path.join(MIN_DIR, "site_codemirror.js"),
-		external: [],
 	});
 }
 

@@ -1,0 +1,8 @@
+.textdiff-ignore-whitespace::part(delete spacing-only) {
+	display: none;
+}
+
+.textdiff-ignore-whitespace::part(insert spacing-only) {
+	background: none;
+	text-decoration: none;
+}

@@ -1,0 +1,414 @@
+package site
+
+import (
+	"strconv"
+
+	"github.com/romshark/morpheus/internal/href"
+)
+
+// PageDebugTextdiffPerf renders the hidden /debug-neo-textdiff-perf/ harness:
+// 1000 different <neo-textdiff> diffs on 1 page. It times the page load and
+// re-renders from its controls. Not linked from navigation.
+templ PageDebugTextdiffPerf() {
+	@debugTextdiffPerfPage(false)
+}
+
+// PageDebugTextdiffPerfLazy renders the hidden /debug-neo-textdiff-perf-lazy/
+// harness: [PageDebugTextdiffPerf] with loading="lazy" on every diff.
+templ PageDebugTextdiffPerfLazy() {
+	@debugTextdiffPerfPage(true)
+}
+
+templ debugTextdiffPerfPage(lazy bool) {
+	<!DOCTYPE html>
+	<html lang="en">
+		if lazy {
+			@pageHead(`Debug: 1000 <neo-textdiff loading="lazy"> diffs on 1 page, load and re-render timings.`)
+		} else {
+			@pageHead("Debug: 1000 <neo-textdiff> diffs on 1 page, load and re-render timings.")
+		}
+		<body class="db-body">
+			@debugTextdiffPerfProbe()
+			if lazy {
+				@debugBar("Text diff perf, lazy")
+			} else {
+				@debugBar("Text diff perf")
+			}
+			<main class="db-main dtp-main">
+				<div class="dtp-controls">
+					<label>
+						Size
+						<select id="dtp-size">
+							<option value="mixed" selected>5 to 80 words</option>
+							<option value="s">5 to 15 words</option>
+							<option value="m">20 to 80 words</option>
+							<option value="l">150 to 400 words</option>
+						</select>
+					</label>
+					<button type="button" data-dtp="texts">New texts</button>
+					<button type="button" data-dtp="same">Same texts again</button>
+					<label>
+						Granularity
+						<select id="dtp-granularity">
+							<option value="char">char</option>
+							<option value="word" selected>word</option>
+							<option value="line">line</option>
+						</select>
+					</label>
+					<button type="button" data-dtp="add">Add 1000</button>
+					<button type="button" data-dtp="scroll">Scroll to end</button>
+					if lazy {
+						<a id="dtp-other" href={ templ.SafeURL(href.PageDebugTextdiffPerf()) }>Eager page</a>
+					} else {
+						<a id="dtp-other" href={ templ.SafeURL(href.PageDebugTextdiffPerfLazy()) }>Lazy page</a>
+					}
+					<button type="button" data-dtp="reattach">Detach and reattach</button>
+					<label>
+						<input type="checkbox" id="dtp-cv"/>
+						content-visibility: auto on cards
+					</label>
+					<button type="button" data-dtp="baseline">Plain text instead (baseline, reload to undo)</button>
+				</div>
+				<table class="dtp-runs">
+					<thead>
+						<tr>
+							<th>Action</th>
+							<th>Diffs</th>
+							<th>Upgrade ms</th>
+							<th>Diff + render ms</th>
+							<th>Style + layout ms</th>
+							<th>Paint, to next frame ms</th>
+							<th>Total ms</th>
+							<th>Pending</th>
+							<th>Shadow elements</th>
+							<th>JS heap MB</th>
+						</tr>
+					</thead>
+					<tbody id="dtp-runs"></tbody>
+				</table>
+				<div id="dtp-list" class="dtp-list" data-lazy?={ lazy }>
+					for i, p := range textdiffPerfPairs(textdiffPerfCount) {
+						<div class="dtp-card">
+							<span class="dtp-n">{ strconv.Itoa(i + 1) }</span>
+							<neo-textdiff
+								class="dtd-track"
+								if lazy {
+									loading="lazy"
+								}
+								before={ p.Before }
+								after={ p.After }
+							></neo-textdiff>
+						</div>
+					}
+				</div>
+			</main>
+			@debugBordersStyle()
+			@debugTextdiffStyle()
+			@debugTextdiffPerfStyle()
+			@debugTextdiffPerfScript()
+		</body>
+	</html>
+}
+
+// debugTextdiffPerfProbe wraps customElements.define before the bundle, a
+// deferred module, runs. The define call upgrades the parsed elements, and each
+// upgrade queues its diff as a microtask. The 2 marker microtasks queued
+// around the call bracket those diffs.
+templ debugTextdiffPerfProbe() {
+	<script>
+		(() => {
+			const t = (window.dtpLoad = {});
+			const define = customElements.define.bind(customElements);
+			customElements.define = (name, ctor, opts) => {
+				if (name !== "neo-textdiff") return define(name, ctor, opts);
+				queueMicrotask(() => {
+					t.renderStart = performance.now();
+				});
+				t.defineStart = performance.now();
+				define(name, ctor, opts);
+				t.defineEnd = performance.now();
+				queueMicrotask(() => {
+					t.renderEnd = performance.now();
+				});
+			};
+		})();
+	</script>
+}
+
+templ debugTextdiffPerfStyle() {
+	<style>
+		.dtp-main {
+			max-width: 90rem;
+			margin: 0 auto;
+		}
+		.dtp-controls {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.5rem;
+		}
+		.dtp-runs {
+			border-collapse: collapse;
+			margin-block: 0.75rem 1.25rem;
+			font: 0.8rem/1.4 ui-monospace, monospace;
+		}
+		.dtp-runs th,
+		.dtp-runs td {
+			padding: 0.2rem 0.6rem;
+			text-align: end;
+			border-bottom: 1px solid color-mix(in srgb, var(--page-fg) 12%, transparent);
+		}
+		.dtp-runs th:first-child,
+		.dtp-runs td:first-child {
+			text-align: start;
+		}
+		.dtp-list {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+			gap: 0.5rem;
+		}
+		.dtp-card {
+			display: flex;
+			gap: 0.5rem;
+			padding: 0.5rem;
+			border-radius: 0.375rem;
+			box-shadow: 0 0 0 1px color-mix(in srgb, var(--page-fg) 10%, transparent);
+			font-size: 0.85rem;
+		}
+		.dtp-n {
+			min-width: 2.5rem;
+			text-align: end;
+			color: var(--muted);
+			font-variant-numeric: tabular-nums;
+		}
+		.dtp-card neo-textdiff,
+		.dtp-plain {
+			flex: 1;
+			min-width: 0;
+		}
+		.dtp-plain {
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
+		}
+		.dtp-cv .dtp-card {
+			content-visibility: auto;
+			contain-intrinsic-size: auto 6rem;
+		}
+	</style>
+}
+
+templ debugTextdiffPerfScript() {
+	<script>
+		(() => {
+			const list = document.getElementById("dtp-list");
+			const runs = document.getElementById("dtp-runs");
+			const size = document.getElementById("dtp-size");
+			const granularity = document.getElementById("dtp-granularity");
+			const diffs = () => list.querySelectorAll("neo-textdiff");
+
+			const lazy = list.hasAttribute("data-lazy");
+			// ?cv loads the page with content-visibility on. This script runs
+			// while the page parses, before the deferred bundle upgrades the
+			// diffs.
+			const cvBox = document.getElementById("dtp-cv");
+			cvBox.checked = new URLSearchParams(location.search).has("cv");
+			list.classList.toggle("dtp-cv", cvBox.checked);
+			document.getElementById("dtp-other").search = location.search;
+
+			// A microtask queued after the setAttribute calls runs after the diffs
+			// they queued. A timeout queued in a frame callback runs once that
+			// frame is painted.
+			const rendered = () => new Promise((r) => queueMicrotask(r));
+			const painted = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
+
+			function addRow(action, t) {
+				const els = diffs();
+				let nodes = 0;
+				let pending = 0;
+				for (const el of els) {
+					nodes += el.shadowRoot ? el.shadowRoot.querySelectorAll("*").length : 0;
+					if (el.matches(":state(pending)")) pending++;
+				}
+				const ms = (v) => (v === undefined ? "-" : v.toFixed(1));
+				const heap = performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(0) : "n/a";
+				const tr = document.createElement("tr");
+				for (const v of [action, els.length, ms(t.upgrade), ms(t.diff), ms(t.layout), ms(t.paint), ms(t.total), pending, nodes, heap]) {
+					const td = document.createElement("td");
+					td.textContent = v;
+					tr.append(td);
+				}
+				runs.append(tr);
+			}
+
+			async function measure(action, mutate) {
+				const t0 = performance.now();
+				mutate();
+				await rendered();
+				const t1 = performance.now();
+				document.body.getBoundingClientRect();
+				const t2 = performance.now();
+				await painted();
+				const t3 = performance.now();
+				addRow(action, { diff: t1 - t0, layout: t2 - t1, paint: t3 - t2, total: t3 - t0 });
+			}
+
+			(async () => {
+				await customElements.whenDefined("neo-textdiff");
+				await rendered();
+				const t = window.dtpLoad;
+				const t1 = performance.now();
+				document.body.getBoundingClientRect();
+				const t2 = performance.now();
+				await painted();
+				const t3 = performance.now();
+				addRow("Page load, total since navigation", {
+					upgrade: t.defineEnd - t.defineStart,
+					diff: t.renderEnd - t.renderStart,
+					layout: t2 - t1,
+					paint: t3 - t2,
+					total: t3,
+				});
+			})();
+
+			// The generator follows textdiffPerfPairs.
+			const WORDS = "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum".split(" ");
+			const SIZES = { mixed: [5, 80], s: [5, 15], m: [20, 80], l: [150, 400] };
+			let seed = 1;
+			// mulberry32
+			const rng = () => {
+				seed = (seed + 0x6d2b79f5) | 0;
+				let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+				t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+				return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+			};
+			const int = (n) => Math.floor(rng() * n);
+			const word = () => WORDS[int(WORDS.length)];
+			const sep = (w) => w.slice(w.trimEnd().length);
+			const text = (ws) => ws.join("").trimEnd();
+			function pair() {
+				const [lo, hi] = SIZES[size.value];
+				const words = Array.from({ length: lo + int(hi - lo + 1) }, (_, k) => word() + ((k + 1) % 12 === 0 ? "\n" : " "));
+				const before = text(words);
+				if (int(20) === 0) return [before, before];
+				const edited = words.slice();
+				for (let n = 1 + int(4); n > 0; n--) {
+					const k = int(edited.length);
+					const op = int(4);
+					if (op === 0) edited[k] = word() + sep(edited[k]);
+					else if (op === 1) edited.splice(k, 0, `${word()} `);
+					else if (op === 2) {
+						if (edited.length > 1) edited.splice(k, 1);
+					} else edited[k] = edited[k][0].toUpperCase() + edited[k].slice(1);
+				}
+				let after = text(edited);
+				if (int(5) === 0) after = after.replace(" ", "  ");
+				return [before, after];
+			}
+
+			function card(n, [before, after]) {
+				const div = document.createElement("div");
+				div.className = "dtp-card";
+				const num = document.createElement("span");
+				num.className = "dtp-n";
+				num.textContent = n;
+				const el = document.createElement("neo-textdiff");
+				el.className = "dtd-track";
+				if (lazy) el.setAttribute("loading", "lazy");
+				if (granularity.value !== "word") el.setAttribute("granularity", granularity.value);
+				el.setAttribute("before", before);
+				el.setAttribute("after", after);
+				div.append(num, el);
+				return div;
+			}
+
+			const actions = {
+				texts() {
+					const pairs = Array.from(diffs(), pair);
+					return measure(`New texts, size ${size.value}`, () => {
+						diffs().forEach((el, i) => {
+							el.setAttribute("before", pairs[i][0]);
+							el.setAttribute("after", pairs[i][1]);
+						});
+					});
+				},
+				same() {
+					const els = [...diffs()];
+					const pairs = els.map((el) => [el.getAttribute("before"), el.getAttribute("after")]);
+					return measure("Same texts again", () => {
+						els.forEach((el, i) => {
+							el.setAttribute("before", pairs[i][0]);
+							el.setAttribute("after", pairs[i][1]);
+						});
+					});
+				},
+				add() {
+					const from = diffs().length;
+					const pairs = Array.from({ length: 1000 }, pair);
+					return measure(`Add 1000, size ${size.value}`, () => {
+						const frag = document.createDocumentFragment();
+						pairs.forEach((p, i) => frag.append(card(from + i + 1, p)));
+						list.append(frag);
+					});
+				},
+				// The observer reports a scroll after the next frame, and the diffs
+				// it renders paint in the frame after that.
+				async scroll() {
+					const t0 = performance.now();
+					window.scrollTo(0, document.documentElement.scrollHeight);
+					await painted();
+					await painted();
+					addRow("Scroll to end", { total: performance.now() - t0 });
+				},
+				reattach() {
+					return measure("Detach and reattach", () => {
+						const parent = list.parentNode;
+						list.remove();
+						parent.append(list);
+					});
+				},
+				// The same text the diffs show, deleted and inserted alike, in 1
+				// plain element each: the layout cost without the component.
+				baseline() {
+					const els = [...diffs()];
+					const texts = els.map((el) => el.shadowRoot.textContent);
+					return measure("Plain text instead (baseline)", () => {
+						els.forEach((el, i) => {
+							const div = document.createElement("div");
+							div.className = "dtp-plain";
+							div.textContent = texts[i];
+							el.replaceWith(div);
+						});
+					});
+				},
+			};
+
+			let busy = false;
+			const run = async (fn) => {
+				if (busy) return;
+				busy = true;
+				try {
+					await fn();
+				} finally {
+					busy = false;
+				}
+			};
+			for (const btn of document.querySelectorAll("[data-dtp]")) {
+				btn.addEventListener("click", () => run(actions[btn.dataset.dtp]));
+			}
+			granularity.addEventListener("change", () =>
+				run(() =>
+					measure(`Granularity ${granularity.value}`, () => {
+						for (const el of diffs()) el.setAttribute("granularity", granularity.value);
+					}),
+				),
+			);
+			cvBox.addEventListener("change", (e) =>
+				run(() =>
+					measure(`content-visibility ${e.target.checked ? "on" : "off"}`, () => {
+						list.classList.toggle("dtp-cv", e.target.checked);
+					}),
+				),
+			);
+		})();
+	</script>
+}

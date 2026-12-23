@@ -1,0 +1,157 @@
+package site
+
+import "strconv"
+
+// PageDebugTextdiffLazy renders the hidden /debug-neo-textdiff-lazy/ harness:
+// <neo-textdiff loading="lazy"> in a scroll container, in a closed <details>
+// and in the page scroll, with a live count of computed diffs. Not linked from
+// navigation.
+templ PageDebugTextdiffLazy() {
+	{{ pairs := textdiffPerfPairs(420) }}
+	<!DOCTYPE html>
+	<html lang="en">
+		@pageHead(`Debug: <neo-textdiff loading="lazy">, diffs computed as they near the viewport.`)
+		<body class="db-body">
+			@debugBar("Text diff lazy")
+			<main class="db-main dtd-main dtl-main">
+				<p class="dtd-note">
+					A pending diff shows its after text and matches <code>:state(pending)</code>, outlined dashed here.
+					It computes once it is within 1 viewport, or 1 scroll container height, of view.
+					Printing computes every pending diff.
+				</p>
+				<div class="dtd-row">
+					<label>
+						<input type="checkbox" id="dtl-lazy" checked/>
+						loading="lazy"
+					</label>
+					<button type="button" id="dtl-swap">Swap before and after</button>
+				</div>
+				<section>
+					<h2 class="db-section-title">Scroll container</h2>
+					<div class="dtl-scroller" data-dtl-group="scroller">
+						for i, p := range pairs[:100] {
+							@dtlItem(i+1, p)
+						}
+					</div>
+				</section>
+				<section>
+					<h2 class="db-section-title">Closed details</h2>
+					<details data-dtl-group="details">
+						<summary>20 diffs, computed on open</summary>
+						<div class="dtl-list">
+							for i, p := range pairs[100:120] {
+								@dtlItem(i+1, p)
+							}
+						</div>
+					</details>
+				</section>
+				<section>
+					<h2 class="db-section-title">Page scroll</h2>
+					<div class="dtl-list" data-dtl-group="page">
+						for i, p := range pairs[120:] {
+							@dtlItem(i+1, p)
+						}
+					</div>
+				</section>
+			</main>
+			<div id="dtl-status" class="dtl-status"></div>
+			@debugBordersStyle()
+			@debugTextdiffStyle()
+			@debugTextdiffLazyStyle()
+			@debugTextdiffLazyScript()
+		</body>
+	</html>
+}
+
+templ dtlItem(n int, p textdiffPair) {
+	<div class="dtl-item">
+		<span class="dtl-n">{ strconv.Itoa(n) }</span>
+		<neo-textdiff class="dtd-toki" loading="lazy" before={ p.Before } after={ p.After }></neo-textdiff>
+	</div>
+}
+
+templ debugTextdiffLazyStyle() {
+	<style>
+		.dtl-scroller,
+		.dtl-list {
+			display: flex;
+			flex-direction: column;
+			gap: 0.5rem;
+		}
+		.dtl-scroller {
+			height: 24rem;
+			overflow: auto;
+			padding: 0.5rem;
+			border-radius: 0.375rem;
+			box-shadow: 0 0 0 1px color-mix(in srgb, var(--page-fg) 14%, transparent);
+		}
+		.dtl-main details > .dtl-list {
+			margin-top: 0.5rem;
+		}
+		.dtl-item {
+			display: flex;
+			gap: 0.5rem;
+			font-size: 0.9rem;
+		}
+		.dtl-n {
+			min-width: 2.5rem;
+			text-align: end;
+			color: var(--muted);
+			font-variant-numeric: tabular-nums;
+		}
+		.dtl-item neo-textdiff {
+			flex: 1;
+			min-width: 0;
+		}
+		.dtl-main neo-textdiff:state(pending) {
+			outline: 1px dashed var(--muted);
+			outline-offset: 2px;
+			color: var(--muted);
+		}
+		.dtl-status {
+			position: fixed;
+			right: 1rem;
+			bottom: 1rem;
+			padding: 0.5rem 0.75rem;
+			border-radius: 0.375rem;
+			background: color-mix(in srgb, var(--page-bg) 86%, var(--page-fg));
+			box-shadow: 0 0 0 1px color-mix(in srgb, var(--page-fg) 14%, transparent);
+			font: 0.8rem/1.5 ui-monospace, monospace;
+			white-space: pre;
+		}
+	</style>
+}
+
+templ debugTextdiffLazyScript() {
+	<script>
+		(() => {
+			const diffs = () => document.querySelectorAll(".dtl-main neo-textdiff");
+			const groups = [...document.querySelectorAll("[data-dtl-group]")];
+			const status = document.getElementById("dtl-status");
+			// :state() never matches before the element is defined.
+			const update = () => {
+				status.textContent = groups
+					.map((g) => {
+						const els = g.querySelectorAll("neo-textdiff");
+						let done = 0;
+						for (const el of els) if (el.matches(":defined:not(:state(pending))")) done++;
+						return `${g.dataset.dtlGroup.padEnd(9)} ${String(done).padStart(3)}/${els.length} computed`;
+					})
+					.join("\n");
+			};
+			update();
+			setInterval(update, 100);
+
+			document.getElementById("dtl-lazy").addEventListener("change", (e) => {
+				for (const el of diffs()) el.setAttribute("loading", e.target.checked ? "lazy" : "eager");
+			});
+			document.getElementById("dtl-swap").addEventListener("click", () => {
+				for (const el of diffs()) {
+					const before = el.getAttribute("before");
+					el.setAttribute("before", el.getAttribute("after"));
+					el.setAttribute("after", before);
+				}
+			});
+		})();
+	</script>
+}
