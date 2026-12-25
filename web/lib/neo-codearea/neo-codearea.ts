@@ -266,7 +266,7 @@ export class NeoCodearea extends HTMLElement {
 	#linesBox = "";
 	#linesStale = true;
 	// Editors far from view register no ranges and measure no lines.
-	// With the ranges of all 1000 editors registered, a frame took 1.2 s in WebKit 26.5.
+	// Registering the ranges of all 1000 editors takes a 545 ms frame in WebKit 26.5.
 	#inView = false;
 	#onNear = (near: boolean) => this.#setInView(near);
 	#marksRead = false;
