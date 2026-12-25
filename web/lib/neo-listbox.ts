@@ -576,7 +576,7 @@ export abstract class NeoListbox extends HTMLElement {
 
 	// Reposition after the surrounding morph settles (post-layout), coalesced
 	// into one rAF. A fat morph can move the trigger by reflowing siblings
-	// (e.g. images loading above it) after the synchronous position()
+	// (such as images loading above it) after the synchronous position()
 	// already ran; without this the panel stays anchored to the trigger's old
 	// spot until an unrelated scroll/resize. Mirrors <neo-popover>.
 	protected scheduleReposition() {
@@ -617,8 +617,8 @@ export abstract class NeoListbox extends HTMLElement {
 		return this.listEl;
 	}
 
-	// anchorPopoverResult clears the panel's inline max-* to measure its
-	// natural size. While cleared, the options scroller fits its whole content,
+	// anchorPopoverResult clears the panel's inline max-* to measure its natural size.
+	// While cleared, the options scroller fits its whole content,
 	// which clamps scrollTop to 0. Re-applying max-height does not
 	// bring the scroll back, and every reposition would reset the list to the top.
 	// Snapshot and restore around the pass.

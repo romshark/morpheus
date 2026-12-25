@@ -1,8 +1,7 @@
 package site
 
 // PageDebugCodearea renders the hidden /debug-codearea/ harness for
-// <neo-codearea>, with the languages of [debugCodeareaLanguages]. Not
-// linked from navigation.
+// <neo-codearea>, with the languages of [debugCodeareaLanguages].
 templ PageDebugCodearea() {
 	<!DOCTYPE html>
 	<html lang="en">
@@ -168,14 +167,14 @@ templ debugCodeareaStyle() {
 	</style>
 }
 
-// debugCodeareaLanguages registers 2 demo languages, "icu" and "json", the
-// way a page plugs in its own.
+// debugCodeareaLanguages defines "icu" and "json" in the page, the way a page
+// adds its own language.
 templ debugCodeareaLanguages() {
 	<script>
 		(() => {
-			// tokenizeICU follows the tokenizer of Toki's editor: argument names,
+			// tokenizeICU follows Toki's editor. It colors argument names,
 			// keywords, selectors, # and numbers inside braces, quoted text and
-			// brackets. Text outside braces stays plain.
+			// brackets, and leaves text outside braces plain.
 			const sticky = (src) => new RegExp(src, "y");
 			const RE = {
 				header: sticky("\\{\\s*[A-Za-z_]\\w*\\s*(?:,|\\})"),
@@ -254,8 +253,7 @@ templ debugCodeareaLanguages() {
 				return out;
 			}
 
-			// Each capture group of JSON_RE is the token type at the same index of
-			// JSON_TYPES.
+			// Capture group i of JSON_RE is token type JSON_TYPES[i].
 			const JSON_RE =
 				/("(?:[^"\\\n]|\\.)*")(?=\s*:)|("(?:[^"\\\n]|\\.)*")|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b|([{}[\]])|([,:])/g;
 			const JSON_TYPES = ["property", "string", "number", "constant", "bracket", "punctuation"];

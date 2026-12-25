@@ -1,8 +1,8 @@
-// Inserted once the bundle has run, the languages don't share the bandwidth
-// with it. As module scripts in the page, they registered the landing page's
-// components 0.29 s later on a 1.6 Mbps link. Script elements, unlike import(),
-// hold the load event, at which the elements warn about undefined languages.
-// html.js and templ.js also load css.js, go.js and javascript.js.
+// Added once the bundle has run, the languages don't compete with it for bandwidth.
+// As module scripts in the page, they delay the landing page's components by
+// 0.29 s on a 1.6 Mbps link. Unlike import(), a script element  holds the load event,
+// when the elements warn about undefined languages.
+// html.js and templ.js pull in css.js, go.js and javascript.js.
 for (const file of ["html", "templ", "typescript"]) {
 	const script = document.createElement("script");
 	script.type = "module";

@@ -4,5 +4,5 @@ import { register } from "./register";
 
 register("go", lezerLanguage(parser));
 
-// templ.ts parses the Go of a templ file with it.
+// templ.ts parses templ's Go with it.
 export { parser };

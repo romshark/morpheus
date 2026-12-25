@@ -5,8 +5,8 @@ import { lezerLanguage } from "./lezer";
 import { register } from "./register";
 
 // The build keeps ./css and ./javascript as imports of css.js and
-// javascript.js, which load with this module and define their languages too.
-// A <script> of another type, such as application/json, stays text.
+// javascript.js, which then define their languages too.
+// A <script> of another type, such as application/json, stays plain text.
 const nesting = configureNesting([
 	{
 		tag: "script",

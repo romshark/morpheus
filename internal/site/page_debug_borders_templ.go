@@ -876,9 +876,9 @@ func dbCell(label string) templ.Component {
 	})
 }
 
-// debugBar renders sticky controls that flip theme, color mode,
-// and high contrast. It combines the signal wiring of [siteTheme] and
-// [siteA11yPrefs], which hold the canonical versions, into 1 bar.
+// debugBar renders a sticky bar, headed title, that switches theme, color
+// mode and high contrast. Its signal wiring copies [siteTheme] and
+// [siteA11yPrefs].
 func debugBar(title string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context

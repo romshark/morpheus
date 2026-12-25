@@ -25,9 +25,8 @@ type TextDiffOpts struct {
 	// Loading lazy computes the diff once the element nears the viewport.
 	// Unset is eager.
 	Loading Attr[TextDiffLoading]
-	// Language names the language that highlights the texts as code, defined
-	// in the page with NeoTextdiff.defineLanguage or
-	// NeoCodearea.defineLanguage.
+	// Language names the language to highlight the texts in, from min/lang/
+	// or defined with NeoTextdiff.defineLanguage.
 	Language Attr[string]
 	// LineNumbers numbers the lines of a line diff. Unset is false.
 	LineNumbers Attr[bool]

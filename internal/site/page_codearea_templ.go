@@ -82,7 +82,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</code> is a text field for code. It highlights the text with a ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</code> is a text field for code. It highlights the text in a ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -90,7 +90,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " the page defines, numbers the lines and underlines the errors the server marks. It stays light enough for hundreds of fields on 1 page.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " the page defines, numbers the lines and underlines the errors the server marks. It's light enough for hundreds of fields on 1 page.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -134,20 +134,20 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(`<neo-code-mark>`)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 29, Col: 46}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 28, Col: 46}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</h3><p class=\"api-element-desc\">An error to underline, as a child of <code>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</h3><p class=\"api-element-desc\">An error to underline, placed inside <code>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(`<neo-codearea>`)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 31, Col: 65}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 31, Col: 28}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -183,7 +183,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<ul class=\"demo-note\"><li>The text is a <code>contenteditable</code> element in the shadow root. The browser edits it, which keeps its caret, IME, clipboard and undo history, and a morph doesn't reach it.</li><li>The element writes the text to ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<ul class=\"demo-note\"><li>The text is a <code>contenteditable</code> in the shadow root. The browser does the editing, with its own caret, IME, clipboard and undo, and morphs don't touch it.</li><li>200 ms after the last edit, or on blur, the element writes the text to ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -191,7 +191,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, " 200 ms after the last edit, or on blur, and fires ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, " and fires ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -199,7 +199,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "&period; Until then it ignores a new value and new marks from the page.</li><li><neo-kbd>Tab</neo-kbd> moves the focus, as in a textarea, unless")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "&period; Until then it ignores new values and marks from the page.</li><li><neo-kbd>Tab</neo-kbd> moves the focus unless ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -207,7 +207,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, " is <code>indent</code>&period; See <a href=\"#tab-key\">Tab key</a>&period;</li><li><neo-kbd key=\"enter\">Enter</neo-kbd> keeps the line's indent, 1 step more after an opening bracket, and moves the closing bracket of a pair to a line of its own. <neo-kbd key=\"shift\">Shift</neo-kbd>+<neo-kbd key=\"enter\">Enter</neo-kbd> breaks the line as typed.</li><li><neo-kbd key=\"mod\">Ctrl</neo-kbd>+<neo-kbd>]</neo-kbd> and <neo-kbd key=\"mod\">Ctrl</neo-kbd>+<neo-kbd>[</neo-kbd> indent and outdent the selected lines by 1 ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, " is <code>indent</code>&period;</li><li><neo-kbd key=\"enter\">Enter</neo-kbd> keeps the indent, adds 1 step after an opening bracket and puts the closing bracket on its own line. <neo-kbd key=\"shift\">Shift</neo-kbd>+<neo-kbd key=\"enter\">Enter</neo-kbd> inserts a plain line break.</li><li><neo-kbd key=\"mod\">Ctrl</neo-kbd>+<neo-kbd>]</neo-kbd> and <neo-kbd key=\"mod\">Ctrl</neo-kbd>+<neo-kbd>[</neo-kbd> indent and outdent the selected lines by 1 ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -215,7 +215,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, " step.</li><li>In the spaces before a line's text, <neo-kbd>Backspace</neo-kbd> deletes back to the previous step.</li><li><neo-kbd>F8</neo-kbd> and <neo-kbd key=\"shift\">Shift</neo-kbd>+<neo-kbd>F8</neo-kbd> move the caret to the next and previous mark and scroll it into view. In a read-only field they select the mark.</li><li>The bracket at the caret and its partner get a background, and an unmatched bracket the error color. Both need a language that types brackets as <code>bracket</code>&period;</li><li>No-break spaces, U+00A0 and U+202F, get a background.</li><li>The highlights are ranges in <code>CSS.highlights</code>, which leave the DOM as it is. A field more than 1 viewport from view keeps its ranges and line numbers out until scrolling brings it near.</li><li>With ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, " step.</li><li>In the indent, <neo-kbd>Backspace</neo-kbd> deletes back to the previous step.</li><li><neo-kbd>F8</neo-kbd> and <neo-kbd key=\"shift\">Shift</neo-kbd>+<neo-kbd>F8</neo-kbd> jump to the next and previous mark, or select it in a read-only field.</li><li>The bracket at the caret and its partner get a background, an unmatched bracket the error color. This needs a language that emits <code>bracket</code> tokens.</li><li>No-break spaces, U+00A0 and U+202F, get a background.</li><li>Colors use the <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API\">CSS Custom Highlight API</a> and leave the DOM alone. A field more than 1 viewport away gets its colors and line numbers once it scrolls near.</li><li>With ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -256,13 +256,13 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs("<neo-codearea>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 95, Col: 28}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 93, Col: 28}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</code> is designed as a lightweight presentation layer for text the server processes. It doesn't validate, complete or otherwise understand the code. Its only jobs are editing the text, coloring its syntax and showing the errors the server sends back as marks. That keeps it at 10.4 KB and light enough for hundreds of fields on 1 page. In exchange, errors show 1 round trip after typing pauses, and there's no search or multiple cursors. Typing starts to lag past about 10,000 lines. Use it for short snippets your server already validates, such as JSON settings, templates or ICU messages. To edit large files, use <a href=\"https://codemirror.net/\">CodeMirror 6</a> or <a href=\"https://microsoft.github.io/monaco-editor/\">Monaco</a>&period;</p><neo-collapsible><span slot=\"summary\">Read more</span> <span slot=\"summary-open\">Read less</span><p class=\"demo-note\">The server checks the text it gets on ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</code> is designed as a lightweight presentation layer for text the server processes. It doesn't validate, complete or otherwise understand the code. It edits the text, colors the syntax and shows the errors the server sends back as marks. That keeps it at 10.4 KB and fast with hundreds of fields on 1 page. The price is that errors show up 1 round trip after typing pauses, there's no search or multiple cursors, and typing lags past about 10,000 lines. Use it for short snippets your server already validates, such as JSON settings, templates or ICU messages. For large files, use <a href=\"https://codemirror.net/\">CodeMirror 6</a> or <a href=\"https://microsoft.github.io/monaco-editor/\">Monaco</a>&period;</p><neo-collapsible><span slot=\"summary\">Read more</span> <span slot=\"summary-open\">Read less</span><p class=\"demo-note\">The server checks the text on ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -278,7 +278,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, " children, as in <a href=\"#morphing-error-marks\">Morphing error marks</a>&period;</p><ul class=\"demo-note\"><li>1 validator, on the server, in any language it parses. The client is 10.4 KB min+gzip plus a tokenizer. CodeMirror 6 with line numbers, history and lint is 104 KB. Monaco is 738 KB plus a 102 KB worker, and its README rules out mobile browsers.</li><li>Marks arrive 1 round trip after the 200 ms commit. Checking every change costs 1 request per pause in typing.</li><li>No completion, quick fixes, search, multiple cursors or folding, which CodeMirror and Monaco have. Colors show syntax, not meaning.</li><li>1000 fields of 5 lines mount in 0.17 s and take 4.9 MB of heap and 12,110 DOM nodes. CodeMirror takes 10 s, 24.5 MB and 77,002 nodes, with <code>content-visibility: auto</code> on each field.</li><li>Past 200 lines, only the lines near the view get colors and numbers. A keystroke in 5000 lines of JavaScript takes 28 ms in Chrome 159, 23 ms in Firefox 162 and 59 ms in WebKit 26.5. In 20,000 lines it takes 69, 62 and 113 ms.</li><li>No <code>placeholder</code>, <code>maxlength</code> or <code>required</code>, which ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, " children. See <a href=\"#morphing-error-marks\">Morphing error marks</a>&period;</p><ul class=\"demo-note\"><li>There's 1 validator, on the server, in any language it can parse. The client is 10.4 KB min+gzip plus a tokenizer. CodeMirror 6 with line numbers, history and lint is 104 KB. Monaco is 738 KB plus a 102 KB worker and doesn't support mobile browsers.</li><li>Marks arrive 1 round trip after the 200 ms commit, and checking costs 1 request per pause in typing.</li><li>No completion, quick fixes, search, multiple cursors or folding, which CodeMirror and Monaco have. Colors show syntax, not meaning.</li><li>1000 fields of 5 lines mount in 0.17 s and take 4.9 MB of heap and 12,110 DOM nodes. CodeMirror needs 10 s, 24.5 MB and 77,002 nodes, even with <code>content-visibility: auto</code> on each field.</li><li>Past 200 lines, only lines near the view get colors and numbers. A keystroke in 5000 lines of JavaScript takes 28 ms in Chrome 159, 23 ms in Firefox 162 and 59 ms in WebKit 26.5, and 69, 62 and 113 ms in 20,000 lines.</li><li>No <code>placeholder</code>, <code>maxlength</code> or <code>required</code>, which ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -286,20 +286,20 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, " has.</li><li>Colors and marks need the <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API\">CSS Custom Highlight API</a>&comma; in Firefox from 140. It colors the text in place, where <a href=\"https://github.com/react-simple-code-editor/react-simple-code-editor\">react-simple-code-editor</a> and <a href=\"https://github.com/jonpyt/prism-code-editor\">prism-code-editor</a> lay a 2nd copy over a <code>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, " has.</li><li>Colors and marks need the <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API\">CSS Custom Highlight API</a> and color the text in place. <a href=\"https://github.com/react-simple-code-editor/react-simple-code-editor\">react-simple-code-editor</a> and <a href=\"https://github.com/jonpyt/prism-code-editor\">prism-code-editor</a> instead lay a colored copy over a <code>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var11 string
 			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs("<textarea>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 153, Col: 48}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 153, Col: 60}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</code> that has to match its font, wrapping and scroll.</li><li>Bracket matching needs <code>getComposedRanges()</code>&comma; from Chrome 137 and Firefox 142.</li></ul><p class=\"demo-note\">Measured in Chrome 159 with esbuild minification, CodeMirror 6.43 and Monaco 0.58.</p></neo-collapsible></section><section class=\"demo\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</code>&comma; which has to match its font, wrapping and scroll.</li><li>Bracket matching needs <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Selection/getComposedRanges\"><code>getComposedRanges()</code></a>&period;</li></ul><p class=\"demo-note\">Measured in Chrome 159 with esbuild minification, CodeMirror 6.43 and Monaco 0.58.</p></neo-collapsible></section><section class=\"demo\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -347,7 +347,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<p class=\"demo-note\">Each file in <code>min/lang/</code> defines 1 language once it loads, before or after the bundle.</p><ul class=\"demo-note\"><li>All but <code>icu.js</code> and <code>json.js</code> parse with Lezer and import <code>lezer.js</code>, which every Lezer language on the page shares. The ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<p class=\"demo-note\">Each file in <code>min/lang/</code> defines 1 language. Load it as a module script, before or after the bundle.</p><ul class=\"demo-note\"><li>All but <code>icu.js</code> and <code>json.js</code> are Lezer grammars and share <code>lezer.js</code>&period; The ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -362,7 +362,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var14 string
 			templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs("<neo-codearea>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 186, Col: 53}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 184, Col: 53}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 			if templ_7745c5c3_Err != nil {
@@ -375,7 +375,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var15 string
 			templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs("<neo-textdiff>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 187, Col: 29}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 185, Col: 29}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 			if templ_7745c5c3_Err != nil {
@@ -440,26 +440,26 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var18 string
 			templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs("NeoCodearea.defineLanguage(name, {tokenize})")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 201, Col: 58}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 199, Col: 58}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</code> defines a language. <code>tokenize</code> takes the whole text and returns its tokens as <code>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</code> defines a language. <code>tokenize</code> gets the whole text on every change and returns its tokens as <code>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var19 string
 			templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs("{start, end, type}")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 203, Col: 58}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 201, Col: 71}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "</code>, in UTF-16 code units. It runs again on every change of the text.</p><ul class=\"demo-note\"><li>The type is 1 of <code>comment</code>, <code>keyword</code>, <code>string</code>, <code>number</code>, <code>constant</code>, <code>variable</code>, <code>function</code>, <code>type</code>, <code>property</code>, <code>tag</code>, <code>attribute</code>, <code>operator</code>, <code>punctuation</code> and <code>bracket</code>&period;</li><li>Each type takes its color from ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "</code>, with offsets in UTF-16 code units.</p><ul class=\"demo-note\"><li>The type is 1 of <code>comment</code>, <code>keyword</code>, <code>string</code>, <code>number</code>, <code>constant</code>, <code>variable</code>, <code>function</code>, <code>type</code>, <code>property</code>, <code>tag</code>, <code>attribute</code>, <code>operator</code>, <code>punctuation</code> and <code>bracket</code>&period;</li><li>Each type takes its color from ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -467,7 +467,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "&period;</li><li>Return tokens in text order, without overlaps. An invalid token is dropped with a console warning. A throw leaves the text uncolored. A 2nd definition of a name is ignored.</li></ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "&period;</li><li>Return tokens in text order without overlaps. Invalid tokens are dropped with a warning, a throw leaves the text uncolored, and redefining a name has no effect.</li></ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -519,14 +519,14 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<p class=\"demo-note\"><code>lezerLanguage(parser)</code> from <code>lezer.js</code> makes a language of any <a href=\"https://lezer.codemirror.net/\">Lezer</a> grammar. The grammar imports <code>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<p class=\"demo-note\"><code>lezerLanguage(parser)</code> from <code>lezer.js</code> turns any <a href=\"https://lezer.codemirror.net/\">Lezer</a> grammar into a language. An import map points the grammar's imports of <code>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var22 string
 			templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs("@lezer/common")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 237, Col: 56}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 236, Col: 38}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 			if templ_7745c5c3_Err != nil {
@@ -539,7 +539,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var23 string
 			templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs("@lezer/highlight")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 238, Col: 30}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 237, Col: 30}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 			if templ_7745c5c3_Err != nil {
@@ -552,20 +552,20 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var24 string
 			templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs("@lezer/lr")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 238, Col: 63}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 237, Col: 63}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "</code>&comma; and an import map points them at <code>lezer.js</code>, which every Lezer language on the page shares.</p><ul class=\"demo-note\"><li>Put the import map before the first module script.</li><li><code>lezerLanguage(parser, rules)</code> colors more tags with rules such as <code>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "</code> at <code>lezer.js</code>, which the ready languages share.</p><ul class=\"demo-note\"><li>Put the import map before the first module script.</li><li><code>lezerLanguage(parser, rules)</code> maps more tags to token types, as in <code>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var25 string
 			templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(`{tag: tags.heading, class: "keyword"}`)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 246, Col: 66}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 244, Col: 71}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 			if templ_7745c5c3_Err != nil {
@@ -613,7 +613,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, " child underlines its span. While marks show, their text describes the field to screen readers, and the field is <code>aria-invalid</code>&period;</p><ul class=\"demo-note\"><li>An edit hides the marks.</li><li>When the edit is written to ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, " child underlines its span. While marks show, their text describes the field to screen readers, and the field is <code>aria-invalid</code>&period;</p><ul class=\"demo-note\"><li>An edit hides the marks.</li><li>Once the edit reaches ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -621,7 +621,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "&comma; the marks come back, moved with the text, until the page sends new ones. Type at the start of the text.</li></ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "&comma; they return, shifted with the text, until the page sends new ones. Type at the start of the text.</li></ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -673,32 +673,11 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<p class=\"demo-note\">A line that wraps keeps 1 number, at its first row. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<p class=\"demo-note\">A wrapped line gets 1 number, at its first row.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = AnchorCode("#attributes-line-numbers", "line-numbers").Render(ctx, templ_7745c5c3_Buffer)
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, " ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var29 string
-			templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 282, Col: 9}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<code>false</code> hides the numbers.</p>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Var30 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+			templ_7745c5c3_Var29 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 				templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 				templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
 				if !templ_7745c5c3_IsBuffer {
@@ -720,11 +699,11 @@ func PageCodearea(morpheusVersion string) templ.Component {
 				StageMinHeight: "max-content",
 				HTMLSource:     codeareaLineNumbersHTML,
 				TemplSource:    codeareaLineNumbersTempl,
-			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var30), templ_7745c5c3_Buffer)
+			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var29), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Var31 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+			templ_7745c5c3_Var30 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 				templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 				templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
 				if !templ_7745c5c3_IsBuffer {
@@ -736,17 +715,17 @@ func PageCodearea(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "No wrapping")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "No wrapping")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = anchoredH3("no-wrapping").Render(templ.WithChildren(ctx, templ_7745c5c3_Var31), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = anchoredH3("no-wrapping").Render(templ.WithChildren(ctx, templ_7745c5c3_Var30), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<p class=\"demo-note\">With ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<p class=\"demo-note\">With ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -754,24 +733,24 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, " ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, " ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var32 string
-			templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
+			var templ_7745c5c3_Var31 string
+			templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 296, Col: 9}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 293, Col: 9}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<code>off</code>, each line keeps 1 row and the field scrolls sideways under the line numbers. Scroll the field sideways.</p>")
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Var33 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<code>off</code>, the line numbers stay put while the text scrolls under them. Scroll the field sideways.</p>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Var32 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 				templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 				templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
 				if !templ_7745c5c3_IsBuffer {
@@ -793,11 +772,11 @@ func PageCodearea(morpheusVersion string) templ.Component {
 				StageMinHeight: "max-content",
 				HTMLSource:     codeareaNoWrapHTML,
 				TemplSource:    codeareaNoWrapTempl,
-			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var33), templ_7745c5c3_Buffer)
+			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var32), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Var34 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+			templ_7745c5c3_Var33 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 				templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 				templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
 				if !templ_7745c5c3_IsBuffer {
@@ -809,17 +788,17 @@ func PageCodearea(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "Tab key")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "Tab key")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = anchoredH3("tab-key").Render(templ.WithChildren(ctx, templ_7745c5c3_Var34), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = anchoredH3("tab-key").Render(templ.WithChildren(ctx, templ_7745c5c3_Var33), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<p class=\"demo-note\">With ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<p class=\"demo-note\">With ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -827,24 +806,24 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, " ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, " ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var35 string
-			templ_7745c5c3_Var35, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
+			var templ_7745c5c3_Var34 string
+			templ_7745c5c3_Var34, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 311, Col: 9}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 308, Col: 9}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var35))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<code>indent</code>, <neo-kbd>Tab</neo-kbd> inserts 1 indent step at the caret or indents the selected lines, and <neo-kbd key=\"shift\">Shift</neo-kbd>+<neo-kbd>Tab</neo-kbd> outdents. <neo-kbd key=\"esc\">Esc</neo-kbd>, then <neo-kbd>Tab</neo-kbd>, moves the focus out, which keeps the field from trapping a keyboard user. Press <neo-kbd>Tab</neo-kbd> in the field.</p>")
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var34))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Var36 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<code>indent</code>, <neo-kbd>Tab</neo-kbd> inserts an indent step or indents the selected lines, and <neo-kbd key=\"shift\">Shift</neo-kbd>+<neo-kbd>Tab</neo-kbd> outdents. To leave the field from the keyboard, press <neo-kbd key=\"esc\">Esc</neo-kbd>, then <neo-kbd>Tab</neo-kbd>&period; Press <neo-kbd>Tab</neo-kbd> in the field.</p>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Var35 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 				templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 				templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
 				if !templ_7745c5c3_IsBuffer {
@@ -866,11 +845,11 @@ func PageCodearea(morpheusVersion string) templ.Component {
 				StageMinHeight: "max-content",
 				HTMLSource:     codeareaTabHTML,
 				TemplSource:    codeareaTabTempl,
-			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var36), templ_7745c5c3_Buffer)
+			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var35), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Var37 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+			templ_7745c5c3_Var36 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 				templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 				templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
 				if !templ_7745c5c3_IsBuffer {
@@ -882,17 +861,17 @@ func PageCodearea(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "Read-only")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "Read-only")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = anchoredH3("read-only").Render(templ.WithChildren(ctx, templ_7745c5c3_Var37), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = anchoredH3("read-only").Render(templ.WithChildren(ctx, templ_7745c5c3_Var36), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<p class=\"demo-note\">A ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<p class=\"demo-note\">A ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -900,11 +879,11 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, " field stays focusable and selectable, and screen readers announce it as read-only.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, " field stays focusable and selectable, and screen readers announce it as read-only.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Var38 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+			templ_7745c5c3_Var37 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 				templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 				templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
 				if !templ_7745c5c3_IsBuffer {
@@ -926,11 +905,33 @@ func PageCodearea(morpheusVersion string) templ.Component {
 				StageMinHeight: "max-content",
 				HTMLSource:     codeareaReadonlyHTML,
 				TemplSource:    codeareaReadonlyTempl,
-			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var38), templ_7745c5c3_Buffer)
+			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var37), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</section><section class=\"demo\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "</section><section class=\"demo\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Var38 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+				templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+				templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+				if !templ_7745c5c3_IsBuffer {
+					defer func() {
+						templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+						if templ_7745c5c3_Err == nil {
+							templ_7745c5c3_Err = templ_7745c5c3_BufErr
+						}
+					}()
+				}
+				ctx = templ.InitializeContext(ctx)
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "Customization")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				return nil
+			})
+			templ_7745c5c3_Err = anchoredH2("customization").Render(templ.WithChildren(ctx, templ_7745c5c3_Var38), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -946,39 +947,17 @@ func PageCodearea(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "Customization")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "Token colors")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = anchoredH2("customization").Render(templ.WithChildren(ctx, templ_7745c5c3_Var39), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = anchoredH3("token-colors").Render(templ.WithChildren(ctx, templ_7745c5c3_Var39), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Var40 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
-				templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
-				templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
-				if !templ_7745c5c3_IsBuffer {
-					defer func() {
-						templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
-						if templ_7745c5c3_Err == nil {
-							templ_7745c5c3_Err = templ_7745c5c3_BufErr
-						}
-					}()
-				}
-				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "Token colors")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				return nil
-			})
-			templ_7745c5c3_Err = anchoredH3("token-colors").Render(templ.WithChildren(ctx, templ_7745c5c3_Var40), templ_7745c5c3_Buffer)
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<p class=\"demo-note\">A class on 1 field sets ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<p class=\"demo-note\">A class on 1 field sets ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -986,11 +965,11 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "&comma; and the other fields keep the theme colors. All fields share 1 highlight per type, and each colors it from its own variables.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "&period; All fields share 1 highlight per type, but each one reads its colors from its own variables. The other fields keep the theme colors.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Var41 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+			templ_7745c5c3_Var40 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 				templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 				templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
 				if !templ_7745c5c3_IsBuffer {
@@ -1013,11 +992,33 @@ func PageCodearea(morpheusVersion string) templ.Component {
 				HTMLSource:     codeareaColorsHTML,
 				TemplSource:    codeareaColorsTempl,
 				CSSSource:      codeareaColorsCSS,
-			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var41), templ_7745c5c3_Buffer)
+			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var40), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "</section><section class=\"demo\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "</section><section class=\"demo\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Var41 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+				templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+				templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+				if !templ_7745c5c3_IsBuffer {
+					defer func() {
+						templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+						if templ_7745c5c3_Err == nil {
+							templ_7745c5c3_Err = templ_7745c5c3_BufErr
+						}
+					}()
+				}
+				ctx = templ.InitializeContext(ctx)
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "Examples: Datastar")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				return nil
+			})
+			templ_7745c5c3_Err = anchoredH2("examples-datastar").Render(templ.WithChildren(ctx, templ_7745c5c3_Var41), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1033,39 +1034,17 @@ func PageCodearea(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "Examples: Datastar")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "Morphing error marks")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = anchoredH2("examples-datastar").Render(templ.WithChildren(ctx, templ_7745c5c3_Var42), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = anchoredH3("morphing-error-marks").Render(templ.WithChildren(ctx, templ_7745c5c3_Var42), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Var43 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
-				templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
-				templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
-				if !templ_7745c5c3_IsBuffer {
-					defer func() {
-						templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
-						if templ_7745c5c3_Err == nil {
-							templ_7745c5c3_Err = templ_7745c5c3_BufErr
-						}
-					}()
-				}
-				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "Morphing error marks")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				return nil
-			})
-			templ_7745c5c3_Err = anchoredH3("morphing-error-marks").Render(templ.WithChildren(ctx, templ_7745c5c3_Var43), templ_7745c5c3_Buffer)
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<p class=\"demo-note\">Each state is a server answer with the text and its marks. The morph sets ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<p class=\"demo-note\">Each state is a server response with the text and its marks. The morph sets ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1073,20 +1052,20 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, " and adds or removes <code>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, " and swaps the <code>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var44 string
-			templ_7745c5c3_Var44, templ_7745c5c3_Err = templ.JoinStringErrs("<neo-code-mark>")
+			var templ_7745c5c3_Var43 string
+			templ_7745c5c3_Var43, templ_7745c5c3_Err = templ.JoinStringErrs("<neo-code-mark>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 371, Col: 49}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_codearea.templ`, Line: 368, Col: 43}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var44))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var43))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "</code> children, which the field underlines. Switch the state.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "</code> children. Switch the state.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1097,7 +1076,7 @@ func PageCodearea(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "</section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "</section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1118,27 +1097,27 @@ var codeareaDoc = ComponentDoc{
 		{Name: "name", Type: "string",
 			Description: templ.Raw("The name a form submits the text under.")},
 		{Name: "language", Type: "string", Default: `""`, Observed: true,
-			Description: templ.Raw("The name of a language defined with <code>NeoCodearea.defineLanguage(name, {tokenize})</code> or by a file in <code>min/lang/</code>, which highlights the text. See <a href=\"#syntax-highlighting\">Syntax highlighting</a>.")},
+			Description: templ.Raw("The language to highlight the text in. See <a href=\"#syntax-highlighting\">Syntax highlighting</a>.")},
 		{Name: "readonly", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Makes the text not editable.")},
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Makes the text neither editable nor focusable, and leaves it out of the form data. A disabled <code>&lt;fieldset&gt;</code> does the same. Any value counts, <code>\"false\"</code> included.")},
+			Description: templ.Raw("Makes the text neither editable nor focusable and leaves it out of the form data, as does a disabled <code>&lt;fieldset&gt;</code>. Any value counts, <code>\"false\"</code> included.")},
 		{Name: "line-numbers", Type: "boolean", Default: "true", Observed: true,
 			Description: templ.Raw("<code>false</code> hides the line numbers.")},
 		{Name: "wrap", Type: `"soft" | "off"`, Default: `"soft"`, Observed: true,
-			Description: templ.Raw("<code>off</code> keeps each line on 1 row and scrolls the field sideways. See <a href=\"#no-wrapping\">No wrapping</a>.")},
+			Description: templ.Raw("<code>off</code> scrolls long lines sideways instead of wrapping them. See <a href=\"#no-wrapping\">No wrapping</a>.")},
 		{Name: "tab", Type: `"focus" | "indent"`, Default: `"focus"`, Observed: true,
 			Description: templ.Raw("<code>indent</code> makes Tab indent and Shift+Tab outdent. See <a href=\"#tab-key\">Tab key</a>.")},
 		{Name: "indent", Type: `"tab" | number`, Observed: true,
-			Description: templ.Raw("The indent step, <code>tab</code> or 1 to 8 spaces. Unset, it's a tab or the most common indent rise of the value the page set, else 2 spaces. See <a href=\"#editing\">Editing</a>.")},
+			Description: templ.Raw("The indent step, <code>tab</code> or 1 to 8 spaces. Unset, it's detected from the value the page set, with 2 spaces as the fallback.")},
 		{Name: "spellcheck", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Turns on the browser's spell check.")},
 		{Name: "aria-label", Type: "string", Observed: true,
-			Description: templ.Raw("The accessible name of the text box. Unset, a wrapping <code>&lt;label&gt;</code> gives it.")},
+			Description: templ.Raw("The accessible name of the text box. Unset, a wrapping <code>&lt;label&gt;</code> provides it.")},
 		{Name: "aria-labelledby", Type: "string", Observed: true,
 			Description: templ.Raw("IDs of the elements that name the text box.")},
 		{Name: "aria-describedby", Type: "string", Observed: true,
-			Description: templ.Raw("IDs of the elements that describe the text box, together with the text of the marks.")},
+			Description: templ.Raw("IDs of the elements that describe the text box. The marks' text is added while they show.")},
 	},
 	Slots: []DocSlot{
 		{Name: "default",
@@ -1158,7 +1137,7 @@ var codeareaDoc = ComponentDoc{
 	},
 	CSSProps: []DocCSSProp{
 		{Name: "--neo-code-<type>",
-			Description: templ.Raw("The color of a token type, such as <code>--neo-code-keyword</code>. See <a href=\"#defining-a-language\">Defining a language</a> for the types. Shared with <a href=\"" + href.PageTextDiff() + "\"><code>&lt;neo-textdiff&gt;</code></a>.")},
+			Description: templ.Raw("The color of a <a href=\"#defining-a-language\">token type</a>, such as <code>--neo-code-keyword</code>, shared with <a href=\"" + href.PageTextDiff() + "\"><code>&lt;neo-textdiff&gt;</code></a>.")},
 		{Name: "--neo-code-error", Default: "var(--danger-bg)",
 			Description: templ.Raw("The color of a mark's wavy underline and of an unmatched bracket.")},
 		{Name: "--neo-code-match",
@@ -1192,7 +1171,7 @@ var codeMarkDoc = ComponentDoc{
 		{Name: "start", Type: "number", Observed: true,
 			Description: templ.Raw("The offset of the first marked character, in UTF-16 code units.")},
 		{Name: "end", Type: "number", Default: "start", Observed: true,
-			Description: templ.Raw("The offset after the last marked character. Equal to <code>start</code>, the mark underlines the character before it, as for an unexpected end.")},
+			Description: templ.Raw("The offset after the last marked character. Equal to <code>start</code>, the mark underlines the character before it, as for an unexpected end of input.")},
 	},
 	Slots: []DocSlot{
 		{Name: "default",

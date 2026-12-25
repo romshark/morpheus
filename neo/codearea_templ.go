@@ -27,8 +27,8 @@ const (
 	CodeareaTabIndent CodeareaTab = "indent"
 )
 
-// CodeareaIndent is the indent step of a <neo-codearea>: [CodeareaIndentTab]
-// or [CodeareaIndentSpaces].
+// CodeareaIndent is the indent step of a <neo-codearea>, either
+// [CodeareaIndentTab] or [CodeareaIndentSpaces].
 type CodeareaIndent string
 
 const CodeareaIndentTab CodeareaIndent = "tab"
@@ -42,8 +42,8 @@ type CodeareaOpts struct {
 	// Name is the name a form submits the text under.
 	Name  Attr[string]
 	Value Attr[string]
-	// Language names the language that highlights the text, defined in the
-	// page with NeoCodearea.defineLanguage or by a file in min/lang/.
+	// Language names the language to highlight the text in, from min/lang/
+	// or defined with NeoCodearea.defineLanguage.
 	Language Attr[string]
 	Readonly Attr[bool]
 	// Disabled renders disabled only when true. The browser disables a
@@ -51,14 +51,13 @@ type CodeareaOpts struct {
 	Disabled Attr[bool]
 	// LineNumbers false hides the line numbers. Unset is true.
 	LineNumbers Attr[bool]
-	// Wrap off keeps each line on 1 row and scrolls the field sideways. Unset
-	// is soft.
+	// Wrap off scrolls long lines sideways instead of wrapping them. Unset is soft.
 	Wrap Attr[CodeareaWrap]
 	// Tab indent makes Tab indent and Shift+Tab outdent. Escape, then Tab,
 	// moves the focus. Unset is focus.
 	Tab Attr[CodeareaTab]
-	// Indent is the step of Tab, Enter and Backspace. Unset takes it from
-	// the text.
+	// Indent is the indent step of Tab, Enter and Backspace.
+	// Unset detects it from the text.
 	Indent Attr[CodeareaIndent]
 	// Spellcheck turns on the browser's spell check. Unset is false.
 	Spellcheck Attr[bool]

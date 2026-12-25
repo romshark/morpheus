@@ -5,12 +5,10 @@ import { parser as javascript } from "./javascript";
 import { lezerLanguage } from "./lezer";
 import { register } from "./register";
 
-// A templ file (https://templ.guide) is Go with templ blocks of HTML. The
-// tokenizer colors the HTML itself and leaves the Go to the Go grammar, the
-// declarations and the expressions in the blocks alike. The grammar parses a
-// copy of the text with the HTML blanked out, which keeps every offset. The
-// build keeps ./css, ./go and ./javascript as imports of their modules, which
-// load with this one and define their languages too.
+// A templ file (https://templ.guide) is Go with blocks of HTML.
+// The tokenizer colors the HTML and blanks it out in a copy of the text, which the Go
+// grammar then parses with every offset intact. The build keeps ./css, ./go
+// and ./javascript as imports of their modules, which define their languages too.
 
 const GO = lezerLanguage(go);
 const JS = lezerLanguage(javascript);
@@ -26,8 +24,8 @@ const ENTITY = /&(?:#\d+|#x[\da-fA-F]+|\w+);/y;
 const CONTROL = /(?:if|else|for|switch)(?=[\s{])/y;
 const CASE = /(?:case|default)\b/y;
 const DECL = /(?:templ|css|script)(?=[ \t])/y;
-// A text without a declaration at a line start is the inside of a templ
-// block, as in a snippet.
+// A text without a declaration at a line start is a snippet,
+// tokenized as the inside of a templ block.
 const FILE = /^(?:package|import|templ|css|script|func|type|var|const)\b/m;
 const SCRIPT_JS = /^(?:module|(?:text|application)\/(?:x-)?(?:java|ecma)script)?$/i;
 const NONE = () => false;
@@ -35,9 +33,9 @@ const NONE = () => false;
 function tokenize(text: string): CodeToken[] {
 	const n = text.length;
 	const out: CodeToken[] = [];
-	// The text the Go grammar parses: spaces for the HTML, "func " for
-	// "templ ", and a ";" after an expression that the HTML follows on its
-	// line, where Go would want 1 between 2 statements.
+	// sh is the text the Go grammar parses. HTML becomes spaces, "templ "
+	// becomes "func ", and an expression with HTML after it on its line gets
+	// the ";" Go needs between 2 statements.
 	const sh = new Uint16Array(n);
 	for (let i = 0; i < n; i++) sh[i] = text.charCodeAt(i);
 	const semis: number[] = [];
@@ -76,13 +74,12 @@ function tokenize(text: string): CodeToken[] {
 		return text[j] === c ? j + 1 : Math.min(j, n);
 	};
 
-	// ends reports whether Go ends the statement at the line break at i, as
-	// after a name, a literal or a closing bracket, and not after an operator.
+	// ends reports whether Go's semicolon insertion ends the statement at the
+	// line break at i.
 	const ends = (i: number): boolean => /[\w)\]}"'`]/.test(text.slice(0, i).trimEnd().at(-1) ?? "");
 
 	// goScan returns the index of the first character from i where stop holds
-	// outside brackets, strings and comments, or of an unmatched closing
-	// bracket.
+	// outside brackets, strings and comments, or of an unmatched closing bracket.
 	const goScan = (i: number, stop: (c: string, i: number) => boolean): number => {
 		let depth = 0;
 		while (i < n) {
@@ -109,8 +106,8 @@ function tokenize(text: string): CodeToken[] {
 		return after;
 	};
 
-	// hole passes the Go expression in braces at i. An argument list as in
-	// { attrs... } ends in "...", which Go allows only in a call.
+	// hole consumes the braced Go expression at i. It blanks the "..." of
+	// { attrs... }, which Go allows only in a call.
 	const hole = (i: number): number => {
 		const e = goScan(i + 1, NONE);
 		const inner = text.slice(i + 1, e).trimEnd();
@@ -119,9 +116,9 @@ function tokenize(text: string): CodeToken[] {
 	};
 
 	// head returns the index of the "{" that opens the block of the if, else,
-	// for or switch at i, else of the line's end. As gofmt writes Go, a space
-	// precedes it, and none precedes the "{" of a composite literal, as in
-	// range []string{"a"} {. A struct or interface type takes one either way.
+	// for or switch at i, else the line's end. gofmt puts a space before a
+	// block's "{" and none before a composite literal's, as in range []string{"a"} {.
+	// The "{" of a struct or interface type follows a space too.
 	const head = (i: number): number => {
 		const start = i;
 		for (;;) {
@@ -135,7 +132,7 @@ function tokenize(text: string): CodeToken[] {
 		}
 	};
 
-	// control passes if, else, for or switch at i with the nodes in its braces.
+	// control consumes the if, else, for or switch at i and its block.
 	const control = (i: number, nodes: (i: number) => number): number => {
 		const e = head(i);
 		if (text[e] !== "{") return e;
@@ -143,7 +140,7 @@ function tokenize(text: string): CodeToken[] {
 		return text[b] === "}" ? b + 1 : b;
 	};
 
-	// call passes the component call at i, as in @Card(c) { children }.
+	// call consumes the component call at i, as in @Card(c) { children }.
 	const call = (i: number): number => {
 		tok(i, i + 1, "operator");
 		blank(i, i + 1);
@@ -226,8 +223,7 @@ function tokenize(text: string): CodeToken[] {
 		blank(e, end);
 		const raw = name.toLowerCase();
 		if (closing || end === e || text[e] === "/" || (raw !== "script" && raw !== "style")) return end;
-		// The content of <script> and <style> is JavaScript and CSS, which
-		// html.js colors the same way.
+		// <script> and <style> content is colored as in html.js.
 		const re = new RegExp(`</${raw}`, "ig");
 		re.lastIndex = end;
 		const close = re.exec(text)?.index ?? n;
@@ -256,8 +252,8 @@ function tokenize(text: string): CodeToken[] {
 		return j;
 	};
 
-	// nodes passes the nodes of a templ block from i, and returns the index of
-	// the "}" that ends the block.
+	// nodes consumes the nodes of a templ block from i and returns the index of
+	// its closing "}".
 	const nodes = (i: number): number => {
 		while (i < n) {
 			const c = text[i];
@@ -300,8 +296,7 @@ function tokenize(text: string): CodeToken[] {
 			tok(i, i + kw.length, "keyword");
 			return text[head] === "{" ? closeAt(nodes(head + 1)) : head;
 		}
-		// The bodies of css and script blocks are no Go, and their headers
-		// alone don't parse as Go.
+		// css and script blocks aren't Go, and their headers alone don't parse as Go.
 		tok(i, i + kw.length, "keyword");
 		let s = i + kw.length;
 		while (text[s] === " " || text[s] === "\t") s++;

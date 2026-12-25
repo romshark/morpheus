@@ -3,7 +3,7 @@ import { register } from "./register";
 
 const sticky = (src: string) => new RegExp(src, "y");
 
-// An argument header: "{" and a name, then "," or "}".
+// HEADER matches the start of an argument, as in "{count," or "{name}".
 const HEADER = sticky("\\{\\s*[A-Za-z_]\\w*\\s*(?:,|\\})");
 // WORDS types the keywords of an argument, tried in order.
 const WORDS: [RegExp, CodeTokenType][] = [
@@ -15,9 +15,8 @@ const NUMBER = sticky("\\d+");
 const NAME = sticky("[A-Za-z_]\\w*");
 const SPACE = sticky("\\s*");
 
-// tokenize types argument names, argument types, selectors, styles, # and
-// numbers inside braces, apostrophe-quoted text and braces. Message text
-// outside braces stays plain.
+// tokenize colors arguments, quoted text and braces. Message text outside
+// braces stays plain.
 function tokenize(text: string): CodeToken[] {
 	const out: CodeToken[] = [];
 	// headers holds the brace depth of each open argument. headerName is the

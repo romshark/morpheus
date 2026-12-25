@@ -2,10 +2,9 @@ package site
 
 import "strconv"
 
-// PageDebugTextdiffLazy renders the hidden /debug-neo-textdiff-lazy/ harness:
-// <neo-textdiff loading="lazy"> in a scroll container, in a closed <details>
-// and in the page scroll, with a live count of computed diffs. Not linked from
-// navigation.
+// PageDebugTextdiffLazy renders the hidden /debug-neo-textdiff-lazy/ harness.
+// It puts <neo-textdiff loading="lazy"> in a scroll container, a closed
+// <details> and the page scroll, and counts the computed diffs live.
 templ PageDebugTextdiffLazy() {
 	{{ pairs := textdiffPerfPairs(420) }}
 	<!DOCTYPE html>
@@ -16,8 +15,8 @@ templ PageDebugTextdiffLazy() {
 			<main class="db-main dtd-main dtl-main">
 				<p class="dtd-note">
 					A pending diff shows its after text and matches <code>:state(pending)</code>, outlined dashed here.
-					It computes once it is within 1 viewport, or 1 scroll container height, of view.
-					Printing computes every pending diff.
+					It computes within 1 viewport, or 1 scroll container height, of view.
+					Printing computes them all.
 				</p>
 				<div class="dtd-row">
 					<label>

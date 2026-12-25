@@ -18,17 +18,18 @@ var textdiffPerfWords = strings.Fields(`lorem ipsum dolor sit amet consectetur
 	velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat non
 	proident sunt culpa qui officia deserunt mollit anim id est laborum`)
 
-// textdiffPerfPairs returns n pairs of 5 to 80 words, a line break after every
-// 12th. The after text has 1 to 4 word edits, and 1 in 5 also a doubled space.
-// Each word keeps the space or line break after it through the edits, which
-// keeps the lines from re-wrapping. 1 in 20 pairs is equal. The fixed seed
-// renders the same page on every build. The page's script generates other
-// sizes with the same rules.
+// textdiffPerfPairs returns n pairs of 5 to 80 words with a line break after
+// every 12th. The after text has 1 to 4 word edits and, 1 time in 5, a doubled
+// space. An edit keeps the word's trailing space or line break, which keeps
+// the line breaks in place. 1 pair in 20 is equal. The page's script generates other
+// sizes by the same rules, and the fixed seed keeps this one the same across builds.
 func textdiffPerfPairs(n int) []textdiffPair {
 	r := rand.New(rand.NewPCG(1, 2))
 	word := func() string { return textdiffPerfWords[r.IntN(len(textdiffPerfWords))] }
 	sep := func(w string) string { return w[len(strings.TrimRight(w, " \n")):] }
-	text := func(words []string) string { return strings.TrimRight(strings.Join(words, ""), " \n") }
+	text := func(words []string) string {
+		return strings.TrimRight(strings.Join(words, ""), " \n")
+	}
 	pairs := make([]textdiffPair, n)
 	for i := range pairs {
 		words := make([]string, 5+r.IntN(76))

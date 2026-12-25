@@ -1032,22 +1032,19 @@ templ demoFrameWith(opts DemoFrameOpts) {
 	</div>
 }
 
-// demoTabsFooter only renders tabs whose source is non-empty. The
-// resizable + scroll-body split keeps the bottom drag handle pinned
+// demoTabsFooter only renders tabs whose source is non-empty.
+// The resizable + scroll-body split keeps the bottom drag handle pinned
 // regardless of which tab is active.
 templ demoTabsFooter(opts DemoFrameOpts) {
 	<div class="demo-frame-footer demo-frame-footer-tabbed">
 		@neo.ResizableAttrs(neo.ResizableOpts[float64]{
 			Handles:   neo.Set(neo.ResizableBottom),
 			MinHeight: neo.Set("8rem"),
-			// `max-content` rather than a hardcoded length makes the cap the active
-			// tabpanel's natural height. Drag up stops once everything's visible
-			// (no overshoot into empty space below the code); drag past content
-			// is impossible. The code scrolls when the user shrinks it below its
-			// height. When the Hide tab is active its panel is empty
-			// and max-content collapses to about the tablist height.
-			// With the `:has(neo-tab:first-child...)` rule in style.css that drops
-			// `min-height` for that case, the footer shrinks to the tab strip.
+			// `max-content` caps the drag at the active panel's own height, which
+			// stops it before empty space opens below the code. Below that height
+			// the code scrolls. The Hide tab's panel is empty, and with the
+			// `:has(neo-tab:first-child...)` rule in style.css dropping
+			// `min-height`, the footer shrinks to the tab strip.
 			MaxHeight: neo.Set("max-content"),
 		}, templ.Attributes{"class": "demo-frame-footer-resize"}) {
 			@neo.TabsAttrs(neo.TabsOpts{
@@ -1143,9 +1140,9 @@ templ demoTabsFooter(opts DemoFrameOpts) {
 	</div>
 }
 
-// sourceCodeEditor renders source read-only, highlighted as language. No file
-// in min/lang/ defines bash, which shows as plain text. A trailing newline
-// would add an empty last line.
+// sourceCodeEditor renders source read-only, highlighted as language. It
+// leaves out language="bash", which min/lang/ doesn't define and the element
+// would warn about. A trailing newline would show as an empty last line.
 templ sourceCodeEditor(language, source string) {
 	<neo-codearea
 		if language != "bash" {

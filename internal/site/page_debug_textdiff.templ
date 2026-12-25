@@ -21,9 +21,9 @@ const (
 )
 
 // PageDebugTextdiff renders the hidden /debug-neo-textdiff/ harness for
-// <neo-textdiff>: 1 live diff in the TOKI page stylesheet with controls for
-// granularity, a hidden side and ignored whitespace, then fixed edge cases.
-// Not linked from navigation.
+// <neo-textdiff>. A live diff, styled as on Toki's page, has controls for
+// granularity, a hidden side and ignored whitespace. Fixed edge cases and a
+// load test follow.
 templ PageDebugTextdiff() {
 	<!DOCTYPE html>
 	<html lang="en">
@@ -93,7 +93,7 @@ templ PageDebugTextdiff() {
 										a tab to spaces, a space to a line break, or spaces at the start or end of a line.
 									</p>
 									<p>
-										<strong>All whitespace</strong> also ignores whitespace that appears or disappears between 2 characters,
+										<strong>All whitespace</strong> also ignores whitespace added or removed between 2 characters,
 										as in "ice cream" to "icecream".
 									</p>
 									<p>
@@ -299,11 +299,10 @@ templ debugTextdiffStyle() {
 			content: "\21b5";
 		}
 
-		/* TOKI: text reaches 4.5:1 on its tint on every theme in both modes.
-		 * Without color (1.4.1) an insertion shows a solid underline and a
-		 * deletion a dotted one, in the text color; a line diff has its signs
-		 * instead. Forced colors drop the tints but draw the transparent
-		 * outline. */
+		/* Toki's diff colors. The text reaches 4.5:1 on its tint on every theme,
+		 * in both modes. For WCAG 1.4.1 an insertion also gets a solid underline
+		 * and a deletion a dotted one, and a line diff has its +/- signs. Forced
+		 * colors drop the tints but draw the transparent outline. */
 		.dtd-toki {
 			--dtd-toki-del-fg: light-dark(#b42318, #ffa399);
 			--dtd-toki-del-bg: light-dark(#fdecea, #3b1518);
@@ -338,10 +337,9 @@ templ debugTextdiffStyle() {
 			text-decoration: none;
 			margin-inline-start: 0;
 		}
-		/* Only a whitespace-only change shows whitespace glyphs. Inside a word
-		 * change a space stays a space. The glyph reaches the whitespace part
-		 * through an inherited custom property, as ::part() can't select a
-		 * part inside another. */
+		/* Whitespace glyphs show only in a whitespace-only change, not inside a
+		 * word change. They reach the whitespace part through an inherited
+		 * custom property, because ::part() can't select a part inside another. */
 		.dtd-toki::part(whitespace-only) {
 			--dtd-toki-glyph: currentColor;
 			--dtd-toki-newline: "\21b5";
@@ -373,8 +371,8 @@ templ debugTextdiffStyle() {
 			content: var(--dtd-toki-newline, none);
 			position: static;
 		}
-		/* An invisible character has no width. Without its glyph a change of
-		 * 1 looks like no change. */
+		/* An invisible character has no width, and without a glyph its change
+		 * looks like none. */
 		.dtd-toki::part(invisible)::before {
 			content: "\00a6";
 		}
@@ -455,9 +453,9 @@ templ debugTextdiffStyle() {
 			gap: 0.75rem 1.5rem;
 			margin-bottom: 0.75rem;
 		}
-		/* neo-popover wraps its trigger, which hides the info button from the
-		 * group's `> neo-button` addon rules. The popover passes the same
-		 * tokens down and stretches the button to the group height. */
+		/* The popover around the info button hides it from the group's
+		 * `> neo-button` addon rules. It passes the same tokens down and
+		 * stretches the button to the group's height. */
 		.dtd-controls neo-input-group > neo-popover {
 			display: flex;
 			--neo-button-border-width: 0;
@@ -471,8 +469,8 @@ templ debugTextdiffStyle() {
 			--neo-button-hover-lift: 0px;
 			--neo-button-active-lift: 0px;
 		}
-		/* neo-input-group fades itself only for a disabled text input. The
-		 * select fades its own trigger, which leaves the label to match. */
+		/* neo-input-group fades only for a disabled text input. A disabled
+		 * select fades its own trigger, and the label fades here to match. */
 		.dtd-controls neo-input-group:has(> neo-select[disabled]:not([disabled="false"])) > span {
 			opacity: 0.55;
 		}
@@ -494,9 +492,9 @@ templ debugTextdiffStyle() {
 			line-height: 1.6;
 		}
 
-		/* A line's prefix and counter steps come from custom properties, which
-		 * the layouts set and which an ignored change's kept side points at the
-		 * equal line's. */
+		/* Each layout sets a line's prefix and counter steps as custom
+		 * properties. An ignored change's kept side points them at the equal
+		 * line's values. */
 		.dtd-view[granularity="line"] {
 			--dtd-pre-equal: "  ";
 			--dtd-pre-delete: "- ";
@@ -603,9 +601,9 @@ templ debugTextdiffStyle() {
 		}
 
 		/* An ignored change shows the side data-dtd-keep names as unchanged
-		 * text, and in line mode as an equal line, with its prefix, counter
-		 * steps and full row. Spacing ignores spacing-only changes, All every
-		 * whitespace-only change, a superset. */
+		 * text. In line mode it becomes an equal line, with that line's prefix,
+		 * counter steps and full row. "all" ignores every whitespace-only
+		 * change, a superset of "spacing". */
 		.dtd-view[data-dtd-ignore-ws="all"][data-dtd-keep="after"]::part(delete whitespace-only),
 		.dtd-view[data-dtd-ignore-ws="all"][data-dtd-keep="before"]::part(insert whitespace-only),
 		.dtd-view[data-dtd-ignore-ws="spacing"][data-dtd-keep="after"]::part(delete spacing-only),
@@ -644,8 +642,8 @@ templ debugTextdiffScript() {
 			let hide = "nothing";
 			let ignoreWS = "nothing";
 
-			// The component renders in a microtask queued by setAttribute. A
-			// microtask queued after it resolves once the diff has rendered.
+			// setAttribute queues the render as a microtask. One queued after it
+			// resolves once the diff is rendered.
 			const rendered = () => new Promise((r) => queueMicrotask(r));
 
 			async function sync() {
@@ -656,10 +654,10 @@ templ debugTextdiffScript() {
 				await rendered();
 				$("dtd-time").textContent = `Diff in ${(performance.now() - t0).toFixed(1)} ms`;
 			}
-			// The line layouts need 1 element per line, which only line
-			// granularity renders. Side by side shows both sides, which leaves
-			// nothing to hide. An ignored whitespace-only change keeps the
-			// after side, except while insertions are hidden.
+			// Only line granularity renders the 1 element per line the line
+			// layouts need. Side by side shows both sides and has nothing to
+			// hide. An ignored whitespace-only change keeps the after side,
+			// unless insertions are hidden.
 			function applyView() {
 				const lines = granularity === "line";
 				const shown = lines ? layout : "inline";

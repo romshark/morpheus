@@ -1,11 +1,8 @@
-/* Adopted into each <neo-textdiff> shadow root. Page CSS overrides every rule
- * here through ::part(), because an outer ::part() rule beats a shadow rule.
+/* Delete and insert differ by decoration as well as color, which keeps them
+ * apart in forced colors. Line diffs use a sign per line instead, because a
+ * line-through across a whole line hides its text.
  *
- * Delete and insert differ by decoration as well as color, which keeps them
- * apart in forced colors. Line diffs mark each line with a sign instead,
- * because a decoration over a whole line hides its text.
- *
- * Every change stays visible by default: a changed line break shows a return
+ * Every change stays visible by default. A changed line break shows a return
  * sign outside line diffs, and a changed zero-width character a dashed box. */
 
 :host {
@@ -62,9 +59,9 @@
 	content: "+ ";
 }
 
-/* Line numbers and the sign sit in a gutter in the line's start padding,
- * which keeps wrapped rows aligned with the text. --neo-textdiff-digits is
- * the digit count of the largest number, which the element sets. */
+/* Line numbers and the sign sit in the line's start padding, which keeps
+ * wrapped rows aligned with the text. The element sets --neo-textdiff-digits
+ * to the digit count of the largest number. */
 :host([granularity="line"][line-numbers]:not([line-numbers="false" i]))
 	:is([part~="equal"], [part~="delete"], [part~="insert"]) {
 	position: relative;

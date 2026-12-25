@@ -2,21 +2,18 @@ import { type Parser, type Tree, TreeFragment } from "@lezer/common";
 import { highlightTree, type Tag, tags as t, tagHighlighter } from "@lezer/highlight";
 import type { CodeLanguage, CodeToken, CodeTokenType } from "../code-language";
 
-// TagRule gives the tags their token type.
+// TagRule maps Lezer tags to a token type.
 export interface TagRule {
 	tag: Tag | readonly Tag[];
 	class: CodeTokenType;
 }
 
-// The build, or a page's import map, points every Lezer grammar's runtime
-// imports at this module, which makes 1 copy of the runtime serve all Lezer
-// languages on a page.
+// The build, or a page's import map, resolves every grammar's Lezer imports
+// to this module, which leaves 1 copy of the runtime per page.
 export * from "@lezer/common";
 export * from "@lezer/highlight";
 export * from "@lezer/lr";
 
-// RULES map Lezer's highlight tags to token types. A tag without a rule takes
-// the rule of its nearest parent tag, as tagName takes typeName's.
 const RULES: TagRule[] = [
 	{ tag: t.comment, class: "comment" },
 	{ tag: t.keyword, class: "keyword" },
@@ -42,7 +39,7 @@ interface Parse {
 	tree: Tree;
 }
 
-// RECENT is how many parses each language keeps to reparse from.
+// RECENT is how many parses each language keeps for incremental reparsing.
 const RECENT = 4;
 
 // lezerLanguage tokenizes with a Lezer parser. rules add to the shared rules
@@ -50,10 +47,9 @@ const RECENT = 4;
 export function lezerLanguage(parser: Parser, rules: TagRule[] = []): CodeLanguage {
 	const h = rules.length > 0 ? tagHighlighter([...RULES, ...rules]) : highlighter;
 	let recent: Parse[] = [];
-	// parse reuses the parse of a recent text that shares the most with text,
-	// which takes the difference as 1 edited region between a common prefix
-	// and suffix. Parsing 20000 lines of JavaScript from scratch took 70 ms of
-	// a keystroke in Chrome 159.
+	// parse reparses from the recent text with the longest common prefix plus
+	// suffix, taking the rest as 1 edit. A full parse of 20000 lines of
+	// JavaScript adds 70 ms to a keystroke in Chrome 159.
 	const parse = (text: string): Tree => {
 		let best: Parse | null = null;
 		let shared = 0;
@@ -80,8 +76,8 @@ export function lezerLanguage(parser: Parser, rules: TagRule[] = []): CodeLangua
 				])
 			: undefined;
 		const tree = parser.parse(text, fragments);
-		// The new text replaces the one it was parsed from, which is usually its
-		// own previous version.
+		// The new parse replaces its base when they share at least half the text.
+		// The base is usually the same field's previous version.
 		recent = [{ text, tree }, ...recent.filter((p) => p !== best || shared < text.length / 2)].slice(0, RECENT);
 		return tree;
 	};

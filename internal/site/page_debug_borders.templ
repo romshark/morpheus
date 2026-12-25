@@ -234,9 +234,9 @@ templ dbCell(label string) {
 	</neo-layout>
 }
 
-// debugBar renders sticky controls that flip theme, color mode,
-// and high contrast. It combines the signal wiring of [siteTheme] and
-// [siteA11yPrefs], which hold the canonical versions, into 1 bar.
+// debugBar renders a sticky bar, headed title, that switches theme, color
+// mode and high contrast. Its signal wiring copies [siteTheme] and
+// [siteA11yPrefs].
 templ debugBar(title string) {
 	<header
 		class="db-bar"

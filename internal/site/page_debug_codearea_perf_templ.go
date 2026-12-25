@@ -11,10 +11,9 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "strconv"
 
-// PageDebugCodeareaPerf renders the hidden /debug-codearea-perf/ harness:
-// 1000 <neo-codearea> instances with different ICU messages on 1 page. It
-// times the page load and the actions of its controls. Not linked from
-// navigation.
+// PageDebugCodeareaPerf renders the hidden /debug-codearea-perf/ harness, 1000
+// <neo-codearea> instances with different ICU messages. It times the page load
+// and each control's action.
 func PageDebugCodeareaPerf() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -64,7 +63,7 @@ func PageDebugCodeareaPerf() templ.Component {
 			var templ_7745c5c3_Var2 string
 			templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(strconv.Itoa(i + 1))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea_perf.templ`, Line: 48, Col: 48}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea_perf.templ`, Line: 47, Col: 48}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 			if templ_7745c5c3_Err != nil {
@@ -77,7 +76,7 @@ func PageDebugCodeareaPerf() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression("Message " + strconv.Itoa(i+1)).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea_perf.templ`, Line: 51, Col: 51}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea_perf.templ`, Line: 50, Col: 51}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
 			if templ_7745c5c3_Err != nil {
@@ -90,7 +89,7 @@ func PageDebugCodeareaPerf() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(m.Value).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea_perf.templ`, Line: 52, Col: 23}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea_perf.templ`, Line: 51, Col: 23}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 			if templ_7745c5c3_Err != nil {
@@ -118,7 +117,7 @@ func PageDebugCodeareaPerf() templ.Component {
 				var templ_7745c5c3_Var5 string
 				templ_7745c5c3_Var5, templ_7745c5c3_Err = templruntime.NewAttributeExpression(strconv.Itoa(mk.Start)).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea_perf.templ`, Line: 56, Col: 54}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea_perf.templ`, Line: 55, Col: 54}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
 				if templ_7745c5c3_Err != nil {
@@ -131,7 +130,7 @@ func PageDebugCodeareaPerf() templ.Component {
 				var templ_7745c5c3_Var6 string
 				templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression(strconv.Itoa(mk.End)).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea_perf.templ`, Line: 56, Col: 83}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea_perf.templ`, Line: 55, Col: 83}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
 				if templ_7745c5c3_Err != nil {
@@ -144,7 +143,7 @@ func PageDebugCodeareaPerf() templ.Component {
 				var templ_7745c5c3_Var7 string
 				templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(mk.Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea_perf.templ`, Line: 56, Col: 95}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea_perf.templ`, Line: 55, Col: 95}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 				if templ_7745c5c3_Err != nil {
@@ -188,10 +187,10 @@ func PageDebugCodeareaPerf() templ.Component {
 	})
 }
 
-// debugCodeareaPerfProbe wraps customElements.define before the bundle, a
-// deferred module, runs. The define call upgrades the parsed editors. The
-// language registration waits on whenDefined, which queues it as a microtask
-// during the call. The 2 marker microtasks queued around the call bracket it.
+// debugCodeareaPerfProbe wraps customElements.define, which the deferred
+// bundle calls to upgrade the parsed editors. The language registers in a
+// microtask that whenDefined queues during the call. Marker microtasks queued
+// before and after the call bracket it.
 func debugCodeareaPerfProbe() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -259,7 +258,7 @@ func debugCodeareaPerfScript() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<script>\n\t\t(() => {\n\t\t\tconst list = document.getElementById(\"dcp-list\");\n\t\t\tconst runs = document.getElementById(\"dcp-runs\");\n\t\t\tconst editors = () => list.querySelectorAll(\"neo-codearea\");\n\n\t\t\t// A microtask queued after the mutation runs after the microtasks it\n\t\t\t// queued. A timeout queued in a frame callback runs once that frame is\n\t\t\t// painted.\n\t\t\tconst settled = () => new Promise((r) => queueMicrotask(r));\n\t\t\tconst painted = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));\n\t\t\tconst median = (a) => a.sort((x, y) => x - y)[a.length >> 1];\n\n\t\t\tfunction addRow(action, t) {\n\t\t\t\tlet ranges = 0;\n\t\t\t\tif (globalThis.CSS?.highlights) for (const h of CSS.highlights.values()) ranges += h.size;\n\t\t\t\tconst ms = (v) => (v === undefined ? \"-\" : v.toFixed(1));\n\t\t\t\tconst heap = performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(0) : \"n/a\";\n\t\t\t\tconst tr = document.createElement(\"tr\");\n\t\t\t\tfor (const v of [action, editors().length, ms(t.upgrade), ms(t.script), ms(t.layout), ms(t.paint), ms(t.total), ranges, heap]) {\n\t\t\t\t\tconst td = document.createElement(\"td\");\n\t\t\t\t\ttd.textContent = v;\n\t\t\t\t\ttr.append(td);\n\t\t\t\t}\n\t\t\t\truns.append(tr);\n\t\t\t}\n\n\t\t\tasync function measure(action, mutate) {\n\t\t\t\tconst t0 = performance.now();\n\t\t\t\tmutate();\n\t\t\t\tawait settled();\n\t\t\t\tconst t1 = performance.now();\n\t\t\t\tdocument.body.getBoundingClientRect();\n\t\t\t\tconst t2 = performance.now();\n\t\t\t\tawait painted();\n\t\t\t\tconst t3 = performance.now();\n\t\t\t\taddRow(action, { script: t1 - t0, layout: t2 - t1, paint: t3 - t2, total: t3 - t0 });\n\t\t\t}\n\n\t\t\t(async () => {\n\t\t\t\tawait customElements.whenDefined(\"neo-codearea\");\n\t\t\t\tawait settled();\n\t\t\t\tconst t = window.dcpLoad;\n\t\t\t\tconst t1 = performance.now();\n\t\t\t\tdocument.body.getBoundingClientRect();\n\t\t\t\tconst t2 = performance.now();\n\t\t\t\tawait painted();\n\t\t\t\tconst t3 = performance.now();\n\t\t\t\taddRow(\"Page load, total since navigation\", {\n\t\t\t\t\tupgrade: t.defineEnd - t.defineStart,\n\t\t\t\t\tscript: t.scriptEnd - t.scriptStart,\n\t\t\t\t\tlayout: t2 - t1,\n\t\t\t\t\tpaint: t3 - t2,\n\t\t\t\t\ttotal: t3,\n\t\t\t\t});\n\t\t\t})();\n\n\t\t\tconst actions = {\n\t\t\t\t// Each editor takes the next one's text and marks.\n\t\t\t\trotate() {\n\t\t\t\t\tconst els = [...editors()];\n\t\t\t\t\tconst values = els.map((el) => el.getAttribute(\"value\"));\n\t\t\t\t\tconst marks = els.map((el) => [...el.children].map((m) => m.cloneNode(true)));\n\t\t\t\t\treturn measure(\"Rotate texts\", () => {\n\t\t\t\t\t\tels.forEach((el, i) => {\n\t\t\t\t\t\t\tconst k = (i + 1) % els.length;\n\t\t\t\t\t\t\tel.setAttribute(\"value\", values[k]);\n\t\t\t\t\t\t\tif (el.children.length > 0 || marks[k].length > 0) el.replaceChildren(...marks[k]);\n\t\t\t\t\t\t});\n\t\t\t\t\t});\n\t\t\t\t},\n\t\t\t\tsame() {\n\t\t\t\t\tconst els = [...editors()];\n\t\t\t\t\tconst values = els.map((el) => el.getAttribute(\"value\"));\n\t\t\t\t\treturn measure(\"Same texts again\", () => {\n\t\t\t\t\t\tels.forEach((el, i) => el.setAttribute(\"value\", values[i]));\n\t\t\t\t\t});\n\t\t\t\t},\n\t\t\t\t// Script is the input handler, run inside execCommand.\n\t\t\t\tasync type() {\n\t\t\t\t\tconst els = [...editors()];\n\t\t\t\t\tconst i = els.findIndex((el, k) => k >= els.length >> 1 && !el.hasAttribute(\"readonly\"));\n\t\t\t\t\tif (i < 0) return;\n\t\t\t\t\tconst el = els[i];\n\t\t\t\t\tel.scrollIntoView({ block: \"center\" });\n\t\t\t\t\tel.focus();\n\t\t\t\t\tdocument.getSelection().collapse(el.shadowRoot.querySelector(\"[part=content]\"), 0);\n\t\t\t\t\tawait painted();\n\t\t\t\t\tconst script = [];\n\t\t\t\t\tconst total = [];\n\t\t\t\t\tfor (let k = 0; k < 20; k++) {\n\t\t\t\t\t\tconst t0 = performance.now();\n\t\t\t\t\t\tdocument.execCommand(\"insertText\", false, \"x\");\n\t\t\t\t\t\tscript.push(performance.now() - t0);\n\t\t\t\t\t\tawait painted();\n\t\t\t\t\t\ttotal.push(performance.now() - t0);\n\t\t\t\t\t}\n\t\t\t\t\taddRow(`Type 20 keys in #${i + 1}, median per key`, { script: median(script), total: median(total) });\n\t\t\t\t},\n\t\t\t\tadd() {\n\t\t\t\t\tconst cards = [...list.children].slice(0, 1000);\n\t\t\t\t\tconst from = list.children.length;\n\t\t\t\t\treturn measure(\"Add 1000\", () => {\n\t\t\t\t\t\tconst frag = document.createDocumentFragment();\n\t\t\t\t\t\tcards.forEach((card, i) => {\n\t\t\t\t\t\t\tconst copy = card.cloneNode(true);\n\t\t\t\t\t\t\tcopy.firstElementChild.textContent = from + i + 1;\n\t\t\t\t\t\t\tcopy.lastElementChild.setAttribute(\"aria-label\", `Message ${from + i + 1}`);\n\t\t\t\t\t\t\tfrag.append(copy);\n\t\t\t\t\t\t});\n\t\t\t\t\t\tlist.append(frag);\n\t\t\t\t\t});\n\t\t\t\t},\n\t\t\t\treattach() {\n\t\t\t\t\treturn measure(\"Detach and reattach\", () => {\n\t\t\t\t\t\tconst parent = list.parentNode;\n\t\t\t\t\t\tlist.remove();\n\t\t\t\t\t\tparent.append(list);\n\t\t\t\t\t});\n\t\t\t\t},\n\t\t\t\t// The same text in 1 plain element each, padded like the editor\n\t\t\t\t// text without its gutter: the layout cost without the component.\n\t\t\t\tbaseline() {\n\t\t\t\t\tconst els = [...editors()];\n\t\t\t\t\treturn measure(\"Plain text instead (baseline)\", () => {\n\t\t\t\t\t\tfor (const el of els) {\n\t\t\t\t\t\t\tconst div = document.createElement(\"div\");\n\t\t\t\t\t\t\tdiv.className = \"dcp-plain\";\n\t\t\t\t\t\t\tdiv.textContent = el.value;\n\t\t\t\t\t\t\tel.replaceWith(div);\n\t\t\t\t\t\t}\n\t\t\t\t\t});\n\t\t\t\t},\n\t\t\t};\n\n\t\t\tlet busy = false;\n\t\t\tconst run = async (fn) => {\n\t\t\t\tif (busy) return;\n\t\t\t\tbusy = true;\n\t\t\t\ttry {\n\t\t\t\t\tawait fn();\n\t\t\t\t} finally {\n\t\t\t\t\tbusy = false;\n\t\t\t\t}\n\t\t\t};\n\t\t\tfor (const btn of document.querySelectorAll(\"[data-dcp]\")) {\n\t\t\t\tbtn.addEventListener(\"click\", () => run(actions[btn.dataset.dcp]));\n\t\t\t}\n\t\t\tdocument.getElementById(\"dcp-cv\").addEventListener(\"change\", (e) =>\n\t\t\t\trun(() =>\n\t\t\t\t\tmeasure(`content-visibility ${e.target.checked ? \"on\" : \"off\"}`, () => {\n\t\t\t\t\t\tlist.classList.toggle(\"dcp-cv\", e.target.checked);\n\t\t\t\t\t}),\n\t\t\t\t),\n\t\t\t);\n\t\t})();\n\t</script>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<script>\n\t\t(() => {\n\t\t\tconst list = document.getElementById(\"dcp-list\");\n\t\t\tconst runs = document.getElementById(\"dcp-runs\");\n\t\t\tconst editors = () => list.querySelectorAll(\"neo-codearea\");\n\n\t\t\t// settled resolves after the microtasks a mutation queued, painted\n\t\t\t// once the next frame has painted.\n\t\t\tconst settled = () => new Promise((r) => queueMicrotask(r));\n\t\t\tconst painted = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));\n\t\t\tconst median = (a) => a.sort((x, y) => x - y)[a.length >> 1];\n\n\t\t\tfunction addRow(action, t) {\n\t\t\t\tlet ranges = 0;\n\t\t\t\tif (globalThis.CSS?.highlights) for (const h of CSS.highlights.values()) ranges += h.size;\n\t\t\t\tconst ms = (v) => (v === undefined ? \"-\" : v.toFixed(1));\n\t\t\t\tconst heap = performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(0) : \"n/a\";\n\t\t\t\tconst tr = document.createElement(\"tr\");\n\t\t\t\tfor (const v of [action, editors().length, ms(t.upgrade), ms(t.script), ms(t.layout), ms(t.paint), ms(t.total), ranges, heap]) {\n\t\t\t\t\tconst td = document.createElement(\"td\");\n\t\t\t\t\ttd.textContent = v;\n\t\t\t\t\ttr.append(td);\n\t\t\t\t}\n\t\t\t\truns.append(tr);\n\t\t\t}\n\n\t\t\tasync function measure(action, mutate) {\n\t\t\t\tconst t0 = performance.now();\n\t\t\t\tmutate();\n\t\t\t\tawait settled();\n\t\t\t\tconst t1 = performance.now();\n\t\t\t\tdocument.body.getBoundingClientRect();\n\t\t\t\tconst t2 = performance.now();\n\t\t\t\tawait painted();\n\t\t\t\tconst t3 = performance.now();\n\t\t\t\taddRow(action, { script: t1 - t0, layout: t2 - t1, paint: t3 - t2, total: t3 - t0 });\n\t\t\t}\n\n\t\t\t(async () => {\n\t\t\t\tawait customElements.whenDefined(\"neo-codearea\");\n\t\t\t\tawait settled();\n\t\t\t\tconst t = window.dcpLoad;\n\t\t\t\tconst t1 = performance.now();\n\t\t\t\tdocument.body.getBoundingClientRect();\n\t\t\t\tconst t2 = performance.now();\n\t\t\t\tawait painted();\n\t\t\t\tconst t3 = performance.now();\n\t\t\t\taddRow(\"Page load, total since navigation\", {\n\t\t\t\t\tupgrade: t.defineEnd - t.defineStart,\n\t\t\t\t\tscript: t.scriptEnd - t.scriptStart,\n\t\t\t\t\tlayout: t2 - t1,\n\t\t\t\t\tpaint: t3 - t2,\n\t\t\t\t\ttotal: t3,\n\t\t\t\t});\n\t\t\t})();\n\n\t\t\tconst actions = {\n\t\t\t\t// Each editor takes the next one's text and marks.\n\t\t\t\trotate() {\n\t\t\t\t\tconst els = [...editors()];\n\t\t\t\t\tconst values = els.map((el) => el.getAttribute(\"value\"));\n\t\t\t\t\tconst marks = els.map((el) => [...el.children].map((m) => m.cloneNode(true)));\n\t\t\t\t\treturn measure(\"Rotate texts\", () => {\n\t\t\t\t\t\tels.forEach((el, i) => {\n\t\t\t\t\t\t\tconst k = (i + 1) % els.length;\n\t\t\t\t\t\t\tel.setAttribute(\"value\", values[k]);\n\t\t\t\t\t\t\tif (el.children.length > 0 || marks[k].length > 0) el.replaceChildren(...marks[k]);\n\t\t\t\t\t\t});\n\t\t\t\t\t});\n\t\t\t\t},\n\t\t\t\tsame() {\n\t\t\t\t\tconst els = [...editors()];\n\t\t\t\t\tconst values = els.map((el) => el.getAttribute(\"value\"));\n\t\t\t\t\treturn measure(\"Same texts again\", () => {\n\t\t\t\t\t\tels.forEach((el, i) => el.setAttribute(\"value\", values[i]));\n\t\t\t\t\t});\n\t\t\t\t},\n\t\t\t\t// The Script column times execCommand, which runs the input handler.\n\t\t\t\tasync type() {\n\t\t\t\t\tconst els = [...editors()];\n\t\t\t\t\tconst i = els.findIndex((el, k) => k >= els.length >> 1 && !el.hasAttribute(\"readonly\"));\n\t\t\t\t\tif (i < 0) return;\n\t\t\t\t\tconst el = els[i];\n\t\t\t\t\tel.scrollIntoView({ block: \"center\" });\n\t\t\t\t\tel.focus();\n\t\t\t\t\tdocument.getSelection().collapse(el.shadowRoot.querySelector(\"[part=content]\"), 0);\n\t\t\t\t\tawait painted();\n\t\t\t\t\tconst script = [];\n\t\t\t\t\tconst total = [];\n\t\t\t\t\tfor (let k = 0; k < 20; k++) {\n\t\t\t\t\t\tconst t0 = performance.now();\n\t\t\t\t\t\tdocument.execCommand(\"insertText\", false, \"x\");\n\t\t\t\t\t\tscript.push(performance.now() - t0);\n\t\t\t\t\t\tawait painted();\n\t\t\t\t\t\ttotal.push(performance.now() - t0);\n\t\t\t\t\t}\n\t\t\t\t\taddRow(`Type 20 keys in #${i + 1}, median per key`, { script: median(script), total: median(total) });\n\t\t\t\t},\n\t\t\t\tadd() {\n\t\t\t\t\tconst cards = [...list.children].slice(0, 1000);\n\t\t\t\t\tconst from = list.children.length;\n\t\t\t\t\treturn measure(\"Add 1000\", () => {\n\t\t\t\t\t\tconst frag = document.createDocumentFragment();\n\t\t\t\t\t\tcards.forEach((card, i) => {\n\t\t\t\t\t\t\tconst copy = card.cloneNode(true);\n\t\t\t\t\t\t\tcopy.firstElementChild.textContent = from + i + 1;\n\t\t\t\t\t\t\tcopy.lastElementChild.setAttribute(\"aria-label\", `Message ${from + i + 1}`);\n\t\t\t\t\t\t\tfrag.append(copy);\n\t\t\t\t\t\t});\n\t\t\t\t\t\tlist.append(frag);\n\t\t\t\t\t});\n\t\t\t\t},\n\t\t\t\treattach() {\n\t\t\t\t\treturn measure(\"Detach and reattach\", () => {\n\t\t\t\t\t\tconst parent = list.parentNode;\n\t\t\t\t\t\tlist.remove();\n\t\t\t\t\t\tparent.append(list);\n\t\t\t\t\t});\n\t\t\t\t},\n\t\t\t\t// Swaps each editor for a plain element with the same text and\n\t\t\t\t// padding, minus the gutter, to measure layout without the component.\n\t\t\t\tbaseline() {\n\t\t\t\t\tconst els = [...editors()];\n\t\t\t\t\treturn measure(\"Plain text instead (baseline)\", () => {\n\t\t\t\t\t\tfor (const el of els) {\n\t\t\t\t\t\t\tconst div = document.createElement(\"div\");\n\t\t\t\t\t\t\tdiv.className = \"dcp-plain\";\n\t\t\t\t\t\t\tdiv.textContent = el.value;\n\t\t\t\t\t\t\tel.replaceWith(div);\n\t\t\t\t\t\t}\n\t\t\t\t\t});\n\t\t\t\t},\n\t\t\t};\n\n\t\t\tlet busy = false;\n\t\t\tconst run = async (fn) => {\n\t\t\t\tif (busy) return;\n\t\t\t\tbusy = true;\n\t\t\t\ttry {\n\t\t\t\t\tawait fn();\n\t\t\t\t} finally {\n\t\t\t\t\tbusy = false;\n\t\t\t\t}\n\t\t\t};\n\t\t\tfor (const btn of document.querySelectorAll(\"[data-dcp]\")) {\n\t\t\t\tbtn.addEventListener(\"click\", () => run(actions[btn.dataset.dcp]));\n\t\t\t}\n\t\t\tdocument.getElementById(\"dcp-cv\").addEventListener(\"change\", (e) =>\n\t\t\t\trun(() =>\n\t\t\t\t\tmeasure(`content-visibility ${e.target.checked ? \"on\" : \"off\"}`, () => {\n\t\t\t\t\t\tlist.classList.toggle(\"dcp-cv\", e.target.checked);\n\t\t\t\t\t}),\n\t\t\t\t),\n\t\t\t);\n\t\t})();\n\t</script>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

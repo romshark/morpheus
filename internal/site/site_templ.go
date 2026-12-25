@@ -2667,8 +2667,8 @@ func demoFrameWith(opts DemoFrameOpts) templ.Component {
 	})
 }
 
-// demoTabsFooter only renders tabs whose source is non-empty. The
-// resizable + scroll-body split keeps the bottom drag handle pinned
+// demoTabsFooter only renders tabs whose source is non-empty.
+// The resizable + scroll-body split keeps the bottom drag handle pinned
 // regardless of which tab is active.
 func demoTabsFooter(opts DemoFrameOpts) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -3138,14 +3138,11 @@ func demoTabsFooter(opts DemoFrameOpts) templ.Component {
 		templ_7745c5c3_Err = neo.ResizableAttrs(neo.ResizableOpts[float64]{
 			Handles:   neo.Set(neo.ResizableBottom),
 			MinHeight: neo.Set("8rem"),
-			// `max-content` rather than a hardcoded length makes the cap the active
-			// tabpanel's natural height. Drag up stops once everything's visible
-			// (no overshoot into empty space below the code); drag past content
-			// is impossible. The code scrolls when the user shrinks it below its
-			// height. When the Hide tab is active its panel is empty
-			// and max-content collapses to about the tablist height.
-			// With the `:has(neo-tab:first-child...)` rule in style.css that drops
-			// `min-height` for that case, the footer shrinks to the tab strip.
+			// `max-content` caps the drag at the active panel's own height, which
+			// stops it before empty space opens below the code. Below that height
+			// the code scrolls. The Hide tab's panel is empty, and with the
+			// `:has(neo-tab:first-child...)` rule in style.css dropping
+			// `min-height`, the footer shrinks to the tab strip.
 			MaxHeight: neo.Set("max-content"),
 		}, templ.Attributes{"class": "demo-frame-footer-resize"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var104), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
@@ -3159,9 +3156,9 @@ func demoTabsFooter(opts DemoFrameOpts) templ.Component {
 	})
 }
 
-// sourceCodeEditor renders source read-only, highlighted as language. No file
-// in min/lang/ defines bash, which shows as plain text. A trailing newline
-// would add an empty last line.
+// sourceCodeEditor renders source read-only, highlighted as language. It
+// leaves out language="bash", which min/lang/ doesn't define and the element
+// would warn about. A trailing newline would show as an empty last line.
 func sourceCodeEditor(language, source string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -3191,7 +3188,7 @@ func sourceCodeEditor(language, source string) templ.Component {
 			var templ_7745c5c3_Var121 string
 			templ_7745c5c3_Var121, templ_7745c5c3_Err = templruntime.NewAttributeExpression(language).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/site.templ`, Line: 1152, Col: 22}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/site.templ`, Line: 1149, Col: 22}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var121)
 			if templ_7745c5c3_Err != nil {
@@ -3209,7 +3206,7 @@ func sourceCodeEditor(language, source string) templ.Component {
 		var templ_7745c5c3_Var122 string
 		templ_7745c5c3_Var122, templ_7745c5c3_Err = templruntime.NewAttributeExpression(strings.TrimRight(source, "\n")).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/site.templ`, Line: 1154, Col: 41}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/site.templ`, Line: 1151, Col: 41}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var122)
 		if templ_7745c5c3_Err != nil {
@@ -3222,7 +3219,7 @@ func sourceCodeEditor(language, source string) templ.Component {
 		var templ_7745c5c3_Var123 string
 		templ_7745c5c3_Var123, templ_7745c5c3_Err = templruntime.NewAttributeExpression(language + " code").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/site.templ`, Line: 1155, Col: 33}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/site.templ`, Line: 1152, Col: 33}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var123)
 		if templ_7745c5c3_Err != nil {
@@ -3260,7 +3257,7 @@ func personCard(title, description, initials, color string) templ.Component {
 		var templ_7745c5c3_Var125 string
 		templ_7745c5c3_Var125, templ_7745c5c3_Err = templ.JoinStringErrs(title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/site.templ`, Line: 1164, Col: 36}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/site.templ`, Line: 1161, Col: 36}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var125))
 		if templ_7745c5c3_Err != nil {
@@ -3273,7 +3270,7 @@ func personCard(title, description, initials, color string) templ.Component {
 		var templ_7745c5c3_Var126 string
 		templ_7745c5c3_Var126, templ_7745c5c3_Err = templ.JoinStringErrs(description)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/site.templ`, Line: 1165, Col: 41}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/site.templ`, Line: 1162, Col: 41}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var126))
 		if templ_7745c5c3_Err != nil {
@@ -3286,7 +3283,7 @@ func personCard(title, description, initials, color string) templ.Component {
 		var templ_7745c5c3_Var127 string
 		templ_7745c5c3_Var127, templ_7745c5c3_Err = templruntime.NewAttributeExpression(color).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/site.templ`, Line: 1168, Col: 46}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/site.templ`, Line: 1165, Col: 46}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var127)
 		if templ_7745c5c3_Err != nil {
@@ -3299,7 +3296,7 @@ func personCard(title, description, initials, color string) templ.Component {
 		var templ_7745c5c3_Var128 string
 		templ_7745c5c3_Var128, templ_7745c5c3_Err = templ.JoinStringErrs(initials)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/site.templ`, Line: 1177, Col: 14}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/site.templ`, Line: 1174, Col: 14}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var128))
 		if templ_7745c5c3_Err != nil {

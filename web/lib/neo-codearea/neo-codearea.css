@@ -1,13 +1,8 @@
-/* Adopted into each <neo-codearea> shadow root and into the content's own
- * shadow root, inside the first. The host's box (border, background, font,
- * scrolling) is set in neo-codearea.global.css, where it also styles the
- * element before upgrade.
- *
- * Highlights paint text without changing the DOM. The rules of the token
- * types are generated from TOKEN_TYPES in code-language.ts. */
+/* Adopted by the editor's shadow root and by the content's nested one.
+ * neo-codearea.global.css styles the host's box, also before upgrade.
+ * The token highlight rules come from TOKEN_TYPES in code-language.ts. */
 
-/* Positioned for the marker that scrolls a character into view. The
- * content inherits the wrapping. */
+/* Positioned for the #reveal marker. The content inherits the wrapping. */
 [data-neo-codearea-frame] {
 	position: relative;
 	display: grid;
@@ -17,9 +12,8 @@
 	overflow-wrap: anywhere;
 }
 
-/* The content is the frame's grid item. A grid on the box sized its auto
- * column from the content's widths, which added 15 ms to a keystroke in
- * 20000 lines in WebKit 26.5. */
+/* Makes the content the frame's grid item. A grid on the box itself sizes its auto
+ * column from the content, adding 15 ms to a keystroke in 20000 lines in WebKit 26.5. */
 [data-neo-codearea-text] {
 	display: contents;
 }
@@ -59,8 +53,8 @@
 	cursor: text;
 }
 
-/* The line numbers stick within the frame. As wide as the field, it would
- * scroll away with them past its own width. */
+/* The frame grows to the text's width. Sized to the field, it would carry
+ * the sticky numbers away once scrolled past its width. */
 :host([wrap="off"]) [data-neo-codearea-frame] {
 	width: max-content;
 	min-width: 100%;
@@ -68,8 +62,7 @@
 	overflow-wrap: normal;
 }
 
-/* The host scrolls sideways. The numbers stay put, over the text that
- * scrolls under them. */
+/* Opaque, above the text that scrolls under it. */
 :host([wrap="off"]) [part="gutter"] {
 	position: sticky;
 	inset-inline-start: 0;
@@ -77,8 +70,7 @@
 	background: var(--neo-textarea-bg);
 }
 
-/* Covers the content's start padding, which keeps the gap before the text
- * once it scrolls. A click still reaches the content. */
+/* Covers the content's start padding to keep the gap once the text scrolls. */
 :host([wrap="off"]) [part="gutter"]::after {
 	content: "";
 	position: absolute;

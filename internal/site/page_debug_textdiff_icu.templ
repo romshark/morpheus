@@ -58,15 +58,15 @@ var dtiCases = []dtiCase{
 		"Hello {name}!"},
 }
 
-// dtiLoadCount is the number of diffs in the load section, the cases repeated.
+// dtiLoadCount is the number of diffs in the load section, which repeats the
+// cases.
 const dtiLoadCount = 300
 
 // PageDebugTextdiffICU renders the hidden /debug-neo-textdiff-icu/ harness for
-// <neo-textdiff language="icu">: 2 <neo-codearea> inputs feeding 1 live
-// diff, fixed ICU message revisions, and a load section with a live count of
-// the ranges in CSS.highlights. The ICU tokenizer is the one of
-// [debugCodeareaLanguages], which both elements share. Not linked from
-// navigation.
+// <neo-textdiff language="icu">. 2 <neo-codearea> inputs feed a live diff,
+// followed by fixed message revisions and a load section that counts the
+// ranges in CSS.highlights. Both elements use the ICU tokenizer of
+// [debugCodeareaLanguages].
 templ PageDebugTextdiffICU() {
 	<!DOCTYPE html>
 	<html lang="en">
@@ -127,7 +127,7 @@ templ PageDebugTextdiffICU() {
 				<section>
 					<h2 class="db-section-title">Revisions</h2>
 					<p class="dtd-note">
-						Deleted text takes the tokens of the before text, equal and inserted text those of the after text.
+						Deleted text is colored as in the before text, equal and inserted text as in the after text.
 					</p>
 					<div class="db-grid dtd-grid">
 						for _, c := range dtiCases {
@@ -235,8 +235,7 @@ templ debugTextdiffICUScript() {
 				view.classList.toggle("dtd-toki", e.detail.value === "toki");
 			});
 
-			// The count iterates every range of every highlight, which is cheap
-			// next to painting them.
+			// Walking every range of every highlight is cheap next to painting them.
 			const status = $("dti-status");
 			const diffs = document.querySelectorAll(".dti-main neo-textdiff");
 			const update = () => {

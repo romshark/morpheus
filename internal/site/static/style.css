@@ -929,8 +929,8 @@ neo-textinput.text-input-demo-live {
 	background: color-mix(in srgb, var(--page-fg) 4%, var(--btn-bg));
 }
 
-/* Resizable owns the height + handle; the inner body is the scroll
- * container. The split keeps the bottom handle pinned; overflow:auto
+/* Resizable owns the height + handle; the inner body is the scroll container.
+ * The split keeps the bottom handle pinned; overflow:auto
  * on the resizable would trap the absolute handle in scrolled content. */
 .demo-frame-footer-resize {
 	display: flex;
@@ -943,7 +943,7 @@ neo-textinput.text-input-demo-live {
 
 /* The footer body is both the scroll container and the field grid
  * (no inner wrapper). Keep it shrinkable so live params never widen the
- * frame; wide code scrolls in its <neo-codearea>. */
+ * frame; wide code scrolls inside its <neo-codearea>. */
 .demo-frame-footer-body {
 	flex: 1 1 auto;
 	min-height: 0;
@@ -956,11 +956,10 @@ neo-textinput.text-input-demo-live {
 	overflow-x: hidden;
 }
 
-/* A code block fills its box, which draws the border and the focus ring.
- * The ring is an overlay inside the box, because the box clips anything
- * outside it, and the line numbers of wrap="off" paint over any outline of
- * the field itself: they stick over the text at z-index 1. Each block sets
- * an opaque background, or the text would show through the numbers. */
+/* The box around a code block draws its border and focus ring. The ring sits
+ * on an overlay inside the box, because the box clips a ring outside it and
+ * the sticky line numbers of wrap="off" cover the field's own outline.
+ * Each block sets an opaque background, or scrolled text shows through the numbers. */
 :is(
 	.demo-frame-footer-code,
 	.component-playground-code neo-tabpanel,
@@ -1050,8 +1049,8 @@ neo-textinput.text-input-demo-live {
 	& > neo-tabpanel[hidden] {
 		display: none;
 	}
-	/* Flex column, which bounds the code to the resizable's height. A
-	 * margin, not a padding, keeps the box to the code's for its ring. */
+	/* The flex column bounds the code to the resizable's height.
+	 * The gap is a margin, which keeps the focus ring on the code's edge. */
 	& .demo-frame-footer-code {
 		margin-top: 0.6rem;
 		padding: 0;
@@ -2563,8 +2562,8 @@ neo-slider.slider-value-bar-pg:not(:defined)::before {
 	text-overflow: ellipsis;
 }
 
-/* Read-only code in the prose of a page. The capped height keeps a long
- * file such as theme-default.css from pushing the page down. */
+/* Read-only code within page prose. The height cap keeps a long file such as
+ * theme-default.css from pushing the page down. */
 .theming-source {
 	margin-bottom: 1.5rem;
 	border: 1px solid var(--btn-border);

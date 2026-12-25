@@ -3,10 +3,9 @@ import { GFM, parser } from "@lezer/markdown";
 import { lezerLanguage } from "./lezer";
 import { register } from "./register";
 
-// Markdown's tags describe text, which the shared rules leave out. Headings,
-// links and code take the nearest token types, and the markup the punctuation
-// color. Emphasis gets none, because a highlight can't set font weight or
-// style. Fenced code takes the code color as a whole.
+// The shared rules have no Markdown tags. These map them to the nearest token
+// types. Emphasis gets none, because a highlight can't set font weight or style.
+// Fenced code gets the string color as a whole.
 register(
 	"markdown",
 	lezerLanguage(parser.configure(GFM), [

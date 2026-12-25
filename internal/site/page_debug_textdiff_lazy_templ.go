@@ -11,10 +11,9 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "strconv"
 
-// PageDebugTextdiffLazy renders the hidden /debug-neo-textdiff-lazy/ harness:
-// <neo-textdiff loading="lazy"> in a scroll container, in a closed <details>
-// and in the page scroll, with a live count of computed diffs. Not linked from
-// navigation.
+// PageDebugTextdiffLazy renders the hidden /debug-neo-textdiff-lazy/ harness.
+// It puts <neo-textdiff loading="lazy"> in a scroll container, a closed
+// <details> and the page scroll, and counts the computed diffs live.
 func PageDebugTextdiffLazy() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -49,7 +48,7 @@ func PageDebugTextdiffLazy() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<main class=\"db-main dtd-main dtl-main\"><p class=\"dtd-note\">A pending diff shows its after text and matches <code>:state(pending)</code>, outlined dashed here. It computes once it is within 1 viewport, or 1 scroll container height, of view. Printing computes every pending diff.</p><div class=\"dtd-row\"><label><input type=\"checkbox\" id=\"dtl-lazy\" checked> loading=\"lazy\"</label> <button type=\"button\" id=\"dtl-swap\">Swap before and after</button></div><section><h2 class=\"db-section-title\">Scroll container</h2><div class=\"dtl-scroller\" data-dtl-group=\"scroller\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<main class=\"db-main dtd-main dtl-main\"><p class=\"dtd-note\">A pending diff shows its after text and matches <code>:state(pending)</code>, outlined dashed here. It computes within 1 viewport, or 1 scroll container height, of view. Printing computes them all.</p><div class=\"dtd-row\"><label><input type=\"checkbox\" id=\"dtl-lazy\" checked> loading=\"lazy\"</label> <button type=\"button\" id=\"dtl-swap\">Swap before and after</button></div><section><h2 class=\"db-section-title\">Scroll container</h2><div class=\"dtl-scroller\" data-dtl-group=\"scroller\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -131,7 +130,7 @@ func dtlItem(n int, p textdiffPair) templ.Component {
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(strconv.Itoa(n))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_textdiff_lazy.templ`, Line: 68, Col: 39}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_textdiff_lazy.templ`, Line: 67, Col: 39}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
@@ -144,7 +143,7 @@ func dtlItem(n int, p textdiffPair) templ.Component {
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(p.Before).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_textdiff_lazy.templ`, Line: 69, Col: 65}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_textdiff_lazy.templ`, Line: 68, Col: 65}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 		if templ_7745c5c3_Err != nil {
@@ -157,7 +156,7 @@ func dtlItem(n int, p textdiffPair) templ.Component {
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templruntime.NewAttributeExpression(p.After).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_textdiff_lazy.templ`, Line: 69, Col: 83}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_textdiff_lazy.templ`, Line: 68, Col: 83}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
 		if templ_7745c5c3_Err != nil {

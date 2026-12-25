@@ -1,10 +1,8 @@
-// An element is near within 1 viewport of view. rootMargin stops at the first
-// scroll container, while scrollMargin grows every scrollport up to and
-// including the viewport's, which adds 1 scroll container height of head
-// start inside one. Both in 1 observer grow the viewport twice. scrollMargin
-// is opt-in, because its observer spent 30% more time computing intersections
-// than rootMargin's over 60 scroll steps of 1000 <neo-codearea> elements in
-// Chrome 159 (/debug-codearea-perf/).
+// An element is near within 1 viewport of view. rootMargin grows only the
+// viewport, and a scroll container still clips at its edge. scrollMargin grows
+// every scrollport, but it is opt-in because it spent 30% more time on
+// intersections with 1000 <neo-codearea> elements in Chrome 159
+// (/debug-codearea-perf/). Both in 1 observer would grow the viewport twice.
 
 interface Watch {
 	onChange: (near: boolean) => void;
@@ -34,14 +32,12 @@ const inScrollers =
 		? new IntersectionObserver(report, { scrollMargin: "100%" })
 		: inViewport;
 
-// clipped reports whether an ancestor's overflow hides rect r of el by more
-// than grow times the ancestor's size on that axis, which is how far
-// scrollMargin 100% reaches in Chrome 159. A
-// wrong false costs 1 computation too many, and a wrong true a frame shown
-// unprepared, which is why it errs toward false. It stops at an absolutely or
-// fixed positioned box, whose containing block can skip ancestors, and at the
-// viewport, which the caller checks. styles caches the ancestors that elements
-// share.
+// clipped reports whether an ancestor's overflow hides r by more than grow
+// times the ancestor's size, which is how far scrollMargin 100% reaches.
+// It errs toward false. A wrong false costs 1 extra computation, a wrong true an
+// unprepared frame. It stops at an absolute or fixed box, whose containing
+// block can skip ancestors, and before the viewport, which the caller checks.
+// styles caches computed styles across calls.
 function clipped(el: Element, r: DOMRect, grow: number, styles: Map<Element, CSSStyleDeclaration>): boolean {
 	const style = (n: Element) => {
 		let s = styles.get(n);
@@ -57,8 +53,7 @@ function clipped(el: Element, r: DOMRect, grow: number, styles: Map<Element, CSS
 		const a = n.assignedSlot ?? n.parentElement ?? ((n.getRootNode() as ShadowRoot).host as Element | undefined);
 		if (!a || a === document.body || a === document.documentElement) return false;
 		const s = style(a);
-		// Overflow doesn't apply to an inline box or a box display: contents
-		// removes.
+		// Overflow doesn't apply to inline or display: contents boxes.
 		if (s.display !== "inline" && s.display !== "contents") {
 			const b = a.getBoundingClientRect();
 			const gy = grow * b.height;
@@ -70,12 +65,11 @@ function clipped(el: Element, r: DOMRect, grow: number, styles: Map<Element, CSS
 	}
 }
 
-// The intersection observers first report after the first paint. A resize
-// observer reports after layout and before paint, once content-visibility:
-// auto has picked the subtrees it skips. Measuring there settles the elements
-// in view before their first frame, and reads rects without forcing a layout.
-// It is created before any element's own resize observer, which makes it
-// report first in the same pass.
+// IntersectionObserver first reports after the first paint. A ResizeObserver
+// reports after layout and before paint, once content-visibility: auto has
+// picked what to skip. Measuring there settles the elements in view before
+// their first frame without forcing a layout. Created before any element's own
+// ResizeObserver, it reports first in the same pass.
 const unmeasured = new Set<Element>();
 const firstLayout = new ResizeObserver(() => {
 	const els = [...unmeasured];
@@ -83,8 +77,8 @@ const firstLayout = new ResizeObserver(() => {
 	const h = window.innerHeight;
 	const w = window.innerWidth;
 	const styles = new Map<Element, CSSStyleDeclaration>();
-	// Every read comes before any write. A rect read inside a skipped subtree
-	// lays out that subtree alone, and a skipped subtree is off screen anyway.
+	// All reads come before any write. A rect read in a skipped subtree forces
+	// its layout, and a skipped subtree is off screen anyway.
 	// Safari before 17.4 has no checkVisibility.
 	const near = els.map((el) => {
 		firstLayout.unobserve(el);
@@ -104,10 +98,9 @@ window.addEventListener("beforeprint", () => {
 	for (const w of watched.values()) setNear(w, true);
 });
 
-// observeNear calls onChange each time el comes near or leaves, first before
-// el's first paint. With scrollers, el is also near within 1 scroll container
-// height inside a scroll container. Observing el again keeps its state and
-// options.
+// observeNear calls onChange whenever el comes near or leaves, the first time
+// before el's first paint. With scrollers, el is also near within 1 height of
+// any scroll container around it. Observing el again does nothing.
 export function observeNear(el: Element, onChange: (near: boolean) => void, scrollers = false): void {
 	if (watched.has(el)) return;
 	const observer = scrollers ? inScrollers : inViewport;

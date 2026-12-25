@@ -67,15 +67,15 @@ var dtiCases = []dtiCase{
 		"Hello {name}!"},
 }
 
-// dtiLoadCount is the number of diffs in the load section, the cases repeated.
+// dtiLoadCount is the number of diffs in the load section, which repeats the
+// cases.
 const dtiLoadCount = 300
 
 // PageDebugTextdiffICU renders the hidden /debug-neo-textdiff-icu/ harness for
-// <neo-textdiff language="icu">: 2 <neo-codearea> inputs feeding 1 live
-// diff, fixed ICU message revisions, and a load section with a live count of
-// the ranges in CSS.highlights. The ICU tokenizer is the one of
-// [debugCodeareaLanguages], which both elements share. Not linked from
-// navigation.
+// <neo-textdiff language="icu">. 2 <neo-codearea> inputs feed a live diff,
+// followed by fixed message revisions and a load section that counts the
+// ranges in CSS.highlights. Both elements use the ICU tokenizer of
+// [debugCodeareaLanguages].
 func PageDebugTextdiffICU() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -161,7 +161,7 @@ func PageDebugTextdiffICU() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\"></neo-textdiff></section><section><h2 class=\"db-section-title\">Revisions</h2><p class=\"dtd-note\">Deleted text takes the tokens of the before text, equal and inserted text those of the after text.</p><div class=\"db-grid dtd-grid\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\"></neo-textdiff></section><section><h2 class=\"db-section-title\">Revisions</h2><p class=\"dtd-note\">Deleted text is colored as in the before text, equal and inserted text as in the after text.</p><div class=\"db-grid dtd-grid\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -371,7 +371,7 @@ func debugTextdiffICUScript() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<script>\n\t\t(() => {\n\t\t\tconst $ = (id) => document.getElementById(id);\n\t\t\tconst view = $(\"dti-view\");\n\t\t\tconst before = $(\"dti-before\");\n\t\t\tconst after = $(\"dti-after\");\n\t\t\tbefore.addEventListener(\"neo-codearea-input\", (e) => view.setAttribute(\"before\", e.detail.value));\n\t\t\tafter.addEventListener(\"neo-codearea-input\", (e) => view.setAttribute(\"after\", e.detail.value));\n\t\t\t$(\"dti-swap\").addEventListener(\"click\", () => {\n\t\t\t\t[before.value, after.value] = [after.value, before.value];\n\t\t\t\tview.setAttribute(\"before\", before.value);\n\t\t\t\tview.setAttribute(\"after\", after.value);\n\t\t\t});\n\t\t\t$(\"dti-granularity\").addEventListener(\"neo-select-change\", (e) => {\n\t\t\t\tview.setAttribute(\"granularity\", e.detail.value || \"word\");\n\t\t\t});\n\t\t\t$(\"dti-language\").addEventListener(\"neo-select-change\", (e) => {\n\t\t\t\tview.setAttribute(\"language\", e.detail.value ?? \"\");\n\t\t\t});\n\t\t\t$(\"dti-style\").addEventListener(\"neo-select-change\", (e) => {\n\t\t\t\tview.classList.toggle(\"dtd-toki\", e.detail.value === \"toki\");\n\t\t\t});\n\n\t\t\t// The count iterates every range of every highlight, which is cheap\n\t\t\t// next to painting them.\n\t\t\tconst status = $(\"dti-status\");\n\t\t\tconst diffs = document.querySelectorAll(\".dti-main neo-textdiff\");\n\t\t\tconst update = () => {\n\t\t\t\tconst hosts = new Set();\n\t\t\t\tlet ranges = 0;\n\t\t\t\tfor (const h of CSS.highlights?.values() ?? []) {\n\t\t\t\t\tfor (const r of h) {\n\t\t\t\t\t\tconst host = r.startContainer.getRootNode().host;\n\t\t\t\t\t\tif (host?.localName !== \"neo-textdiff\") continue;\n\t\t\t\t\t\tranges++;\n\t\t\t\t\t\thosts.add(host);\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tstatus.textContent = `${String(ranges).padStart(5)} ranges in CSS.highlights\\n${String(hosts.size).padStart(5)} of ${diffs.length} diffs highlighted`;\n\t\t\t};\n\t\t\tupdate();\n\t\t\tsetInterval(update, 250);\n\t\t})();\n\t</script>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<script>\n\t\t(() => {\n\t\t\tconst $ = (id) => document.getElementById(id);\n\t\t\tconst view = $(\"dti-view\");\n\t\t\tconst before = $(\"dti-before\");\n\t\t\tconst after = $(\"dti-after\");\n\t\t\tbefore.addEventListener(\"neo-codearea-input\", (e) => view.setAttribute(\"before\", e.detail.value));\n\t\t\tafter.addEventListener(\"neo-codearea-input\", (e) => view.setAttribute(\"after\", e.detail.value));\n\t\t\t$(\"dti-swap\").addEventListener(\"click\", () => {\n\t\t\t\t[before.value, after.value] = [after.value, before.value];\n\t\t\t\tview.setAttribute(\"before\", before.value);\n\t\t\t\tview.setAttribute(\"after\", after.value);\n\t\t\t});\n\t\t\t$(\"dti-granularity\").addEventListener(\"neo-select-change\", (e) => {\n\t\t\t\tview.setAttribute(\"granularity\", e.detail.value || \"word\");\n\t\t\t});\n\t\t\t$(\"dti-language\").addEventListener(\"neo-select-change\", (e) => {\n\t\t\t\tview.setAttribute(\"language\", e.detail.value ?? \"\");\n\t\t\t});\n\t\t\t$(\"dti-style\").addEventListener(\"neo-select-change\", (e) => {\n\t\t\t\tview.classList.toggle(\"dtd-toki\", e.detail.value === \"toki\");\n\t\t\t});\n\n\t\t\t// Walking every range of every highlight is cheap next to painting them.\n\t\t\tconst status = $(\"dti-status\");\n\t\t\tconst diffs = document.querySelectorAll(\".dti-main neo-textdiff\");\n\t\t\tconst update = () => {\n\t\t\t\tconst hosts = new Set();\n\t\t\t\tlet ranges = 0;\n\t\t\t\tfor (const h of CSS.highlights?.values() ?? []) {\n\t\t\t\t\tfor (const r of h) {\n\t\t\t\t\t\tconst host = r.startContainer.getRootNode().host;\n\t\t\t\t\t\tif (host?.localName !== \"neo-textdiff\") continue;\n\t\t\t\t\t\tranges++;\n\t\t\t\t\t\thosts.add(host);\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tstatus.textContent = `${String(ranges).padStart(5)} ranges in CSS.highlights\\n${String(hosts.size).padStart(5)} of ${diffs.length} diffs highlighted`;\n\t\t\t};\n\t\t\tupdate();\n\t\t\tsetInterval(update, 250);\n\t\t})();\n\t</script>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

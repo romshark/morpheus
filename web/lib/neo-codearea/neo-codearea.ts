@@ -1,8 +1,7 @@
-// The text is 1 contenteditable="plaintext-only" element in a shadow root,
-// out of a morph's reach. The browser edits it, which keeps its caret, IME,
-// clipboard and undo history. Highlighting adds ranges to the document's
-// CSS.highlights and never touches the DOM. Languages come from outside, through
-// NeoCodearea.defineLanguage, which keeps the kit free of any grammar.
+// The text lives in a contenteditable="plaintext-only" element in a shadow
+// root, out of a morph's reach. The browser does the editing, with its own
+// caret, IME, clipboard and undo. Highlights are ranges in CSS.highlights, and
+// grammars come in through NeoCodearea.defineLanguage.
 
 import { setAriaRef } from "../aria-ref";
 import {
@@ -36,15 +35,15 @@ interface Span {
 	end: number;
 }
 
-// A Seg with pre and post is a line break the DOM shows as a block boundary,
-// with no "\n" or <br>. pre and post are the DOM points before and after it.
-// Firefox 162 puts the line of an insertParagraph in a <div>.
+// A Seg with pre and post is a line break that exists only as a block
+// boundary, as when Firefox 162 wraps an insertParagraph line in a <div>.
+// pre and post are the DOM points on either side of it.
 interface Seg extends TextSeg {
 	pre?: [Node, number];
 	post?: [Node, number];
 }
 
-// WebKit 26.5 puts a tab it inserts after a line break in a <span>.
+// Not SPAN, because WebKit 26.5 wraps a tab typed after a line break in one.
 const isBlock = (n: Node | null): n is Element =>
 	n?.nodeType === Node.ELEMENT_NODE && n.nodeName !== "BR" && n.nodeName !== "SPAN";
 
@@ -54,9 +53,9 @@ const TAG = "neo-codearea";
 const MARK = "neo-code-mark";
 const CHANGE_DELAY_MS = 200;
 
-// The gutter's least width in digits, which the stand-in before upgrade also reserves.
-// With 1, a text of 10 to 99 lines moves 1ch at upgrade (7.3 px in Chrome 159)
-// and when its 10th line is typed.
+// The gutter is at least 2 digits wide, like the stand-in before upgrade.
+// With 1, text of 10 to 99 lines shifts by 1ch at upgrade and again when the
+// 10th line is typed.
 const MIN_DIGITS = 2;
 
 // whole returns the whole number in v, else -1.
@@ -66,11 +65,11 @@ const CLOSER: Record<string, string> = { "(": ")", "[": "]", "{": "}" };
 const OPENERS = new Set(Object.keys(CLOSER));
 const BRACKETS = new Set([...OPENERS, ...Object.values(CLOSER)]);
 
-// A text of more lines registers ranges and numbers lines only near the visible part.
-// With all 200k ranges of 20000 lines of JavaScript registered,
-// a keystroke spent 297 ms outside script in Chrome 159, and 45 ms with the window's.
-// The window reaches MARGIN viewport heights past the visible part,
-// and moves once the visible part comes within SLACK of its edge.
+// Past WINDOW_MIN_LINES, only lines near the viewport get ranges and numbers.
+// With every range of 20000 lines of JavaScript registered, a keystroke took
+// 297 ms in Chrome 159, against 45 ms with the window. The window reaches
+// MARGIN viewport heights past the visible part and moves when the visible
+// part comes within SLACK of its edge.
 const WINDOW_MIN_LINES = 200;
 const MARGIN = 0.5;
 const SLACK = 0.25;
@@ -88,8 +87,8 @@ function bisect(n: number, past: (i: number) => boolean): number {
 	return lo;
 }
 
-// search returns the index of the first of the ascending numbers in a that
-// is at least v, else a.length.
+// search returns the index of the first value >= v in the sorted a, else
+// a.length.
 const search = (a: number[], v: number): number => bisect(a.length, (i) => a[i] >= v);
 
 const SHEET = new CSSStyleSheet();
@@ -97,9 +96,9 @@ SHEET.replaceSync(css + TOKEN_CSS);
 
 const warn = (msg: string) => warnTag(TAG, msg);
 
-// mapSpans moves spans in `from` to the same characters in `to`,
-// taking the difference as 1 edited region between a common prefix and suffix.
-// A span that overlaps the region is dropped.
+// mapSpans moves spans from `from` onto the same characters in `to`.
+// It takes the difference as 1 edit between a common prefix and suffix,
+// and drops the spans that overlap it.
 function mapSpans(spans: Span[], from: string, to: string): Span[] {
 	if (from === to) return spans;
 	const max = Math.min(from.length, to.length);
@@ -134,14 +133,14 @@ export class NeoCodearea extends HTMLElement {
 		"aria-describedby",
 	];
 
-	// defineLanguage registers language under name for every editor and
-	// <neo-textdiff> with language="name", also those already on the page.
+	// defineLanguage registers language as name for every <neo-codearea> and
+	// <neo-textdiff>, including those already on the page.
 	static defineLanguage(name: string, language: CodeLanguage): void {
 		defineLanguage(TAG, name, language);
 	}
 
-	// The page's error marks are <neo-code-mark> children, which no slot
-	// renders. Like a new value, they apply only while no edit is pending.
+	// Error marks are unslotted <neo-code-mark> children. Like a new value,
+	// they apply only while no edit is pending.
 	static #markObserver = new MutationObserver((records) => {
 		const eds = new Set<NeoCodearea>();
 		for (const r of records) {
@@ -156,7 +155,7 @@ export class NeoCodearea extends HTMLElement {
 	static #lineObserver = new ResizeObserver((entries) => {
 		const eds: NeoCodearea[] = [];
 		for (const e of entries) {
-			// The content's root is the box's, inside the editor's.
+			// The content sits in the box's shadow root, inside the editor's.
 			const box = (e.target.getRootNode() as ShadowRoot).host;
 			const ed = (box.getRootNode() as ShadowRoot).host as NeoCodearea;
 			const b = e.borderBoxSize[0];
@@ -168,9 +167,8 @@ export class NeoCodearea extends HTMLElement {
 		NeoCodearea.#layoutLines(eds);
 	});
 
-	// All editors share 1 frame, which reads every rect before it writes any
-	// gutter. A read after a write forces a layout: 210 ms for 1000 editors in
-	// Chrome 159 (/debug-codearea-perf/, Rotate texts).
+	// All editors share 1 frame that reads every rect before writing any gutter.
+	// Interleaved, each read forces a layout, 210 ms for 1000 editors in Chrome 159.
 	static #due = new Set<NeoCodearea>();
 	static #frame = 0;
 
@@ -209,8 +207,7 @@ export class NeoCodearea extends HTMLElement {
 		});
 	}
 
-	// The editors in view. A scroll moves the windows of those past
-	// WINDOW_MIN_LINES.
+	// Editors near the viewport. A scroll moves the window of each long one.
 	static #near = new Set<NeoCodearea>();
 
 	static #onScroll = () => {
@@ -231,38 +228,35 @@ export class NeoCodearea extends HTMLElement {
 	#textRoot: ShadowRoot;
 	#gutter: HTMLElement;
 	#content: HTMLElement;
-	// The text nodes, <br> elements and block breaks of the content.
+	// The content's text nodes, <br>s and block breaks, in order.
 	#segs: Seg[] = [];
-	// #text is the content as shown. #full also holds the trailing "\n" the
-	// browser keeps as a placeholder for an empty last line.
+	// #full is #text plus the trailing "\n" the browser keeps for an empty last line.
 	#text = "";
 	#full = "";
-	// #serverText is the last text the page knows, which its marks refer to:
-	// the last value applied or sent in a change.
+	// #serverText is the last value applied or committed, the text the page's
+	// marks refer to.
 	#serverText = "";
-	// #default is the last value the page set, which a form reset restores.
-	// The value attribute can't serve, because a change overwrites it.
+	// #default is the last value the page set, for a form reset.
+	// The value attribute won't do, because a commit overwrites it.
 	#default = "";
 	#disabled = false;
 	#pending = false;
 	#timer = 0;
 	#reflecting = false;
 	#marks: Record<"tokens" | "match" | "diag", Marks> = { tokens: [], match: [], diag: [] };
-	// The token marks of #marks.tokens by start node, in text order.
+	// #marks.tokens by start node, in text order.
 	#tokenMarks = new Map<Node, Mark[]>();
 	#diag: Span[] = [];
-	// The tokens of the whole text, by start, kept past WINDOW_MIN_LINES for
-	// the window to move over.
+	// All tokens by start, kept past WINDOW_MIN_LINES for the window to move over.
 	#tokens: CodeToken[] = [];
-	// The offsets of the bracket tokens, ascending, and of each one's partner,
-	// -1 when unmatched.
+	// Bracket offsets, ascending, and each one's partner offset or -1.
 	#brackets: number[] = [];
 	#partners: number[] = [];
 	#spaces: number[] = [];
-	// The offset where each line of #text starts.
+	// The start offset of each line.
 	#lines: number[] = [0];
-	// The first and last line with token ranges and numbers. Until measured,
-	// the window of a long text starts at its top.
+	// First and last line with ranges and numbers. Until measured, a long
+	// text's window starts at its top.
 	#window: [number, number] = [0, WINDOW_MIN_LINES];
 	#windowStale = false;
 	#windowMeasured = false;
@@ -271,23 +265,19 @@ export class NeoCodearea extends HTMLElement {
 	// The content's border box at the last #measureLines, "" when unknown.
 	#linesBox = "";
 	#linesStale = true;
-	// An editor far from view keeps its ranges out of CSS.highlights and
-	// measures no lines. With all 28197 ranges of 1000 editors registered, a
-	// frame took 1.2 s in WebKit 26.5, and rotating all texts 4.8 s in Firefox
-	// 162 (/debug-codearea-perf/).
+	// Editors far from view register no ranges and measure no lines.
+	// With the ranges of all 1000 editors registered, a frame took 1.2 s in WebKit 26.5.
 	#inView = false;
 	#onNear = (near: boolean) => this.#setInView(near);
 	#marksRead = false;
 	#digits = MIN_DIGITS;
-	// The indent step, found once per value the page sets. Found after each
-	// edit, 1 indent of 2 lines at column 2 under a line at 0 would turn a
-	// step of 2 into 4.
+	// The indent step, detected once per value the page sets. Detected after
+	// every edit, 1 indent could turn a step of 2 into 4.
 	#unit = "";
-	// Escape was the last key. The Tab after it moves the focus, also with
-	// tab="indent", which keeps the field from trapping a keyboard user.
+	// The last key was Escape. The next Tab moves focus even with
+	// tab="indent", the way out for keyboard users.
 	#escaped = false;
-	// Attached only for wrap="off", which keeps a sheet per editor off pages
-	// with hundreds of them.
+	// Attached only for wrap="off", to avoid a sheet per editor on pages with hundreds.
 	#hostStyle: HostStyle | null = null;
 
 	constructor() {
@@ -306,17 +296,16 @@ export class NeoCodearea extends HTMLElement {
 		this.#content.tabIndex = 0;
 		this.#content.textContent = "\n";
 		this.#read();
-		// The content is the child of a shadow root of its own. Under any other
-		// parent, Chrome 159 and WebKit 26.5 insert a "\n" of insertText as a
-		// <div>, and WebKit writes the last space of a blank line as &nbsp;.
+		// The content gets a shadow root of its own. Under any other parent,
+		// Chrome 159 and WebKit 26.5 turn an inserted "\n" into a <div>, and
+		// WebKit writes the last space of a blank line as &nbsp;.
 		const box = document.createElement("div");
 		box.setAttribute("data-neo-codearea-text", "");
 		box.setAttribute("exportparts", "content");
 		this.#textRoot = box.attachShadow({ mode: "open", delegatesFocus: true });
 		this.#textRoot.adoptedStyleSheets = [SHEET];
 		this.#textRoot.append(this.#content);
-		// The grid sits on a frame, not on the host, whose display the page
-		// owns and the global sheet sets to block.
+		// The grid goes on a frame because the page owns the host's display.
 		const frame = document.createElement("div");
 		frame.setAttribute("data-neo-codearea-frame", "");
 		frame.append(this.#gutter, box);
@@ -345,14 +334,15 @@ export class NeoCodearea extends HTMLElement {
 		nameFromLabel(this);
 		this.#syncAria();
 		this.#paintTokens();
-		// The observer reports only changes. An upgrade finds the marks parsed.
+		// The observer only reports changes, and an upgrade finds the marks
+		// already parsed.
 		this.#paintDiagnostics(this.#marksRead ? this.#diag : this.#readMarks());
 		this.#syncLineObserver();
 		observeNear(this, this.#onNear);
 		checkLanguage(TAG, "NeoCodearea", this.getAttribute("language"));
 	}
 
-	// A morph that moves the element with moveBefore keeps it connected.
+	// Lets moveBefore keep the element connected, without a teardown.
 	connectedMoveCallback() {}
 
 	disconnectedCallback() {
@@ -367,7 +357,7 @@ export class NeoCodearea extends HTMLElement {
 	attributeChangedCallback(name: string, _old: string | null, value: string | null) {
 		switch (name) {
 			case "value":
-				// Absent is no command. An edit pending wins over the page.
+				// A removed value is no command, and a pending edit wins over the page.
 				if (value === null || this.#reflecting) break;
 				this.#default = value;
 				if (!this.#pending) this.#apply(value);
@@ -384,7 +374,7 @@ export class NeoCodearea extends HTMLElement {
 				this.#syncScrollPadding();
 				break;
 			case "wrap":
-				// The stylesheets apply wrap="off". Without wrapping, lines take 1 row each.
+				// CSS applies wrap="off". The line tops move with it.
 				if (value !== null && value !== "soft" && value !== "off")
 					warn(`wrap="${value}" is not one of soft, off; using soft`);
 				this.#scheduleLines();
@@ -407,8 +397,6 @@ export class NeoCodearea extends HTMLElement {
 		}
 	}
 
-	// The browser calls it for the disabled attribute and for a disabled
-	// <fieldset>, and leaves a disabled element out of the form data itself.
 	formDisabledCallback(disabled: boolean) {
 		this.#disabled = disabled;
 		this.#syncEditable();
@@ -433,11 +421,9 @@ export class NeoCodearea extends HTMLElement {
 		const caret = this.#textRoot.activeElement === this.#content ? this.#caret() : null;
 		this.#unit = "";
 		// 1 text node per line. With 1 node for the whole text, a keystroke in
-		// 1000 lines of JavaScript took 52 ms in Chrome 159, 12.2 s in Firefox 162
-		// and 2.7 s in WebKit 26.5. Chrome spends time per highlight range in the
-		// edited node.
-		// The last node ends in the placeholder "\n" the browser itself adds for
-		// an empty last line. Without it, Enter at the end inserts 2.
+		// 1000 lines of JavaScript took 12.2 s in Firefox 162.
+		// The last node ends in the "\n" placeholder the browser adds for an
+		// empty last line. Without it, Enter at the end inserts 2 line breaks.
 		this.#content.replaceChildren(...v.split("\n").map((line) => document.createTextNode(`${line}\n`)));
 		this.#read();
 		this.#serverText = v;
@@ -470,9 +456,9 @@ export class NeoCodearea extends HTMLElement {
 		this.#pending = false;
 		const text = this.#text;
 		this.#reflect(text);
-		// The page's marks refer to #serverText. Moved to this text, they stay
-		// right until the page answers, also when its answer leaves the marks
-		// unchanged, which the observer never reports.
+		// Map the page's marks onto the committed text. They stay right until
+		// the page answers, even when the answer leaves them unchanged and the
+		// observer never fires.
 		this.#paintDiagnostics(mapSpans(this.#readMarks(), this.#serverText, text));
 		this.#serverText = text;
 		this.dispatchEvent(new CustomEvent(`${TAG}-change`, { bubbles: true, detail: { value: text } }));
@@ -489,10 +475,9 @@ export class NeoCodearea extends HTMLElement {
 		this.#commit();
 	};
 
-	// #read rebuilds the text and its segments from the content. Browsers
-	// split the text into several nodes and write line breaks as "\n", <br>
-	// or a block. A last line break shows no line of its own, which is why the
-	// text leaves it out.
+	// #read rebuilds the text and segments from the content.
+	// Browsers split text across nodes and write line breaks as "\n", <br> or a block.
+	// A trailing line break shows no line of its own, which is why #text drops it.
 	#read() {
 		const segs: Seg[] = [];
 		let full = "";
@@ -500,7 +485,7 @@ export class NeoCodearea extends HTMLElement {
 			let i = 0;
 			let prev: Node | null = null;
 			for (let n = parent.firstChild; n; prev = n, n = n.nextSibling, i++) {
-				// As in rendering, a block and the node after it start a line.
+				// As rendered, a block and the node after it each start a line.
 				const block = isBlock(n);
 				const after = isBlock(prev);
 				if ((block || after) && full !== "" && !full.endsWith("\n")) {
@@ -525,8 +510,8 @@ export class NeoCodearea extends HTMLElement {
 		this.#segs = segs;
 		this.#full = full;
 		this.#text = full.endsWith("\n") ? full.slice(0, -1) : full;
-		// The gutter fits the widest number. Set here and not in #renderLines,
-		// where the resize it causes would be a ResizeObserver loop.
+		// Sized here, not in #renderLines,
+		// where the resize would loop the ResizeObserver.
 		const lines = [0];
 		for (let i = this.#text.indexOf("\n"); i !== -1; i = this.#text.indexOf("\n", i + 1)) lines.push(i + 1);
 		this.#lines = lines;
@@ -569,16 +554,16 @@ export class NeoCodearea extends HTMLElement {
 			at = child;
 			delta = 0;
 		}
-		// The first segment at or after at, in document order. A descendant of
-		// at follows it.
+		// The first segment at or after `at` in document order,
+		// where descendants count as after.
 		const k = bisect(segs.length, (m) => {
 			const n = segs[m].node;
 			return n === at || (at.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) > 0;
 		});
 		let seg = segs[k];
 		if (seg?.post) {
-			// A point in a text node after a block break is in the text's own
-			// segment, the next one.
+			// A point in the text node after a block break belongs to the next segment,
+			// the text's own.
 			if (at.nodeType !== Node.TEXT_NODE) return seg.post[0] === node && seg.post[1] === offset ? seg.end : seg.start;
 			seg = segs[k + 1];
 		}
@@ -616,8 +601,7 @@ export class NeoCodearea extends HTMLElement {
 		if (on && this.#linesStale) this.#scheduleLines();
 	}
 
-	// Scroll events don't leave a shadow root. Each shadow root around the
-	// editor reports the scrolls inside it.
+	// Scroll events don't leave a shadow root. Listen on every one around the editor.
 	#listenScrollers(on: boolean) {
 		for (const r of this.#windowRoots) r.removeEventListener("scroll", NeoCodearea.#onScroll, true);
 		this.#windowRoots = [];
@@ -666,8 +650,8 @@ export class NeoCodearea extends HTMLElement {
 		this.#paintWindow(tokens);
 	}
 
-	// #measureWindow returns the lines to paint: all lines up to
-	// WINDOW_MIN_LINES, else those near the visible part.
+	// #measureWindow returns the lines to paint, all of them up to
+	// WINDOW_MIN_LINES and otherwise those near the visible part.
 	#measureWindow(): [number, number] {
 		const last = this.#lines.length - 1;
 		if (last < WINDOW_MIN_LINES) return [0, last];
@@ -681,8 +665,8 @@ export class NeoCodearea extends HTMLElement {
 		return this.#linesIn(top - MARGIN * h, bottom + MARGIN * h);
 	}
 
-	// #linesIn returns the first and last line that overlap the band between
-	// the viewport coordinates top and bottom.
+	// #linesIn returns the first and last line overlapping the viewport band
+	// from top to bottom.
 	#linesIn(top: number, bottom: number): [number, number] {
 		const lines = this.#lines;
 		this.#measure ??= document.createRange();
@@ -694,8 +678,7 @@ export class NeoCodearea extends HTMLElement {
 			r.setEnd(en, eo);
 			return r.getBoundingClientRect().top;
 		};
-		// The last line that starts at or above top, and the last line that
-		// starts above bottom. Line tops ascend.
+		// The last line starting at or above top, and the last starting above bottom.
 		const first = Math.max(0, bisect(lines.length, (k) => lineTop(k) > top) - 1);
 		return [first, Math.max(first, bisect(lines.length, (k) => lineTop(k) >= bottom) - 1)];
 	}
@@ -711,16 +694,16 @@ export class NeoCodearea extends HTMLElement {
 		}
 		const from = this.#lines[Math.min(this.#window[0], last)];
 		const to = this.#window[1] < last ? this.#lines[this.#window[1] + 1] : Number.POSITIVE_INFINITY;
-		// The first token that starts at from or later, and before it the
-		// tokens that reach into the window.
+		// The first token at or after from, backed up over tokens that reach
+		// into the window.
 		let k = bisect(tokens.length, (m) => tokens[m].start >= from);
 		while (k > 0 && tokens[k - 1].end > from) k--;
 		const marks: Marks = [];
-		// A token whose node and offsets didn't change keeps its range, which
-		// stays registered. An edit changes the ranges in its own text node
-		// only. Re-registering all 10187 ranges of 1000 lines took 217 ms of a
-		// 282 ms keystroke in Firefox 162. The tokens come in text order, which
-		// visits each node's old marks in order.
+		// A token with the same node and offsets keeps its registered range,
+		// because an edit only changes the ranges in its own text node.
+		// Re-registering all ranges of 1000 lines took 217 ms of a 282 ms
+		// keystroke in Firefox 162. Tokens arrive in text order, which walks
+		// each node's old marks in order.
 		const old = this.#tokenMarks;
 		const index = new Map<Node, Mark[]>();
 		const kept = new Set<Mark>();
@@ -769,8 +752,8 @@ export class NeoCodearea extends HTMLElement {
 		this.#marks.tokens = marks;
 	}
 
-	// #readMarks returns the spans of the <neo-code-mark> children. A mark
-	// without end is empty.
+	// #readMarks returns the spans of the <neo-code-mark> children.
+	// A mark without end is empty.
 	#readMarks(): Span[] {
 		this.#marksRead = true;
 		const spans: Span[] = [];
@@ -805,8 +788,8 @@ export class NeoCodearea extends HTMLElement {
 		if (registry) this.#setMarks("diag", marks);
 	}
 
-	// #selection returns the selection's range in the content, else null. A
-	// selection in a shadow root is only readable through getComposedRanges.
+	// #selection returns the selection's range in the content, else null.
+	// Inside a shadow root, only getComposedRanges can read it.
 	#selection(): StaticRange | null {
 		const sel = document.getSelection();
 		if (!sel || typeof sel.getComposedRanges !== "function") return null;
@@ -826,11 +809,9 @@ export class NeoCodearea extends HTMLElement {
 		return r?.collapsed ? this.#offset(r.startContainer, r.startOffset) : null;
 	}
 
-	// Firefox 162 doesn't delete a selection that spans text nodes and ends
-	// after the placeholder "\n". Typing then changes nothing or inserts at the
-	// selection's start. Its own Enter splits the text, and #apply writes 1
-	// node per line. Ending the selection before the placeholder gives the
-	// same text.
+	// Firefox 162 won't delete a selection that spans text nodes and ends
+	// after the placeholder "\n". Typing then does nothing or inserts at the start.
+	// Ending the selection before the placeholder deletes the same text.
 	#onBeforeInput = (e: InputEvent) => {
 		if (e.inputType === "historyUndo" || e.inputType === "historyRedo") {
 			this.#keepSelection();
@@ -848,9 +829,9 @@ export class NeoCodearea extends HTMLElement {
 		document.getSelection()?.setBaseAndExtent(r.startContainer, r.startOffset, node, offset);
 	};
 
-	// Keys act on keydown. execCommand in a beforeinput handler fires
-	// beforeinput again in WebKit 26.5. WebKit sends the Enter that ends a
-	// composition with keyCode 229 and isComposing false.
+	// Keys act on keydown, because execCommand inside beforeinput fires
+	// beforeinput again in WebKit 26.5. WebKit also sends the Enter that ends
+	// a composition with keyCode 229 and isComposing false.
 	#onKeyDown = (e: KeyboardEvent) => {
 		const escaped = this.#escaped;
 		if (e.key !== "Shift") this.#escaped = e.key === "Escape";
@@ -885,9 +866,9 @@ export class NeoCodearea extends HTMLElement {
 		return r && [this.#offset(r.startContainer, r.startOffset), this.#offset(r.endContainer, r.endOffset)];
 	}
 
-	// #indentUnit returns the indent step: the indent attribute's, else a tab
-	// when more lines of the text start with one than with a space, else the
-	// most common rise in space indent from a line to the next, else 2 spaces.
+	// #indentUnit returns the indent step. That's the indent attribute if set,
+	// else a tab if more lines start with tabs than spaces, else the most
+	// common rise in space indent between lines, else 2 spaces.
 	#indentUnit(): string {
 		const set = this.getAttribute("indent");
 		const spaces = whole(set);
@@ -914,9 +895,9 @@ export class NeoCodearea extends HTMLElement {
 		return this.#unit;
 	}
 
-	// #newline breaks the line at the selection. The new line takes the
-	// indent of the line before, 1 step more after an opening bracket. Between
-	// a bracket pair, the closing bracket moves to a line of its own.
+	// #newline breaks the line at the selection and keeps its indent, 1 step
+	// more after an opening bracket. Between a bracket pair, the closing one
+	// gets its own line.
 	#newline(): boolean {
 		const span = this.#span();
 		if (!span) return false;
@@ -945,8 +926,8 @@ export class NeoCodearea extends HTMLElement {
 		return true;
 	}
 
-	// #unindent deletes the spaces before a caret in a line's indent back to
-	// the previous multiple of the step. A single space is the browser's.
+	// #unindent deletes indent spaces before the caret back to the previous step.
+	// A single space is left to the browser.
 	#unindent(): boolean {
 		const span = this.#span();
 		if (!span || span[0] !== span[1]) return false;
@@ -958,9 +939,8 @@ export class NeoCodearea extends HTMLElement {
 		return this.#edit(at - cut, at, "");
 	}
 
-	// #tab indents for tab="indent". At a caret, it inserts a tab or the
-	// spaces to the next multiple of the step. A selection, or out, indents or
-	// outdents the lines.
+	// #tab handles Tab for tab="indent". At a caret it inserts a tab or spaces
+	// to the next step. Over a selection it indents the lines, and out outdents them.
 	#tab(out: boolean): boolean {
 		const span = this.#span();
 		if (!span) return false;
@@ -971,15 +951,14 @@ export class NeoCodearea extends HTMLElement {
 		return this.#edit(start, start, unit === "\t" ? unit : " ".repeat(unit.length - (col % unit.length)));
 	}
 
-	// #bracketIndex returns the index in #brackets of the bracket at offset
-	// i, else -1.
+	// #bracketIndex returns the index in #brackets of the bracket at offset i, else -1.
 	#bracketIndex(i: number): number {
 		const b = search(this.#brackets, i);
 		return this.#brackets[b] === i ? b : -1;
 	}
 
-	// #indentLines indents the lines of the selection by 1 step, or outdents
-	// them with dir -1. The selection keeps its text.
+	// #indentLines indents the selected lines by 1 step, or outdents them with
+	// dir -1, and keeps the same text selected.
 	#indentLines(dir: number): boolean {
 		const span = this.#span();
 		if (!span) return false;
@@ -993,7 +972,7 @@ export class NeoCodearea extends HTMLElement {
 		const from = lines[first];
 		const to = last + 1 < lines.length ? lines[last + 1] - 1 : text.length;
 		const unit = this.#indentUnit();
-		// A tab is 4 columns wide, as the tab-size in the shadow sheet.
+		// 4 is the tab-size in the shadow sheet.
 		const step = unit === "\t" ? 4 : unit.length;
 		const shifts: number[] = [];
 		const next = text
@@ -1008,8 +987,7 @@ export class NeoCodearea extends HTMLElement {
 			})
 			.join("\n");
 		if (next === text.slice(from, to)) return true;
-		// An offset moves with the indent of its line, and never before the
-		// line's start.
+		// An offset moves with its line's indent, but never before the line's start.
 		const moved = (i: number) => {
 			const k = lineOf(i);
 			let at = lines[k];
@@ -1021,9 +999,9 @@ export class NeoCodearea extends HTMLElement {
 		return true;
 	}
 
-	// #gotoMark moves the caret to the next mark, or the previous one with dir
-	// -1, around the end. Without a caret, as in a read-only field, it selects
-	// the mark's text.
+	// #gotoMark moves the caret to the next mark, or the previous with dir -1,
+	// wrapping around. In a read-only field, which has no caret,
+	// it selects the mark's text.
 	#gotoMark(dir: number): boolean {
 		const len = this.#text.length;
 		const starts = [...new Set(this.#diag.map((s) => Math.min(s.start, len)))].sort((a, b) => a - b);
@@ -1047,10 +1025,9 @@ export class NeoCodearea extends HTMLElement {
 		return true;
 	}
 
-	// #reveal scrolls the character at offset i into view. A selection a
-	// script sets scrolls nothing in Chrome 159 and WebKit 26.5. A marker over
-	// the character, outside the editable element, scrolls every scroller
-	// around it.
+	// #reveal scrolls the character at offset i into view. Chrome 159 and
+	// WebKit 26.5 don't scroll to a scripted selection. A temporary marker
+	// outside the editable element scrolls every scroller around it.
 	#reveal(i: number) {
 		const len = this.#text.length;
 		const a = Math.max(0, Math.min(i, len - 1));
@@ -1063,8 +1040,8 @@ export class NeoCodearea extends HTMLElement {
 		const box = r.getBoundingClientRect();
 		const frame = this.#gutter.parentElement as HTMLElement;
 		const f = frame.getBoundingClientRect();
-		// Whole pixels, as scrollTop: a fraction left out cuts off the line's
-		// bottom in WebKit 26.5.
+		// Whole pixels, like scrollTop. Otherwise WebKit 26.5 cuts off the
+		// line's bottom by the dropped fraction.
 		const top = Math.floor(box.top - f.top);
 		const marker = document.createElement("div");
 		marker.style.cssText = `position:absolute;left:${box.left - f.left}px;top:${top}px;width:1px;height:${Math.max(1, Math.ceil(box.bottom - f.top) - top)}px`;
@@ -1073,9 +1050,9 @@ export class NeoCodearea extends HTMLElement {
 		marker.remove();
 	}
 
-	// Firefox 162 removes the selection when an undo step refers to text nodes
-	// that #apply replaced. The step changes nothing, and typing then goes
-	// nowhere until a click. The task runs after the undo.
+	// Firefox 162 drops the selection when an undo step refers to text nodes
+	// #apply replaced. The undo does nothing, and typing goes nowhere until a click.
+	// The task restores the selection after the undo.
 	#keepSelection() {
 		const r = this.#selection();
 		if (!r) return;
@@ -1136,7 +1113,7 @@ export class NeoCodearea extends HTMLElement {
 		this.#syncRef("aria-describedby");
 	}
 
-	// While marks show, their text also describes the text box.
+	// While marks show, their text also describes the field.
 	#syncRef(name: "aria-labelledby" | "aria-describedby") {
 		const root = this.getRootNode() as Document | ShadowRoot;
 		const ids = this.getAttribute(name)?.split(/\s+/).filter(Boolean) ?? [];
@@ -1157,10 +1134,9 @@ export class NeoCodearea extends HTMLElement {
 		}
 	}
 
-	// With wrap="off", the line numbers cover the start of the scrolled text.
-	// The padding is their width and the gap after them, which keeps the caret
-	// clear of them. Without it, Firefox stops scrolling back with the caret
-	// under them.
+	// With wrap="off", the sticky numbers cover the start of scrolled text.
+	// Scroll padding as wide as them and the gap keeps the caret in sight.
+	// Without it, Firefox stops scrolling back while the caret is under them.
 	#syncScrollPadding() {
 		const on = this.getAttribute("wrap") === "off" && boolAttr(this, "line-numbers", true);
 		if (!on && !this.#hostStyle) return;
@@ -1179,10 +1155,10 @@ export class NeoCodearea extends HTMLElement {
 		if (this.isConnected && this.#inView) NeoCodearea.#schedule(this);
 	}
 
-	// #measureLines returns the top of the number of each line from lo to hi
-	// in the gutter: the first row of the line, which differs from a multiple
-	// of the line height once a line wraps. The number is centered on the
-	// line's first character, or on its line break when it is empty.
+	// #measureLines returns the gutter top of each line from lo to hi. That's
+	// the line's first row, no longer a multiple of the line height once lines
+	// wrap. A number centers on its line's first character, or on the line
+	// break of an empty line.
 	#measureLines([lo, hi]: [number, number]): number[] {
 		const box = this.#content.getBoundingClientRect();
 		this.#linesBox = `${box.width}x${box.height}`;
@@ -1193,8 +1169,8 @@ export class NeoCodearea extends HTMLElement {
 		const base = box.top;
 		this.#measure ??= document.createRange();
 		const r = this.#measure;
-		// rowTop returns the top of the row around the character at s, from the
-		// character's rect, else null.
+		// rowTop returns the top of the row holding the character at s, else
+		// null.
 		const rowTop = (s: number): number | null => {
 			if (s >= this.#full.length) return null;
 			const [sn, so] = this.#point(s, false);
@@ -1204,9 +1180,9 @@ export class NeoCodearea extends HTMLElement {
 			const b = r.getBoundingClientRect();
 			return b.height > 0 ? b.top - base + b.height / 2 - lh / 2 : null;
 		};
-		// Chrome centers a character's rect 0.5 px above the middle of its row.
-		// Line 1 starts at the padding, and its measured offset corrects the rest.
-		// A taller character, such as an emoji, moves its rect further.
+		// Chrome centers a character's rect 0.5 px above its row's middle. Line 1
+		// sits at the padding, which gives the bias to correct the rest. A tall
+		// glyph such as an emoji shifts its rect further, hence the 1 px cap.
 		const first = rowTop(0);
 		const bias = first !== null && Math.abs(first - pad) < 1 ? first - pad : 0;
 		const tops: number[] = [];

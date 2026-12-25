@@ -29,12 +29,11 @@ var codeareaPerfArgs = []string{
 	"{time, time, short}",
 }
 
-// codeareaPerfMessages returns n ICU messages in 6 shapes: text with up to 2
-// arguments, an inline plural, a multi-line plural, a multi-line select, a
-// select of nested plurals and a long line that wraps. 1 in 10 is read-only.
-// 1 in 20 marks its 1st argument name as an error. The messages are ASCII,
-// which makes byte offsets the UTF-16 offsets marks take. The fixed seed
-// renders the same page on every build.
+// codeareaPerfMessages returns n ICU messages that range from plain text to
+// nested plurals and a line long enough to wrap. 1 in 10 is read-only, and 1
+// in 20 marks its first argument name as an error. The messages are ASCII,
+// which keeps byte offsets equal to the UTF-16 offsets marks take.
+// The fixed seed keeps the page the same across builds.
 func codeareaPerfMessages(n int) []codeareaPerfMessage {
 	r := rand.New(rand.NewPCG(3, 4))
 	words := func(lo, hi int) string {

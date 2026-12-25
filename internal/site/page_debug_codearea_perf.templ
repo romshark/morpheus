@@ -2,10 +2,9 @@ package site
 
 import "strconv"
 
-// PageDebugCodeareaPerf renders the hidden /debug-codearea-perf/ harness:
-// 1000 <neo-codearea> instances with different ICU messages on 1 page. It
-// times the page load and the actions of its controls. Not linked from
-// navigation.
+// PageDebugCodeareaPerf renders the hidden /debug-codearea-perf/ harness, 1000
+// <neo-codearea> instances with different ICU messages. It times the page load
+// and each control's action.
 templ PageDebugCodeareaPerf() {
 	<!DOCTYPE html>
 	<html lang="en">
@@ -68,10 +67,10 @@ templ PageDebugCodeareaPerf() {
 	</html>
 }
 
-// debugCodeareaPerfProbe wraps customElements.define before the bundle, a
-// deferred module, runs. The define call upgrades the parsed editors. The
-// language registration waits on whenDefined, which queues it as a microtask
-// during the call. The 2 marker microtasks queued around the call bracket it.
+// debugCodeareaPerfProbe wraps customElements.define, which the deferred
+// bundle calls to upgrade the parsed editors. The language registers in a
+// microtask that whenDefined queues during the call. Marker microtasks queued
+// before and after the call bracket it.
 templ debugCodeareaPerfProbe() {
 	<script>
 		(() => {
@@ -165,9 +164,8 @@ templ debugCodeareaPerfScript() {
 			const runs = document.getElementById("dcp-runs");
 			const editors = () => list.querySelectorAll("neo-codearea");
 
-			// A microtask queued after the mutation runs after the microtasks it
-			// queued. A timeout queued in a frame callback runs once that frame is
-			// painted.
+			// settled resolves after the microtasks a mutation queued, painted
+			// once the next frame has painted.
 			const settled = () => new Promise((r) => queueMicrotask(r));
 			const painted = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
 			const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
@@ -237,7 +235,7 @@ templ debugCodeareaPerfScript() {
 						els.forEach((el, i) => el.setAttribute("value", values[i]));
 					});
 				},
-				// Script is the input handler, run inside execCommand.
+				// The Script column times execCommand, which runs the input handler.
 				async type() {
 					const els = [...editors()];
 					const i = els.findIndex((el, k) => k >= els.length >> 1 && !el.hasAttribute("readonly"));
@@ -279,8 +277,8 @@ templ debugCodeareaPerfScript() {
 						parent.append(list);
 					});
 				},
-				// The same text in 1 plain element each, padded like the editor
-				// text without its gutter: the layout cost without the component.
+				// Swaps each editor for a plain element with the same text and
+				// padding, minus the gutter, to measure layout without the component.
 				baseline() {
 					const els = [...editors()];
 					return measure("Plain text instead (baseline)", () => {

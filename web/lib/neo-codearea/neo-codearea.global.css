@@ -1,9 +1,8 @@
-/* The editor's text, gutter and highlights live in its shadow root
- * (neo-codearea.css). The host's box is styled here, in the light DOM,
- * which gives the element the same box before and after upgrade.
+/* The host's box is styled here, in the light DOM, to keep it the same
+ * before and after upgrade. The rest lives in the shadow root (neo-codearea.css).
  *
- * Each token color mixes a hue with --page-fg, which darkens it on a light
- * page and lightens it on a dark one. */
+ * Token colors mix a hue with --page-fg, which darkens them on light pages
+ * and lightens them on dark ones. */
 
 :root {
 	--neo-code-padding-block: calc(var(--page-spacing, 0.25rem) * 2);
@@ -38,7 +37,7 @@ neo-codearea {
 	border-radius: var(--neo-textarea-radius);
 }
 
-/* The error marks are data. Before upgrade they would render as text. */
+/* Marks are data, and would render as text before upgrade. */
 neo-code-mark {
 	display: none;
 }
@@ -56,9 +55,8 @@ neo-codearea:focus-within {
 	border-color: var(--neo-focus-border);
 }
 
-/* The value as text, wrapped and padded as the upgraded editor wraps it,
- * gives the host its final height before upgrade. The inline-start padding
- * stands in for the gutter at its least width, 2 digits. */
+/* Before upgrade, the value laid out like the editor's text gives the host
+ * its final height. The start padding stands in for a 2-digit gutter. */
 neo-codearea:not(:defined)::before {
 	content: attr(value) "\200b";
 	display: block;

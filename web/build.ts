@@ -102,9 +102,8 @@ const skipFolderIndex: Plugin = {
 	},
 };
 
-// Leave a Lezer grammar's runtime imports to ../min/lang/lezer.js, which
-// re-exports the runtime, and an import of a sibling language to its module.
-// Bundled, every grammar would carry its own copy of both.
+// Points a grammar's Lezer runtime imports at ../min/lang/lezer.js and a sibling
+// language import at its module. Bundled, each grammar would carry its own copy of both.
 const lezerRuntime: Plugin = {
 	name: "lezer-runtime",
 	setup(build) {
@@ -141,8 +140,8 @@ async function buildJS() {
 		outfile: path.join(MIN_DIR, "bundle.js"),
 	});
 
-	// Languages for <neo-codearea> and <neo-textdiff>, 1 module each in
-	// ../min/lang/. A page loads only the languages it uses.
+	// 1 module per language in ../min/lang/, for <neo-codearea> and
+	// <neo-textdiff>. A page loads only the ones it uses.
 	const langDir = path.join(MIN_DIR, "lang");
 	esbuild.buildSync({
 		...commonBuildOptions,
@@ -201,7 +200,7 @@ async function buildJS() {
 		external: ["/static/datasim.js"],
 	});
 
-	// Docs UI shell: playground and command palette.
+	// The docs UI, with the playground and the command palette.
 	esbuild.buildSync({
 		...commonBuildOptions,
 		entryPoints: ["site/site-docs.ts"],

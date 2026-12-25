@@ -1,6 +1,5 @@
 // <neo-codearea> and <neo-textdiff> share 1 language registry and 1
-// Highlight per token type. A language defined through either element serves
-// both, and both color a token type from the same variable.
+// Highlight per token type. A language defined through either serves both.
 
 export type CodeTokenType =
 	| "comment"
@@ -25,8 +24,8 @@ export interface CodeToken {
 	type: CodeTokenType;
 }
 
-// CodeLanguage.tokenize is a pure function of the whole text. The elements
-// run it again on every change of the text.
+// CodeLanguage.tokenize must be a pure function of the whole text.
+// The elements call it again on every change.
 export interface CodeLanguage {
 	tokenize(text: string): Iterable<CodeToken>;
 }
@@ -48,9 +47,8 @@ const TOKEN_TYPES = new Set<string>([
 	"bracket",
 ]);
 
-// TOKEN_CSS colors each token type from the variable of its name. The rules
-// are spelled out because the bundle builder finds the variables a module
-// reads in its source, and ships the sheet that sets them.
+// The rules are spelled out because the bundle builder scans a module's
+// source for the variables it reads and ships the sheet that sets them.
 export const TOKEN_CSS = [
 	"::highlight(neo-code-comment){color:var(--neo-code-comment)}",
 	"::highlight(neo-code-keyword){color:var(--neo-code-keyword)}",
@@ -75,8 +73,8 @@ const users = new Map<Element, () => void>();
 export const registry: HighlightRegistry | undefined = "highlights" in CSS ? CSS.highlights : undefined;
 const highlights = new Map<string, Highlight>();
 
-// highlight returns the Highlight named neo-code-<name>. Call it only when
-// registry is set.
+// highlight returns the Highlight named neo-code-<name>.
+// Call it only when registry is set.
 export function highlight(name: string): Highlight {
 	let h = highlights.get(name);
 	if (!h) {
@@ -92,7 +90,6 @@ export function highlight(name: string): Highlight {
 // Mark is 1 range of a highlight.
 export type Mark = [Highlight, StaticRange];
 
-// showMarks adds marks to their highlights, or deletes them.
 export function showMarks(marks: Mark[], on: boolean): void {
 	for (const [h, r] of marks) {
 		if (on) h.add(r);
@@ -107,8 +104,8 @@ export interface TextSeg<N extends Node = Node> {
 	end: number;
 }
 
-// segAt returns the index of the first of segs, sorted and apart, that ends
-// after i, or at i with atEnd. It returns segs.length when none does.
+// segAt returns the index of the first seg that ends after i, or at i with
+// atEnd, else segs.length. segs must be sorted and disjoint.
 export function segAt(segs: TextSeg[], i: number, atEnd: boolean): number {
 	let lo = 0;
 	let hi = segs.length;
@@ -131,8 +128,7 @@ export function warn(tag: string, msg: string): void {
 	console.warn(line);
 }
 
-// defineLanguage registers language under name and repaints the elements
-// that name it.
+// defineLanguage registers language under name and repaints the elements that name it.
 export function defineLanguage(tag: string, name: string, language: CodeLanguage): void {
 	if (typeof language?.tokenize !== "function") {
 		console.error(`<${tag}>: language "${name}" has no tokenize function`);
@@ -150,8 +146,8 @@ export function languageNamed(name: string): CodeLanguage | undefined {
 	return languages.get(name);
 }
 
-// watchLanguage calls repaint when the language that el's language attribute
-// names is defined, until unwatchLanguage(el).
+// watchLanguage calls repaint when el's language gets defined, until
+// unwatchLanguage(el).
 export function watchLanguage(el: Element, repaint: () => void): void {
 	users.set(el, repaint);
 }
@@ -160,9 +156,8 @@ export function unwatchLanguage(el: Element): void {
 	users.delete(el);
 }
 
-// checkLanguage warns once the page has loaded without the language name. A
-// language script may load after the bundle. definer names the class whose
-// defineLanguage the message points to.
+// checkLanguage warns if name is still undefined at the load event, because a language
+// script may load after the bundle. definer is the class the warning points to.
 export function checkLanguage(tag: string, definer: string, name: string | null): void {
 	if (!name || languages.has(name)) return;
 	const check = () => {
@@ -172,8 +167,8 @@ export function checkLanguage(tag: string, definer: string, name: string | null)
 	else window.addEventListener("load", check, { once: true });
 }
 
-// codeTokens returns the valid tokens language finds in text. It warns about
-// the others and returns none when tokenize throws.
+// codeTokens returns the valid tokens of text. It warns about invalid ones and
+// returns none if tokenize throws.
 export function codeTokens(tag: string, name: string, language: CodeLanguage | undefined, text: string): CodeToken[] {
 	const out: CodeToken[] = [];
 	if (!language) return out;

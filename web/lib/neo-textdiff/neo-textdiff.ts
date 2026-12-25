@@ -1,9 +1,7 @@
-// The diff renders into the shadow root, out of a morph's reach, as a flat
-// run of parts: equal text, and changes that each hold a delete and an insert.
-// Inside a delete or insert, each whitespace or invisible character is an
-// element of its own, which page CSS can select. The page's CSS decides how
-// the parts look and which of them show. Code highlighting adds ranges to the
-// document's CSS.highlights, as <neo-codearea> does, and never touches the DOM.
+// The diff renders into the shadow root, out of a morph's reach.
+// Page CSS styles and hides its parts. Changed whitespace and invisible characters
+// get a span each, which CSS can make visible.
+// Code colors are highlight ranges, as in <neo-codearea>.
 
 import {
 	type CodeLanguage,
@@ -34,16 +32,15 @@ type Granularity = "char" | "word" | "line";
 type Change = { kind: "change"; del: string[]; ins: string[] };
 type Item = { kind: "equal"; tokens: string[] } | Change;
 
-// A Seg is 1 text node of the diff, at text[start:end] of its side.
+// A Seg is a text node of the diff and its span in its side's text.
 type Seg = TextSeg<Text>;
 
 const TAG = "neo-textdiff";
 const GRANULARITIES = new Set<string>(["char", "word", "line"]);
 
-// MARKED matches 1 whitespace, control or format character, "\r\n" whole.
-// ZWJ and ZWNJ join the characters around them, as in emoji sequences, which
-// a split would break. Every other control and format character is a grapheme
-// of its own.
+// MARKED matches a whitespace, control or format character, and "\r\n" as 1.
+// It skips ZWJ and ZWNJ, because a span around them would break emoji
+// sequences. Every other control and format character is its own grapheme.
 const MARKED = /\r\n|(?![\u200c\u200d])[\s\p{Cc}\p{Cf}]/gu;
 
 const MARK_PARTS: Record<string, string> = {
@@ -57,12 +54,11 @@ const MARK_PARTS: Record<string, string> = {
 	"\u00a0": "whitespace nbsp",
 	"\u2007": "whitespace nbsp",
 	"\u202f": "whitespace nbsp",
-	// JavaScript's \s counts the byte order mark, a zero-width no-break space.
+	// \s matches the zero-width BOM, which has nothing to show as whitespace.
 	"\ufeff": "invisible",
 };
 
-// lineNumber returns the number of a line of side. A screen reader reads the
-// line without it, as in <neo-codearea>.
+// lineNumber returns a line number that screen readers skip, as in <neo-codearea>.
 function lineNumber(side: "before" | "after", n: number): HTMLElement {
 	const s = document.createElement("span");
 	s.setAttribute("part", `line-number ${side}`);
@@ -75,9 +71,8 @@ function markPart(ch: string): string {
 	return MARK_PARTS[ch] ?? (/\s/.test(ch) ? "whitespace" : "invisible");
 }
 
-// markText fills el with text, each MARKED character in a span of its own.
-// Only changed text is marked, which keeps the element count of a long equal
-// run at 1.
+// markText appends text to el with each MARKED character in its own span.
+// Only changed text goes through it, which keeps a long equal run at 1 element.
 function markText(el: HTMLElement, text: string): void {
 	let last = 0;
 	for (const m of text.matchAll(MARKED)) {
@@ -92,17 +87,16 @@ function markText(el: HTMLElement, text: string): void {
 }
 
 // whitespaceOnly reports whether a change only adds, removes or replaces
-// whitespace, as when re-indenting a line.
+// whitespace, as a re-indent does.
 function whitespaceOnly(c: Change): boolean {
 	return c.del.join("").replace(/\s+/g, "") === c.ins.join("").replace(/\s+/g, "");
 }
 
-// spacingOnly reports whether change k only changes the kind or amount of
-// whitespace: its 2 sides match once every whitespace run collapses to 1
-// space. A run reaches into the text around the change, and the start and end
-// of the text count as whitespace, which covers indentation and trailing
-// spaces. Whitespace that appears between 2 other characters, as in "icecream"
-// to "ice cream", does not match.
+// spacingOnly reports whether change k only changes the kind or amount of whitespace.
+// Its sides must match once each whitespace run collapses to 1 space,
+// counting the whitespace next to the change and the text's ends,
+// which covers indentation and trailing spaces.
+// "icecream" to "ice cream" adds a space where there was none and doesn't count.
 function spacingOnly(items: Item[], k: number): boolean {
 	const side = (s: "del" | "ins"): string => {
 		const tokens = (it: Item) => (it.kind === "equal" ? it.tokens : it[s]);
@@ -128,8 +122,8 @@ function spacingOnly(items: Item[], k: number): boolean {
 	return side("del") === side("ins");
 }
 
-// The Myers trace takes O(D^2) memory for D edits, 16 MB at 2000. Past it the
-// whole differing middle shows as 1 change.
+// The Myers trace takes O(D^2) memory, 16 MB at 2000 edits.
+// Past that, the differing middle shows as 1 change.
 const MAX_EDITS = 2000;
 
 const EQUAL = 0;
@@ -145,9 +139,8 @@ const warn = (msg: string) => warnTag(TAG, msg);
 
 const segmenters = new Map<string, Intl.Segmenter>();
 
-// tokenize splits text into the units the diff compares. Graphemes keep an
-// emoji with its modifiers whole. Intl.Segmenter finds words also in scripts
-// without spaces, such as Chinese and Thai.
+// tokenize splits text into the units the diff compares. Intl.Segmenter keeps
+// emoji whole and finds words in scripts without spaces, such as Thai.
 function tokenize(text: string, g: Granularity): string[] {
 	if (g === "line") return text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
 	const kind = g === "char" ? "grapheme" : "word";
@@ -162,9 +155,8 @@ function tokenize(text: string, g: Granularity): string[] {
 	return Array.from(seg.segment(text), (s) => s.segment);
 }
 
-// myers returns the shortest edit script from a to b, 1 op per step, or null
-// past MAX_EDITS. See Myers, "An O(ND) Difference Algorithm and Its
-// Variations", 1986.
+// myers returns the shortest edit script from a to b, or null past MAX_EDITS.
+// See Myers, "An O(ND) Difference Algorithm and Its Variations" (1986).
 function myers(a: Int32Array, b: Int32Array): number[] | null {
 	const n = a.length;
 	const m = b.length;
@@ -215,8 +207,8 @@ function myers(a: Int32Array, b: Int32Array): number[] | null {
 
 const replaceAll = (n: number, m: number) => Array<number>(n).fill(DELETE).concat(Array<number>(m).fill(INSERT));
 
-// editScript returns the ops from a to b: the common start and end as equal,
-// Myers between them. It returns null past MAX_EDITS.
+// editScript keeps the common prefix and suffix equal and runs Myers on the rest.
+// It returns null past MAX_EDITS.
 function editScript(a: Int32Array, b: Int32Array): number[] | null {
 	const max = Math.min(a.length, b.length);
 	let pre = 0;
@@ -227,7 +219,7 @@ function editScript(a: Int32Array, b: Int32Array): number[] | null {
 	const mb = b.subarray(pre, b.length - suf);
 	let mid: number[] | null = null;
 	if (ma.length > 0 && mb.length > 0) {
-		// Without a token in common Myers would run to MAX_EDITS for nothing.
+		// With no token in common, Myers would run to MAX_EDITS for nothing.
 		const inB = new Set(mb);
 		if (ma.some((t) => inB.has(t))) {
 			mid = myers(ma, mb);
@@ -238,10 +230,9 @@ function editScript(a: Int32Array, b: Int32Array): number[] | null {
 	return Array<number>(pre).fill(EQUAL).concat(mid, Array<number>(suf).fill(EQUAL));
 }
 
-// anchor aligns the tokens that key maps to a value >= 0, then fills the gap
-// before each aligned pair with gapScript. An aligned pair of different tokens
-// becomes PAIR. Past MAX_EDITS, all of a and b is 1 change: a gap that holds
-// all of them would only run Myers to MAX_EDITS again.
+// anchor aligns the tokens that key maps to >= 0 and diffs the gaps between
+// them with gapScript. Aligned tokens that differ become PAIR. Past MAX_EDITS
+// it replaces all of a with b, because the 1 gap left would hit MAX_EDITS again.
 function anchor(
 	a: Int32Array,
 	b: Int32Array,
@@ -263,7 +254,7 @@ function anchor(
 	const gap = (ea: number, eb: number) => {
 		const ga = a.subarray(pa, ea);
 		const gb = b.subarray(pb, eb);
-		// Most gaps are the same single space between 2 aligned words.
+		// Most gaps are the 1 space between 2 aligned words.
 		if (ga.length === gb.length && ga.every((t, k) => t === gb[k])) {
 			for (let k = 0; k < ga.length; k++) ops.push(EQUAL);
 			return;
@@ -288,14 +279,12 @@ function anchor(
 	return ops;
 }
 
-// diff aligns in 3 passes, each in the gaps the one before left:
-//  1. Tokens that aren't blank, exactly. A run of spaces or an empty line then
-//     never takes the place of a word or a line, as it would in "a b  c" to
-//     "a  b c", which has both "b" and "  " in common.
-//  2. Lines that aren't blank, apart from whitespace. A re-indented line then
-//     pairs with its old self as a change of its own, not merged into the
-//     changed lines around it. Graphemes and words hold no inner whitespace,
-//     which makes the pass a no-op for them.
+// diff aligns in 3 passes, each within the gaps the previous one left:
+//  1. Non-blank tokens, exactly. Spaces or an empty line can't take the place
+//     of a word or line, as "  " would in "a b  c" to "a  b c".
+//  2. Non-blank lines, ignoring whitespace. A re-indented line pairs with its
+//     old self as its own change instead of merging into changes around it.
+//     Only line diffs need it, because words and graphemes hold no whitespace.
 //  3. All tokens, exactly, which aligns the blank ones.
 function diff(a: string[], b: string[], lines: boolean): Item[] {
 	const ids = new Map<string, number>();
@@ -328,11 +317,10 @@ function diff(a: string[], b: string[], lines: boolean): Item[] {
 	const all = (ga: Int32Array, gb: Int32Array) => editScript(ga, gb) ?? replaceAll(ga.length, gb.length);
 	const ops = anchor(ia, ib, exact, lines ? (ga, gb) => anchor(ga, gb, relaxed, all) : all);
 
-	// A run of PAIR ops is a change of its own, also beside other changes. Pairs
-	// that only change the kind or amount of whitespace run apart from pairs
-	// that add or remove it, which lets spacingOnly flag each run. A line pair
-	// is bounded by line breaks or the text's ends, which makes trimming its
-	// collapsed whitespace the same test.
+	// A run of PAIR ops is its own change, even next to another change.
+	// Pairs that only respace split from pairs that add or remove whitespace,
+	// which lets spacingOnly judge each run. A line pair sits between line breaks or
+	// the text's ends, where trimming gives the same answer as spacingOnly.
 	const spacing = (x: string, y: string) => x.replace(/\s+/g, " ").trim() === y.replace(/\s+/g, " ").trim();
 	const out: Item[] = [];
 	let open: Change | null = null;
@@ -364,12 +352,11 @@ function diff(a: string[], b: string[], lines: boolean): Item[] {
 
 const length = (tokens: string[]) => tokens.reduce((n, t) => n + t.length, 0);
 
-// absorb merges an equal run between 2 changes into them when it is shorter
-// than both changes. "quick brown" to "slow red" then shows as 1 replacement,
-// not 2 around a kept space. diff-match-patch's semantic cleanup uses a
-// similar rule, with "no longer than", which also swallows a kept word as long
-// as its neighbors. A whitespace-only change stays apart, which keeps the kept
-// words around it out of it.
+// absorb merges an equal run into the changes on both sides when it is
+// shorter than each. "quick brown" to "slow red" then reads as 1 replacement,
+// not 2 around a kept space. diff-match-patch's semantic cleanup uses "no
+// longer than", which also swallows a kept word as long as its neighbors.
+// Whitespace-only changes never merge, which keeps the words around them out.
 function absorb(items: Item[]): Item[] {
 	const out: Item[] = [];
 	for (const it of items) {
@@ -390,8 +377,7 @@ function absorb(items: Item[]): Item[] {
 	return out;
 }
 
-// paint adds a mark for each part of a token that lies in segs, which are
-// sorted and don't overlap.
+// paint marks where each token overlaps segs, which must be sorted and disjoint.
 function paint(marks: Mark[], tokens: CodeToken[], segs: Seg[]): void {
 	for (const t of tokens) {
 		for (let i = segAt(segs, t.start, false); i < segs.length && segs[i].start < t.end; i++) {
@@ -410,8 +396,8 @@ function paint(marks: Mark[], tokens: CodeToken[], segs: Seg[]): void {
 export class NeoTextdiff extends HTMLElement {
 	static readonly observedAttributes = ["before", "after", "granularity", "loading", "language", "line-numbers"];
 
-	// defineLanguage registers language under name for every element and
-	// <neo-codearea> with language="name", also those already on the page.
+	// defineLanguage registers language for every <neo-textdiff> and
+	// <neo-codearea> that names it, including those already on the page.
 	static defineLanguage(name: string, language: CodeLanguage): void {
 		defineLanguage(TAG, name, language);
 	}
@@ -419,14 +405,13 @@ export class NeoTextdiff extends HTMLElement {
 	#internals: ElementInternals;
 	#root: ShadowRoot;
 	#queued = false;
-	// The inputs of the diff shown, null while none is.
+	// The inputs of the diff on screen, null before the first.
 	#before: string | null = null;
 	#after: string | null = null;
 	#granularity: Granularity | null = null;
 	#numbered = false;
 	#hostStyle: HostStyle;
-	// A lazy diff computes once near, before scrolling reaches it. A diff
-	// shows its code highlights only while near.
+	// A lazy diff computes once near view. Code highlights show only while near.
 	#near = false;
 	#onNear = (near: boolean) => {
 		this.#near = near;
@@ -436,7 +421,7 @@ export class NeoTextdiff extends HTMLElement {
 	#pending = false;
 	#marks: Mark[] = [];
 	#marksShown = false;
-	// The language of #marks, undefined while the diff shown has none.
+	// The language #marks were painted with, null for none and undefined until painted.
 	#painted: CodeLanguage | null | undefined;
 
 	constructor() {
@@ -459,7 +444,7 @@ export class NeoTextdiff extends HTMLElement {
 		this.#syncMarks();
 	}
 
-	// A morph sets before and after 1 by 1. The diff runs once for both.
+	// A morph sets before and after separately. The microtask diffs once for both.
 	attributeChangedCallback(name: string, _old: string | null, value: string | null) {
 		this.#schedule();
 		if (name === "language" && this.isConnected) checkLanguage(TAG, "NeoTextdiff", value);
@@ -495,8 +480,8 @@ export class NeoTextdiff extends HTMLElement {
 		setState(this.#internals, "pending", on);
 	}
 
-	// Inside a scroll container, a lazy diff computes before scrolling reaches
-	// it, not on the frame it shows.
+	// Also inside a scroll container, a lazy diff computes before it scrolls
+	// into view, not on the frame it shows.
 	#observeNear(on: boolean) {
 		if (on) {
 			observeNear(this, this.#onNear, true);
@@ -522,8 +507,8 @@ export class NeoTextdiff extends HTMLElement {
 			return;
 		}
 		if (lazy && !this.#near) {
-			// The after text keeps the height close to the diff's and stays
-			// findable in the page.
+			// The after text holds about the diff's height
+			// and stays findable with find in page.
 			if (!this.#pending || this.#root.textContent !== after) this.#root.replaceChildren(after);
 			this.#setPending(true);
 			this.#painted = undefined;
@@ -544,9 +529,9 @@ export class NeoTextdiff extends HTMLElement {
 			if (g !== "line") items = absorb(items);
 		}
 
-		// A line is 1 element, which lets page CSS lay lines out as blocks or
-		// grid rows. Other units join into 1 element per run. A numbered line
-		// starts with its number in the before text, the after text or both.
+		// Each line is its own element, which lets page CSS lay lines out as
+		// blocks or grid rows. Other units join into 1 element per run.
+		// A numbered line starts with its before number, after number or both.
 		let lineBefore = 0;
 		let lineAfter = 0;
 		const add = (parent: Node, tag: string, part: string, tokens: string[], mark: boolean) => {
@@ -588,8 +573,8 @@ export class NeoTextdiff extends HTMLElement {
 		this.#paintTokens();
 	}
 
-	// #paintTokens highlights the code of the diff shown. Deleted text takes
-	// the tokens of before, equal and inserted text those of after.
+	// #paintTokens colors deleted text with the tokens of before,
+	// and equal and inserted text with those of after.
 	#paintTokens() {
 		if (!registry || this.#pending || this.#before === null || this.#after === null) return;
 		const name = this.getAttribute("language") ?? "";

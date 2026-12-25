@@ -6,15 +6,15 @@ import (
 	"github.com/romshark/morpheus/internal/href"
 )
 
-// PageDebugTextdiffPerf renders the hidden /debug-neo-textdiff-perf/ harness:
-// 1000 different <neo-textdiff> diffs on 1 page. It times the page load and
-// re-renders from its controls. Not linked from navigation.
+// PageDebugTextdiffPerf renders the hidden /debug-neo-textdiff-perf/ harness,
+// 1000 different <neo-textdiff> diffs. It times the page load and each
+// control's re-render.
 templ PageDebugTextdiffPerf() {
 	@debugTextdiffPerfPage(false)
 }
 
 // PageDebugTextdiffPerfLazy renders the hidden /debug-neo-textdiff-perf-lazy/
-// harness: [PageDebugTextdiffPerf] with loading="lazy" on every diff.
+// harness, [PageDebugTextdiffPerf] with loading="lazy" on every diff.
 templ PageDebugTextdiffPerfLazy() {
 	@debugTextdiffPerfPage(true)
 }
@@ -110,10 +110,10 @@ templ debugTextdiffPerfPage(lazy bool) {
 	</html>
 }
 
-// debugTextdiffPerfProbe wraps customElements.define before the bundle, a
-// deferred module, runs. The define call upgrades the parsed elements, and each
-// upgrade queues its diff as a microtask. The 2 marker microtasks queued
-// around the call bracket those diffs.
+// debugTextdiffPerfProbe wraps customElements.define, which the deferred
+// bundle calls to upgrade the parsed diffs. Each upgrade queues its diff as a
+// microtask, and marker microtasks queued before and after the call bracket
+// them.
 templ debugTextdiffPerfProbe() {
 	<script>
 		(() => {
@@ -207,17 +207,15 @@ templ debugTextdiffPerfScript() {
 			const diffs = () => list.querySelectorAll("neo-textdiff");
 
 			const lazy = list.hasAttribute("data-lazy");
-			// ?cv loads the page with content-visibility on. This script runs
-			// while the page parses, before the deferred bundle upgrades the
-			// diffs.
+			// ?cv turns content-visibility on. This script runs during parsing,
+			// before the deferred bundle upgrades the diffs.
 			const cvBox = document.getElementById("dtp-cv");
 			cvBox.checked = new URLSearchParams(location.search).has("cv");
 			list.classList.toggle("dtp-cv", cvBox.checked);
 			document.getElementById("dtp-other").search = location.search;
 
-			// A microtask queued after the setAttribute calls runs after the diffs
-			// they queued. A timeout queued in a frame callback runs once that
-			// frame is painted.
+			// rendered resolves after the diffs that setAttribute queued, painted
+			// once the next frame has painted.
 			const rendered = () => new Promise((r) => queueMicrotask(r));
 			const painted = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
 
@@ -350,8 +348,8 @@ templ debugTextdiffPerfScript() {
 						list.append(frag);
 					});
 				},
-				// The observer reports a scroll after the next frame, and the diffs
-				// it renders paint in the frame after that.
+				// The observer reports a scroll after the next frame, and its diffs
+				// paint in the frame after that.
 				async scroll() {
 					const t0 = performance.now();
 					window.scrollTo(0, document.documentElement.scrollHeight);
@@ -366,8 +364,8 @@ templ debugTextdiffPerfScript() {
 						parent.append(list);
 					});
 				},
-				// The same text the diffs show, deleted and inserted alike, in 1
-				// plain element each: the layout cost without the component.
+				// Swaps each diff for a plain element with the text it shows,
+				// deleted and inserted alike, to measure layout without the component.
 				baseline() {
 					const els = [...diffs()];
 					const texts = els.map((el) => el.shadowRoot.textContent);

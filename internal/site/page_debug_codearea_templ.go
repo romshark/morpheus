@@ -10,8 +10,7 @@ import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
 // PageDebugCodearea renders the hidden /debug-codearea/ harness for
-// <neo-codearea>, with the languages of [debugCodeareaLanguages]. Not
-// linked from navigation.
+// <neo-codearea>, with the languages of [debugCodeareaLanguages].
 func PageDebugCodearea() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -52,7 +51,7 @@ func PageDebugCodearea() templ.Component {
 		var templ_7745c5c3_Var2 string
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templruntime.NewAttributeExpression("{count, plural,\n  =0 {No files}\n  one {# file for {name}}\n  other {# files for {name}}\n}").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 19, Col: 108}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 18, Col: 108}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var2)
 		if templ_7745c5c3_Err != nil {
@@ -65,7 +64,7 @@ func PageDebugCodearea() templ.Component {
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression("{gender, select, female {She} male {He} other {They}} liked {count, number} posts.").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 46, Col: 98}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 45, Col: 98}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
 		if templ_7745c5c3_Err != nil {
@@ -78,7 +77,7 @@ func PageDebugCodearea() templ.Component {
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression("Hello {name}, you have {count, plural, one {# message} other {# messages}}.").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 55, Col: 91}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 54, Col: 91}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 		if templ_7745c5c3_Err != nil {
@@ -91,7 +90,7 @@ func PageDebugCodearea() templ.Component {
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templruntime.NewAttributeExpression("{count, plural, one {Your subscription renews on {date, date, long} and you will be charged {amount, number, currency}.} other {Your # subscriptions renew on {date, date, long}.}}\nAVeryLongWordWithoutAnyBreakOpportunityThatMustWrapInsideTheWord\n\nLine after an empty line\n4\n5\n6\n7\n8\n9\n10\n11").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 64, Col: 315}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 63, Col: 315}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
 		if templ_7745c5c3_Err != nil {
@@ -104,7 +103,7 @@ func PageDebugCodearea() templ.Component {
 		var templ_7745c5c3_Var6 string
 		templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression("{count, plural, one {لديك رسالة واحدة} other {لديك # رسائل}}\nשלום {name}\nLeft to right").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 72, Col: 131}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 71, Col: 131}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
 		if templ_7745c5c3_Err != nil {
@@ -117,7 +116,7 @@ func PageDebugCodearea() templ.Component {
 		var templ_7745c5c3_Var7 string
 		templ_7745c5c3_Var7, templ_7745c5c3_Err = templruntime.NewAttributeExpression("Prix\u00a0: {price, number, currency}\u202f!\n{unclosed, select, a {x}\n}} extra").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 80, Col: 96}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 79, Col: 96}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var7)
 		if templ_7745c5c3_Err != nil {
@@ -130,7 +129,7 @@ func PageDebugCodearea() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templruntime.NewAttributeExpression("{\n  \"name\": \"morpheus\",\n  \"version\": 1.5,\n  \"tags\": [\"ui\", \"kit\"],\n  \"private\": true,\n  \"parent\": null\n}").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 88, Col: 142}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 87, Col: 142}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var8)
 		if templ_7745c5c3_Err != nil {
@@ -143,7 +142,7 @@ func PageDebugCodearea() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templruntime.NewAttributeExpression("C {c, select,\n  x {X}\n  other {?}\n}").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 105, Col: 106}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_debug_codearea.templ`, Line: 104, Col: 106}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var9)
 		if templ_7745c5c3_Err != nil {
@@ -202,8 +201,8 @@ func debugCodeareaStyle() templ.Component {
 	})
 }
 
-// debugCodeareaLanguages registers 2 demo languages, "icu" and "json", the
-// way a page plugs in its own.
+// debugCodeareaLanguages defines "icu" and "json" in the page, the way a page
+// adds its own language.
 func debugCodeareaLanguages() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -221,7 +220,7 @@ func debugCodeareaLanguages() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<script>\n\t\t(() => {\n\t\t\t// tokenizeICU follows the tokenizer of Toki's editor: argument names,\n\t\t\t// keywords, selectors, # and numbers inside braces, quoted text and\n\t\t\t// brackets. Text outside braces stays plain.\n\t\t\tconst sticky = (src) => new RegExp(src, \"y\");\n\t\t\tconst RE = {\n\t\t\t\theader: sticky(\"\\\\{\\\\s*[A-Za-z_]\\\\w*\\\\s*(?:,|\\\\})\"),\n\t\t\t\ttype: sticky(\"(?:plural|select|selectordinal|offset|number|date|time)\\\\b\"),\n\t\t\t\tselector: sticky(\"(?:=\\\\d+|zero|one|two|few|many|other)\\\\b\"),\n\t\t\t\tstyle: sticky(\"(?:integer|currency|percent|scientific|short|medium|long|full)\\\\b\"),\n\t\t\t\tnumber: sticky(\"\\\\d+\"),\n\t\t\t\tname: sticky(\"[A-Za-z_]\\\\w*\"),\n\t\t\t};\n\t\t\tfunction tokenizeICU(text) {\n\t\t\t\tconst out = [];\n\t\t\t\tconst headers = [];\n\t\t\t\tlet headerName = 0;\n\t\t\t\tlet depth = 0;\n\t\t\t\tlet pos = 0;\n\t\t\t\tconst at = (re) => {\n\t\t\t\t\tre.lastIndex = pos;\n\t\t\t\t\tconst m = re.exec(text);\n\t\t\t\t\treturn m ? m[0].length : 0;\n\t\t\t\t};\n\t\t\t\tconst emit = (len, type) => {\n\t\t\t\t\tif (type) out.push({ start: pos, end: pos + len, type });\n\t\t\t\t\tpos += len;\n\t\t\t\t};\n\t\t\t\twhile (pos < text.length) {\n\t\t\t\t\tconst ch = text[pos];\n\t\t\t\t\tif (ch === \"'\") {\n\t\t\t\t\t\tif (text[pos + 1] === \"'\") emit(2, \"string\");\n\t\t\t\t\t\telse {\n\t\t\t\t\t\t\tconst close = text.indexOf(\"'\", pos + 1);\n\t\t\t\t\t\t\temit((close < 0 ? text.length : close + 1) - pos, \"string\");\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcontinue;\n\t\t\t\t\t}\n\t\t\t\t\tif (/\\s/.test(ch)) {\n\t\t\t\t\t\tpos++;\n\t\t\t\t\t\tcontinue;\n\t\t\t\t\t}\n\t\t\t\t\tif (ch === \"{\") {\n\t\t\t\t\t\tdepth++;\n\t\t\t\t\t\tif (at(RE.header)) {\n\t\t\t\t\t\t\theaders.push(depth);\n\t\t\t\t\t\t\theaderName = depth;\n\t\t\t\t\t\t}\n\t\t\t\t\t\temit(1, \"bracket\");\n\t\t\t\t\t\tcontinue;\n\t\t\t\t\t}\n\t\t\t\t\tif (ch === \"}\") {\n\t\t\t\t\t\tif (headers.at(-1) === depth) {\n\t\t\t\t\t\t\theaders.pop();\n\t\t\t\t\t\t\tif (headerName === depth) headerName = 0;\n\t\t\t\t\t\t}\n\t\t\t\t\t\tdepth--;\n\t\t\t\t\t\temit(1, \"bracket\");\n\t\t\t\t\t\tcontinue;\n\t\t\t\t\t}\n\t\t\t\t\tif (depth > 0 && depth === headers.at(-1)) {\n\t\t\t\t\t\tlet n;\n\t\t\t\t\t\tif (headerName === depth && (n = at(RE.name))) {\n\t\t\t\t\t\t\theaderName = 0;\n\t\t\t\t\t\t\temit(n, \"variable\");\n\t\t\t\t\t\t} else if (ch === \",\") emit(1, \"punctuation\");\n\t\t\t\t\t\telse if ((n = at(RE.type))) emit(n, \"keyword\");\n\t\t\t\t\t\telse if ((n = at(RE.selector))) emit(n, \"constant\");\n\t\t\t\t\t\telse if ((n = at(RE.style))) emit(n, \"keyword\");\n\t\t\t\t\t\telse if ((n = at(RE.name))) {\n\t\t\t\t\t\t\tconst next = text.slice(pos + n).trimStart()[0];\n\t\t\t\t\t\t\temit(n, next === \"{\" ? \"constant\" : null);\n\t\t\t\t\t\t} else pos++;\n\t\t\t\t\t\tcontinue;\n\t\t\t\t\t}\n\t\t\t\t\tif (depth > 0 && ch === \"#\") emit(1, \"constant\");\n\t\t\t\t\telse if (depth > 0 && at(RE.number)) emit(at(RE.number), \"number\");\n\t\t\t\t\telse pos++;\n\t\t\t\t}\n\t\t\t\treturn out;\n\t\t\t}\n\n\t\t\t// Each capture group of JSON_RE is the token type at the same index of\n\t\t\t// JSON_TYPES.\n\t\t\tconst JSON_RE =\n\t\t\t\t/(\"(?:[^\"\\\\\\n]|\\\\.)*\")(?=\\s*:)|(\"(?:[^\"\\\\\\n]|\\\\.)*\")|(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)|\\b(true|false|null)\\b|([{}[\\]])|([,:])/g;\n\t\t\tconst JSON_TYPES = [\"property\", \"string\", \"number\", \"constant\", \"bracket\", \"punctuation\"];\n\t\t\tfunction tokenizeJSON(text) {\n\t\t\t\tconst out = [];\n\t\t\t\tfor (const m of text.matchAll(JSON_RE)) {\n\t\t\t\t\tconst group = m.findIndex((g, i) => i > 0 && g !== undefined);\n\t\t\t\t\tout.push({ start: m.index, end: m.index + m[0].length, type: JSON_TYPES[group - 1] });\n\t\t\t\t}\n\t\t\t\treturn out;\n\t\t\t}\n\n\t\t\tcustomElements.whenDefined(\"neo-codearea\").then((Editor) => {\n\t\t\t\tEditor.defineLanguage(\"icu\", { tokenize: tokenizeICU });\n\t\t\t\tEditor.defineLanguage(\"json\", { tokenize: tokenizeJSON });\n\t\t\t});\n\t\t})();\n\t</script>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<script>\n\t\t(() => {\n\t\t\t// tokenizeICU follows Toki's editor. It colors argument names,\n\t\t\t// keywords, selectors, # and numbers inside braces, quoted text and\n\t\t\t// brackets, and leaves text outside braces plain.\n\t\t\tconst sticky = (src) => new RegExp(src, \"y\");\n\t\t\tconst RE = {\n\t\t\t\theader: sticky(\"\\\\{\\\\s*[A-Za-z_]\\\\w*\\\\s*(?:,|\\\\})\"),\n\t\t\t\ttype: sticky(\"(?:plural|select|selectordinal|offset|number|date|time)\\\\b\"),\n\t\t\t\tselector: sticky(\"(?:=\\\\d+|zero|one|two|few|many|other)\\\\b\"),\n\t\t\t\tstyle: sticky(\"(?:integer|currency|percent|scientific|short|medium|long|full)\\\\b\"),\n\t\t\t\tnumber: sticky(\"\\\\d+\"),\n\t\t\t\tname: sticky(\"[A-Za-z_]\\\\w*\"),\n\t\t\t};\n\t\t\tfunction tokenizeICU(text) {\n\t\t\t\tconst out = [];\n\t\t\t\tconst headers = [];\n\t\t\t\tlet headerName = 0;\n\t\t\t\tlet depth = 0;\n\t\t\t\tlet pos = 0;\n\t\t\t\tconst at = (re) => {\n\t\t\t\t\tre.lastIndex = pos;\n\t\t\t\t\tconst m = re.exec(text);\n\t\t\t\t\treturn m ? m[0].length : 0;\n\t\t\t\t};\n\t\t\t\tconst emit = (len, type) => {\n\t\t\t\t\tif (type) out.push({ start: pos, end: pos + len, type });\n\t\t\t\t\tpos += len;\n\t\t\t\t};\n\t\t\t\twhile (pos < text.length) {\n\t\t\t\t\tconst ch = text[pos];\n\t\t\t\t\tif (ch === \"'\") {\n\t\t\t\t\t\tif (text[pos + 1] === \"'\") emit(2, \"string\");\n\t\t\t\t\t\telse {\n\t\t\t\t\t\t\tconst close = text.indexOf(\"'\", pos + 1);\n\t\t\t\t\t\t\temit((close < 0 ? text.length : close + 1) - pos, \"string\");\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcontinue;\n\t\t\t\t\t}\n\t\t\t\t\tif (/\\s/.test(ch)) {\n\t\t\t\t\t\tpos++;\n\t\t\t\t\t\tcontinue;\n\t\t\t\t\t}\n\t\t\t\t\tif (ch === \"{\") {\n\t\t\t\t\t\tdepth++;\n\t\t\t\t\t\tif (at(RE.header)) {\n\t\t\t\t\t\t\theaders.push(depth);\n\t\t\t\t\t\t\theaderName = depth;\n\t\t\t\t\t\t}\n\t\t\t\t\t\temit(1, \"bracket\");\n\t\t\t\t\t\tcontinue;\n\t\t\t\t\t}\n\t\t\t\t\tif (ch === \"}\") {\n\t\t\t\t\t\tif (headers.at(-1) === depth) {\n\t\t\t\t\t\t\theaders.pop();\n\t\t\t\t\t\t\tif (headerName === depth) headerName = 0;\n\t\t\t\t\t\t}\n\t\t\t\t\t\tdepth--;\n\t\t\t\t\t\temit(1, \"bracket\");\n\t\t\t\t\t\tcontinue;\n\t\t\t\t\t}\n\t\t\t\t\tif (depth > 0 && depth === headers.at(-1)) {\n\t\t\t\t\t\tlet n;\n\t\t\t\t\t\tif (headerName === depth && (n = at(RE.name))) {\n\t\t\t\t\t\t\theaderName = 0;\n\t\t\t\t\t\t\temit(n, \"variable\");\n\t\t\t\t\t\t} else if (ch === \",\") emit(1, \"punctuation\");\n\t\t\t\t\t\telse if ((n = at(RE.type))) emit(n, \"keyword\");\n\t\t\t\t\t\telse if ((n = at(RE.selector))) emit(n, \"constant\");\n\t\t\t\t\t\telse if ((n = at(RE.style))) emit(n, \"keyword\");\n\t\t\t\t\t\telse if ((n = at(RE.name))) {\n\t\t\t\t\t\t\tconst next = text.slice(pos + n).trimStart()[0];\n\t\t\t\t\t\t\temit(n, next === \"{\" ? \"constant\" : null);\n\t\t\t\t\t\t} else pos++;\n\t\t\t\t\t\tcontinue;\n\t\t\t\t\t}\n\t\t\t\t\tif (depth > 0 && ch === \"#\") emit(1, \"constant\");\n\t\t\t\t\telse if (depth > 0 && at(RE.number)) emit(at(RE.number), \"number\");\n\t\t\t\t\telse pos++;\n\t\t\t\t}\n\t\t\t\treturn out;\n\t\t\t}\n\n\t\t\t// Capture group i of JSON_RE is token type JSON_TYPES[i].\n\t\t\tconst JSON_RE =\n\t\t\t\t/(\"(?:[^\"\\\\\\n]|\\\\.)*\")(?=\\s*:)|(\"(?:[^\"\\\\\\n]|\\\\.)*\")|(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)|\\b(true|false|null)\\b|([{}[\\]])|([,:])/g;\n\t\t\tconst JSON_TYPES = [\"property\", \"string\", \"number\", \"constant\", \"bracket\", \"punctuation\"];\n\t\t\tfunction tokenizeJSON(text) {\n\t\t\t\tconst out = [];\n\t\t\t\tfor (const m of text.matchAll(JSON_RE)) {\n\t\t\t\t\tconst group = m.findIndex((g, i) => i > 0 && g !== undefined);\n\t\t\t\t\tout.push({ start: m.index, end: m.index + m[0].length, type: JSON_TYPES[group - 1] });\n\t\t\t\t}\n\t\t\t\treturn out;\n\t\t\t}\n\n\t\t\tcustomElements.whenDefined(\"neo-codearea\").then((Editor) => {\n\t\t\t\tEditor.defineLanguage(\"icu\", { tokenize: tokenizeICU });\n\t\t\t\tEditor.defineLanguage(\"json\", { tokenize: tokenizeJSON });\n\t\t\t});\n\t\t})();\n\t</script>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
