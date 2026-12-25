@@ -293,6 +293,9 @@ export class NeoCodearea extends HTMLElement {
 		this.#content.setAttribute("role", "textbox");
 		this.#content.setAttribute("aria-multiline", "true");
 		this.#content.setAttribute("spellcheck", "false");
+		// Else mobile keyboards capitalize line starts and correct identifiers.
+		this.#content.setAttribute("autocapitalize", "off");
+		this.#content.setAttribute("autocorrect", "off");
 		this.#content.tabIndex = 0;
 		this.#content.textContent = "\n";
 		this.#read();
