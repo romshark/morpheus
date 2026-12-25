@@ -134,7 +134,7 @@ templ PageTextDiff(morpheusVersion string) {
 					and apply once a diff comes within 1 viewport of view.
 				</li>
 				<li>
-					Ready languages ship as module scripts in <code>min/lang/</code>,
+					Ready languages ship as <a href={ templ.SafeURL(href.PageCodearea() + "#syntax-highlighting") }>module scripts</a> in <code>min/lang/</code>,
 					with these gzip sizes. <code>icu.js</code> is 0.8 KB and
 					<code>json.js</code> 0.4 KB. The rest are Lezer grammars that
 					share <code>lezer.js</code> (21 KB). They are <code>css.js</code> (8.1 KB),

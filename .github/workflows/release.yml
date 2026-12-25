@@ -44,7 +44,8 @@ concurrency:
 env:
   # The shippable kit, and the only files documented as CDN entry points.
   # Site-only bundles (landing, bundle-builder, docs UI, style.css) live
-  # in /min/ too but are not part of the release.
+  # in /min/ too but are not part of the release. The steps below expand
+  # min/lang/*.js from the repo root.
   KIT_FILES: >-
     min/bundle.js
     min/morpheus.css
@@ -53,6 +54,7 @@ env:
     min/theme-ocean.css
     min/theme-rose.css
     min/theme-sunshine.css
+    min/lang/*.js
 
 jobs:
   release:

@@ -17,6 +17,12 @@ Load the base stylesheet, 1 theme stylesheet and the component bundle. [jsDelivr
 
 Pin the tag. Floating refs such as `@latest` resolve to the newest matching tag and pull in breaking changes. To self-host, take the same files from [`/min/`](min) or from a [release](https://github.com/romshark/morpheus/releases).
 
+`<neo-codearea>` and `<neo-textdiff>` highlight code in the languages a page loads from [`/min/lang/`](min/lang), before or after the bundle:
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/gh/romshark/morpheus@v0.11.0/min/lang/json.js"></script>
+```
+
 To ship only the components a page uses, build a trimmed bundle on the [bundle builder](https://romshark.github.io/morpheus/bundle-builder/) page or with the `morpheus` command, which needs Go:
 
 ```sh

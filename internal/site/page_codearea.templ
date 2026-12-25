@@ -178,6 +178,9 @@ templ PageCodearea(morpheusVersion string) {
 				Each file in <code>min/lang/</code> defines 1 language. Load it as
 				a module script, before or after the bundle.
 			</p>
+			<div class="theming-source">
+				@sourceCodeEditor("html", codeareaLanguageScript(morpheusVersion))
+			</div>
 			<ul class="demo-note">
 				<li>
 					All but <code>icu.js</code> and <code>json.js</code> are Lezer

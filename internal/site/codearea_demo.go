@@ -6,6 +6,13 @@ import (
 	"github.com/romshark/morpheus/internal/site/examples"
 )
 
+// codeareaLanguageScript returns the tag that loads json.js from jsDelivr,
+// pinned to the release the site was built from.
+func codeareaLanguageScript(version string) string {
+	return `<script type="module" src="https://cdn.jsdelivr.net/gh/romshark/morpheus@` +
+		version + `/min/lang/json.js"></script>`
+}
+
 // codeareaPlaygroundStates leaves out Defining a language, whose script
 // defines the language again on every patch.
 func codeareaPlaygroundStates() []PlaygroundState {
