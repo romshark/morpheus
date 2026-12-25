@@ -2,3 +2,4 @@
 import "./matrix-rain";
 import "./glitch-cycle-text";
 import "./landing-sim";
+import "./site-languages";

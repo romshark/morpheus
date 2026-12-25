@@ -127,7 +127,6 @@ templ LandingPage() {
 			</div>
 			<neo-toaster id="lf-toaster" position="bottom-right"></neo-toaster>
 			<script type="module" defer src={ href.Asset("min/landing.js") }></script>
-			@codeLanguages()
 		</body>
 	</html>
 }
@@ -293,17 +292,8 @@ templ Page(currentPath, title, morpheusVersion string) {
 				></neo-toaster>
 			</div>
 			<script type="module" src={ href.Asset("min/site_docs.js") }></script>
-			@codeLanguages()
 		</body>
 	</html>
-}
-
-// codeLanguages defines the languages of the site's code. html.js and
-// templ.js load and define css, go and javascript too.
-templ codeLanguages() {
-	<script type="module" src={ href.Asset("min/lang/html.js") }></script>
-	<script type="module" src={ href.Asset("min/lang/templ.js") }></script>
-	<script type="module" src={ href.Asset("min/lang/typescript.js") }></script>
 }
 
 // siteCommandPalette is the site-wide Mod+K page jumper, mounted once in

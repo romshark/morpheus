@@ -43,8 +43,8 @@ concurrency:
 
 env:
   # The shippable kit, and the only files documented as CDN entry points.
-  # Site-only bundles (landing, bundle-builder, docs UI, CodeMirror,
-  # style.css) live in /min/ too but are not part of the release.
+  # Site-only bundles (landing, bundle-builder, docs UI, style.css) live
+  # in /min/ too but are not part of the release.
   KIT_FILES: >-
     min/bundle.js
     min/morpheus.css

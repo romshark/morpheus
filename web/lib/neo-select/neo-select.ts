@@ -753,8 +753,8 @@ export class NeoSelect extends NeoListbox {
 		if (this.open) {
 			this.position();
 			this.#restoreOpenFocusAfterPatch();
-			// Trigger may still shift as morphed siblings (async CodeMirror, images)
-			// reflow after this synchronous pass; re-anchor next frame.
+			// Trigger may still shift as morphed siblings (images) reflow after
+			// this synchronous pass; re-anchor next frame.
 			this.scheduleReposition();
 		}
 	}

@@ -576,7 +576,7 @@ export abstract class NeoListbox extends HTMLElement {
 
 	// Reposition after the surrounding morph settles (post-layout), coalesced
 	// into one rAF. A fat morph can move the trigger by reflowing siblings
-	// (e.g. async CodeMirror blocks above it) after the synchronous position()
+	// (e.g. images loading above it) after the synchronous position()
 	// already ran; without this the panel stays anchored to the trigger's old
 	// spot until an unrelated scroll/resize. Mirrors <neo-popover>.
 	protected scheduleReposition() {
