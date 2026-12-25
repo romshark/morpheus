@@ -65,6 +65,8 @@ There is no polyfill layer and no legacy fallback path. The kit uses the platfor
 
 [`scrollend`](https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollend_event), [`:host-context()`](https://developer.mozilla.org/en-US/docs/Web/CSS/:host-context) and [ARIA element reflection](https://developer.mozilla.org/en-US/docs/Web/API/Element#instance_properties_reflected_from_aria_element_references) degrade instead of setting the floor. `scrollend` falls back to a settle timer where it is missing. `:host-context()` (Chromium and WebKit only) carries an increased-contrast refinement that Firefox skips. Element reflection links an ARIA reference (`aria-controls`, `aria-labelledby`, ...) to a target without an `id`. Chrome before 135 and Firefox before 136 lack it, and there the reference is missing.
 
+Code colors in `<neo-codearea>` and `<neo-textdiff>` need the [CSS Custom Highlight API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API), which Firefox has from 140. Without [`getComposedRanges()`](https://developer.mozilla.org/en-US/docs/Web/API/Selection/getComposedRanges), before Chrome 137 and Firefox 142, the codearea can't read its selection. There Enter, Tab, Backspace, `Mod+]` and `Mod+[` act as in a plain field, F8 reaches only the first mark, and brackets don't match.
+
 ## Developing
 
 Prerequisites:

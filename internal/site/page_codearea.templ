@@ -147,14 +147,18 @@ templ PageCodearea(morpheusVersion string) {
 					<li>
 						Colors and marks need the
 						<a href="https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API">CSS Custom Highlight API</a>
-						and color the text in place.
+						(Firefox 140) and color the text in place.
 						<a href="https://github.com/react-simple-code-editor/react-simple-code-editor">react-simple-code-editor</a>
 						and <a href="https://github.com/jonpyt/prism-code-editor">prism-code-editor</a>
 						instead lay a colored copy over a <code>{ "<textarea>" }</code>&comma;
 						which has to match its font, wrapping and scroll.
 					</li>
 					<li>
-						Bracket matching needs <a href="https://developer.mozilla.org/en-US/docs/Web/API/Selection/getComposedRanges"><code>getComposedRanges()</code></a>&period;
+						Without <a href="https://developer.mozilla.org/en-US/docs/Web/API/Selection/getComposedRanges"><code>getComposedRanges()</code></a>&comma;
+						before Chrome 137 and Firefox 142, <neo-kbd key="enter">Enter</neo-kbd>&comma;
+						<neo-kbd>Tab</neo-kbd>&comma; <neo-kbd>Backspace</neo-kbd> and the
+						indent shortcuts act as in a plain field, <neo-kbd>F8</neo-kbd> reaches
+						only the first mark, and brackets don't match.
 					</li>
 				</ul>
 				<p class="demo-note">
