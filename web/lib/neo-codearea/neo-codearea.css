@@ -12,10 +12,10 @@
 	overflow-wrap: anywhere;
 }
 
-/* Makes the content the frame's grid item. A grid on the box itself sizes its auto
- * column from the content, adding 15 ms to a keystroke in 20000 lines in WebKit 26.5. */
+/* The frame's grid item. With display: contents, which makes the content the item,
+ * a keystroke in 20000 lines takes 15 to 35 ms longer in Firefox 162 and WebKit 26.5. */
 [data-neo-codearea-text] {
-	display: contents;
+	min-width: 0;
 }
 
 [part="gutter"] {
@@ -42,7 +42,6 @@
 }
 
 [part="content"] {
-	min-width: 0;
 	min-height: 1lh;
 	padding-block: var(--neo-code-padding-block);
 	padding-inline: var(--neo-code-padding-inline);
