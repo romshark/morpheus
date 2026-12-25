@@ -21,6 +21,7 @@ This file records the notable changes of each release in the format of [Keep a C
 
 #### Components
 
+- Raise the Firefox minimum from 129 to 136, which makes the floor Baseline March 2025. `<neo-codearea>` needs `contenteditable="plaintext-only"` to edit. The other components still run in Firefox 129.
 - Size a masked `<neo-textinput>` to the widest value its mask takes, or its placeholder if that is wider, instead of the 12rem `--neo-input-min-width`. A card number mask was cut off, and a short mask left empty space. A `width` on the element still wins.
 
 ## [0.11.0] - 2026-12-20
