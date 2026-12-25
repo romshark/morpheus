@@ -54,6 +54,11 @@ const TAG = "neo-codearea";
 const MARK = "neo-code-mark";
 const CHANGE_DELAY_MS = 200;
 
+// The gutter's least width in digits, which the stand-in before upgrade also reserves.
+// With 1, a text of 10 to 99 lines moves 1ch at upgrade (7.3 px in Chrome 159)
+// and when its 10th line is typed.
+const MIN_DIGITS = 2;
+
 // whole returns the whole number in v, else -1.
 const whole = (v: string | null): number => (v !== null && /^\s*\d+\s*$/.test(v) ? Number(v) : -1);
 
@@ -61,17 +66,17 @@ const CLOSER: Record<string, string> = { "(": ")", "[": "]", "{": "}" };
 const OPENERS = new Set(Object.keys(CLOSER));
 const BRACKETS = new Set([...OPENERS, ...Object.values(CLOSER)]);
 
-// A text of more lines registers ranges and numbers lines only near the
-// visible part. With all 200k ranges of 20000 lines of JavaScript registered,
-// a keystroke spent 297 ms outside script in Chrome 159, and 45 ms with the
-// window's. The window reaches MARGIN viewport heights past the visible part,
+// A text of more lines registers ranges and numbers lines only near the visible part.
+// With all 200k ranges of 20000 lines of JavaScript registered,
+// a keystroke spent 297 ms outside script in Chrome 159, and 45 ms with the window's.
+// The window reaches MARGIN viewport heights past the visible part,
 // and moves once the visible part comes within SLACK of its edge.
 const WINDOW_MIN_LINES = 200;
 const MARGIN = 0.5;
 const SLACK = 0.25;
 
-// bisect returns the first index below n where past holds, else n. past
-// must hold from some index on.
+// bisect returns the first index below n where past holds, else n.
+// past must hold from some index on.
 function bisect(n: number, past: (i: number) => boolean): number {
 	let lo = 0;
 	let hi = n;
@@ -92,9 +97,9 @@ SHEET.replaceSync(css + TOKEN_CSS);
 
 const warn = (msg: string) => warnTag(TAG, msg);
 
-// mapSpans moves spans in `from` to the same characters in `to`, taking the
-// difference as 1 edited region between a common prefix and suffix. A span
-// that overlaps the region is dropped.
+// mapSpans moves spans in `from` to the same characters in `to`,
+// taking the difference as 1 edited region between a common prefix and suffix.
+// A span that overlaps the region is dropped.
 function mapSpans(spans: Span[], from: string, to: string): Span[] {
 	if (from === to) return spans;
 	const max = Math.min(from.length, to.length);
@@ -273,7 +278,7 @@ export class NeoCodearea extends HTMLElement {
 	#inView = false;
 	#onNear = (near: boolean) => this.#setInView(near);
 	#marksRead = false;
-	#digits = 1;
+	#digits = MIN_DIGITS;
 	// The indent step, found once per value the page sets. Found after each
 	// edit, 1 indent of 2 lines at column 2 under a line at 0 would turn a
 	// step of 2 into 4.
@@ -525,7 +530,7 @@ export class NeoCodearea extends HTMLElement {
 		const lines = [0];
 		for (let i = this.#text.indexOf("\n"); i !== -1; i = this.#text.indexOf("\n", i + 1)) lines.push(i + 1);
 		this.#lines = lines;
-		const digits = String(lines.length).length;
+		const digits = Math.max(MIN_DIGITS, String(lines.length).length);
 		if (digits !== this.#digits || !this.#gutter.style.minWidth) {
 			this.#digits = digits;
 			this.#gutter.style.minWidth = `${digits}ch`;

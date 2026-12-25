@@ -58,12 +58,12 @@ neo-codearea:focus-within {
 
 /* The value as text, wrapped and padded as the upgraded editor wraps it,
  * gives the host its final height before upgrade. The inline-start padding
- * stands in for a 1-digit gutter. */
+ * stands in for the gutter at its least width, 2 digits. */
 neo-codearea:not(:defined)::before {
 	content: attr(value) "\200b";
 	display: block;
 	padding-block: var(--neo-code-padding-block);
-	padding-inline: calc(var(--neo-code-padding-inline) * 2 + 1ch) var(--neo-code-padding-inline);
+	padding-inline: calc(var(--neo-code-padding-inline) * 2 + 2ch) var(--neo-code-padding-inline);
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
 	unicode-bidi: plaintext;
