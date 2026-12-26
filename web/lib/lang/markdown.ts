@@ -5,7 +5,16 @@ import { lezerLanguage, type Nested } from "./lezer";
 import { register } from "./register";
 
 // ALIASES maps the short names common in info strings to the kit's names.
-const ALIASES: Record<string, string> = { js: "javascript", ts: "typescript", yml: "yaml", md: "markdown" };
+const ALIASES: Record<string, string> = {
+	js: "javascript",
+	ts: "typescript",
+	yml: "yaml",
+	md: "markdown",
+	py: "python",
+	rs: "rust",
+	c: "cpp",
+	"c++": "cpp",
+};
 
 // fence takes the language from the info string's first word. In a quote or a
 // list, each line is its own CodeText, without the quote mark or indent.

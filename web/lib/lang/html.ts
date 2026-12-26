@@ -1,4 +1,4 @@
-import { configureNesting, parser } from "@lezer/html";
+import { parser as base, configureNesting } from "@lezer/html";
 import { parser as css } from "./css";
 import { parser as javascript } from "./javascript";
 import { lezerLanguage } from "./lezer";
@@ -16,4 +16,9 @@ const nesting = configureNesting([
 	{ tag: "style", attrs: (a) => /^(?:text\/css)?$/i.test(a.type ?? ""), parser: css },
 ]);
 
-register("html", lezerLanguage(parser.configure({ wrap: nesting })));
+const parser = base.configure({ wrap: nesting });
+
+register("html", lezerLanguage(parser));
+
+// php.ts parses the text around PHP code with it.
+export { parser };

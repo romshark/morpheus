@@ -110,7 +110,7 @@ const lezerRuntime: Plugin = {
 			path: "./lezer.js",
 			external: true,
 		}));
-		build.onResolve({ filter: /^\.\/(css|go|javascript)$/ }, (args) => ({
+		build.onResolve({ filter: /^\.\/(css|go|html|javascript)$/ }, (args) => ({
 			path: `${args.path}.js`,
 			external: true,
 		}));
@@ -150,13 +150,20 @@ async function buildJS() {
 	await esbuild.build({
 		...commonBuildOptions,
 		entryPoints: [
+			"lib/lang/cpp.ts",
 			"lib/lang/css.ts",
 			"lib/lang/go.ts",
 			"lib/lang/html.ts",
+			"lib/lang/java.ts",
 			"lib/lang/javascript.ts",
 			"lib/lang/markdown.ts",
+			"lib/lang/php.ts",
+			"lib/lang/python.ts",
+			"lib/lang/rust.ts",
+			"lib/lang/sass.ts",
 			"lib/lang/templ.ts",
 			"lib/lang/typescript.ts",
+			"lib/lang/xml.ts",
 			"lib/lang/yaml.ts",
 		],
 		plugins: [lezerRuntime],

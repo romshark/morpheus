@@ -89,6 +89,60 @@ const codeareaHighlightingICU = `{count, plural,
   other {This ICU message counts # items.}
 }`
 
+const codeareaHighlightingJSX = `// This is a JSX example.
+export function Greeting({ name }) {
+  return <p className="greeting">Hello, {name}!</p>;
+}`
+
+const codeareaHighlightingSCSS = `// This is an SCSS example.
+$accent: #c62828;
+.example {
+  color: $accent;
+  &:hover { color: darken($accent, 10%); }
+}`
+
+const codeareaHighlightingXML = `<!-- This is an XML example. -->
+<language year="1998">
+  <name>XML</name>
+</language>`
+
+const codeareaHighlightingPHP = `<ul>
+  <?php foreach (["This", "is", "PHP"] as $word): ?>
+    <li><?= htmlspecialchars($word) ?></li>
+  <?php endforeach; ?>
+</ul>`
+
+const codeareaHighlightingPython = `# This is a Python example.
+@cache
+def describe(language="Python", year=1991):
+    return f"{language} since {year}"`
+
+const codeareaHighlightingRust = `// This is a Rust example.
+#[derive(Debug)]
+struct Language<'a> {
+    name: &'a str,
+}
+fn main() {
+    println!("{:?}", Language { name: "Rust" });
+}`
+
+const codeareaHighlightingJava = `// This is a Java example.
+public record Language(String name, int year) {
+  @Override
+  public String toString() {
+    return name + " since " + year;
+  }
+}`
+
+const codeareaHighlightingCPP = `// This is a C++ example.
+#include <vector>
+template <typename T>
+T sum(const std::vector<T>& values) {
+  T total{};
+  for (const auto& v : values) total += v;
+  return total;
+}`
+
 func CodeareaHighlighting() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -106,7 +160,7 @@ func CodeareaHighlighting() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<script type=\"module\" src=\"/static/min/lang/json.js\"></script><script type=\"module\" src=\"/static/min/lang/javascript.js\"></script><script type=\"module\" src=\"/static/min/lang/typescript.js\"></script><script type=\"module\" src=\"/static/min/lang/html.js\"></script><script type=\"module\" src=\"/static/min/lang/css.js\"></script><script type=\"module\" src=\"/static/min/lang/go.js\"></script><script type=\"module\" src=\"/static/min/lang/templ.js\"></script><script type=\"module\" src=\"/static/min/lang/yaml.js\"></script><script type=\"module\" src=\"/static/min/lang/markdown.js\"></script><script type=\"module\" src=\"/static/min/lang/icu.js\"></script><neo-layout column gap=\"md\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<script type=\"module\" src=\"/static/min/lang/json.js\"></script><script type=\"module\" src=\"/static/min/lang/javascript.js\"></script><script type=\"module\" src=\"/static/min/lang/typescript.js\"></script><script type=\"module\" src=\"/static/min/lang/html.js\"></script><script type=\"module\" src=\"/static/min/lang/css.js\"></script><script type=\"module\" src=\"/static/min/lang/go.js\"></script><script type=\"module\" src=\"/static/min/lang/templ.js\"></script><script type=\"module\" src=\"/static/min/lang/yaml.js\"></script><script type=\"module\" src=\"/static/min/lang/markdown.js\"></script><script type=\"module\" src=\"/static/min/lang/icu.js\"></script><script type=\"module\" src=\"/static/min/lang/sass.js\"></script><script type=\"module\" src=\"/static/min/lang/xml.js\"></script><script type=\"module\" src=\"/static/min/lang/php.js\"></script><script type=\"module\" src=\"/static/min/lang/python.js\"></script><script type=\"module\" src=\"/static/min/lang/rust.js\"></script><script type=\"module\" src=\"/static/min/lang/java.js\"></script><script type=\"module\" src=\"/static/min/lang/cpp.js\"></script><neo-layout column gap=\"md\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -177,6 +231,62 @@ func CodeareaHighlighting() templ.Component {
 			Value:    neo.Set(codeareaHighlightingICU),
 			Language: neo.Set("icu"),
 		}, templ.Attributes{"aria-label": "ICU example"}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingJSX),
+			Language: neo.Set("jsx"),
+		}, templ.Attributes{"aria-label": "JSX example"}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingSCSS),
+			Language: neo.Set("scss"),
+		}, templ.Attributes{"aria-label": "SCSS example"}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingXML),
+			Language: neo.Set("xml"),
+		}, templ.Attributes{"aria-label": "XML example"}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingPHP),
+			Language: neo.Set("php"),
+		}, templ.Attributes{"aria-label": "PHP example"}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingPython),
+			Language: neo.Set("python"),
+		}, templ.Attributes{"aria-label": "Python example"}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingRust),
+			Language: neo.Set("rust"),
+		}, templ.Attributes{"aria-label": "Rust example"}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingJava),
+			Language: neo.Set("java"),
+		}, templ.Attributes{"aria-label": "Java example"}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingCPP),
+			Language: neo.Set("cpp"),
+		}, templ.Attributes{"aria-label": "C++ example"}).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
