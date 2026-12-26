@@ -1,25 +1,24 @@
 /* The host's box is styled here, in the light DOM, to keep it the same
  * before and after upgrade. The rest lives in the shadow root (neo-codearea.css).
  *
- * Token colors mix a hue with --page-fg, which darkens them on light pages
- * and lightens them on dark ones. */
+ * Token colors are those of GitHub Light Default and Dark Default
+ * (github-vscode-theme 6.8.0), picked by color-scheme. Variables,
+ * punctuation and brackets keep the text color, as there. */
 
 :root {
 	--neo-code-padding-block: calc(var(--page-spacing, 0.25rem) * 2);
 	--neo-code-padding-inline: calc(var(--page-spacing, 0.25rem) * 3);
-	--neo-code-comment: var(--muted, GrayText);
-	--neo-code-keyword: color-mix(in oklab, #d73a49 70%, var(--page-fg, CanvasText));
-	--neo-code-string: color-mix(in oklab, #22863a 75%, var(--page-fg, CanvasText));
-	--neo-code-number: color-mix(in oklab, #1f6feb 75%, var(--page-fg, CanvasText));
-	--neo-code-constant: color-mix(in oklab, #8250df 75%, var(--page-fg, CanvasText));
-	--neo-code-variable: color-mix(in oklab, #d4690a 70%, var(--page-fg, CanvasText));
-	--neo-code-function: color-mix(in oklab, #8250df 75%, var(--page-fg, CanvasText));
-	--neo-code-type: color-mix(in oklab, #0f8a8a 70%, var(--page-fg, CanvasText));
-	--neo-code-property: color-mix(in oklab, #1f6feb 75%, var(--page-fg, CanvasText));
-	--neo-code-tag: color-mix(in oklab, #22863a 75%, var(--page-fg, CanvasText));
-	--neo-code-attribute: color-mix(in oklab, #8250df 75%, var(--page-fg, CanvasText));
-	--neo-code-operator: color-mix(in oklab, #d73a49 70%, var(--page-fg, CanvasText));
-	--neo-code-punctuation: color-mix(in oklab, var(--page-fg, CanvasText) 70%, transparent);
+	--neo-code-comment: light-dark(#59636e, #9198a1);
+	--neo-code-keyword: light-dark(#cf222e, #ff7b72);
+	--neo-code-string: light-dark(#0a3069, #a5d6ff);
+	--neo-code-number: light-dark(#0550ae, #79c0ff);
+	--neo-code-constant: light-dark(#0550ae, #79c0ff);
+	--neo-code-function: light-dark(#6639ba, #d2a8ff);
+	--neo-code-type: light-dark(#953800, #ffa657);
+	--neo-code-property: light-dark(#0550ae, #79c0ff);
+	--neo-code-tag: light-dark(#0550ae, #7ee787);
+	--neo-code-attribute: light-dark(#0550ae, #79c0ff);
+	--neo-code-operator: light-dark(#cf222e, #ff7b72);
 	--neo-code-error: var(--danger-bg, #d73a49);
 	--neo-code-match: color-mix(in srgb, var(--page-fg, CanvasText) 15%, transparent);
 	--neo-code-space: color-mix(in srgb, var(--page-fg, CanvasText) 12%, transparent);

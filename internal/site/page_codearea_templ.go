@@ -1158,7 +1158,7 @@ var codeareaDoc = ComponentDoc{
 	},
 	CSSProps: []DocCSSProp{
 		{Name: "--neo-code-<type>",
-			Description: templ.Raw("The color of a <a href=\"#defining-a-language\">token type</a>, such as <code>--neo-code-keyword</code>, shared with <a href=\"" + href.PageTextDiff() + "\"><code>&lt;neo-textdiff&gt;</code></a>.")},
+			Description: templ.Raw("The color of a <a href=\"#defining-a-language\">token type</a>, such as <code>--neo-code-keyword</code>, shared with <a href=\"" + href.PageTextDiff() + "\"><code>&lt;neo-textdiff&gt;</code></a>. Defaults to GitHub Light Default or Dark Default, by <code>color-scheme</code>. <code>variable</code>, <code>punctuation</code> and <code>bracket</code> keep the text color.")},
 		{Name: "--neo-code-error", Default: "var(--danger-bg)",
 			Description: templ.Raw("The color of a mark's wavy underline and of an unmatched bracket.")},
 		{Name: "--neo-code-match",
