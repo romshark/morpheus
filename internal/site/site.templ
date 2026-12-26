@@ -1140,14 +1140,11 @@ templ demoTabsFooter(opts DemoFrameOpts) {
 	</div>
 }
 
-// sourceCodeEditor renders source read-only, highlighted as language. It
-// leaves out language="bash", which min/lang/ doesn't define and the element
-// would warn about. A trailing newline would show as an empty last line.
+// sourceCodeEditor renders source read-only, highlighted as language.
+// A trailing newline would show as an empty last line.
 templ sourceCodeEditor(language, source string) {
 	<neo-codearea
-		if language != "bash" {
-			language={ language }
-		}
+		language={ language }
 		value={ strings.TrimRight(source, "\n") }
 		aria-label={ language + " code" }
 		readonly

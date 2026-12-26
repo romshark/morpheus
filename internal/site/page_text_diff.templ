@@ -135,8 +135,10 @@ templ PageTextDiff(morpheusVersion string) {
 				</li>
 				<li>
 					Ready languages ship as <a href={ templ.SafeURL(href.PageCodearea() + "#syntax-highlighting") }>module scripts</a> in <code>min/lang/</code>,
-					with these gzip sizes. <code>icu.js</code> is 0.8 KB and
-					<code>json.js</code> 0.4 KB. The rest are Lezer grammars that
+					with these gzip sizes. <code>bash.js</code> is 2.1 KB,
+					<code>dotenv.js</code> 0.8 KB, <code>icu.js</code> 0.8 KB,
+					<code>json.js</code> 0.4 KB, <code>sql.js</code> 1.8 KB and
+					<code>toml.js</code> 0.9 KB. The rest are Lezer grammars that
 					share <code>lezer.js</code> (22 KB). They are <code>cpp.js</code> (33 KB),
 					<code>css.js</code> (8.1 KB), <code>go.js</code> (11 KB),
 					<code>html.js</code> (6.4 KB), <code>java.js</code> (20 KB),

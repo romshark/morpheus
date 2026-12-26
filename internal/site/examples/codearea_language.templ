@@ -2,23 +2,25 @@ package examples
 
 import "github.com/romshark/morpheus/neo"
 
-const codeareaLanguageValue = `# Checkout service
-PORT=8443
-DEBUG=false
-HOST=shop.example.com
-ORIGINS="https://shop.example.com,https://admin.example.com"
-TIMEOUT_MS=2500`
+const codeareaLanguageValue = `; Checkout service
+[server]
+host = shop.example.com
+port = 8443
+debug = false
+
+[session]
+timeout_ms = 2500`
 
 templ CodeareaLanguage() {
 	@neo.CodeareaAttrs(neo.CodeareaOpts{
 		Value:    neo.Set(codeareaLanguageValue),
-		Language: neo.Set("dotenv"),
-	}, templ.Attributes{"aria-label": "Environment file"})
+		Language: neo.Set("ini"),
+	}, templ.Attributes{"aria-label": "INI file"})
 	<script>
 		(() => {
 			// Each capture group is the token type at the same index of types.
-			const re = /^([ \t]*#.*)|^(\w+)(=)(?:("[^"\n]*")|(-?\d+(?:\.\d+)?)$|(true|false)$|(\S+))?/gm;
-			const types = [null, "comment", "property", "operator", "string", "number", "constant", "string"];
+			const re = /^([;#].*)|^(\[.*\])|^(\w+)[ \t]*(=)[ \t]*(?:(-?\d+(?:\.\d+)?)$|(true|false)$|(\S.*))?/gm;
+			const types = [null, "comment", "type", "property", "operator", "number", "constant", "string"];
 			function* tokenize(text) {
 				for (const m of text.matchAll(re)) {
 					let at = m.index;
@@ -31,7 +33,7 @@ templ CodeareaLanguage() {
 				}
 			}
 			customElements.whenDefined("neo-codearea").then((Codearea) => {
-				Codearea.defineLanguage("dotenv", { tokenize });
+				Codearea.defineLanguage("ini", { tokenize });
 			});
 		})();
 	</script>

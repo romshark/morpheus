@@ -14,6 +14,10 @@ const ALIASES: Record<string, string> = {
 	rs: "rust",
 	c: "cpp",
 	"c++": "cpp",
+	sh: "bash",
+	shell: "bash",
+	zsh: "bash",
+	env: "dotenv",
 };
 
 // fence takes the language from the info string's first word. In a quote or a

@@ -11,12 +11,14 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "github.com/romshark/morpheus/neo"
 
-const codeareaLanguageValue = `# Checkout service
-PORT=8443
-DEBUG=false
-HOST=shop.example.com
-ORIGINS="https://shop.example.com,https://admin.example.com"
-TIMEOUT_MS=2500`
+const codeareaLanguageValue = `; Checkout service
+[server]
+host = shop.example.com
+port = 8443
+debug = false
+
+[session]
+timeout_ms = 2500`
 
 func CodeareaLanguage() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -37,12 +39,12 @@ func CodeareaLanguage() templ.Component {
 		ctx = templ.ClearChildren(ctx)
 		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
 			Value:    neo.Set(codeareaLanguageValue),
-			Language: neo.Set("dotenv"),
-		}, templ.Attributes{"aria-label": "Environment file"}).Render(ctx, templ_7745c5c3_Buffer)
+			Language: neo.Set("ini"),
+		}, templ.Attributes{"aria-label": "INI file"}).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<script>\n\t\t(() => {\n\t\t\t// Each capture group is the token type at the same index of types.\n\t\t\tconst re = /^([ \\t]*#.*)|^(\\w+)(=)(?:(\"[^\"\\n]*\")|(-?\\d+(?:\\.\\d+)?)$|(true|false)$|(\\S+))?/gm;\n\t\t\tconst types = [null, \"comment\", \"property\", \"operator\", \"string\", \"number\", \"constant\", \"string\"];\n\t\t\tfunction* tokenize(text) {\n\t\t\t\tfor (const m of text.matchAll(re)) {\n\t\t\t\t\tlet at = m.index;\n\t\t\t\t\tfor (let i = 1; i < m.length; i++) {\n\t\t\t\t\t\tif (m[i] === undefined) continue;\n\t\t\t\t\t\tconst start = text.indexOf(m[i], at);\n\t\t\t\t\t\tat = start + m[i].length;\n\t\t\t\t\t\tyield { start, end: at, type: types[i] };\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\tcustomElements.whenDefined(\"neo-codearea\").then((Codearea) => {\n\t\t\t\tCodearea.defineLanguage(\"dotenv\", { tokenize });\n\t\t\t});\n\t\t})();\n\t</script>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<script>\n\t\t(() => {\n\t\t\t// Each capture group is the token type at the same index of types.\n\t\t\tconst re = /^([;#].*)|^(\\[.*\\])|^(\\w+)[ \\t]*(=)[ \\t]*(?:(-?\\d+(?:\\.\\d+)?)$|(true|false)$|(\\S.*))?/gm;\n\t\t\tconst types = [null, \"comment\", \"type\", \"property\", \"operator\", \"number\", \"constant\", \"string\"];\n\t\t\tfunction* tokenize(text) {\n\t\t\t\tfor (const m of text.matchAll(re)) {\n\t\t\t\t\tlet at = m.index;\n\t\t\t\t\tfor (let i = 1; i < m.length; i++) {\n\t\t\t\t\t\tif (m[i] === undefined) continue;\n\t\t\t\t\t\tconst start = text.indexOf(m[i], at);\n\t\t\t\t\t\tat = start + m[i].length;\n\t\t\t\t\t\tyield { start, end: at, type: types[i] };\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\tcustomElements.whenDefined(\"neo-codearea\").then((Codearea) => {\n\t\t\t\tCodearea.defineLanguage(\"ini\", { tokenize });\n\t\t\t});\n\t\t})();\n\t</script>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

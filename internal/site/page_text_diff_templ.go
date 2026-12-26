@@ -505,14 +505,14 @@ func PageTextDiff(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "\">module scripts</a> in <code>min/lang/</code>, with these gzip sizes. <code>icu.js</code> is 0.8 KB and <code>json.js</code> 0.4 KB. The rest are Lezer grammars that share <code>lezer.js</code> (22 KB). They are <code>cpp.js</code> (33 KB), <code>css.js</code> (8.1 KB), <code>go.js</code> (11 KB), <code>html.js</code> (6.4 KB), <code>java.js</code> (20 KB), <code>javascript.js</code> (30 KB), <code>markdown.js</code> (12 KB), <code>php.js</code> (28 KB), <code>python.js</code> (16 KB), <code>rust.js</code> (29 KB), <code>sass.js</code> (9.8 KB), <code>templ.js</code> (2.5 KB), <code>typescript.js</code> (0.3 KB), <code>xml.js</code> (3.8 KB) and <code>yaml.js</code> (5.2 KB).</li><li><code>html.js</code> colors <code>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "\">module scripts</a> in <code>min/lang/</code>, with these gzip sizes. <code>bash.js</code> is 2.1 KB, <code>dotenv.js</code> 0.8 KB, <code>icu.js</code> 0.8 KB, <code>json.js</code> 0.4 KB, <code>sql.js</code> 1.8 KB and <code>toml.js</code> 0.9 KB. The rest are Lezer grammars that share <code>lezer.js</code> (22 KB). They are <code>cpp.js</code> (33 KB), <code>css.js</code> (8.1 KB), <code>go.js</code> (11 KB), <code>html.js</code> (6.4 KB), <code>java.js</code> (20 KB), <code>javascript.js</code> (30 KB), <code>markdown.js</code> (12 KB), <code>php.js</code> (28 KB), <code>python.js</code> (16 KB), <code>rust.js</code> (29 KB), <code>sass.js</code> (9.8 KB), <code>templ.js</code> (2.5 KB), <code>typescript.js</code> (0.3 KB), <code>xml.js</code> (3.8 KB) and <code>yaml.js</code> (5.2 KB).</li><li><code>html.js</code> colors <code>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var23 string
 			templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs("<style>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_diff.templ`, Line: 150, Col: 50}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_diff.templ`, Line: 152, Col: 50}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 			if templ_7745c5c3_Err != nil {
@@ -525,7 +525,7 @@ func PageTextDiff(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var24 string
 			templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs("<script>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_diff.templ`, Line: 151, Col: 23}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_diff.templ`, Line: 153, Col: 23}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 			if templ_7745c5c3_Err != nil {
@@ -538,7 +538,7 @@ func PageTextDiff(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var25 string
 			templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs("<?php ?>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_diff.templ`, Line: 154, Col: 23}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_diff.templ`, Line: 156, Col: 23}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 			if templ_7745c5c3_Err != nil {
@@ -611,7 +611,7 @@ func PageTextDiff(morpheusVersion string) templ.Component {
 			var templ_7745c5c3_Var28 string
 			templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_diff.templ`, Line: 177, Col: 9}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_text_diff.templ`, Line: 179, Col: 9}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 			if templ_7745c5c3_Err != nil {

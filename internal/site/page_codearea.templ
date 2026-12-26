@@ -175,16 +175,18 @@ templ PageCodearea(morpheusVersion string) {
 				Syntax highlighting
 			}
 			<p class="demo-note">
-				Each file in <code>min/lang/</code> defines 1 language. Load it as
-				a module script, before or after the bundle.
+				The files in <code>min/lang/</code> define the languages. Load the
+				ones you need as module scripts, before or after the bundle.
 			</p>
 			<div class="theming-source">
 				@sourceCodeEditor("html", codeareaLanguageScript(morpheusVersion))
 			</div>
 			<ul class="demo-note">
 				<li>
-					All but <code>icu.js</code> and <code>json.js</code> are Lezer
-					grammars and share <code>lezer.js</code>&period; The @ComponentLink("neo-textdiff", href.PageTextDiff()+"#syntax-highlighting")
+					All but <code>bash.js</code>, <code>dotenv.js</code>,
+					<code>icu.js</code>, <code>json.js</code>, <code>sql.js</code> and
+					<code>toml.js</code> are Lezer grammars and share
+					<code>lezer.js</code>&period; The @ComponentLink("neo-textdiff", href.PageTextDiff()+"#syntax-highlighting")
 					page lists the file sizes.
 				</li>
 				<li>

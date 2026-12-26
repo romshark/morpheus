@@ -143,6 +143,33 @@ T sum(const std::vector<T>& values) {
   return total;
 }`
 
+const codeareaHighlightingSQL = `-- This is an SQL example.
+SELECT l.name, count(*) AS projects
+FROM languages l
+LEFT JOIN projects p ON p.language_id = l.id
+WHERE l.year >= 1974 AND l.name <> 'COBOL'
+GROUP BY l.name;`
+
+const codeareaHighlightingBash = `# This is a Bash example.
+for file in *.sh; do
+  if [[ -x "$file" ]]; then
+    echo "Run $file on $(date +%F)" >> run.log
+  fi
+done`
+
+const codeareaHighlightingTOML = `# This is a TOML example.
+[language]
+name = "TOML"
+released = 2013-02-23
+stable = true
+versions = [0.5, 1.0]`
+
+const codeareaHighlightingDotenv = `# This is a dotenv example.
+HOST=shop.example.com
+PORT=8443
+DEBUG=false
+ORIGIN="https://${HOST}:${PORT}"`
+
 func CodeareaHighlighting() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -160,7 +187,7 @@ func CodeareaHighlighting() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<script type=\"module\" src=\"/static/min/lang/json.js\"></script><script type=\"module\" src=\"/static/min/lang/javascript.js\"></script><script type=\"module\" src=\"/static/min/lang/typescript.js\"></script><script type=\"module\" src=\"/static/min/lang/html.js\"></script><script type=\"module\" src=\"/static/min/lang/css.js\"></script><script type=\"module\" src=\"/static/min/lang/go.js\"></script><script type=\"module\" src=\"/static/min/lang/templ.js\"></script><script type=\"module\" src=\"/static/min/lang/yaml.js\"></script><script type=\"module\" src=\"/static/min/lang/markdown.js\"></script><script type=\"module\" src=\"/static/min/lang/icu.js\"></script><script type=\"module\" src=\"/static/min/lang/sass.js\"></script><script type=\"module\" src=\"/static/min/lang/xml.js\"></script><script type=\"module\" src=\"/static/min/lang/php.js\"></script><script type=\"module\" src=\"/static/min/lang/python.js\"></script><script type=\"module\" src=\"/static/min/lang/rust.js\"></script><script type=\"module\" src=\"/static/min/lang/java.js\"></script><script type=\"module\" src=\"/static/min/lang/cpp.js\"></script><neo-layout column gap=\"md\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<script type=\"module\" src=\"/static/min/lang/json.js\"></script><script type=\"module\" src=\"/static/min/lang/javascript.js\"></script><script type=\"module\" src=\"/static/min/lang/typescript.js\"></script><script type=\"module\" src=\"/static/min/lang/html.js\"></script><script type=\"module\" src=\"/static/min/lang/css.js\"></script><script type=\"module\" src=\"/static/min/lang/go.js\"></script><script type=\"module\" src=\"/static/min/lang/templ.js\"></script><script type=\"module\" src=\"/static/min/lang/yaml.js\"></script><script type=\"module\" src=\"/static/min/lang/markdown.js\"></script><script type=\"module\" src=\"/static/min/lang/icu.js\"></script><script type=\"module\" src=\"/static/min/lang/sass.js\"></script><script type=\"module\" src=\"/static/min/lang/xml.js\"></script><script type=\"module\" src=\"/static/min/lang/php.js\"></script><script type=\"module\" src=\"/static/min/lang/python.js\"></script><script type=\"module\" src=\"/static/min/lang/rust.js\"></script><script type=\"module\" src=\"/static/min/lang/java.js\"></script><script type=\"module\" src=\"/static/min/lang/cpp.js\"></script><script type=\"module\" src=\"/static/min/lang/sql.js\"></script><script type=\"module\" src=\"/static/min/lang/bash.js\"></script><script type=\"module\" src=\"/static/min/lang/toml.js\"></script><script type=\"module\" src=\"/static/min/lang/dotenv.js\"></script><neo-layout column gap=\"md\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -287,6 +314,34 @@ func CodeareaHighlighting() templ.Component {
 			Value:    neo.Set(codeareaHighlightingCPP),
 			Language: neo.Set("cpp"),
 		}, templ.Attributes{"aria-label": "C++ example"}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingSQL),
+			Language: neo.Set("sql"),
+		}, templ.Attributes{"aria-label": "SQL example"}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingBash),
+			Language: neo.Set("bash"),
+		}, templ.Attributes{"aria-label": "Bash example"}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingTOML),
+			Language: neo.Set("toml"),
+		}, templ.Attributes{"aria-label": "TOML example"}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaHighlightingDotenv),
+			Language: neo.Set("dotenv"),
+		}, templ.Attributes{"aria-label": "dotenv example"}).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

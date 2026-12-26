@@ -47,11 +47,11 @@ const codeareaLezerSnippet = `<script type="importmap">
 </script>
 <script type="module">
 	import { lezerLanguage } from "/static/min/lang/lezer.js";
-	// dist/index.js of the npm package @lezer/python
-	import { parser } from "/static/lezer-python.js";
+	// dist/index.js of the npm package lezer-elixir
+	import { parser } from "/static/lezer-elixir.js";
 
 	customElements.whenDefined("neo-codearea").then((Codearea) => {
-		Codearea.defineLanguage("python", lezerLanguage(parser));
+		Codearea.defineLanguage("elixir", lezerLanguage(parser));
 	});
 </script>`
 

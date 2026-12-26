@@ -144,7 +144,15 @@ async function buildJS() {
 	const langDir = path.join(MIN_DIR, "lang");
 	esbuild.buildSync({
 		...commonBuildOptions,
-		entryPoints: ["lib/lang/icu.ts", "lib/lang/json.ts", "lib/lang/lezer.ts"],
+		entryPoints: [
+			"lib/lang/bash.ts",
+			"lib/lang/dotenv.ts",
+			"lib/lang/icu.ts",
+			"lib/lang/json.ts",
+			"lib/lang/lezer.ts",
+			"lib/lang/sql.ts",
+			"lib/lang/toml.ts",
+		],
 		outdir: langDir,
 	});
 	await esbuild.build({

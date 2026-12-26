@@ -3,7 +3,7 @@
 // 0.29 s on a 1.6 Mbps link. Unlike import(), a script element  holds the load event,
 // when the elements warn about undefined languages.
 // html.js and templ.js pull in css.js, go.js and javascript.js.
-for (const file of ["html", "templ", "typescript"]) {
+for (const file of ["bash", "html", "templ", "typescript"]) {
 	const script = document.createElement("script");
 	script.type = "module";
 	script.src = new URL(`./lang/${file}.js`, import.meta.url).href;
