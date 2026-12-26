@@ -654,7 +654,7 @@ export class NeoCodearea extends HTMLElement {
 		if (!registry || !this.isConnected) return;
 		const text = this.#text;
 		const name = this.getAttribute("language") ?? "";
-		const tokens = codeTokens(TAG, name, languageNamed(name), text);
+		const tokens = codeTokens(TAG, this, name, languageNamed(name), text);
 		for (let k = 1; k < tokens.length; k++) {
 			if (tokens[k].start < tokens[k - 1].start) {
 				tokens.sort((a, b) => a.start - b.start);

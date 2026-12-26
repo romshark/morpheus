@@ -24,10 +24,15 @@ export interface CodeToken {
 	type: CodeTokenType;
 }
 
-// CodeLanguage.tokenize must be a pure function of the whole text.
-// The elements call it again on every change.
+// LanguageLookup returns the language defined as name, for code in another
+// language inside the text, such as a Markdown fence.
+export type LanguageLookup = (name: string) => CodeLanguage | undefined;
+
+// CodeLanguage.tokenize must be a pure function of the whole text and the
+// languages it looks up. The elements call it again on every change, and when
+// a name it looked up gets defined.
 export interface CodeLanguage {
-	tokenize(text: string): Iterable<CodeToken>;
+	tokenize(text: string, lookup?: LanguageLookup): Iterable<CodeToken>;
 }
 
 const TOKEN_TYPES = new Set<string>([
@@ -67,7 +72,8 @@ export const TOKEN_CSS = [
 ].join("");
 
 const languages = new Map<string, CodeLanguage>();
-const users = new Map<Element, () => void>();
+// missing holds the names an element's language looked up before they were defined.
+const users = new Map<Element, { repaint: () => void; missing: Set<string> }>();
 
 // Without the API the elements still work, unhighlighted.
 export const registry: HighlightRegistry | undefined = "highlights" in CSS ? CSS.highlights : undefined;
@@ -128,7 +134,8 @@ export function warn(tag: string, msg: string): void {
 	console.warn(line);
 }
 
-// defineLanguage registers language under name and repaints the elements that name it.
+// defineLanguage registers language under name and repaints the elements that
+// name it or looked it up.
 export function defineLanguage(tag: string, name: string, language: CodeLanguage): void {
 	if (typeof language?.tokenize !== "function") {
 		console.error(`<${tag}>: language "${name}" has no tokenize function`);
@@ -139,17 +146,19 @@ export function defineLanguage(tag: string, name: string, language: CodeLanguage
 		return;
 	}
 	languages.set(name, language);
-	for (const [el, repaint] of users) if (el.getAttribute("language") === name) repaint();
+	for (const [el, user] of users) {
+		if (user.missing.delete(name) || el.getAttribute("language") === name) user.repaint();
+	}
 }
 
 export function languageNamed(name: string): CodeLanguage | undefined {
 	return languages.get(name);
 }
 
-// watchLanguage calls repaint when el's language gets defined, until
-// unwatchLanguage(el).
+// watchLanguage calls repaint when el's language, or one it looked up, gets
+// defined, until unwatchLanguage(el).
 export function watchLanguage(el: Element, repaint: () => void): void {
-	users.set(el, repaint);
+	users.set(el, { repaint, missing: new Set() });
 }
 
 export function unwatchLanguage(el: Element): void {
@@ -167,13 +176,25 @@ export function checkLanguage(tag: string, definer: string, name: string | null)
 	else window.addEventListener("load", check, { once: true });
 }
 
-// codeTokens returns the valid tokens of text. It warns about invalid ones and
-// returns none if tokenize throws.
-export function codeTokens(tag: string, name: string, language: CodeLanguage | undefined, text: string): CodeToken[] {
+// codeTokens returns the valid tokens of el's text. It warns about invalid ones
+// and returns none if tokenize throws.
+export function codeTokens(
+	tag: string,
+	el: Element,
+	name: string,
+	language: CodeLanguage | undefined,
+	text: string,
+): CodeToken[] {
 	const out: CodeToken[] = [];
 	if (!language) return out;
+	const missing = users.get(el)?.missing;
+	const lookup: LanguageLookup = (n) => {
+		const l = languages.get(n);
+		if (!l) missing?.add(n);
+		return l;
+	};
 	try {
-		for (const t of language.tokenize(text)) {
+		for (const t of language.tokenize(text, lookup)) {
 			if (!(t.start >= 0 && t.end > t.start && t.end <= text.length)) {
 				warn(tag, `language "${name}": token out of range ${JSON.stringify(t)}`);
 				continue;

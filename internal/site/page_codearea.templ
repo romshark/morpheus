@@ -191,6 +191,10 @@ templ PageCodearea(morpheusVersion string) {
 					A language serves every <code>{ "<neo-codearea>" }</code> and
 					<code>{ "<neo-textdiff>" }</code> on the page.
 				</li>
+				<li>
+					A Markdown fence takes the colors of the language its info
+					string names, once the page loads it.
+				</li>
 			</ul>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -225,6 +229,11 @@ templ PageCodearea(morpheusVersion string) {
 					are dropped with a warning, a throw leaves the text uncolored,
 					and redefining a name has no effect.
 				</li>
+				<li>
+					The 2nd argument of <code>tokenize</code>&comma; <code>lookup(name)</code>&comma;
+					returns another defined language, for nested code. The text
+					repaints once a name it looked up gets defined.
+				</li>
 			</ul>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -250,6 +259,11 @@ templ PageCodearea(morpheusVersion string) {
 					<code>lezerLanguage(parser, rules)</code> maps more tags to
 					token types, as in <code>{ `{tag: tags.heading, class: "keyword"}` }</code>&period;
 					<code>lezer.js</code> exports <code>tags</code>&period;
+				</li>
+				<li>
+					<code>lezerLanguage(parser, rules, nest)</code> colors nested
+					code. At a node that holds it, <code>nest(node, text)</code>
+					returns <code>{ "{language, ranges}" }</code>&comma; and null elsewhere.
 				</li>
 			</ul>
 			<div class="theming-source">

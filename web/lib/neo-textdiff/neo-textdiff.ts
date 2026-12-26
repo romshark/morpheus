@@ -433,7 +433,10 @@ export class NeoTextdiff extends HTMLElement {
 	}
 
 	connectedCallback() {
-		watchLanguage(this, () => this.#paintTokens());
+		watchLanguage(this, () => {
+			this.#painted = undefined;
+			this.#paintTokens();
+		});
 		this.#schedule();
 		checkLanguage(TAG, "NeoTextdiff", this.getAttribute("language"));
 	}
@@ -602,8 +605,8 @@ export class NeoTextdiff extends HTMLElement {
 				b += len;
 				if (side !== "ins") a += len;
 			}
-			if (del.length > 0) paint(marks, codeTokens(TAG, name, lang, this.#before), del);
-			paint(marks, codeTokens(TAG, name, lang, this.#after), kept);
+			if (del.length > 0) paint(marks, codeTokens(TAG, this, name, lang, this.#before), del);
+			paint(marks, codeTokens(TAG, this, name, lang, this.#after), kept);
 		}
 		this.#setMarks(marks);
 	}

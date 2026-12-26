@@ -505,7 +505,7 @@ func PageTextDiff(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "\">module scripts</a> in <code>min/lang/</code>, with these gzip sizes. <code>icu.js</code> is 0.8 KB and <code>json.js</code> 0.4 KB. The rest are Lezer grammars that share <code>lezer.js</code> (21 KB). They are <code>css.js</code> (8.1 KB), <code>go.js</code> (11 KB), <code>html.js</code> (6.3 KB), <code>javascript.js</code> (30 KB), <code>markdown.js</code> (12 KB), <code>templ.js</code> (2.5 KB), <code>typescript.js</code> (0.3 KB) and <code>yaml.js</code> (5.2 KB).</li><li><code>html.js</code> colors <code>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "\">module scripts</a> in <code>min/lang/</code>, with these gzip sizes. <code>icu.js</code> is 0.8 KB and <code>json.js</code> 0.4 KB. The rest are Lezer grammars that share <code>lezer.js</code> (22 KB). They are <code>css.js</code> (8.1 KB), <code>go.js</code> (11 KB), <code>html.js</code> (6.3 KB), <code>javascript.js</code> (30 KB), <code>markdown.js</code> (12 KB), <code>templ.js</code> (2.5 KB), <code>typescript.js</code> (0.3 KB) and <code>yaml.js</code> (5.2 KB).</li><li><code>html.js</code> colors <code>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
