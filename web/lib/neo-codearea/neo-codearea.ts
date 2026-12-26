@@ -289,6 +289,7 @@ export class NeoCodearea extends HTMLElement {
 	#spaces: number[] = [];
 	// The start offset of each line.
 	#lines: number[] = [0];
+	#editing = false;
 	// First and last line with ranges and numbers. Until measured, a long
 	// text's window starts at its top.
 	#window: [number, number] = [0, WINDOW_MIN_LINES];
@@ -475,6 +476,7 @@ export class NeoCodearea extends HTMLElement {
 	}
 
 	#onInput = () => {
+		if (this.#editing) return;
 		this.#read();
 		this.#pending = true;
 		this.#internals.setFormValue(this.#text);
@@ -893,9 +895,19 @@ export class NeoCodearea extends HTMLElement {
 	};
 
 	// #edit replaces the text from start to end with text in 1 undo step.
+	// Chrome 159 fires about 2 input events per line break it inserts, and
+	// each would retokenize the text. They're handled as 1.
 	#edit(start: number, end: number, text: string): boolean {
 		this.#select(start, end);
-		return document.execCommand(text ? "insertText" : "delete", false, text);
+		this.#editing = true;
+		let done = false;
+		try {
+			done = document.execCommand(text ? "insertText" : "delete", false, text);
+		} finally {
+			this.#editing = false;
+		}
+		if (done) this.#onInput();
+		return done;
 	}
 
 	#select(start: number, end = start) {
