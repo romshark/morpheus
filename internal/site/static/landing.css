@@ -1874,68 +1874,13 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 }
 
 .lf-logs-list {
-	list-style: none;
-	margin: 0;
-	padding: 0.4rem 0.5rem;
-	display: flex;
-	flex-direction: column;
-	gap: 0.2rem;
-	font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
 	font-size: 0.78rem;
-	line-height: 1.4;
-	background: color-mix(in srgb, var(--page-fg) 5%, transparent);
-	border-radius: 0.4rem;
 	max-height: 9rem;
-	overflow: auto;
 }
 
-.lf-logs-row {
-	display: grid;
-	grid-template-columns: auto auto 1fr;
-	gap: 0.4rem;
-	align-items: baseline;
-	min-width: 0;
-}
-
-.lf-logs-time {
-	color: var(--muted);
-}
-
-/* Background tints with currentColor -> tag inherits severity hue. */
-.lf-logs-tag {
-	text-transform: uppercase;
-	font-size: 0.66rem;
-	font-weight: 700;
-	letter-spacing: 0.05em;
-	min-width: 2.6rem;
-	text-align: center;
-	border-radius: 0.2rem;
-	padding: 0.05rem 0.3rem;
-	background: color-mix(in srgb, currentColor 14%, transparent);
-}
-
-.lf-logs-tag-info {
-	color: var(--accent);
-}
-
-.lf-logs-tag-warn {
-	color: #d97706;
-}
-
-.lf-logs-tag-error {
-	color: #dc2626;
-}
-
-.lf-logs-msg {
-	color: var(--page-fg);
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.lf-logs-empty {
-	font-style: italic;
-	color: var(--muted);
+/* <neo-elastic> clips an outline drawn outside the field. */
+.lf-logs-list:focus-within {
+	outline-offset: calc(-1 * var(--neo-focus-ring-width));
 }
 
 .lf-logs-share {

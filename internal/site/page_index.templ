@@ -3028,19 +3028,23 @@ templ lfSkeleton() {
 	}
 }
 
-// data-show on each row references the row's own data-level / data-off
-// values via `el.dataset`. The same expression string works for every
-// row, with no per-row Sprintf needed.
-const lfLogShowExpr = "Number(el.dataset.level) >= Number($_lf_logs_minlevel)" +
-	" && Number(el.dataset.off) >= $_lf_logs_from" +
-	" && Number(el.dataset.off) <= $_lf_logs_to"
+// lfLogInitial is what [lfLogValueExpr] returns for the initial signals of
+// [lfLogs]. Rendered by the server, it gives the field its final height.
+const lfLogInitial = `12:26 WARN  http: slow upstream (820ms · /api/v2/jobs)
+12:38 WARN  cache: miss spike +42% on hot key
+12:49 ERROR queue: saturated · 7 dropped
+12:56 INFO  deploy: 3 instances ready`
 
-// lfLogEmptyExpr is the empty-state predicate, true when none of the
-// hardcoded log rows match the current filter signals. The [level, off]
-// pairs must mirror the @lfLogRow calls in [lfLogs].
-const lfLogEmptyExpr = "![[1,-52],[2,-34],[2,-22],[3,-11],[1,-4]].some(" +
-	"r => r[0] >= Number($_lf_logs_minlevel)" +
-	" && r[1] >= $_lf_logs_from && r[1] <= $_lf_logs_to)"
+// lfLogValueExpr joins the lines that match the filter signals. Each entry
+// is the severity level, the offset in minutes and the line.
+const lfLogValueExpr = `[
+	[1, -52, '12:08 INFO  auth: token refreshed for svc-sync'],
+	[2, -34, '12:26 WARN  http: slow upstream (820ms · /api/v2/jobs)'],
+	[2, -22, '12:38 WARN  cache: miss spike +42% on hot key'],
+	[3, -11, '12:49 ERROR queue: saturated · 7 dropped'],
+	[1, -4, '12:56 INFO  deploy: 3 instances ready']
+].filter(r => r[0] >= Number($_lf_logs_minlevel) && r[1] >= $_lf_logs_from && r[1] <= $_lf_logs_to)
+	.map(r => r[2]).join('\n') || 'No logs for this range'`
 
 templ lfLogs() {
 	<neo-card
@@ -3109,16 +3113,17 @@ templ lfLogs() {
 				"data-on:neo-slider-range-change":               "$_lf_logs_from = Number(evt.detail.min); $_lf_logs_to = Number(evt.detail.max)",
 			})
 			@neo.Elastic(neo.ElasticOpts{}) {
-				<ul class="lf-logs-list">
-					@lfLogRow("info", "1", "-52", "12:08", "auth: token refreshed for svc-sync")
-					@lfLogRow("warn", "2", "-34", "12:26", "http: slow upstream (820ms · /api/v2/jobs)")
-					@lfLogRow("warn", "2", "-22", "12:38", "cache: miss spike +42% on hot key")
-					@lfLogRow("error", "3", "-11", "12:49", "queue: saturated · 7 dropped")
-					@lfLogRow("info", "1", "-4", "12:56", "deploy: 3 instances ready")
-					<li class="lf-logs-empty" data-show={ lfLogEmptyExpr }>
-						No logs for this range
-					</li>
-				</ul>
+				@neo.CodeareaAttrs(neo.CodeareaOpts{
+					Value:       neo.Set(lfLogInitial),
+					Language:    neo.Set("lf-log"),
+					Readonly:    neo.Set(true),
+					LineNumbers: neo.Set(false),
+					Wrap:        neo.Set(neo.CodeareaWrapOff),
+				}, templ.Attributes{
+					"class":           "lf-logs-list",
+					"aria-label":      "Activity log",
+					"data-attr:value": lfLogValueExpr,
+				})
 			}
 			@neo.ClipcopyAttrs(neo.ClipcopyOpts{
 				CopiedDuration: neo.Set(1500),
@@ -3139,19 +3144,27 @@ templ lfLogs() {
 			}
 		</div>
 	</neo-card>
-}
-
-templ lfLogRow(severity, level, off, time, msg string) {
-	<li
-		class={ "lf-logs-row lf-logs-" + severity }
-		data-level={ level }
-		data-off={ off }
-		data-show={ lfLogShowExpr }
-	>
-		<span class="lf-logs-time">{ time }</span>
-		<span class={ "lf-logs-tag lf-logs-tag-" + severity }>{ severity }</span>
-		<span class="lf-logs-msg">{ msg }</span>
-	</li>
+	<script>
+		(() => {
+			const severity = { INFO: "constant", WARN: "type", ERROR: "keyword" };
+			function* tokenize(text) {
+				for (const m of text.matchAll(/^(\d\d:\d\d) (INFO|WARN|ERROR) +(\w+)|^No logs.*/gm)) {
+					const at = m.index;
+					if (!m[1]) {
+						yield { start: at, end: at + m[0].length, type: "comment" };
+						continue;
+					}
+					const end = at + m[0].length;
+					yield { start: at, end: at + 5, type: "comment" };
+					yield { start: at + 6, end: at + 6 + m[2].length, type: severity[m[2]] };
+					yield { start: end - m[3].length, end, type: "function" };
+				}
+			}
+			customElements.whenDefined("neo-codearea").then((Codearea) => {
+				Codearea.defineLanguage("lf-log", { tokenize });
+			});
+		})();
+	</script>
 }
 
 templ lfStats() {
