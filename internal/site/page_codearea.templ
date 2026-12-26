@@ -49,6 +49,9 @@ templ codeareaCodeList(items []string) {
 
 templ PageCodearea(morpheusVersion string) {
 	@PageDoc(href.PageCodearea(), "Codearea", morpheusVersion) {
+		// validate.js registers /codearea/validate/ for the Morphing error
+		// marks example.
+		<script type="module" src="/static/sim/codearea/validate.js"></script>
 		<section class="demo">
 			@overviewH2(href.PageCodearea()) {
 				Codearea
@@ -464,15 +467,19 @@ templ PageCodearea(morpheusVersion string) {
 				Morphing error marks
 			}
 			<p class="demo-note">
-				Each state is a server response with the text and its marks. The
-				morph sets @AnchorCode("#attributes-value", "value")
-				and replaces the <code>{ "<neo-code-mark>" }</code> children.
-				Switch between the states.
+				A pause in typing posts the text to the server, which parses the
+				JSON, checks the fields and renders each error as a
+				<code>{ "<neo-code-mark>" }</code> child. The morph leaves the
+				caret in place. Fix the 2 errors, then delete a comma.
 			</p>
-			@Playground(PlaygroundOpts{
-				ID:     "codearea-morph-playground",
-				States: codeareaMorphStates(),
-			})
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     codeareaValidateHTML,
+				TemplSource:    codeareaValidateTempl,
+				ScriptSource:   codeareaValidateScript,
+			}) {
+				@examples.CodeareaValidate()
+			}
 		</section>
 	}
 }

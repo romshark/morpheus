@@ -28,14 +28,6 @@ func codeareaPlaygroundStates() []PlaygroundState {
 	}
 }
 
-func codeareaMorphStates() []PlaygroundState {
-	return []PlaygroundState{
-		{Label: "Wrong type", HTML: codeareaMorph1HTML},
-		{Label: "Out of range", HTML: codeareaMorph2HTML},
-		{Label: "Valid", HTML: codeareaMorph3HTML},
-	}
-}
-
 type codeareaLanguage struct {
 	Names []string
 	File  string
@@ -133,11 +125,10 @@ var codeareaColorsTempl string
 //go:embed examples/codearea_colors.css
 var codeareaColorsCSS string
 
-//go:embed examples/codearea_morph_1.html
-var codeareaMorph1HTML string
+var codeareaValidateHTML = renderExampleHTML(examples.CodeareaValidate())
 
-//go:embed examples/codearea_morph_2.html
-var codeareaMorph2HTML string
+//go:embed examples/codearea_validate.templ
+var codeareaValidateTempl string
 
-//go:embed examples/codearea_morph_3.html
-var codeareaMorph3HTML string
+//go:embed static/sim/codearea/validate.js
+var codeareaValidateScript string

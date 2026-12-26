@@ -1,0 +1,28 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+const codeareaValidateValue = `{
+  "service": "checkout",
+  "port": "8443",
+  "replicas": 0
+}`
+
+templ CodeareaValidate() {
+	<script type="module" src="/static/min/lang/json.js"></script>
+	@neo.CodeareaAttrs(neo.CodeareaOpts{
+		Value:    neo.Set(codeareaValidateValue),
+		Language: neo.Set("json"),
+	}, templ.Attributes{
+		"id":                          "codearea-config",
+		"aria-label":                  "Service config",
+		"data-on:neo-codearea-change": "$codearea_config = evt.detail.value; @post('/codearea/validate/')",
+	}) {
+		@neo.CodeMark(neo.CodeMarkOpts{Start: neo.Set(37), End: neo.Set(43)}) {
+			port must be a whole number from 1 to 65535
+		}
+		@neo.CodeMark(neo.CodeMarkOpts{Start: neo.Set(59), End: neo.Set(60)}) {
+			replicas must be a whole number from 1
+		}
+	}
+}
