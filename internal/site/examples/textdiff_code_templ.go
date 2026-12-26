@@ -11,22 +11,28 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "github.com/romshark/morpheus/neo"
 
-const textDiffCodeBefore = `{
-  "service": "checkout",
-  "port": 8080,
-  "debug": true,
-  "origins": ["https://shop.example.com"],
-  "retries": null
+const textDiffCodeBefore = `func (s *Server) createOrder(w http.ResponseWriter, r *http.Request) {
+	order, err := decodeOrder(r.Body)
+	if err != nil {
+		http.Error(w, "bad request", 400)
+		return
+	}
+	s.mail.SendReceipt(order)
+	w.WriteHeader(http.StatusCreated)
 }
 `
 
-const textDiffCodeAfter = `{
-  "service": "checkout",
-  "port": 8443,
-  "debug": false,
-  "origins": ["https://shop.example.com", "https://admin.example.com"],
-  "retries": 3,
-  "timeoutMs": 2500
+const textDiffCodeAfter = `func (s *Server) createOrder(w http.ResponseWriter, r *http.Request) {
+	order, err := decodeOrder(r.Body)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	// Guests can order without an email address.
+	if order.Email != "" {
+		s.mail.SendReceipt(order)
+	}
+	w.WriteHeader(http.StatusCreated)
 }
 `
 
@@ -47,16 +53,17 @@ func TextDiffCode() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<script type=\"module\" src=\"/static/min/lang/go.js\"></script>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
 		templ_7745c5c3_Err = neo.TextDiffAttrs(neo.TextDiffOpts{
 			Before:      neo.Set(textDiffCodeBefore),
 			After:       neo.Set(textDiffCodeAfter),
 			Granularity: neo.Set(neo.TextDiffGranularityLine),
-			Language:    neo.Set("json"),
-		}, templ.Attributes{"style": "font-family: ui-monospace, monospace"}).Render(ctx, templ_7745c5c3_Buffer)
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<script>\n\t\t(() => {\n\t\t\t// Each capture group is the token type at the same index of types.\n\t\t\tconst re =\n\t\t\t\t/(\"(?:[^\"\\\\\\n]|\\\\.)*\")(?=\\s*:)|(\"(?:[^\"\\\\\\n]|\\\\.)*\")|(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)|\\b(true|false|null)\\b|([{}[\\]])|([,:])/g;\n\t\t\tconst types = [\"property\", \"string\", \"number\", \"constant\", \"bracket\", \"punctuation\"];\n\t\t\tconst tokenize = (text) =>\n\t\t\t\tArray.from(text.matchAll(re), (m) => ({\n\t\t\t\t\tstart: m.index,\n\t\t\t\t\tend: m.index + m[0].length,\n\t\t\t\t\ttype: types[m.findIndex((g, i) => i > 0 && g !== undefined) - 1],\n\t\t\t\t}));\n\t\t\tcustomElements.whenDefined(\"neo-textdiff\").then((TextDiff) => {\n\t\t\t\tTextDiff.defineLanguage(\"json\", { tokenize });\n\t\t\t});\n\t\t})();\n\t</script>")
+			LineNumbers: neo.Set(true),
+			Language:    neo.Set("go"),
+		}, templ.Attributes{"style": "font: 0.85rem/1.5 ui-monospace, monospace; tab-size: 4"}).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

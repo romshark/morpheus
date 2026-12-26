@@ -11,9 +11,20 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "github.com/romshark/morpheus/neo"
 
-const textDiffLiveSaved = "Our office is open Monday to Friday, 9:00 to 17:00. Call us at +49 30 901820."
+const textDiffLiveBefore = `{
+  "service": "checkout",
+  "port": 8080,
+  "debug": true,
+  "retries": null
+}`
 
-const textDiffLiveDraft = "Our office is open Monday to Saturday, 8:00 to 18:00. Call us at +49 30 901820."
+const textDiffLiveAfter = `{
+  "service": "checkout",
+  "port": 8443,
+  "debug": false,
+  "retries": 3,
+  "timeoutMs": 2500
+}`
 
 func TextDiffLive() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -32,41 +43,156 @@ func TextDiffLive() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<neo-layout column gap=\"md\" data-signals=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<script type=\"module\" src=\"/static/min/lang/json.js\"></script><neo-layout column gap=\"md\" neo-width=\"100%\" data-signals=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var2 string
-		templ_7745c5c3_Var2, templ_7745c5c3_Err = templruntime.NewAttributeExpression("{textdiff_draft: '" + textDiffLiveDraft + "'}").Resolve(ctx)
+		templ_7745c5c3_Var2, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.JSONString(map[string]any{
+			"textdiff_live_before":      textDiffLiveBefore,
+			"textdiff_live_after":       textDiffLiveAfter,
+			"textdiff_live_granularity": "line",
+			"textdiff_live_numbers":     true,
+			"textdiff_live_colors":      true,
+		})).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/examples/textdiff_live.templ`, Line: 10, Col: 91}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/examples/textdiff_live.templ`, Line: 32, Col: 4}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var2)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\"><neo-layout wrap align-items=\"center\" column-gap=\"lg\" row-gap=\"sm\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = neo.TextareaAttrs(neo.TextareaOpts{
-			Value: neo.Set(textDiffLiveDraft),
-			Rows:  neo.Set(3),
+		templ_7745c5c3_Var3 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+			templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+			templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+			if !templ_7745c5c3_IsBuffer {
+				defer func() {
+					templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+					if templ_7745c5c3_Err == nil {
+						templ_7745c5c3_Err = templ_7745c5c3_BufErr
+					}
+				}()
+			}
+			ctx = templ.InitializeContext(ctx)
+			for _, g := range []struct{ value, label string }{
+				{"char", "Characters"}, {"word", "Words"}, {"line", "Lines"},
+			} {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<label><neo-layout align-items=\"center\" gap=\"sm\">")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = neo.Radio(neo.RadioOpts{Value: neo.Set(g.value)}).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<span>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var4 string
+				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(g.label)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/examples/textdiff_live.templ`, Line: 49, Col: 22}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</span></neo-layout></label>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			return nil
+		})
+		templ_7745c5c3_Err = neo.RadioGroupAttrs(neo.RadioGroupOpts{
+			Value:       neo.Set("line"),
+			Orientation: neo.Set(neo.AxisHorizontal),
+			AriaLabel:   neo.Set("Granularity"),
 		}, templ.Attributes{
-			"aria-label":    "Opening hours",
-			"data-on:input": "$textdiff_draft = el.value",
+			"style":                          "gap: 1rem",
+			"data-on:neo-radio-group-change": "$textdiff_live_granularity = evt.detail.value",
+		}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var3), templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<label><neo-layout align-items=\"center\" gap=\"sm\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.SwitchAttrs(neo.SwitchOpts{Checked: neo.Set(true)}, templ.Attributes{
+			"data-on:neo-switch-change": "$textdiff_live_numbers = evt.detail.checked",
+			"data-attr:disabled":        "$textdiff_live_granularity !== 'line'",
 		}).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = neo.TextDiffAttrs(neo.TextDiffOpts{
-			Before: neo.Set(textDiffLiveSaved),
-			After:  neo.Set(textDiffLiveDraft),
-		}, templ.Attributes{"data-attr:after": "$textdiff_draft"}).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<span>Line numbers</span></neo-layout></label> <label><neo-layout align-items=\"center\" gap=\"sm\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</neo-layout>")
+		templ_7745c5c3_Err = neo.SwitchAttrs(neo.SwitchOpts{Checked: neo.Set(true)}, templ.Attributes{
+			"data-on:neo-switch-change": "$textdiff_live_colors = evt.detail.checked",
+		}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<span>Syntax colors</span></neo-layout></label></neo-layout> <neo-layout gap=\"md\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(textDiffLiveBefore),
+			Language: neo.Set("json"),
+		}, templ.Attributes{
+			"aria-label":                 "Before",
+			"neo-flex-grow":              "1",
+			"neo-flex-basis":             "0",
+			"neo-min-width":              "0",
+			"data-on:neo-codearea-input": "$textdiff_live_before = evt.detail.value",
+		}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(textDiffLiveAfter),
+			Language: neo.Set("json"),
+		}, templ.Attributes{
+			"aria-label":                 "After",
+			"neo-flex-grow":              "1",
+			"neo-flex-basis":             "0",
+			"neo-min-width":              "0",
+			"data-on:neo-codearea-input": "$textdiff_live_after = evt.detail.value",
+		}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</neo-layout>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = neo.TextDiffAttrs(neo.TextDiffOpts{
+			Before:      neo.Set(textDiffLiveBefore),
+			After:       neo.Set(textDiffLiveAfter),
+			Granularity: neo.Set(neo.TextDiffGranularityLine),
+			LineNumbers: neo.Set(true),
+			Language:    neo.Set("json"),
+		}, templ.Attributes{
+			"style":                  "font-family: ui-monospace, monospace",
+			"data-attr:before":       "$textdiff_live_before",
+			"data-attr:after":        "$textdiff_live_after",
+			"data-attr:granularity":  "$textdiff_live_granularity",
+			"data-attr:line-numbers": "$textdiff_live_numbers && $textdiff_live_granularity === 'line' ? 'true' : 'false'",
+			"data-attr:language":     "$textdiff_live_colors ? 'json' : ''",
+		}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</neo-layout>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -1,12 +1,22 @@
 .textdiff-side-by-side {
+	--textdiff-side-gap: 1rem;
 	display: grid;
 	grid-template-columns: 1fr 1fr;
+	column-gap: var(--textdiff-side-gap);
 	width: 100%;
-	font: 0.85rem/1.5 ui-monospace, monospace;
 }
 
+.textdiff-side-by-side::part(equal),
+.textdiff-side-by-side::part(delete),
+.textdiff-side-by-side::part(insert) {
+	padding-inline-start: calc((var(--neo-textdiff-digits) + 2) * 1ch);
+}
+
+/* The text stays in the first column, clear of the after number. */
 .textdiff-side-by-side::part(equal) {
+	--textdiff-side-after: calc(50% + var(--textdiff-side-gap) / 2);
 	grid-column: 1 / -1;
+	padding-inline-end: var(--textdiff-side-after);
 }
 
 .textdiff-side-by-side::part(change) {
@@ -21,7 +31,12 @@
 }
 
 .textdiff-side-by-side::part(insert) {
+	--textdiff-side-after: 0;
 	grid-column: 2;
+}
+
+.textdiff-side-by-side::part(line-number after) {
+	inset-inline-start: var(--textdiff-side-after);
 }
 
 .textdiff-side-by-side::part(equal)::before,

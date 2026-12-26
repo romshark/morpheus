@@ -66,6 +66,42 @@ templ PageTextDiff(morpheusVersion string) {
 			@anchoredH2("examples") {
 				Examples
 			}
+			@anchoredH3("code-diff") {
+				Code diff
+			}
+			<p class="demo-note">
+				This diff sets @AnchorCode("#attributes-granularity", "granularity")
+				to <code>line</code>, @AnchorCode("#attributes-line-numbers", "line-numbers")
+				and @AnchorCode("#attributes-language", "language")&period;
+				The re-indented line appears next to its old version.
+			</p>
+			<ul class="demo-note">
+				<li>
+					The line numbers and the <code>-</code> and <code>+</code> signs
+					aren't copied with the text.
+				</li>
+				<li>
+					Deleted text has the colors it has in the before text. Equal and
+					inserted text have the colors of the after text.
+				</li>
+				<li>
+					The colors use the <a href="https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API">CSS Custom Highlight API</a>
+					and appear when the diff is within 1 viewport of the visible
+					area.
+				</li>
+				<li>
+					Languages and colors are shared with @ComponentLink("neo-codearea", href.PageCodearea())&comma;
+					whose page <a href={ templ.SafeURL(href.PageCodearea() + "#languages") }>lists the languages</a>
+					in <code>min/lang/</code> and explains how to <a href={ templ.SafeURL(href.PageCodearea() + "#defining-a-language") }>define your own</a>.
+				</li>
+			</ul>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     textDiffCodeHTML,
+				TemplSource:    textDiffCodeTempl,
+			}) {
+				@examples.TextDiffCode()
+			}
 			@anchoredH3("characters") {
 				Characters
 			}
@@ -81,74 +117,6 @@ templ PageTextDiff(morpheusVersion string) {
 				TemplSource:    textDiffCharactersTempl,
 			}) {
 				@examples.TextDiffCharacters()
-			}
-			@anchoredH3("lines") {
-				Lines
-			}
-			<p class="demo-note">
-				With @AnchorCode("#attributes-granularity", "granularity")
-				{ " " }<code>line</code>, each line is a separate part. Deleted lines
-				start with <code>-</code> and inserted lines with <code>+</code>&period;
-				The re-indented port line appears next to its old version.
-			</p>
-			@demoFrameWith(DemoFrameOpts{
-				StageMinHeight: "max-content",
-				HTMLSource:     textDiffLinesHTML,
-				TemplSource:    textDiffLinesTempl,
-			}) {
-				@examples.TextDiffLines()
-			}
-			@anchoredH3("line-numbers") {
-				Line numbers
-			}
-			<p class="demo-note">
-				@AnchorCode("#attributes-line-numbers", "line-numbers")
-				adds a @AnchorCode("#parts-line-number", "line-number")
-				part for each line's number in the before text, the after text
-				or both. The numbers aren't copied with the text, and screen
-				readers skip them.
-			</p>
-			@demoFrameWith(DemoFrameOpts{
-				StageMinHeight: "max-content",
-				HTMLSource:     textDiffLineNumbersHTML,
-				TemplSource:    textDiffLineNumbersTempl,
-			}) {
-				@examples.TextDiffLineNumbers()
-			}
-			@anchoredH3("syntax-highlighting") {
-				Syntax highlighting
-			}
-			<p class="demo-note">
-				With @AnchorCode("#attributes-language", "language")
-				{ " " }<code>json</code>, both texts are highlighted as JSON. The
-				script in the example defines the language.
-			</p>
-			<ul class="demo-note">
-				<li>
-					Deleted text has the colors it has in the before text. Equal and
-					inserted text have the colors of the after text.
-				</li>
-				<li>
-					<code>{ "<neo-textdiff>" }</code> and @ComponentLink("neo-codearea", href.PageCodearea())
-					share their languages and colors. A language defined through one
-					element also works in the other.
-				</li>
-				<li>
-					The codearea page <a href={ templ.SafeURL(href.PageCodearea() + "#languages") }>lists the languages</a>
-					in <code>min/lang/</code> and explains how to <a href={ templ.SafeURL(href.PageCodearea() + "#defining-a-language") }>define your own</a>.
-				</li>
-				<li>
-					The colors use the <a href="https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API">CSS Custom Highlight API</a>
-					and appear when the diff is within 1 viewport of the visible
-					area.
-				</li>
-			</ul>
-			@demoFrameWith(DemoFrameOpts{
-				StageMinHeight: "max-content",
-				HTMLSource:     textDiffCodeHTML,
-				TemplSource:    textDiffCodeTempl,
-			}) {
-				@examples.TextDiffCode()
 			}
 			@anchoredH3("lazy-loading") {
 				Lazy loading
@@ -174,6 +142,24 @@ templ PageTextDiff(morpheusVersion string) {
 			@anchoredH2("customization") {
 				Customization
 			}
+			@anchoredH3("side-by-side") {
+				Side by side
+			}
+			<p class="demo-note">
+				A grid puts deletions in the first column and insertions in the
+				second. Each @AnchorCode("#parts-change", "::part(change)")
+				is a subgrid row, which aligns its deleted lines with its inserted
+				lines. Equal lines have a number in both columns, but their text
+				is only in the first.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     textDiffSideBySideHTML,
+				TemplSource:    textDiffSideBySideTempl,
+				CSSSource:      textDiffSideBySideCSS,
+			}) {
+				@examples.TextDiffSideBySide()
+			}
 			@anchoredH3("styling-parts") {
 				Styling parts
 			}
@@ -195,6 +181,14 @@ templ PageTextDiff(morpheusVersion string) {
 					and @AnchorCode("#parts-tab", "::part(tab)")
 					inherit and use as the color of their symbols.
 				</li>
+				<li>
+					To show only 1 of the texts with its changes marked, hide
+					the <code>delete</code> or the <code>insert</code> part.
+				</li>
+				<li>
+					To ignore changes in spacing, hide <code>::part(delete spacing-only)</code>
+					and remove the styles of <code>::part(insert spacing-only)</code>&period;
+				</li>
 			</ul>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -204,97 +198,21 @@ templ PageTextDiff(morpheusVersion string) {
 			}) {
 				@examples.TextDiffStyled()
 			}
-			@anchoredH3("one-side") {
-				One side
-			}
-			<p class="demo-note">
-				To show only the after text with its insertions marked, hide @AnchorCode("#parts-delete", "::part(delete)")&period;
-				To show only the before text with its deletions marked, hide @AnchorCode("#parts-insert", "::part(insert)")&period;
-			</p>
-			@demoFrameWith(DemoFrameOpts{
-				StageMinHeight: "max-content",
-				HTMLSource:     textDiffOneSideHTML,
-				TemplSource:    textDiffOneSideTempl,
-				CSSSource:      textDiffOneSideCSS,
-			}) {
-				@examples.TextDiffOneSide()
-			}
-			@anchoredH3("ignoring-whitespace") {
-				Ignoring whitespace
-			}
-			<p class="demo-note">
-				@AnchorCode("#parts-spacing-only", "::part(spacing-only)")
-				matches changes to the kind or amount of whitespace, such as the
-				2 spaces after each period in this example. The CSS hides the
-				deletion and removes the styles of the insertion, which makes the
-				text look unchanged. @AnchorCode("#parts-whitespace-only", "::part(whitespace-only)")
-				also matches whitespace added or removed between characters, as
-				in "ice cream" and "icecream".
-			</p>
-			@demoFrameWith(DemoFrameOpts{
-				StageMinHeight: "max-content",
-				HTMLSource:     textDiffIgnoreWhitespaceHTML,
-				TemplSource:    textDiffIgnoreWhitespaceTempl,
-				CSSSource:      textDiffIgnoreWhitespaceCSS,
-			}) {
-				@examples.TextDiffIgnoreWhitespace()
-			}
-			@anchoredH3("side-by-side") {
-				Side by side
-			}
-			<p class="demo-note">
-				A grid puts deletions in the first column and insertions in the
-				second. Each @AnchorCode("#parts-change", "::part(change)")
-				is a subgrid row, which aligns its deleted lines with its inserted
-				lines. Equal lines span both columns.
-			</p>
-			@demoFrameWith(DemoFrameOpts{
-				StageMinHeight: "max-content",
-				HTMLSource:     textDiffSideBySideHTML,
-				TemplSource:    textDiffSideBySideTempl,
-				CSSSource:      textDiffSideBySideCSS,
-			}) {
-				@examples.TextDiffSideBySide()
-			}
-			@anchoredH3("unchanged-texts") {
-				Unchanged texts
-			}
-			<p class="demo-note">
-				@AnchorCode("#states-changed", ":state(changed)")
-				doesn't match while the texts are equal. The CSS uses this to mute
-				and label the unchanged fields.
-			</p>
-			@demoFrameWith(DemoFrameOpts{
-				StageMinHeight: "max-content",
-				HTMLSource:     textDiffUnchangedHTML,
-				TemplSource:    textDiffUnchangedTempl,
-				CSSSource:      textDiffUnchangedCSS,
-			}) {
-				@examples.TextDiffUnchanged()
-			}
 		</section>
 		<section class="demo">
 			@anchoredH2("examples-datastar") {
 				Examples: Datastar
 			}
-			@anchoredH3("morphing-the-texts") {
-				Morphing the texts
-			}
-			<p class="demo-note">
-				Each state compares a revision of the opening hours with the
-				previous one. The morph sets both attributes, but the diff is
-				computed only once. Switch between the states.
-			</p>
-			@Playground(PlaygroundOpts{
-				ID:     "textdiff-morph-playground",
-				States: textDiffMorphStates(),
-			})
 			@anchoredH3("live-diff") {
 				Live diff
 			}
 			<p class="demo-note">
-				The textarea writes its text to a signal, and <code>data-attr:after</code>
-				binds that signal to @AnchorCode("#attributes-after", "after")&period; Edit the text.
+				Each @ComponentLink("neo-codearea", href.PageCodearea())
+				writes its text to a signal on every edit, and <code>data-attr</code>
+				binds the signals to @AnchorCode("#attributes-before", "before")
+				and @AnchorCode("#attributes-after", "after")&period;
+				The controls set the other attributes the same way. Line numbers
+				need a line diff. Edit either text or change a setting.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -318,7 +236,7 @@ var textDiffDoc = ComponentDoc{
 		{Name: "loading", Type: `"eager" | "lazy"`, Default: `"eager"`, Observed: true,
 			Description: templ.Raw("<code>lazy</code> shows only the after text until the element is within 1 viewport of the visible area or the page is printed. See <a href=\"#lazy-loading\">Lazy loading</a>.")},
 		{Name: "language", Type: "string", Default: `""`, Observed: true,
-			Description: templ.Raw("The language used for highlighting. See <a href=\"#syntax-highlighting\">Syntax highlighting</a>.")},
+			Description: templ.Raw("The language used for highlighting. See <a href=\"#code-diff\">Code diff</a>.")},
 		{Name: "line-numbers", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Shows line numbers. Works only when <code>granularity</code> is <code>line</code> and logs a warning otherwise.")},
 	},

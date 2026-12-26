@@ -11,18 +11,17 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "github.com/romshark/morpheus/neo"
 
-const textDiffSideBySideBefore = `def total(items):
-    sum = 0
-    for item in items:
-        sum += item.price
-    return sum
+const textDiffSideBySideBefore = `Orders ship within 3 business days.
+Returns are free for 14 days.
+Keep the original packaging.
+Refunds take up to 10 days.
 `
 
-const textDiffSideBySideAfter = `def total(items, tax=0.0):
-    sum = 0
-    for item in items:
-        sum += item.price * item.quantity
-    return sum * (1 + tax)
+const textDiffSideBySideAfter = `Orders ship within 2 business days, or the next day with Express.
+Returns are free for 30 days.
+Keep the original packaging.
+Refunds take up to 5 days.
+Exchanges are always free.
 `
 
 func TextDiffSideBySide() templ.Component {
@@ -46,6 +45,7 @@ func TextDiffSideBySide() templ.Component {
 			Before:      neo.Set(textDiffSideBySideBefore),
 			After:       neo.Set(textDiffSideBySideAfter),
 			Granularity: neo.Set(neo.TextDiffGranularityLine),
+			LineNumbers: neo.Set(true),
 		}, templ.Attributes{"class": "textdiff-side-by-side"}).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
