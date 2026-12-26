@@ -297,7 +297,10 @@ templ PageCodearea(morpheusVersion string) {
 				Line numbers
 			}
 			<p class="demo-note">
-				A wrapped line gets 1 number, at its first row.
+				A wrapped line gets 1 number, at its first row. The switch sets
+				@AnchorCode("#attributes-line-numbers", "line-numbers")
+				to <code>false</code> rather than removing it, which
+				would show the numbers.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",

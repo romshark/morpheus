@@ -10,8 +10,29 @@ const codeareaLineNumbersValue = `{
 
 templ CodeareaLineNumbers() {
 	<script type="module" src="/static/min/lang/json.js"></script>
-	@neo.CodeareaAttrs(neo.CodeareaOpts{
-		Value:    neo.Set(codeareaLineNumbersValue),
-		Language: neo.Set("json"),
-	}, templ.Attributes{"aria-label": "Service description", "style": "max-width: 22rem"})
+	@neo.LayoutAttrs(neo.LayoutOpts{
+		Direction:  neo.Set(neo.Column),
+		AlignItems: neo.Set(neo.AlignItemsFlexStart),
+		Gap:        neo.Set(neo.GapSm),
+	}, templ.Attributes{"data-signals": "{codearea_line_numbers: true}"}) {
+		<label>
+			@neo.Layout(neo.LayoutOpts{
+				AlignItems: neo.Set(neo.AlignItemsCenter),
+				Gap:        neo.Set(neo.GapSm),
+			}) {
+				@neo.SwitchAttrs(neo.SwitchOpts{Checked: neo.Set(true)}, templ.Attributes{
+					"data-on:neo-switch-change": "$codearea_line_numbers = evt.detail.checked",
+				})
+				<span>Line numbers</span>
+			}
+		</label>
+		@neo.CodeareaAttrs(neo.CodeareaOpts{
+			Value:    neo.Set(codeareaLineNumbersValue),
+			Language: neo.Set("json"),
+		}, templ.Attributes{
+			"aria-label":             "Service description",
+			"style":                  "max-width: 22rem",
+			"data-attr:line-numbers": "$codearea_line_numbers ? 'true' : 'false'",
+		})
+	}
 }
