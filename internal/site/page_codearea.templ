@@ -129,6 +129,39 @@ templ PageCodearea(morpheusVersion string) {
 					last value set by the page.
 				</li>
 			</ul>
+			@anchoredH3("languages") {
+				Languages
+			}
+			<p class="demo-note">
+				The files in <code>min/lang/</code> define the languages. Load the
+				ones you need as module scripts, before or after the bundle.
+			</p>
+			<div class="theming-source">
+				@sourceCodeEditor("html", codeareaLanguageScript(morpheusVersion))
+			</div>
+			@codeareaLanguageTable()
+			<ul class="demo-note">
+				<li>
+					Sizes are min+gzip and don't include the files in the last
+					column. Those load automatically, and only once per page.
+					<code>lezer.js</code> is 22 KB.
+				</li>
+				<li>For C, use <code>cpp</code>&period;</li>
+				<li>
+					A loaded language works in every <code>{ "<neo-codearea>" }</code>
+					and @ComponentLink("neo-textdiff", href.PageTextDiff()+"#code-diff")
+					on the page.
+				</li>
+				<li>
+					Fenced code in Markdown is highlighted in the language named
+					after the opening fence, if the page loads it. The short names
+					<code>js</code>, <code>ts</code>, <code>py</code>,
+					<code>rs</code>, <code>c</code>, <code>c++</code>,
+					<code>sh</code>, <code>shell</code>, <code>zsh</code>,
+					<code>env</code>, <code>yml</code> and <code>md</code> also
+					work there.
+				</li>
+			</ul>
 			@anchoredH3("tradeoffs") {
 				Tradeoffs
 			}
@@ -222,36 +255,6 @@ templ PageCodearea(morpheusVersion string) {
 			@anchoredH3("syntax-highlighting") {
 				Syntax highlighting
 			}
-			<p class="demo-note">
-				The files in <code>min/lang/</code> define the languages. Load the
-				ones you need as module scripts, before or after the bundle.
-			</p>
-			<div class="theming-source">
-				@sourceCodeEditor("html", codeareaLanguageScript(morpheusVersion))
-			</div>
-			@codeareaLanguageTable()
-			<ul class="demo-note">
-				<li>
-					Sizes are min+gzip and don't include the files in the last
-					column. Those load automatically, and only once per page.
-					<code>lezer.js</code> is 22 KB.
-				</li>
-				<li>For C, use <code>cpp</code>&period;</li>
-				<li>
-					A loaded language works in every <code>{ "<neo-codearea>" }</code>
-					and @ComponentLink("neo-textdiff", href.PageTextDiff()+"#syntax-highlighting")
-					on the page.
-				</li>
-				<li>
-					Fenced code in Markdown is highlighted in the language named
-					after the opening fence, if the page loads it. The short names
-					<code>js</code>, <code>ts</code>, <code>py</code>,
-					<code>rs</code>, <code>c</code>, <code>c++</code>,
-					<code>sh</code>, <code>shell</code>, <code>zsh</code>,
-					<code>env</code>, <code>yml</code> and <code>md</code> also
-					work there.
-				</li>
-			</ul>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
 				HTMLSource:     codeareaHighlightingHTML,
@@ -476,7 +479,7 @@ var codeareaDoc = ComponentDoc{
 		{Name: "name", Type: "string",
 			Description: templ.Raw("The field's name in the submitted form data.")},
 		{Name: "language", Type: "string", Default: `""`, Observed: true,
-			Description: templ.Raw("The language used for highlighting. See <a href=\"#syntax-highlighting\">Syntax highlighting</a>.")},
+			Description: templ.Raw("The language used for highlighting. See <a href=\"#languages\">Languages</a>.")},
 		{Name: "readonly", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Prevents editing. See <a href=\"#read-only\">Read-only</a>.")},
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
