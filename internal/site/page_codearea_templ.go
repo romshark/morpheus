@@ -1173,8 +1173,6 @@ var codeareaDoc = ComponentDoc{
 			Description: templ.Raw("The background of the bracket pair at the caret.")},
 		{Name: "--neo-code-space",
 			Description: templ.Raw("The background of a no-break space.")},
-		{Name: "--neo-code-caret", Default: "auto",
-			Description: templ.Raw("The caret color.")},
 		{Name: "--neo-code-padding-block", Default: "calc(var(--page-spacing) * 2)",
 			Description: templ.Raw("The block padding of the text and the line numbers.")},
 		{Name: "--neo-code-padding-inline", Default: "calc(var(--page-spacing) * 3)",

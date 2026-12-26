@@ -48,7 +48,6 @@
 	unicode-bidi: plaintext;
 	tab-size: 4;
 	outline: none;
-	caret-color: var(--neo-code-caret, auto);
 	cursor: text;
 }
 
