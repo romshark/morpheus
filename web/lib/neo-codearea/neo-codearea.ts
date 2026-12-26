@@ -872,8 +872,15 @@ export class NeoCodearea extends HTMLElement {
 	#onKeyDown = (e: KeyboardEvent) => {
 		const escaped = this.#escaped;
 		if (e.key !== "Shift") this.#escaped = e.key === "Escape";
-		if (e.isComposing || e.keyCode === 229 || e.altKey) return;
+		if (e.isComposing || e.keyCode === 229) return;
 		const mod = e.ctrlKey || e.metaKey;
+		// Alt also types characters on macOS and, with Ctrl, as AltGr on Windows.
+		if (e.altKey) {
+			if (mod || (e.key !== "ArrowUp" && e.key !== "ArrowDown") || !this.#content.isContentEditable) return;
+			const dir = e.key === "ArrowUp" ? -1 : 1;
+			if (e.shiftKey ? this.#copyLines(dir) : this.#moveLines(dir)) e.preventDefault();
+			return;
+		}
 		let done = false;
 		if (e.key === "F8" && !mod) done = this.#gotoMark(e.shiftKey ? -1 : 1);
 		else if (!this.#content.isContentEditable) return;
@@ -1002,12 +1009,9 @@ export class NeoCodearea extends HTMLElement {
 		const [start, end] = span;
 		const text = this.#text;
 		const lines = this.#lines;
-		const lineOf = (i: number) => bisect(lines.length, (k) => lines[k] > i) - 1;
-		const first = lineOf(start);
-		let last = lineOf(end);
-		if (last > first && lines[last] === end) last--;
+		const [first, last] = this.#selectedLines(start, end);
 		const from = lines[first];
-		const to = last + 1 < lines.length ? lines[last + 1] - 1 : text.length;
+		const to = this.#lineEnd(last);
 		const unit = this.#indentUnit();
 		// 4 is the tab-size in the shadow sheet.
 		const step = unit === "\t" ? 4 : unit.length;
@@ -1026,7 +1030,7 @@ export class NeoCodearea extends HTMLElement {
 		if (next === text.slice(from, to)) return true;
 		// An offset moves with its line's indent, but never before the line's start.
 		const moved = (i: number) => {
-			const k = lineOf(i);
+			const k = this.#lineOf(i);
 			let at = lines[k];
 			for (let j = first; j < Math.min(k, last + 1); j++) at += shifts[j - first];
 			return k > last ? at + i - lines[k] : at + Math.max(0, i - lines[k] + shifts[k - first]);
@@ -1034,6 +1038,63 @@ export class NeoCodearea extends HTMLElement {
 		if (!this.#edit(from, to, next)) return false;
 		this.#select(moved(start), moved(end));
 		return true;
+	}
+
+	// #moveLines swaps the selected lines with the line above, or below with
+	// dir 1, and keeps the same text selected. At the first or last line it
+	// does nothing, but still takes the key.
+	#moveLines(dir: number): boolean {
+		const span = this.#span();
+		if (!span) return false;
+		const [start, end] = span;
+		const [first, last] = this.#selectedLines(start, end);
+		const other = dir < 0 ? first - 1 : last + 1;
+		if (other < 0 || other >= this.#lines.length) return true;
+		const block = this.#text.slice(this.#lines[first], this.#lineEnd(last));
+		const line = this.#text.slice(this.#lines[other], this.#lineEnd(other));
+		const from = this.#lines[Math.min(first, other)];
+		const to = this.#lineEnd(Math.max(last, other));
+		if (!this.#edit(from, to, dir < 0 ? `${block}\n${line}` : `${line}\n${block}`)) return false;
+		// A selection that ended at the start of the last line now ends past the text.
+		const shift = dir * (line.length + 1);
+		this.#select(start + shift, Math.min(end + shift, this.#text.length));
+		return true;
+	}
+
+	// #copyLines inserts a copy of the selected lines below them, or above with
+	// dir -1, and selects the same text in the copy.
+	#copyLines(dir: number): boolean {
+		const span = this.#span();
+		if (!span) return false;
+		const [start, end] = span;
+		const [first, last] = this.#selectedLines(start, end);
+		const from = this.#lines[first];
+		const to = this.#lineEnd(last);
+		const block = this.#text.slice(from, to);
+		if (!(dir < 0 ? this.#edit(from, from, `${block}\n`) : this.#edit(to, to, `\n${block}`))) return false;
+		const shift = dir < 0 ? 0 : block.length + 1;
+		this.#select(start + shift, end + shift);
+		return true;
+	}
+
+	// #lineOf returns the index of the line that holds offset i.
+	#lineOf(i: number): number {
+		const lines = this.#lines;
+		return bisect(lines.length, (k) => lines[k] > i) - 1;
+	}
+
+	// #lineEnd returns the offset of the end of line k, before its line break.
+	#lineEnd(k: number): number {
+		return k + 1 < this.#lines.length ? this.#lines[k + 1] - 1 : this.#text.length;
+	}
+
+	// #selectedLines returns the first and last line of the selection from start
+	// to end. A selection that ends at the start of a line leaves that line out.
+	#selectedLines(start: number, end: number): [number, number] {
+		const first = this.#lineOf(start);
+		let last = this.#lineOf(end);
+		if (last > first && this.#lines[last] === end) last--;
+		return [first, last];
 	}
 
 	// #gotoMark moves the caret to the next mark, or the previous with dir -1,
