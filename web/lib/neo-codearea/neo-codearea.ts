@@ -218,9 +218,43 @@ export class NeoCodearea extends HTMLElement {
 		}
 	};
 
+	// While printing, every editor paints and numbers all its lines.
+	static #printing = false;
+	static #printed: NeoCodearea[] = [];
+
+	// Printing doesn't wait for a frame, which leaves the layout to this listener.
+	// The beforeprint listener of near-view, added when it was imported, has
+	// already put every editor in view.
+	static #onBeforePrint = () => {
+		NeoCodearea.#printing = true;
+		NeoCodearea.#printed = [...NeoCodearea.#near];
+		for (const ed of NeoCodearea.#printed) if (ed.#lines.length > WINDOW_MIN_LINES) ed.#windowStale = true;
+		NeoCodearea.#layoutLines(NeoCodearea.#printed);
+	};
+
+	// By now near-view has taken the editors far from view out of it. A long one
+	// returns to its unmeasured window, without the numbers of all its lines.
+	static #onAfterPrint = () => {
+		NeoCodearea.#printing = false;
+		for (const ed of NeoCodearea.#printed) {
+			ed.#windowMeasured = false;
+			if (ed.#inView) {
+				ed.#scheduleLines();
+			} else if (ed.#lines.length > WINDOW_MIN_LINES) {
+				ed.#window = [0, WINDOW_MIN_LINES];
+				ed.#paintWindow();
+				ed.#gutter.replaceChildren();
+				ed.#linesStale = true;
+			}
+		}
+		NeoCodearea.#printed = [];
+	};
+
 	static {
 		document.addEventListener("scroll", NeoCodearea.#onScroll, { capture: true, passive: true });
 		window.addEventListener("resize", NeoCodearea.#onScroll, { passive: true });
+		window.addEventListener("beforeprint", NeoCodearea.#onBeforePrint);
+		window.addEventListener("afterprint", NeoCodearea.#onAfterPrint);
 	}
 
 	#internals: ElementInternals;
@@ -654,10 +688,10 @@ export class NeoCodearea extends HTMLElement {
 	}
 
 	// #measureWindow returns the lines to paint, all of them up to
-	// WINDOW_MIN_LINES and otherwise those near the visible part.
+	// WINDOW_MIN_LINES or while printing, and otherwise those near the visible part.
 	#measureWindow(): [number, number] {
 		const last = this.#lines.length - 1;
-		if (last < WINDOW_MIN_LINES) return [0, last];
+		if (last < WINDOW_MIN_LINES || NeoCodearea.#printing) return [0, last];
 		const box = this.getBoundingClientRect();
 		const h = window.innerHeight;
 		const top = Math.max(box.top, 0);

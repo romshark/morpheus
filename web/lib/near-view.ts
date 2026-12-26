@@ -74,28 +74,43 @@ const unmeasured = new Set<Element>();
 const firstLayout = new ResizeObserver(() => {
 	const els = [...unmeasured];
 	unmeasured.clear();
-	const h = window.innerHeight;
-	const w = window.innerWidth;
-	const styles = new Map<Element, CSSStyleDeclaration>();
-	// All reads come before any write. A rect read in a skipped subtree forces
-	// its layout, and a skipped subtree is off screen anyway.
-	// Safari before 17.4 has no checkVisibility.
-	const near = els.map((el) => {
-		firstLayout.unobserve(el);
-		if (el.checkVisibility?.({ contentVisibilityAuto: true }) === false) return false;
-		const r = el.getBoundingClientRect();
-		if (!((r.width > 0 || r.height > 0) && r.bottom >= -h && r.top <= 2 * h && r.right >= -w && r.left <= 2 * w))
-			return false;
-		return !clipped(el, r, watched.get(el)?.observer === inScrollers ? 1 : 0, styles);
-	});
+	for (const el of els) firstLayout.unobserve(el);
+	// All reads come before any write.
+	const near = measure(els);
 	els.forEach((el, i) => {
 		const w = watched.get(el);
 		if (w && w.near === null) setNear(w, near[i]);
 	});
 });
 
+// measure reports from their rects which of els are near. A rect read in a
+// skipped subtree forces its layout, and a skipped subtree is off screen anyway.
+// Safari before 17.4 has no checkVisibility.
+function measure(els: Element[]): boolean[] {
+	const h = window.innerHeight;
+	const w = window.innerWidth;
+	const styles = new Map<Element, CSSStyleDeclaration>();
+	return els.map((el) => {
+		if (el.checkVisibility?.({ contentVisibilityAuto: true }) === false) return false;
+		const r = el.getBoundingClientRect();
+		if (!((r.width > 0 || r.height > 0) && r.bottom >= -h && r.top <= 2 * h && r.right >= -w && r.left <= 2 * w))
+			return false;
+		return !clipped(el, r, watched.get(el)?.observer === inScrollers ? 1 : 0, styles);
+	});
+}
+
 window.addEventListener("beforeprint", () => {
 	for (const w of watched.values()) setNear(w, true);
+});
+
+// The observers report only changes, and printing changed none of them.
+// Observing again reports in Chrome and WebKit, but not in Firefox 162.
+window.addEventListener("afterprint", () => {
+	const els = [...watched.keys()];
+	const near = measure(els);
+	els.forEach((el, i) => {
+		setNear(watched.get(el) as Watch, near[i]);
+	});
 });
 
 // observeNear calls onChange whenever el comes near or leaves, the first time
