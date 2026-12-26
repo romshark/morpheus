@@ -112,6 +112,12 @@ templ PageCodearea(morpheusVersion string) {
 					they copy them.
 				</li>
 				<li>
+					An opening bracket or quote gets its closing one, and typing
+					the closing one steps over it. <neo-kbd>Backspace</neo-kbd>
+					in an empty pair deletes both. Over a selection, a bracket or
+					quote wraps the text. Without a language, only brackets close.
+				</li>
+				<li>
 					Within a line's indent, <neo-kbd>Backspace</neo-kbd> deletes 1
 					step at a time.
 				</li>
@@ -287,6 +293,10 @@ templ PageCodearea(morpheusVersion string) {
 					<code>property</code>, <code>tag</code>, <code>attribute</code>,
 					<code>operator</code>, <code>punctuation</code> and
 					<code>bracket</code>&period;
+				</li>
+				<li>
+					The optional <code>quotes</code> string lists the quotes to
+					close while typing. It defaults to <code>{ "\"'`" }</code>&period;
 				</li>
 				<li>
 					Each type takes its color from @AnchorCode("#css-variables-neo-code-type", "--neo-code-<type>")&period;

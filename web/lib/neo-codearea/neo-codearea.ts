@@ -64,6 +64,31 @@ const whole = (v: string | null): number => (v !== null && /^\s*\d+\s*$/.test(v)
 const CLOSER: Record<string, string> = { "(": ")", "[": "]", "{": "}" };
 const OPENERS = new Set(Object.keys(CLOSER));
 const BRACKETS = new Set([...OPENERS, ...Object.values(CLOSER)]);
+const QUOTES = "\"'`";
+// A typed opener gets its closer only before one of these, as in VSCode.
+const CLOSE_BEFORE = /^(?:[\s;:.,=}\])>]|$)/;
+
+// AutoPair is a closer the editor typed for the opener at open. tail is the
+// closer's distance from the end of the text, which edits inside the pair
+// don't change.
+interface AutoPair {
+	open: number;
+	tail: number;
+	close: string;
+}
+
+// inQuotes reports whether a quote opened in head, the line up to the caret,
+// is still open there. An apostrophe after a letter opens none.
+function inQuotes(head: string): boolean {
+	let open = "";
+	for (let i = 0; i < head.length; i++) {
+		const ch = head[i];
+		if (ch === "\\") i++;
+		else if (open) open = ch === open ? "" : open;
+		else if (QUOTES.includes(ch) && !(ch === "'" && /\p{L}/u.test(head[i - 1] ?? ""))) open = ch;
+	}
+	return open !== "";
+}
 
 // Past WINDOW_MIN_LINES, only lines near the viewport get ranges and numbers.
 // With every range of 20000 lines of JavaScript registered, a keystroke took
@@ -312,6 +337,8 @@ export class NeoCodearea extends HTMLElement {
 	// The last key was Escape. The next Tab moves focus even with
 	// tab="indent", the way out for keyboard users.
 	#escaped = false;
+	// The auto-closed pairs around the caret, innermost last.
+	#pairs: AutoPair[] = [];
 	// Attached only for wrap="off", to avoid a sheet per editor on pages with hundreds.
 	#hostStyle: HostStyle | null = null;
 
@@ -458,6 +485,7 @@ export class NeoCodearea extends HTMLElement {
 		}
 		const caret = this.#textRoot.activeElement === this.#content ? this.#caret() : null;
 		this.#unit = "";
+		this.#pairs = [];
 		// 1 text node per line. With 1 node for the whole text, a keystroke in
 		// 1000 lines of JavaScript took 12.2 s in Firefox 162.
 		// The last node ends in the "\n" placeholder the browser adds for an
@@ -509,6 +537,7 @@ export class NeoCodearea extends HTMLElement {
 
 	#onBlur = () => {
 		this.#escaped = false;
+		this.#pairs = [];
 		document.removeEventListener("selectionchange", this.#onSelection);
 		this.#setMarks("match", []);
 		this.#commit();
@@ -875,6 +904,14 @@ export class NeoCodearea extends HTMLElement {
 		const escaped = this.#escaped;
 		if (e.key !== "Shift") this.#escaped = e.key === "Escape";
 		if (e.isComposing || e.keyCode === 229) return;
+		// selectionchange coalesces and can miss a caret that left a pair and came back.
+		this.#prunePairs();
+		// Some layouts type brackets with Alt, or with AltGr, which sets ctrlKey on Windows.
+		const typed = e.key.length === 1 && !e.metaKey && (!e.ctrlKey || e.getModifierState("AltGraph"));
+		if (typed && this.#content.isContentEditable && this.#typePair(e.key)) {
+			e.preventDefault();
+			return;
+		}
 		const mod = e.ctrlKey || e.metaKey;
 		// Alt also types characters on macOS and, with Ctrl, as AltGr on Windows.
 		if (e.altKey) {
@@ -889,7 +926,7 @@ export class NeoCodearea extends HTMLElement {
 		else if (e.key === "Tab" && !mod && !escaped && this.getAttribute("tab") === "indent") done = this.#tab(e.shiftKey);
 		else if (e.shiftKey) return;
 		else if (e.key === "Enter" && !mod) done = this.#newline();
-		else if (e.key === "Backspace" && !mod) done = this.#unindent();
+		else if (e.key === "Backspace" && !mod) done = this.#deletePair() || this.#unindent();
 		else if (mod && (e.key === "]" || e.key === "[")) done = this.#indentLines(e.key === "]" ? 1 : -1);
 		if (done) e.preventDefault();
 	};
@@ -980,6 +1017,65 @@ export class NeoCodearea extends HTMLElement {
 		if (!this.#edit(start, end, insert)) return false;
 		if (caret >= 0) this.#select(caret);
 		return true;
+	}
+
+	// #typePair handles a typed bracket or quote. It wraps a selection, steps
+	// over a closer the editor typed, or types the closer along with an opener.
+	#typePair(ch: string): boolean {
+		const quote = QUOTES.includes(ch);
+		if (!quote && !BRACKETS.has(ch)) return false;
+		const span = this.#span();
+		if (!span) return false;
+		const [start, end] = span;
+		const text = this.#text;
+		const pair = this.#pairs.at(-1);
+		if (start === end && pair?.close === ch && text.length - pair.tail === start) {
+			this.#pairs.pop();
+			this.#select(start + 1);
+			return true;
+		}
+		const close = quote ? ch : CLOSER[ch];
+		if (!close) return false;
+		if (start < end) {
+			const inner = text.slice(start, end);
+			// Typing over a selected quote replaces it.
+			if (!inner.trim() || (inner.length === 1 && QUOTES.includes(inner))) return false;
+			if (!this.#edit(start, end, ch + inner + close)) return false;
+			this.#select(start + 1, end + 1);
+			return true;
+		}
+		if (!CLOSE_BEFORE.test(text.slice(end, end + 1))) return false;
+		if (quote) {
+			const language = languageNamed(this.getAttribute("language") ?? "");
+			if (!language || !(language.quotes ?? QUOTES).includes(ch)) return false;
+			const head = text.slice(text.lastIndexOf("\n", start - 1) + 1, start);
+			if (/[\p{L}\p{N}_"'`\\]$/u.test(head) || inQuotes(head)) return false;
+		}
+		if (!this.#edit(start, start, ch + close)) return false;
+		this.#pairs.push({ open: start, tail: text.length - start + 1, close });
+		this.#select(start + 1);
+		return true;
+	}
+
+	// #deletePair deletes both halves of an empty auto-closed pair.
+	#deletePair(): boolean {
+		const span = this.#span();
+		if (!span || span[0] !== span[1]) return false;
+		const pair = this.#pairs.at(-1);
+		const at = span[0];
+		if (!pair || pair.open !== at - 1 || this.#text.length - pair.tail !== at) return false;
+		return this.#edit(at - 1, at + 1, "");
+	}
+
+	// #prunePairs drops the pairs the selection has left or an edit has broken.
+	#prunePairs() {
+		if (this.#pairs.length === 0) return;
+		const span = this.#span();
+		const text = this.#text;
+		this.#pairs = this.#pairs.filter(({ open, tail, close }) => {
+			const at = text.length - tail;
+			return span && open < span[0] && span[1] <= at && text[at] === close;
+		});
 	}
 
 	// #unindent deletes indent spaces before the caret back to the previous step.
@@ -1179,6 +1275,7 @@ export class NeoCodearea extends HTMLElement {
 	}
 
 	#onSelection = () => {
+		this.#prunePairs();
 		const marks: Marks = [];
 		const i = registry ? this.#caret() : null;
 		if (i !== null) {

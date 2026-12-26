@@ -33,6 +33,8 @@ export type LanguageLookup = (name: string) => CodeLanguage | undefined;
 // a name it looked up gets defined.
 export interface CodeLanguage {
 	tokenize(text: string, lookup?: LanguageLookup): Iterable<CodeToken>;
+	// The quotes <neo-codearea> closes as they are typed, "'` by default.
+	quotes?: string;
 }
 
 const TOKEN_TYPES = new Set<string>([

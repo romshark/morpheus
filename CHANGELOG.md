@@ -8,7 +8,7 @@ This file records the notable changes of each release in the format of [Keep a C
 
 #### Components
 
-- Add `<neo-codearea>`, a lightweight code field for pages with hundreds of them. It highlights the syntax, numbers the lines and underlines the errors the server marks with `<neo-code-mark>` children, and submits with forms.
+- Add `<neo-codearea>`, a lightweight code field for pages with hundreds of them. It highlights the syntax, numbers the lines, closes brackets and quotes as you type and underlines the errors the server marks with `<neo-code-mark>` children. It submits with forms.
 - Add `<neo-textdiff>`, which shows the difference between 2 texts by character, word or line as parts that page CSS styles. It can number lines, highlight code and wait to diff until it nears the viewport.
 - Add the languages `bash`, `cpp`, `css`, `dotenv`, `go`, `html`, `icu`, `java`, `javascript`, `json`, `jsx`, `markdown`, `php`, `python`, `rust`, `sass`, `scss`, `sql`, `templ`, `toml`, `tsx`, `typescript`, `xml` and `yaml` for `<neo-codearea>` and `<neo-textdiff>`, as module scripts in `min/lang/`. `lezerLanguage` from `min/lang/lezer.js` turns any other Lezer grammar into a language.
 
