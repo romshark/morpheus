@@ -36,6 +36,38 @@ func codeareaMorphStates() []PlaygroundState {
 	}
 }
 
+type codeareaLanguage struct {
+	Names []string
+	File  string
+	Size  string   // min+gzip
+	Loads []string // The files it imports, directly or not.
+}
+
+// codeareaLanguages lists the files of min/lang/ except lezer.js.
+var codeareaLanguages = []codeareaLanguage{
+	{[]string{"bash"}, "bash.js", "2.1 KB", nil},
+	{[]string{"cpp"}, "cpp.js", "33 KB", []string{"lezer.js"}},
+	{[]string{"css"}, "css.js", "8.1 KB", []string{"lezer.js"}},
+	{[]string{"dotenv"}, "dotenv.js", "0.8 KB", nil},
+	{[]string{"go"}, "go.js", "11 KB", []string{"lezer.js"}},
+	{[]string{"html"}, "html.js", "6.4 KB", []string{"lezer.js", "css.js", "javascript.js"}},
+	{[]string{"icu"}, "icu.js", "0.8 KB", nil},
+	{[]string{"java"}, "java.js", "20 KB", []string{"lezer.js"}},
+	{[]string{"javascript", "jsx"}, "javascript.js", "30 KB", []string{"lezer.js"}},
+	{[]string{"json"}, "json.js", "0.4 KB", nil},
+	{[]string{"markdown"}, "markdown.js", "12 KB", []string{"lezer.js"}},
+	{[]string{"php"}, "php.js", "28 KB", []string{"lezer.js", "html.js", "css.js", "javascript.js"}},
+	{[]string{"python"}, "python.js", "16 KB", []string{"lezer.js"}},
+	{[]string{"rust"}, "rust.js", "29 KB", []string{"lezer.js"}},
+	{[]string{"sass", "scss"}, "sass.js", "9.8 KB", []string{"lezer.js"}},
+	{[]string{"sql"}, "sql.js", "1.8 KB", nil},
+	{[]string{"templ"}, "templ.js", "2.5 KB", []string{"lezer.js", "go.js", "css.js", "javascript.js"}},
+	{[]string{"toml"}, "toml.js", "0.9 KB", nil},
+	{[]string{"typescript", "tsx"}, "typescript.js", "0.3 KB", []string{"lezer.js", "javascript.js"}},
+	{[]string{"xml"}, "xml.js", "3.8 KB", []string{"lezer.js"}},
+	{[]string{"yaml"}, "yaml.js", "5.2 KB", []string{"lezer.js"}},
+}
+
 const codeareaLezerSnippet = `<script type="importmap">
 	{
 		"imports": {

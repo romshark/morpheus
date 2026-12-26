@@ -5,6 +5,48 @@ import (
 	"github.com/romshark/morpheus/internal/site/examples"
 )
 
+templ codeareaLanguageTable() {
+	<table class="api-table">
+		<thead>
+			<tr>
+				<th scope="col">Language</th>
+				<th scope="col">File</th>
+				<th scope="col">Size</th>
+				<th scope="col">Loads</th>
+			</tr>
+		</thead>
+		<tbody>
+			for _, l := range codeareaLanguages {
+				<tr>
+					<th scope="row" data-label="Language">
+						@codeareaCodeList(l.Names)
+					</th>
+					<td data-label="File"><code>{ l.File }</code></td>
+					<td data-label="Size">{ l.Size }</td>
+					<td data-label="Loads">
+						if len(l.Loads) == 0 {
+							-
+						} else {
+							@codeareaCodeList(l.Loads)
+						}
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}
+
+templ codeareaCodeList(items []string) {
+	<span>
+		for i, item := range items {
+			if i > 0 {
+				{ ", " }
+			}
+			<code>{ item }</code>
+		}
+	</span>
+}
+
 templ PageCodearea(morpheusVersion string) {
 	@PageDoc(href.PageCodearea(), "Codearea", morpheusVersion) {
 		<section class="demo">
@@ -181,21 +223,27 @@ templ PageCodearea(morpheusVersion string) {
 			<div class="theming-source">
 				@sourceCodeEditor("html", codeareaLanguageScript(morpheusVersion))
 			</div>
+			@codeareaLanguageTable()
 			<ul class="demo-note">
 				<li>
-					All but <code>bash.js</code>, <code>dotenv.js</code>,
-					<code>icu.js</code>, <code>json.js</code>, <code>sql.js</code> and
-					<code>toml.js</code> are Lezer grammars and share
-					<code>lezer.js</code>&period; The @ComponentLink("neo-textdiff", href.PageTextDiff()+"#syntax-highlighting")
-					page lists the file sizes.
+					Sizes are min+gzip, without the files in the last column. A
+					file loads those itself, and the page fetches each only once.
+					<code>lezer.js</code> is 22 KB.
 				</li>
+				<li>C uses <code>cpp</code>&period;</li>
 				<li>
 					A language serves every <code>{ "<neo-codearea>" }</code> and
-					<code>{ "<neo-textdiff>" }</code> on the page.
+					@ComponentLink("neo-textdiff", href.PageTextDiff()+"#syntax-highlighting")
+					on the page.
 				</li>
 				<li>
 					A Markdown fence takes the colors of the language its info
-					string names, once the page loads it.
+					string names, once the page loads it. The short names
+					<code>js</code>, <code>ts</code>, <code>py</code>,
+					<code>rs</code>, <code>c</code>, <code>c++</code>,
+					<code>sh</code>, <code>shell</code>, <code>zsh</code>,
+					<code>env</code>, <code>yml</code> and <code>md</code> also
+					work there.
 				</li>
 			</ul>
 			@demoFrameWith(DemoFrameOpts{

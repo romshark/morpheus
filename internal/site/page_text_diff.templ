@@ -134,34 +134,9 @@ templ PageTextDiff(morpheusVersion string) {
 					and apply once a diff comes within 1 viewport of view.
 				</li>
 				<li>
-					Ready languages ship as <a href={ templ.SafeURL(href.PageCodearea() + "#syntax-highlighting") }>module scripts</a> in <code>min/lang/</code>,
-					with these gzip sizes. <code>bash.js</code> is 2.1 KB,
-					<code>dotenv.js</code> 0.8 KB, <code>icu.js</code> 0.8 KB,
-					<code>json.js</code> 0.4 KB, <code>sql.js</code> 1.8 KB and
-					<code>toml.js</code> 0.9 KB. The rest are Lezer grammars that
-					share <code>lezer.js</code> (22 KB). They are <code>cpp.js</code> (33 KB),
-					<code>css.js</code> (8.1 KB), <code>go.js</code> (11 KB),
-					<code>html.js</code> (6.4 KB), <code>java.js</code> (20 KB),
-					<code>javascript.js</code> (30 KB), <code>markdown.js</code> (12 KB),
-					<code>php.js</code> (28 KB), <code>python.js</code> (16 KB),
-					<code>rust.js</code> (29 KB), <code>sass.js</code> (9.8 KB),
-					<code>templ.js</code> (2.5 KB), <code>typescript.js</code> (0.3 KB),
-					<code>xml.js</code> (3.8 KB) and <code>yaml.js</code> (5.2 KB).
-				</li>
-				<li>
-					<code>html.js</code> colors <code>{ "<style>" }</code> and
-					<code>{ "<script>" }</code> content with <code>css.js</code> and
-					<code>javascript.js</code>, which it loads. <code>php.js</code>
-					loads <code>html.js</code> to color the text outside
-					<code>{ "<?php ?>" }</code>, <code>templ.js</code> loads
-					<code>go.js</code>, and <code>typescript.js</code> loads
-					<code>javascript.js</code>&period;
-				</li>
-				<li>
-					<code>javascript.js</code> also defines <code>jsx</code>,
-					<code>typescript.js</code> also <code>tsx</code>, and
-					<code>sass.js</code> also <code>scss</code>&period; C uses
-					<code>cpp</code>&period;
+					The languages in <code>min/lang/</code> are listed under
+					<a href={ templ.SafeURL(href.PageCodearea() + "#syntax-highlighting") }>Syntax highlighting</a>
+					on the codearea page.
 				</li>
 			</ul>
 			@demoFrameWith(DemoFrameOpts{
