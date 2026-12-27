@@ -77,6 +77,9 @@ export class NeoProgress extends HTMLElement {
 	#marks: MarkSpec[] = [];
 	#childObserver: MutationObserver | null = null;
 	#ariaObserver: MutationObserver | null = null;
+	// The label last written to aria-label, null without one. Tells that write
+	// from an aria-label the author set.
+	#mirroredLabel: string | null = null;
 	#markResizeObserver: ResizeObserver | null = null;
 	#markLayoutFrame: number | null = null;
 
@@ -146,6 +149,7 @@ export class NeoProgress extends HTMLElement {
 		if (name === ATTR_LABEL) {
 			this.#syncLabel();
 			this.#syncHeaderVisibility();
+			this.#syncAria();
 		} else if (name === ATTR_UNIT) this.#syncUnit();
 		else if (name === ATTR_HIDE_VALUE) {
 			this.#syncValueVisibility();
@@ -352,9 +356,10 @@ export class NeoProgress extends HTMLElement {
 		setAttrIfChanged(this, "aria-valuemax", String(this.max));
 		if (this.#isIndeterminate()) this.removeAttribute("aria-valuenow");
 		else setAttrIfChanged(this, "aria-valuenow", String(this.value));
-		const label = this.getAttribute(ATTR_LABEL) || this.getAttribute("aria-label");
-		if (label) setAttrIfChanged(this, "aria-label", label);
-		else this.removeAttribute("aria-label");
+		const label = this.getAttribute(ATTR_LABEL) || null;
+		if (label !== null) setAttrIfChanged(this, "aria-label", label);
+		else if (this.getAttribute("aria-label") === this.#mirroredLabel) this.removeAttribute("aria-label");
+		this.#mirroredLabel = label;
 	};
 
 	#syncValue() {
