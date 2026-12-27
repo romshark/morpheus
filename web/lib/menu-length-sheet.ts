@@ -19,7 +19,6 @@ const keyed = new Set<string>();
 // Parses each value alone and drops an invalid one. Never adopted.
 const scratch = new CSSStyleSheet();
 scratch.insertRule("x {}");
-const decl = (scratch.cssRules[0] as CSSStyleRule).style;
 
 export function isMenuLengthAttr(name: string): name is MenuLengthAttr {
 	return (MENU_LENGTH_ATTRS as readonly string[]).includes(name);
@@ -28,6 +27,9 @@ export function isMenuLengthAttr(name: string): name is MenuLengthAttr {
 // keyMenuLengths adds a rule for each length attribute value el carries.
 // Rules are only added, never edited, which WebKit restyles.
 export function keyMenuLengths(el: Element): void {
+	// Firefox collects scratch if only the style references it, and every write
+	// then throws.
+	const decl = (scratch.cssRules[0] as CSSStyleRule).style;
 	let added = false;
 	for (const attr of MENU_LENGTH_ATTRS) {
 		const value = el.getAttribute(attr);

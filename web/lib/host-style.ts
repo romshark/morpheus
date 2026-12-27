@@ -22,21 +22,23 @@ export function attachHostStyle(root: ShadowRoot): HostStyle {
 	// the adopted rule with its serialization.
 	const scratch = new CSSStyleSheet();
 	scratch.insertRule(":host {}");
-	const decl = (scratch.cssRules[0] as CSSStyleRule).style;
+	// Read through the sheet each time. Firefox collects a sheet that only its
+	// rule or the rule's style references, and every write then throws.
+	const decl = () => (scratch.cssRules[0] as CSSStyleRule).style;
 	let committed = "";
 	const commit = () => {
-		const text = decl.cssText;
+		const text = decl().cssText;
 		if (text === committed) return;
 		committed = text;
 		sheet.replaceSync(`:host { ${text} }`);
 	};
 	return {
 		setProperty(name, value, priority = "") {
-			decl.setProperty(name, value, priority);
+			decl().setProperty(name, value, priority);
 			commit();
 		},
 		removeProperty(name) {
-			decl.removeProperty(name);
+			decl().removeProperty(name);
 			commit();
 		},
 	};
