@@ -79,6 +79,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Brighten `--muted` in the dark mode of `theme-matrix.css`. Muted text had a contrast of 1.4:1, below the 4.5:1 of WCAG AA.
 - Draw the `<neo-kbd>` label in the full surrounding text color on a fainter background. At 70% it had a contrast of 2.6:1 in muted text of the default light theme, below the 4.5:1 of WCAG AA.
 - Stop `<neo-tabs>`, `<neo-slider>`, `<neo-slider-range>` and `<neo-progress>` from forcing a layout or style recalculation per element on page load. A page with many of them blocked the main thread for up to 0.9s.
+- Stop the cursor rules of `<neo-resizable>` from restyling the whole page on almost every insert in Chrome, also on pages without one. Page load took up to 0.2s longer. Page CSS that sets a `cursor` on a handle now applies on hover.
 
 #### Templ wrappers
 
