@@ -20,6 +20,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Size a masked `<neo-textinput>` with `data-neo-textinput-mask-text` to its mask before upgrade. The field changed width on upgrade. `neo.TextInput` renders the attribute.
 - Style a `<neo-input-group>` button wrapped in a `<neo-popover>` or `<neo-tooltip>` as an addon.
 - Fade a `<neo-input-group>` evenly once all its controls are disabled, including `<neo-select>` and `<neo-combobox>`.
+- Draw the kit's focus ring on `<neo-breadcrumb>` links and its overflow menu. They used a text-colored ring, which forced colors mode removes.
 - Fit `<neo-avatars>` to its avatars in Safari. Images with a large natural size left empty space after the row.
 - Draw the `<neo-kbd>` label in the full surrounding text color on a fainter background. At 70% it had a contrast of 2.6:1 in muted text of the default light theme, below the 4.5:1 of WCAG AA.
 - Stop `<neo-tabs>`, `<neo-slider>`, `<neo-slider-range>` and `<neo-progress>` from forcing a layout or style recalculation per element on page load. A page with many of them blocked the main thread for up to 0.9s.
