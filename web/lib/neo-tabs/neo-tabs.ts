@@ -18,6 +18,14 @@ const MANAGED_ATTRS = [
 	"inert",
 ];
 
+// Tabs whose `aria-disabled` mirrors `disabled`. On any other tab the page set it.
+const mirrorsDisabled = new WeakSet<Element>();
+
+function isDisabled(tab: Element): boolean {
+	if (boolAttr(tab, "disabled", false)) return true;
+	return tab.getAttribute("aria-disabled") === "true" && !mirrorsDisabled.has(tab);
+}
+
 // The easing rules depend only on the `easing`, `enter-animation` and
 // `exit-animation` values. Attribute selectors on those let 1 document sheet
 // serve every <neo-tabs>, which has no shadow root for a :host rule.
@@ -64,9 +72,23 @@ export class NeoTabs extends HTMLElement {
 		this.#childObserver = new MutationObserver(() => this.#sync());
 		this.#childObserver.observe(this, { childList: true, subtree: true });
 		this.#attrObserver = new MutationObserver((records) => {
-			if (records.some((r) => this.#isPart(r.target))) this.#sync();
+			const own = records.filter((r) => this.#isPart(r.target));
+			if (own.length === 0) return;
+			const value = this.#resolvedValue();
+			// #sync would end a running exit animation, as when a change handler
+			// disables the tab just left.
+			if (value === this.#previousActiveValue && own.every((r) => r.attributeName === "disabled")) {
+				this.#syncDisabled(this.#tabs(), value);
+				this.#attrObserver?.takeRecords();
+				return;
+			}
+			this.#sync();
 		});
-		this.#attrObserver.observe(this, { subtree: true, attributes: true, attributeFilter: MANAGED_ATTRS });
+		this.#attrObserver.observe(this, {
+			subtree: true,
+			attributes: true,
+			attributeFilter: [...MANAGED_ATTRS, "disabled"],
+		});
 
 		this.#ready = true;
 		this.#valueIntent = this.getAttribute("value");
@@ -214,10 +236,24 @@ export class NeoTabs extends HTMLElement {
 		const explicit = this.getAttribute("value");
 		if (explicit !== null) return explicit;
 		// Fall back to first enabled tab so panels show something.
-		const first = this.#tabs().find(
-			(t) => !boolAttr(t, "disabled", false) && t.getAttribute("aria-disabled") !== "true",
-		);
+		const first = this.#tabs().find((t) => !isDisabled(t));
 		return first?.getAttribute("value") ?? null;
+	}
+
+	// Mirror `disabled` and place the tab stop on the selected tab, or on the
+	// first enabled one if the selected tab is disabled.
+	#syncDisabled(tabs: HTMLElement[], value: string | null) {
+		for (const tab of tabs) {
+			if (boolAttr(tab, "disabled", false)) {
+				setAttrIfChanged(tab, "aria-disabled", "true");
+				mirrorsDisabled.add(tab);
+			} else if (mirrorsDisabled.delete(tab)) {
+				tab.removeAttribute("aria-disabled");
+			}
+		}
+		const enabled = tabs.filter((t) => !isDisabled(t));
+		const stop = enabled.find((t) => t.getAttribute("value") === value) ?? enabled[0];
+		for (const tab of tabs) setAttrIfChanged(tab, "tabindex", tab === stop ? "0" : "-1");
 	}
 
 	#sync() {
@@ -231,15 +267,13 @@ export class NeoTabs extends HTMLElement {
 		for (const tab of tabs) {
 			const v = tab.getAttribute("value");
 			const selected = v !== null && v === value;
-			const disabled = boolAttr(tab, "disabled", false) || tab.getAttribute("aria-disabled") === "true";
 			// A morph strips the role stamped in the child's connectedCallback
 			// (absent from SSR) and never re-fires it; re-assert here.
 			if (!tab.hasAttribute("role")) tab.setAttribute("role", "tab");
 			setAttrIfChanged(tab, "aria-selected", String(selected));
-			if (disabled) setAttrIfChanged(tab, "aria-disabled", "true");
-			setAttrIfChanged(tab, "tabindex", selected && !disabled ? "0" : "-1");
 			setAriaRef(tab, "aria-controls", byValue(panels, v));
 		}
+		this.#syncDisabled(tabs, value);
 
 		// Direction derived from the value transition, and published as a
 		// custom state because an attribute would be wiped by the next morph
@@ -379,9 +413,7 @@ export class NeoTabs extends HTMLElement {
 		const tab = (e.target as Element | null)?.closest<HTMLElement>("neo-tab");
 		if (!tab) return;
 		if (!this.contains(tab)) return;
-		if (boolAttr(tab, "disabled", false) || tab.getAttribute("aria-disabled") === "true") {
-			return;
-		}
+		if (isDisabled(tab)) return;
 		const v = tab.getAttribute("value");
 		if (v === null) return;
 		this.#commit(v);
@@ -393,9 +425,7 @@ export class NeoTabs extends HTMLElement {
 		const focused = (e.target as Element | null)?.closest<HTMLElement>("neo-tab");
 		if (!focused || !this.contains(focused)) return;
 
-		const tabs = this.#tabs().filter(
-			(t) => !boolAttr(t, "disabled", false) && t.getAttribute("aria-disabled") !== "true",
-		);
+		const tabs = this.#tabs().filter((t) => !isDisabled(t));
 		if (tabs.length === 0) return;
 		const idx = tabs.indexOf(focused);
 
@@ -406,7 +436,7 @@ export class NeoTabs extends HTMLElement {
 		if (e.key === "Enter" || e.key === " ") {
 			e.preventDefault();
 			const v = focused.getAttribute("value");
-			if (v !== null) this.#commit(v);
+			if (v !== null && !isDisabled(focused)) this.#commit(v);
 			return;
 		}
 
