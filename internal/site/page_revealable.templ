@@ -23,6 +23,7 @@ templ PageRevealable(morpheusVersion string) {
 				While concealed the content is <code>inert</code>
 				and <code>aria-hidden</code>. The secret never
 				leaks to assistive tech and focus can't enter it.
+				Once revealed, the element is no longer a button or a tab stop.
 				Honours <code>{ `prefers-reduced-motion` }</code>.
 			</p>
 			@Playground(PlaygroundOpts{
