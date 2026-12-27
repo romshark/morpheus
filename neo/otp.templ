@@ -17,7 +17,9 @@ type OTPOpts struct {
 	// Autosubmit submits the owning form when every box is filled.
 	Autosubmit Attr[bool]
 	// Size is the control-size step ("sm" | "lg"); empty is the default size.
-	Size     Attr[string]
+	Size Attr[string]
+	// Disabled renders no attribute for false, because the browser disables
+	// a form-associated element for any value, "false" included.
 	Disabled Attr[bool]
 	Readonly Attr[bool]
 	Required Attr[bool]
@@ -42,7 +44,7 @@ templ OTPAttrs(opts OTPOpts, attrs templ.Attributes) {
 		{ opts.Conceal.Attrs("conceal")... }
 		{ opts.Autosubmit.Attrs("autosubmit")... }
 		{ opts.Size.Attrs("size")... }
-		{ opts.Disabled.Attrs("disabled")... }
+		disabled?={ opts.Disabled.Or(false) }
 		{ opts.Readonly.Attrs("readonly")... }
 		{ opts.Required.Attrs("required")... }
 		{ attrs... }

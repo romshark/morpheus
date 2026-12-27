@@ -160,6 +160,8 @@ type TextInputOpts struct {
 	// size. Shared with the other row controls so they line up.
 	Size Attr[string]
 
+	// Disabled renders no attribute for false, because the browser disables
+	// a form-associated element for any value, "false" included.
 	Disabled Attr[bool]
 	Readonly Attr[bool]
 	Required Attr[bool]
@@ -201,7 +203,9 @@ func textInputMergedAttrs(opts TextInputOpts, attrs templ.Attributes) templ.Attr
 	maps.Copy(a, opts.Min.Attrs("min"))
 	maps.Copy(a, opts.Max.Attrs("max"))
 	maps.Copy(a, opts.Step.Attrs("step"))
-	maps.Copy(a, opts.Disabled.Attrs("disabled"))
+	if opts.Disabled.Or(false) {
+		a["disabled"] = true
+	}
 	maps.Copy(a, opts.Readonly.Attrs("readonly"))
 	maps.Copy(a, opts.Required.Attrs("required"))
 	maps.Copy(a, attrs)

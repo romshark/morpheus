@@ -1589,7 +1589,7 @@ var textInputDoc = ComponentDoc{
 		{Name: "placeholder", Type: "string", Observed: true,
 			Description: templ.Raw("Hint text shown when empty.")},
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Non-interactive state.")},
+			Description: templ.Raw("Non-interactive state. Any value disables it, as on a native field, <code>false</code> included.")},
 		{Name: "readonly", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Value cannot be edited but stays focusable and submittable.")},
 		{Name: "required", Type: "boolean", Default: "false", Observed: true,

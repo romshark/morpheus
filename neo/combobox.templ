@@ -10,7 +10,9 @@ type ComboboxOpts struct {
 	// one entry per selected value under the same name, like <select multiple>.
 	Name Attr[string]
 	// Disabled makes the control non-interactive. The trigger drops out of
-	// the tab order and ignores clicks and keys.
+	// the tab order and ignores clicks and keys. False renders no attribute,
+	// because the browser disables a form-associated element for any value,
+	// "false" included.
 	Disabled Attr[bool]
 	// Size is the control-size step ("sm" | "lg"); empty is the default
 	// size. Shared with the other row controls so they line up.
@@ -96,7 +98,7 @@ templ ComboboxAttrs(opts ComboboxOpts, attrs templ.Attributes) {
 	<neo-combobox
 		{ opts.Value.Attrs("value")... }
 		{ opts.Name.Attrs("name")... }
-		{ opts.Disabled.Attrs("disabled")... }
+		disabled?={ opts.Disabled.Or(false) }
 		{ opts.Size.Attrs("size")... }
 		{ opts.List.Attrs("list")... }
 		{ opts.Placeholder.Attrs("placeholder")... }

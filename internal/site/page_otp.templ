@@ -260,7 +260,7 @@ var otpDoc = ComponentDoc{
 		{Name: "size", Type: `"sm" | "lg"`,
 			Description: templ.Raw("Control size. Omit for the default.")},
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Not interactive and left out of form data.")},
+			Description: templ.Raw("Not interactive and left out of form data. Any value disables it, as on a native field, <code>false</code> included.")},
 		{Name: "readonly", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Focusable and submitted, but not editable.")},
 		{Name: "required", Type: "boolean", Default: "false", Observed: true,

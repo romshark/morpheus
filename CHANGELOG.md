@@ -25,6 +25,7 @@ This file records the notable changes of each release in the format of [Keep a C
 #### Templ wrappers
 
 - Render the widest text of the mask in `data-neo-textinput-mask-text` in `neo.TextInput`, which sizes the field before upgrade.
+- Render no `disabled` attribute for `Disabled: neo.Set(false)` in `neo.TextInput`, `neo.Textarea`, `neo.OTP`, `neo.Select` and `neo.Combobox`. They rendered `disabled="false"`, which disables a form field.
 
 ## [0.11.0] - 2026-12-20
 
