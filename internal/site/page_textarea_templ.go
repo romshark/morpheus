@@ -461,7 +461,7 @@ var textareaDoc = ComponentDoc{
 		{Name: "auto-resize-height", Type: "boolean | length", Default: "false", Observed: true,
 			Description: templ.Raw("Auto-grow the field on the Y axis. Bare attribute grows without limit; a CSS length value caps the height.")},
 		{Name: "(native passthrough)", Type: "none",
-			Description: templ.Raw("<code>rows</code>, <code>cols</code>, <code>placeholder</code>, <code>maxlength</code>, <code>readonly</code>, <code>disabled</code>, <code>required</code>, <code>wrap</code>, <code>aria-*</code>, ... are forwarded to the field. <code>name</code> submits via the form-associated host.")},
+			Description: templ.Raw("<code>rows</code>, <code>cols</code>, <code>placeholder</code>, <code>maxlength</code>, <code>readonly</code>, <code>disabled</code>, <code>required</code>, <code>wrap</code>, <code>aria-*</code>, ... are forwarded to the field. <code>name</code> submits via the form-associated host. Any <code>readonly</code> value turns off validation, <code>false</code> included.")},
 	},
 	Events: []DocEvent{
 		{Name: "input", URL: W3CEventURL("input"), Bubbles: true,

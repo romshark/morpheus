@@ -118,6 +118,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Render the formatted value in `data-neo-slider-value-text` in vertical `neo.Slider` and `neo.SliderRange`, which sizes the header before upgrade.
 - Render `OverlayBreakpoint` also as an inline CSS variable in `neo.Sidebar`, which applies the breakpoint before upgrade.
 - Render no `disabled` attribute for `Disabled: neo.Set(false)` in `neo.TextInput`, `neo.Textarea`, `neo.OTP`, `neo.Select` and `neo.Combobox`. They rendered `disabled="false"`, which disables a form field.
+- Render no `readonly` attribute for `Readonly: neo.Set(false)` in `neo.TextInput`, `neo.Textarea` and `neo.OTP`. They rendered `readonly="false"`, which turns off form validation.
 
 ## [0.11.0] - 2026-12-20
 

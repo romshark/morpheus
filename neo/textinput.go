@@ -163,6 +163,8 @@ type TextInputOpts struct {
 	// Disabled renders no attribute for false, because the browser disables
 	// a form-associated element for any value, "false" included.
 	Disabled Attr[bool]
+	// Readonly renders no attribute for false, because the browser skips the
+	// validation of a form-associated element for any value, "false" included.
 	Readonly Attr[bool]
 	Required Attr[bool]
 }
@@ -206,7 +208,9 @@ func textInputMergedAttrs(opts TextInputOpts, attrs templ.Attributes) templ.Attr
 	if opts.Disabled.Or(false) {
 		a["disabled"] = true
 	}
-	maps.Copy(a, opts.Readonly.Attrs("readonly"))
+	if opts.Readonly.Or(false) {
+		a["readonly"] = true
+	}
 	maps.Copy(a, opts.Required.Attrs("required"))
 	maps.Copy(a, attrs)
 	if text := textInputMaskText(a); text != "" {

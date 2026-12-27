@@ -944,7 +944,7 @@ var otpDoc = ComponentDoc{
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Not interactive and left out of form data. Any value disables it, as on a native field, <code>false</code> included.")},
 		{Name: "readonly", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Focusable and submitted, but not editable.")},
+			Description: templ.Raw("Focusable and submitted, but not editable. Any value turns off validation, <code>false</code> included.")},
 		{Name: "required", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Requires a value. A partly filled field is always invalid.")},
 		{Name: "dir", Type: `"ltr" | "rtl"`, Default: `"ltr"`, Observed: true,

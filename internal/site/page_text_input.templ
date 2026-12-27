@@ -477,7 +477,7 @@ var textInputDoc = ComponentDoc{
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Non-interactive state. Any value disables it, as on a native field, <code>false</code> included.")},
 		{Name: "readonly", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Value cannot be edited but stays focusable and submittable.")},
+			Description: templ.Raw("Value cannot be edited but stays focusable and submittable. Any value turns off validation, <code>false</code> included.")},
 		{Name: "required", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Form validation requires a non-empty value.")},
 		{Name: "size", Type: `"sm" | "lg"`,

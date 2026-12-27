@@ -21,6 +21,8 @@ type OTPOpts struct {
 	// Disabled renders no attribute for false, because the browser disables
 	// a form-associated element for any value, "false" included.
 	Disabled Attr[bool]
+	// Readonly renders no attribute for false, because the browser skips the
+	// validation of a form-associated element for any value, "false" included.
 	Readonly Attr[bool]
 	Required Attr[bool]
 }
@@ -45,7 +47,7 @@ templ OTPAttrs(opts OTPOpts, attrs templ.Attributes) {
 		{ opts.Autosubmit.Attrs("autosubmit")... }
 		{ opts.Size.Attrs("size")... }
 		disabled?={ opts.Disabled.Or(false) }
-		{ opts.Readonly.Attrs("readonly")... }
+		readonly?={ opts.Readonly.Or(false) }
 		{ opts.Required.Attrs("required")... }
 		{ attrs... }
 	>
