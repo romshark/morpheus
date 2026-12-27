@@ -113,6 +113,8 @@ neo-buttongroup > neo-button[aria-checked="true"] {
 	background: var(--neo-button-primary-bg);
 	color: var(--neo-button-primary-color);
 	border-color: var(--neo-button-border-color);
+	--neo-button-hover-lift: 0px;
+	--neo-button-active-lift: 0px;
 	z-index: 2;
 }
 
@@ -122,7 +124,6 @@ neo-buttongroup[value]
 	color: var(--neo-button-primary-color);
 	border-color: var(--neo-button-border-color);
 	box-shadow: var(--neo-button-shadow);
-	transform: translateY(0);
 }
 
 neo-buttongroup[value]
@@ -131,7 +132,6 @@ neo-buttongroup[value]
 	color: var(--neo-button-primary-color);
 	border-color: var(--neo-button-border-color);
 	box-shadow: var(--neo-button-shadow);
-	transform: translateY(0);
 }
 
 /* Vertical orientation stacks, resets the inline-start radius rules and applies

@@ -49,6 +49,29 @@ neo-toggle:active:where(:not([disabled]:not([disabled="false"]), [aria-disabled=
 	transform: translateY(var(--neo-button-active-lift));
 }
 
+/* Holds the hover and the click at the edge a lift moves off the pointer.
+ * The box counters the lift, behind the content, and stays at the rest
+ * position. A ghost toggle has no transform to contain it. */
+:where(neo-toggle:not([variant="ghost"])):where(
+	:hover:not([disabled]:not([disabled="false"]), [aria-disabled="true"])
+) {
+	&::before {
+		content: "";
+		position: absolute;
+		inset: -1px;
+		z-index: -1;
+		border-radius: inherit;
+		transform: translateY(calc(-1 * var(--neo-button-hover-lift)));
+		transition: inherit;
+		@starting-style {
+			transform: translateY(0);
+		}
+	}
+	&:where(:active)::before {
+		transform: translateY(calc(-1 * var(--neo-button-active-lift)));
+	}
+}
+
 neo-toggle:focus-visible {
 	outline: var(--neo-focus-ring-width) solid var(--neo-button-focus-ring);
 	outline-offset: 0;
@@ -84,7 +107,8 @@ neo-toggle[aria-pressed="true"] {
 	box-shadow:
 		inset 0 1px 2px rgba(0, 0, 0, 0.18),
 		var(--neo-contrast-ring);
-	transform: translateY(0);
+	--neo-button-hover-lift: 0px;
+	--neo-button-active-lift: 0px;
 }
 
 neo-toggle[pressed]:not([pressed="false" i]):hover:where(
