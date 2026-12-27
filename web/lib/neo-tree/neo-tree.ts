@@ -79,7 +79,7 @@ ITEM_TEMPLATE.innerHTML = `
   [data-neo-tree-children] {
     display: grid;
     grid-template-rows: 0fr;
-    padding-left: calc(var(--page-spacing, 0.25rem) * 5);
+    padding-inline-start: calc(var(--page-spacing, 0.25rem) * 5);
     transition: grid-template-rows
       var(--neo-tree-duration, calc(200ms * var(--neo-duration-scale, 1)))
       var(--neo-easing, ease);
