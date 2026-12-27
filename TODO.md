@@ -2,7 +2,6 @@
 
 ## BUGS
 
-- Unsure: landing: different color from background (fixed, but there's still these weird trails from the glow effect of the matrix rain - ghosting)
 
 # Nice to have
 

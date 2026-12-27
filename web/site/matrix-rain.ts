@@ -23,6 +23,9 @@ function matrixRandomItem<T>(items: readonly T[]): T {
 	return items[Math.floor(Math.random() * items.length)];
 }
 
+// Clears the residue within about 1 s at 30 fps, in alpha steps too small to see.
+const residueSweepFrames = 8;
+
 interface MatrixOptions {
 	chars: string[];
 	fontSize: number;
@@ -81,6 +84,8 @@ class MatrixRain extends HTMLElement {
 
 	#canvas: HTMLCanvasElement;
 	#context: CanvasRenderingContext2D;
+	#mask = document.createElement("canvas").getContext("2d")!;
+	#frame = 0;
 	#columns: MatrixColumn[] = [];
 	#lastFrameTime = 0;
 	#resizeObserver: ResizeObserver;
@@ -219,6 +224,8 @@ class MatrixRain extends HTMLElement {
 		this.#canvas.style.width = `${width}px`;
 		this.#canvas.style.height = `${height}px`;
 		this.#context.setTransform(ratio, 0, 0, ratio, 0, 0);
+		this.#mask.canvas.width = Math.floor(width);
+		this.#mask.canvas.height = Math.floor(height);
 		this.#width = width;
 		this.#height = height;
 		this.#fallLimit = this.#resolveFallLimit();
@@ -319,8 +326,28 @@ class MatrixRain extends HTMLElement {
 		this.#context.restore();
 	}
 
+	// The canvas stores 8-bit alpha. An alpha of at most 0.5 / fadeOpacity loses
+	// less than half a step per fade, rounds back and stays as a faint trail.
+	// Multiply the canvas by its own amplified alpha, which erases that range and
+	// saturates to a no-op above it.
+	#sweepResidue() {
+		const mask = this.#mask;
+		const { width, height } = mask.canvas;
+		mask.globalCompositeOperation = "copy";
+		mask.drawImage(this.#canvas, 0, 0, width, height);
+		mask.globalCompositeOperation = "lighter";
+		const maxGain = 255 / (0.5 / this.#options.fadeOpacity);
+		for (let gain = 2; gain <= maxGain; gain *= 2) mask.drawImage(mask.canvas, 0, 0);
+
+		this.#context.save();
+		this.#context.globalCompositeOperation = "destination-in";
+		this.#context.drawImage(mask.canvas, 0, 0, this.#width, this.#height);
+		this.#context.restore();
+	}
+
 	#drawFrame() {
 		this.#fadePreviousFrame();
+		if (++this.#frame % residueSweepFrames === 0) this.#sweepResidue();
 		const ctx = this.#context;
 		ctx.font = `${this.#options.fontSize}px "Roboto Mono", "SFMono-Regular", Consolas, monospace`;
 		ctx.textAlign = "center";
