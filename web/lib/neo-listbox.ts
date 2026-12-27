@@ -37,8 +37,7 @@ export function readOptionData(el: HTMLElement): OptionData {
 		label: el.getAttribute("label") ?? el.textContent?.trim() ?? "",
 		// `disabled` is a command; an explicit value overrides the ARIA hint.
 		// Absent falls back to authored aria-disabled.
-		disabled:
-			boolCommand(el, "disabled") ?? (el.getAttribute("aria-disabled") === "true" && !mirrorsDisabled.has(el)),
+		disabled: boolCommand(el, "disabled") ?? (el.getAttribute("aria-disabled") === "true" && !mirrorsDisabled.has(el)),
 		el,
 	};
 }
