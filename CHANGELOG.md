@@ -28,6 +28,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Scroll the current item of a `<neo-scroller>` into view when a blocking or `async` script loads the bundle.
 - Clear custom states such as `:state(dragging)` reliably in Safari. They could stay set after garbage collection.
 - Draw the full accent border on `<neo-alert variant>` under `prefers-contrast: more`. The faint tinted border won.
+- Stop a `<neo-avatars>` rule from slowing down inserts on every page in Safari. Appending 2000 elements took over 0.3s.
 - Fit `<neo-avatars>` to its avatars in Safari. Images with a large natural size left empty space after the row.
 - Draw the `<neo-kbd>` label in the full surrounding text color on a fainter background. At 70% it had a contrast of 2.6:1 in muted text of the default light theme, below the 4.5:1 of WCAG AA.
 - Stop `<neo-tabs>`, `<neo-slider>`, `<neo-slider-range>` and `<neo-progress>` from forcing a layout or style recalculation per element on page load. A page with many of them blocked the main thread for up to 0.9s.
