@@ -499,7 +499,7 @@ SHADOW_TEMPLATE.innerHTML = `
   }
   input:disabled {
     cursor: not-allowed;
-    opacity: 0.55;
+    opacity: var(--neo-disabled-opacity, 0.55);
     background-image: var(--neo-disabled-overlay);
   }
   input[type="number"] {
@@ -640,7 +640,7 @@ SHADOW_TEMPLATE.innerHTML = `
   [data-neo-textinput-chip-remove] neo-icon { width: 0.75em; height: 0.75em; }
   :host([chips]:not([chips=""])[disabled]:not([disabled="false"])) {
     cursor: not-allowed;
-    opacity: 0.55;
+    opacity: var(--neo-disabled-opacity, 0.55);
     background-image: var(--neo-disabled-overlay);
   }
   :host([chips]:not([chips=""])[disabled]:not([disabled="false"])) input {

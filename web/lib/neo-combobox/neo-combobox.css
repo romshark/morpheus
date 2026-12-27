@@ -77,7 +77,7 @@ neo-combobox:not(:defined) > * {
 /* A disabled host fades its pre-hydration shell too, matching the hydrated
  * disabled trigger so it doesn't flash interactive on upgrade. */
 neo-combobox:not(:defined)[disabled]:not([disabled="false"]) {
-	opacity: 0.55;
+	opacity: var(--neo-disabled-opacity, 0.55);
 	cursor: not-allowed;
 }
 

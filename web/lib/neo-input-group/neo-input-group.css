@@ -279,15 +279,19 @@ neo-input-group > :is(neo-popover, neo-tooltip):not(:last-child) > :is(button, n
 	box-shadow: inset 2px 0 0 currentColor;
 }
 
-/* Disabled: the JS mirrors the inner input's disabled state to the
- * host's aria-disabled, which lets a single CSS rule fade the entire group
- * (including all addons) without each addon needing its own state
- * mirror. Pointer events stay live on real <button>s so the developer
- * can opt-out of the cascade by handling the click anyway, but the
- * default look is clearly inert. */
+/* Disabled: the JS sets aria-disabled while every control is disabled, which
+ * fades the entire group (including all addons) without each addon needing
+ * its own state mirror. Pointer events stay live on real <button>s so the
+ * developer can opt-out of the cascade by handling the click anyway, but
+ * the default look is clearly inert. */
 neo-input-group[aria-disabled="true"] {
 	opacity: 0.55;
 	cursor: not-allowed;
+}
+
+/* Opacity multiplies down the tree. A disabled child would fade 2 times. */
+neo-input-group[aria-disabled="true"] > * {
+	--neo-disabled-opacity: 1;
 }
 
 neo-input-group[aria-disabled="true"] > :is(span, neo-kbd, neo-kbd-group),

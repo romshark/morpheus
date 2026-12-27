@@ -276,7 +276,7 @@ input:where(
 
 	&:disabled {
 		cursor: not-allowed;
-		opacity: 0.55;
+		opacity: var(--neo-disabled-opacity, 0.55);
 		background-image: var(--neo-disabled-overlay);
 	}
 }
@@ -327,7 +327,7 @@ input[type="file"]:focus-visible {
 
 input[type="file"]:disabled {
 	cursor: not-allowed;
-	opacity: 0.55;
+	opacity: var(--neo-disabled-opacity, 0.55);
 	background-image: var(--neo-disabled-overlay);
 }
 
@@ -382,7 +382,7 @@ input[type="color"]:focus-visible {
 
 input[type="color"]:disabled {
 	cursor: not-allowed;
-	opacity: 0.55;
+	opacity: var(--neo-disabled-opacity, 0.55);
 	background-image: var(--neo-disabled-overlay);
 }
 
@@ -429,7 +429,7 @@ input[type="range"]:focus {
 
 input[type="range"]:disabled {
 	cursor: not-allowed;
-	opacity: 0.55;
+	opacity: var(--neo-disabled-opacity, 0.55);
 }
 
 /* Per-engine pseudos can't share a selector list. */

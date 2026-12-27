@@ -129,7 +129,7 @@ neo-toggle[variant="danger"][aria-pressed="true"]:hover:where(
 neo-toggle[disabled]:not([disabled="false"]),
 neo-toggle[aria-disabled="true"] {
 	cursor: not-allowed;
-	opacity: 0.55;
+	opacity: var(--neo-disabled-opacity, 0.55);
 	background-image: var(--neo-disabled-overlay);
 }
 

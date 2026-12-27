@@ -100,7 +100,7 @@ SELECT_SHADOW_TEMPLATE.innerHTML = `
   }
   :host([disabled]:not([disabled="false"])) { cursor: not-allowed; }
   [data-neo-select-trigger]:disabled {
-    opacity: 0.55;
+    opacity: var(--neo-disabled-opacity, 0.55);
     background-image: var(--neo-disabled-overlay);
     pointer-events: none;
   }

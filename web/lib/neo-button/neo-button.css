@@ -266,7 +266,7 @@ neo-button,
 a[data-neo-link]:where(:not([data-neo-link="false"])) {
 	&[disabled]:not([disabled="false"]),
 	&[aria-disabled="true"] {
-		opacity: 0.55;
+		opacity: var(--neo-disabled-opacity, 0.55);
 		background-image: var(--neo-disabled-overlay);
 	}
 }
