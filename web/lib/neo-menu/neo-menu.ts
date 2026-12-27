@@ -57,6 +57,8 @@ export class NeoMenu extends HTMLElement {
 	// Value of the row that last held focus, so a morph restores the user's
 	// roving position instead of snapping back to the first item.
 	#focusedItemValue: string | null = null;
+	// Set after a morph until the row has focus again.
+	#restoringFocus = false;
 
 	constructor() {
 		super();
@@ -420,7 +422,11 @@ export class NeoMenu extends HTMLElement {
 				: undefined;
 		const item = matched ?? this.#items[0];
 		this.#setRovingTabindex(item);
-		requestAnimationFrame(() => item.focus({ preventScroll: true }));
+		this.#restoringFocus = true;
+		requestAnimationFrame(() => {
+			this.#restoringFocus = false;
+			item.focus({ preventScroll: true });
+		});
 	}
 
 	#onItemFocusIn = (e: FocusEvent) => {
@@ -551,7 +557,9 @@ export class NeoMenu extends HTMLElement {
 	};
 
 	#onDocFocusIn = (e: FocusEvent) => {
-		if (!this.hasAttribute("open")) return;
+		// An enclosing dialog that recovers from the same morph focuses its first
+		// control, which is not the user leaving the menu.
+		if (!this.hasAttribute("open") || this.#restoringFocus) return;
 		const t = e.target as Node;
 		if (this.contains(t) || this.#hostEl?.contains(t)) return;
 		const boundary = scopingBoundary(this, "dismiss");
