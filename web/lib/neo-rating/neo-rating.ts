@@ -97,7 +97,8 @@ export class NeoRating extends HTMLElement {
 	// Non-null while a hover/drag preview is showing; painted as the
 	// hollow candidate layer while the committed value stays filled.
 	#preview: number | null = null;
-	#pointerDown = false;
+	// Pointer that went down on the rating, whose release over it commits.
+	#pressId: number | null = null;
 	#ariaObserver: MutationObserver | null = null;
 	#ownsRole = false;
 	// Current value; `value` reflects it (see command). Survives a morph
@@ -143,6 +144,7 @@ export class NeoRating extends HTMLElement {
 		this.removeEventListener("pointerdown", this.#onPointerDown);
 		this.removeEventListener("pointerup", this.#onPointerUp);
 		this.removeEventListener("blur", this.#onBlur);
+		this.#endPress();
 		this.#ariaObserver?.disconnect();
 		this.#ariaObserver = null;
 	}
@@ -427,15 +429,28 @@ export class NeoRating extends HTMLElement {
 	#onPointerDown = (e: PointerEvent) => {
 		if (!this.#interactive || e.button !== 0) return;
 		e.preventDefault();
-		this.#pointerDown = true;
+		this.#pressId = e.pointerId;
+		window.addEventListener("pointerdown", this.#onNextPress, true);
 		this.focus();
 		const v = this.#valueFromPointer(e);
 		if (v != null) this.#preview_set(v);
 	};
 
+	// A release outside the rating never reaches it, which leaves the press
+	// pending until the pointer goes down again.
+	#onNextPress = (e: PointerEvent) => {
+		if (e.pointerId === this.#pressId) this.#endPress();
+	};
+
+	#endPress() {
+		this.#pressId = null;
+		window.removeEventListener("pointerdown", this.#onNextPress, true);
+	}
+
 	#onPointerUp = (e: PointerEvent) => {
-		if (!this.#interactive || !this.#pointerDown) return;
-		this.#pointerDown = false;
+		if (e.pointerId !== this.#pressId) return;
+		this.#endPress();
+		if (!this.#interactive) return;
 		const v = this.#valueFromPointer(e);
 		if (v != null) this.#commit(v);
 	};

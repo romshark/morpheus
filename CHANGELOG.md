@@ -40,6 +40,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Keep the custom handle icon and the dragged size of a `<neo-resizable>` that is moved in the page. Both went back to their defaults.
 - Keep the custom handle icon of a `<neo-resizable>` when `handles` drops its direction and lists it again. The default grip replaced it.
 - Keep the custom prev and next content of a `<neo-pagination>` that is moved in the page. It went back to the default chevrons.
+- Ignore a release over a `<neo-rating>` whose press was elsewhere. It set the value if an earlier press on the rating was released outside.
 - Scroll the current item of a `<neo-scroller>` into view when a blocking or `async` script loads the bundle.
 - Clear custom states such as `:state(dragging)` reliably in Safari. They could stay set after garbage collection.
 - Keep `<neo-carousel>` autoplay running in Firefox. It stopped for good after a garbage collection. Menus ignored a new `screen-offset`, `min-fit-height` or `min-fit-width` for the same reason, and other elements such as `<neo-popover>` and `<neo-sidebar>` could stop updating their styles.
