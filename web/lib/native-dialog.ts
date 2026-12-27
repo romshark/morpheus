@@ -133,8 +133,19 @@ export class ModalKeeper {
 		const dialog = this.#dialog;
 		// A dialog that close() closed no longer matches :modal, a stripped one does.
 		if (!dialog || dialog.open || !this.#isOpen() || !dialog.matches(":modal")) return;
-		if (this.#focused && !this.#focused.isConnected) this.#queueReopen();
-		else dialog.setAttribute("open", "");
+		dialog.setAttribute("open", "");
+		const focused = this.#focused;
+		if (!focused || focused.isConnected) return;
+		// Queued, because the observer of a component inside can put the element back.
+		queueMicrotask(() => {
+			if (dialog !== this.#dialog || !this.#isOpen()) return;
+			if (!focused.isConnected) {
+				// showModal() moves focus only in a <dialog> without `open`.
+				dialog.removeAttribute("open");
+				this.#showModal();
+			}
+			this.#refocus(focused);
+		});
 	}
 
 	// Runs after every other observer, because a control can't take focus before it
