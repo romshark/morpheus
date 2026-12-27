@@ -26,6 +26,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Draw the kit's focus ring on `<neo-breadcrumb>` links and its overflow menu. They used a text-colored ring, which forced colors mode removes.
 - Replace the whole selection when typing over it to the end of a masked `<neo-textinput>`.
 - Fire `change` 1 time per committed `<neo-textinput>` edit. Reformatted fields could skip it or send it 2 times.
+- Block the form while a `<neo-textinput>` or `<neo-textarea>` is invalid, as native fields do. An empty `required` field, a `pattern` mismatch or an invalid `type="email"` was submitted. `novalidate` on the form turns validation off.
 - Keep the `spacing` and the clamped `per-view` of a `<neo-carousel>` through a morph. A `--neo-carousel-spacing` set on the element in page CSS now wins over `spacing`.
 - Keep the disabled prev and next buttons, the ARIA attributes and the track's `tabindex` of a `<neo-carousel>` through a morph. Previous was enabled on the first slide until the next scroll.
 - Fire a `<neo-menuitem>` `shortcut` 1 time per press, and no longer after the item is removed. It fired 2 times.

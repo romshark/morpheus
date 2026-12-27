@@ -4,6 +4,7 @@
 // (border, background, resize handle); the field fills it.
 
 import { boolAttr } from "../command";
+import { mirrorValidity } from "../field-validity";
 import { attachHostStyle, type HostStyle } from "../host-style";
 import { setState } from "../internal-state";
 
@@ -144,20 +145,20 @@ export class NeoTextarea extends HTMLElement {
 
 	set value(v: string) {
 		this.#textarea.value = v;
-		this.#internals.setFormValue(v);
+		this.#syncFormValue();
 		this.#autoResize();
 	}
 
 	get validity(): ValidityState {
-		return this.#textarea.validity;
+		return this.#internals.validity;
 	}
 
 	checkValidity(): boolean {
-		return this.#textarea.checkValidity();
+		return this.#internals.checkValidity();
 	}
 
 	reportValidity(): boolean {
-		return this.#textarea.reportValidity();
+		return this.#internals.reportValidity();
 	}
 
 	override focus(opts?: FocusOptions) {
@@ -177,7 +178,7 @@ export class NeoTextarea extends HTMLElement {
 		this.#resizeObserver.observe(this);
 		this.#syncPassthrough();
 		this.#textarea.value = this.getAttribute("value") ?? "";
-		this.#internals.setFormValue(this.#textarea.value);
+		this.#syncFormValue();
 		this.#syncAll();
 	}
 
@@ -197,13 +198,14 @@ export class NeoTextarea extends HTMLElement {
 			// Skip while the field is focused so a write never stomps live typing.
 			if (value !== null && this.shadowRoot!.activeElement !== this.#textarea) {
 				this.#textarea.value = value;
-				this.#internals.setFormValue(this.#textarea.value);
+				this.#syncFormValue();
 				this.#autoResize();
 			}
 			return;
 		}
 		if (PASSTHROUGH_ATTRS.includes(name)) {
 			this.#syncOnePassthrough(name);
+			mirrorValidity(this.#internals, this.#textarea);
 			// rows / cols / wrap change the field's intrinsic size.
 			this.#syncAll();
 			return;
@@ -213,6 +215,7 @@ export class NeoTextarea extends HTMLElement {
 
 	formDisabledCallback(disabled: boolean) {
 		this.#textarea.disabled = disabled;
+		mirrorValidity(this.#internals, this.#textarea);
 	}
 
 	formResetCallback() {
@@ -220,9 +223,14 @@ export class NeoTextarea extends HTMLElement {
 	}
 
 	#onInput = () => {
-		this.#internals.setFormValue(this.#textarea.value);
+		this.#syncFormValue();
 		this.#autoResize();
 	};
+
+	#syncFormValue() {
+		this.#internals.setFormValue(this.#textarea.value);
+		mirrorValidity(this.#internals, this.#textarea);
+	}
 
 	#syncPassthrough() {
 		for (const a of PASSTHROUGH_ATTRS) this.#syncOnePassthrough(a);

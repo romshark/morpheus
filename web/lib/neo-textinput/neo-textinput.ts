@@ -5,6 +5,7 @@ import "../neo-icon";
 import { setAriaRef } from "../aria-ref";
 import { boolAttr, openCommand } from "../command";
 import { isRTL, logicalArrow } from "../direction";
+import { mirrorValidity } from "../field-validity";
 import { setState } from "../internal-state";
 import { labelAttr } from "../label-name";
 import { asciiDigits, type ClassSlot, isDigit, type MaskSlot, parseMask } from "../mask";
@@ -1105,6 +1106,7 @@ export class NeoTextInput extends HTMLElement {
 					this.#applyValue(valueBefore);
 				}
 				this.#syncOnePassthrough("required");
+				this.#syncValidity();
 				this.#syncMaskMeasure();
 				this.#updateRole();
 				return;
@@ -1124,6 +1126,7 @@ export class NeoTextInput extends HTMLElement {
 		}
 		if (PASSTHROUGH_ATTRS.includes(name)) {
 			this.#syncOnePassthrough(name);
+			this.#syncValidity();
 			if (name === "disabled" || name === "readonly") this.#renderChips();
 			// type, min, max, step, disabled and
 			// readonly shape the spinbutton and the stepper.
@@ -1175,6 +1178,7 @@ export class NeoTextInput extends HTMLElement {
 	set query(value: string) {
 		if (!this.#innerInput) return;
 		this.#innerInput.value = this.#formatter.format(this.#formatter.extractRaw(value)).formatted;
+		this.#syncValidity();
 	}
 
 	// Shadows the read-only Element.prefix, which makes a framework property
@@ -1194,16 +1198,16 @@ export class NeoTextInput extends HTMLElement {
 		return this.#formatter.extractRaw(this.#innerInput.value);
 	}
 
-	get validity(): ValidityState | null {
-		return this.#innerInput?.validity ?? null;
+	get validity(): ValidityState {
+		return this.#internals.validity;
 	}
 
 	checkValidity(): boolean {
-		return this.#innerInput?.checkValidity() ?? true;
+		return this.#internals.checkValidity();
 	}
 
 	reportValidity(): boolean {
-		return this.#innerInput?.reportValidity() ?? true;
+		return this.#internals.reportValidity();
 	}
 
 	override focus(opts?: FocusOptions) {
@@ -1216,6 +1220,7 @@ export class NeoTextInput extends HTMLElement {
 
 	formDisabledCallback(disabled: boolean) {
 		if (this.#innerInput) this.#innerInput.disabled = disabled;
+		this.#syncValidity();
 		this.#syncStepper();
 	}
 
@@ -1397,9 +1402,15 @@ export class NeoTextInput extends HTMLElement {
 				}
 			}
 			this.#syncOnePassthrough("required");
+			this.#syncValidity();
 			return;
 		}
 		this.#internals.setFormValue(boolAttr(this, ATTR_SUBMIT_RAW, false) ? this.rawValue : this.value);
+		this.#syncValidity();
+	}
+
+	#syncValidity() {
+		if (this.#innerInput) mirrorValidity(this.#internals, this.#innerInput);
 	}
 
 	#onCompositionStart = () => {
@@ -2631,6 +2642,7 @@ export class NeoTextInput extends HTMLElement {
 
 	#clearDraft() {
 		if (this.#innerInput) this.#innerInput.value = "";
+		this.#syncValidity();
 	}
 
 	#addChip(value: string, label: string, optionLabel: boolean): boolean {
