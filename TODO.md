@@ -3,7 +3,6 @@
 ## BUGS
 
 - Unsure: landing: different color from background (fixed, but there's still these weird trails from the glow effect of the matrix rain - ghosting)
-- Alert: OS `prefers-contrast: more` (`neo-alert.css:108`, specificity 0,0,1) loses to the variant border colors (`neo-alert.css:40-62`, 0,1,1), which leaves a variant alert with its tinted border. The `:root[data-pref-contrast-more]` toggle (`neo-alert.css:115`, 0,2,1) pins every alert's border to the accent.
 Carousel doc page:
   - live example and simple example "No touch": buttons are not vertically centered.
   - example "Card deck": broken incorrect styles.
