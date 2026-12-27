@@ -96,6 +96,13 @@ export class NeoElastic extends HTMLElement {
 		this.#inner.toggleAttribute("inert", !open);
 		const height = open ? this.#inner.offsetHeight : 0;
 
+		// With no box, as in a closed tab panel, the content measures 0px. The first
+		// measure with a box snaps again, which shows the content at full height.
+		if (open && this.#inner.getClientRects().length === 0) {
+			this.#firstMeasure = true;
+			return;
+		}
+
 		if (this.#firstMeasure) {
 			this.#firstMeasure = false;
 			this.#pin(height, false);
@@ -107,7 +114,7 @@ export class NeoElastic extends HTMLElement {
 		// from === to (ResizeObserver fires on zero-delta noise).
 		const from = this.#pinnedHeight ?? this.offsetHeight;
 		if (from === height) {
-			// Already 0px, as in a closed tab panel. No transition ends in the reset.
+			// Already 0px, as with empty content. No transition ends in the reset.
 			if (closing) this.#resetToPlaceholder();
 			return;
 		}
