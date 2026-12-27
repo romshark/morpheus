@@ -297,7 +297,10 @@ export class NeoProgress extends HTMLElement {
 			return;
 		}
 		const trimmed = raw.trim() || "200ms";
-		const value = /\s/.test(trimmed) ? trimmed : `${trimmed} var(--neo-easing, ease)`;
+		const shorthand = /\s/.test(trimmed) ? trimmed : `${trimmed} var(--neo-easing, ease)`;
+		// Reduced motion sets the scale to 0. The attribute takes any transition
+		// shorthand, which can hold several durations and delays.
+		const value = shorthand.replace(/(^|[\s,(])([-+]?\d*\.?\d+m?s)\b/gi, "$1calc($2 * var(--neo-duration-scale, 1))");
 		this.#fillEl.style.setProperty("--neo-progress-fill-transition", value);
 	}
 

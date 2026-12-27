@@ -37,6 +37,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Scroll the current item of a `<neo-scroller>` into view when a blocking or `async` script loads the bundle.
 - Clear custom states such as `:state(dragging)` reliably in Safari. They could stay set after garbage collection.
 - Keep `<neo-carousel>` autoplay running in Firefox. It stopped for good after a garbage collection. Menus ignored a new `screen-offset`, `min-fit-height` or `min-fit-width` for the same reason, and other elements such as `<neo-popover>` and `<neo-sidebar>` could stop updating their styles.
+- Follow reduced motion in the `easing` of `<neo-progress>`. The fill kept animating.
 - Stop the separators of a `<neo-buttongroup>` from flickering on hover beside a `primary` button. Each separator is now the start border of the button after it.
 - Stop `<neo-button>`, `<neo-toggle>` and `button-` links from flickering when the pointer is on their bottom edge, where the hover lift moved them off it. A click on the outermost pixel could also get lost. A hovered button that lifts now uses its `::before`.
 - Fire `neo-elastic-end` and apply `reset-on-collapse` of a `<neo-elastic>` with reduced motion, or when it is hidden during the transition. Neither happened.
