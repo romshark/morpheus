@@ -28,16 +28,27 @@ neo-toggle-group > neo-toggle:last-child {
 	border-end-end-radius: var(--neo-button-radius);
 }
 
+/* While a hover shadow fades, z-index steps 3, 2, 1, 0 out and 0, 1, 2, 3 in.
+ * The shadow stays on top of the neighbors until it is gone. Between 2 toggles,
+ * the stronger one is on top, and 30% is where `ease` is halfway. */
+neo-toggle-group > neo-toggle:not(:focus-visible) {
+	z-index: 0;
+	transition-property: background-color, border-color, box-shadow, transform, z-index;
+	transition-timing-function:
+		var(--neo-easing, ease), var(--neo-easing, ease), var(--neo-easing, ease), var(--neo-easing, ease),
+		linear(0.33 0% 30%, 0.67 30% 100%);
+}
+
 neo-toggle-group > neo-toggle:hover,
 neo-toggle-group > neo-toggle:focus-visible {
-	z-index: 1;
+	z-index: 3;
 }
 
 neo-toggle-group > neo-toggle[pressed]:not([pressed="false" i]),
 neo-toggle-group > neo-toggle[aria-pressed="true"] {
 	border-color: var(--neo-button-border-color);
 	box-shadow: none;
-	z-index: 2;
+	z-index: 4;
 }
 
 /* Variant pressed states set their own transparent border on standalone

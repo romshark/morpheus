@@ -103,10 +103,22 @@ neo-buttongroup > neo-button:not(:first-child):not(:last-child) {
 	border-radius: 0;
 }
 
+/* While a hover shadow fades, z-index steps 3, 2, 1, 0 out and 0, 1, 2, 3 in.
+ * The shadow stays on top of the neighbors until it is gone. Between 2 buttons,
+ * the stronger one is on top, and 30% is where `ease` is halfway.
+ * A z-index would trap the panels of a <neo-menu>. */
+neo-buttongroup > neo-button:not([aria-expanded="true"], :focus-visible, :has(> neo-menu)) {
+	z-index: 0;
+	transition-property: background-color, border-color, color, box-shadow, transform, z-index;
+	transition-timing-function:
+		var(--neo-easing, ease), var(--neo-easing, ease), var(--neo-easing, ease), var(--neo-easing, ease),
+		var(--neo-easing, ease), linear(0.33 0% 30%, 0.67 30% 100%);
+}
+
 /* Keep lifted hover styling and focus outlines unclipped by neighbours. */
 neo-buttongroup > neo-button:hover,
 neo-buttongroup > neo-button:focus-visible {
-	z-index: 1;
+	z-index: 3;
 }
 
 neo-buttongroup > neo-button[aria-checked="true"] {
@@ -115,7 +127,7 @@ neo-buttongroup > neo-button[aria-checked="true"] {
 	border-color: var(--neo-button-border-color);
 	--neo-button-hover-lift: 0px;
 	--neo-button-active-lift: 0px;
-	z-index: 2;
+	z-index: 4;
 }
 
 neo-buttongroup[value]
