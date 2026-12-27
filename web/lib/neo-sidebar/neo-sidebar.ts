@@ -239,8 +239,15 @@ export class NeoSidebar extends HTMLElement {
 		this.#previousFocus = null;
 		this.#backdropObserver?.disconnect();
 		this.#backdropObserver = null;
-		this.#backdropEl?.remove();
+		const backdrop = this.#backdropEl;
 		this.#backdropEl = null;
+		backdrop?.removeEventListener("click", this.#onBackdropClick);
+		// Later, because a morph that removes the host may have picked the backdrop
+		// as its next node, and a detached node ends its loop. The morph can also
+		// turn the backdrop into a <div> of the page, which has to stay.
+		queueMicrotask(() => {
+			if (backdrop?.hasAttribute(ATTR_BACKDROP)) backdrop.remove();
+		});
 	}
 
 	attributeChangedCallback(name: string, _oldValue: string | null, _newValue: string | null) {
