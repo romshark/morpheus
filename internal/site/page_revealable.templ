@@ -17,9 +17,8 @@ templ PageRevealable(morpheusVersion string) {
 				grain veil until the user activates it (click,
 				<neo-kbd>Enter</neo-kbd>, or <neo-kbd>Space</neo-kbd>). Re-conceals
 				after @AnchorCode("#attributes-rehide-after", "rehide-after")
-				ms and whenever the
-				content is patched, important for server-driven UIs
-				so a morph that swaps the secret never flashes it.
+				ms and whenever a patch changes the content, which keeps
+				a morph from flashing a new secret.
 				While concealed the content is <code>inert</code>
 				and <code>aria-hidden</code>. The secret never
 				leaks to assistive tech and focus can't enter it.

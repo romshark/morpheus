@@ -41,8 +41,8 @@ type RevealableOpts struct {
 
 // Revealable wraps content in <neo-revealable>, a spoiler that hides
 // its children behind an animated grain veil until activated, then
-// re-conceals after RehideAfter ms and whenever the content is
-// patched. The author children are the secret.
+// re-conceals after RehideAfter ms and whenever a patch changes the
+// content. The author children are the secret.
 func Revealable(opts RevealableOpts) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context

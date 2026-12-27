@@ -30,6 +30,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Wrap the text of a `<neo-textarea>` again when `auto-resize-width` is removed. Long lines stayed on 1 line.
 - Keep the choice in a `<neo-select>`, `<neo-combobox>` and `<neo-color-field>` through a morph without `value`. It was lost. A script that removes `value` to clear the choice now sets `el.value = null` or `value=""` instead.
 - Keep the options of a `<neo-select>`, `<neo-combobox>` and `<neo-textinput>` with `list` through a morph. All of them were lost.
+- Keep a `<neo-revealable>` revealed through a morph that leaves its content unchanged. It hid the content again.
 - Name `<neo-textinput>`, `<neo-textarea>`, `<neo-select>`, `<neo-combobox>`, `<neo-slider>` and `<neo-slider-range>` from `aria-labelledby` and a `<label>`, and `<neo-rating>` from a wrapping `<label>`. Screen readers announced them without a name.
 - Describe `<neo-textinput>` and `<neo-textarea>` with the text of their `aria-describedby`, including a `<neo-tooltip>`. It was lost.
 - Announce the value of a named `<neo-select>` and `<neo-combobox>`. An `aria-label` replaced it.
