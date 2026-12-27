@@ -2325,8 +2325,7 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 }
 
 /* Select + 2 toggle addons sharing one input-group styling.
- * The kit's direct interactive-addon selector can't reach past the
- * <neo-tooltip> wrapper. The wrapper owns the seam and surface while
+ * The <neo-tooltip> wrapper owns the seam and surface while
  * `.lf-theme-pref-toggle` owns the interactive state. */
 .lf-theme-input-group {
 	width: 100%;
