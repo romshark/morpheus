@@ -4,16 +4,21 @@
 
 type Stop = { readonly value: number };
 
-export function decimalDigits(step: number): number {
-	if (!Number.isFinite(step) || step <= 0) return 0;
-	const s = String(step);
-	const dot = s.indexOf(".");
-	if (dot < 0) {
-		// Handle scientific notation: "1e-3" -> 3 decimals.
-		const exp = s.indexOf("e-");
-		return exp < 0 ? 0 : Number(s.slice(exp + 2)) || 0;
-	}
-	return s.length - dot - 1;
+function decimalDigits(n: number): number {
+	// 15 significant digits drop the FP debris of a computed bound (0.1 + 0.2).
+	const [mantissa, exp = "0"] = String(Number(n.toPrecision(15))).split("e");
+	const dot = mantissa.indexOf(".");
+	const digits = dot < 0 ? 0 : mantissa.length - dot - 1;
+	return Math.max(0, digits - Number(exp));
+}
+
+// Decimals of the grid points. A fractional base gives them to an integer step.
+export function gridDigits(base: number, step: number): number {
+	return Math.max(decimalDigits(base), decimalDigits(step));
+}
+
+export function formatOnGrid(v: number, base: number, step: number): string {
+	return v.toFixed(gridDigits(base, step));
 }
 
 // Clamp v to [lo, hi] and return the nearest grid point or stop.
@@ -28,9 +33,9 @@ export function snapToGrid(
 ): number {
 	const x = Math.min(hi, Math.max(lo, v));
 	const k = Math.round((x - base) / step);
-	const onGrid = Math.min(hi, Math.max(lo, base + k * step));
-	// Round away the FP debris (0.1 + 0.2 -> 0.30000000000000004).
-	let best = Number(onGrid.toFixed(decimalDigits(step)));
+	// Round away the FP debris (0.1 + 0.2 -> 0.30000000000000004) before the clamp,
+	// because rounding an off-grid hi could pass it.
+	let best = Math.min(hi, Math.max(lo, Number(formatOnGrid(base + k * step, base, step))));
 	for (const s of stops) {
 		if (s.value >= lo && s.value <= hi && Math.abs(s.value - x) < Math.abs(best - x)) best = s.value;
 	}
@@ -53,7 +58,7 @@ export function stepOnGrid(
 	// counting as a point short of the one v sits on.
 	const k = (v - base) / step;
 	const g = dir > 0 ? Math.floor(k + 1e-9) + 1 : Math.ceil(k - 1e-9) - 1;
-	let next = Number((base + g * step).toFixed(decimalDigits(step)));
+	let next = Number(formatOnGrid(base + g * step, base, step));
 	for (const s of stops) {
 		if (dir > 0 ? s.value > v && s.value < next : s.value < v && s.value > next) next = s.value;
 	}

@@ -50,6 +50,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Restore the initial `value` of a `<neo-otp>` on a form reset. The reset cleared it.
 - Ignore a release over a `<neo-rating>` whose press was elsewhere. It set the value if an earlier press on the rating was released outside.
 - Keep `pressed` on the toggles of a `<neo-toggle-group>` without `value` when a blocking or `async` script loads the bundle. They ended up unpressed.
+- Follow the decimals of `min` in `<neo-slider>` and `<neo-slider-range>`, and stop at `max`. With `min="0.5" max="5.5" step="1"`, 2.5 showed as 3 and the last step went to 6.
 - Scroll the current item of a `<neo-scroller>` into view when a blocking or `async` script loads the bundle.
 - Clear custom states such as `:state(dragging)` reliably in Safari. They could stay set after garbage collection.
 - Keep `<neo-carousel>` autoplay running in Firefox. It stopped for good after a garbage collection. Menus ignored a new `screen-offset`, `min-fit-height` or `min-fit-width` for the same reason, and other elements such as `<neo-popover>` and `<neo-sidebar>` could stop updating their styles.

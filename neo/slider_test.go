@@ -24,12 +24,20 @@ func TestSliderValueText(t *testing.T) {
 		{"horizontal", Slider(slider{Value: Set(5.0)}), ""},
 		{"unset value", Slider(slider{Vertical: vertical, Min: Set(-3.0)}), "-3"},
 		{"step decimals", Slider(slider{Vertical: vertical, Value: Set(1.0), Step: Set(0.05)}), "1.00"},
+		{"min decimals", Slider(slider{Vertical: vertical, Min: Set(0.5), Max: Set(5.5), Value: Set(2.5)}), "2.5"},
+		{"negative min decimals", Slider(slider{Vertical: vertical, Min: Set(-0.5)}), "-0.5"},
+		{"computed min", Slider(slider{Vertical: vertical, Min: Set(0.30000000000000004), Step: Set(0.1)}), "0.3"},
+		{"float32", Slider(SliderOpts[float32]{Vertical: vertical, Min: Set[float32](0.1), Step: Set[float32](0.1)}), "0.1"},
+		{"negative step", Slider(slider{Vertical: vertical, Value: Set(5.0), Step: Set(-0.5)}), "5"},
 		{"clamped", Slider(slider{Vertical: vertical, Value: Set(500.0)}), "100"},
 		{"range horizontal", SliderRange(rng{}), ""},
 		{"range defaults", SliderRange(rng{Vertical: vertical}), "0-100"},
 		{"range decimals", SliderRange(rng{
 			Vertical: vertical, Step: Set(0.5), ValueMin: Set(5.0), ValueMax: Set(22.0),
 		}), "5.0-22.0"},
+		{"range min decimals", SliderRange(rng{
+			Vertical: vertical, Min: Set(0.5), Max: Set(5.5), ValueMin: Set(1.5),
+		}), "1.5-5.5"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var b bytes.Buffer

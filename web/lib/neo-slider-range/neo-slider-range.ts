@@ -21,7 +21,7 @@ import {
 import tooltipCss from "../neo-tooltip/tooltip-pill.css";
 import { num } from "../num";
 import { scopeCssToHost, setTextInPlace } from "../shadow-utils";
-import { decimalDigits, snapToGrid, stepOnGrid } from "../step-grid";
+import { formatOnGrid, gridDigits, snapToGrid, stepOnGrid } from "../step-grid";
 import { TooltipController } from "../tooltip-controller";
 import sliderRangeCss from "./neo-slider-range.css";
 
@@ -623,7 +623,7 @@ export class NeoSliderRange extends HTMLElement {
 		tip.setAttribute("placement", "top");
 		tip.setAttribute("hover-open-delay", "0");
 		tip.setAttribute("data-neo-slider-thumb-host", "");
-		tip.setAttribute("text", formatNumber(initialValue, this.step));
+		tip.setAttribute("text", formatOnGrid(initialValue, this.min, this.step));
 		tip.appendChild(thumb);
 		return { host: tip, ctrl: new TooltipController(tip) };
 	}
@@ -801,8 +801,8 @@ export class NeoSliderRange extends HTMLElement {
 		const max = this.max;
 		const span = max - min;
 		const step = this.step;
-		const loFmt = formatNumber(lo, step);
-		const hiFmt = formatNumber(hi, step);
+		const loFmt = formatOnGrid(lo, min, step);
+		const hiFmt = formatOnGrid(hi, min, step);
 
 		// `document.activeElement` retargets to the host because the value
 		// fields live in the shadow. Read focus from the shadow root to avoid
@@ -1014,7 +1014,7 @@ export class NeoSliderRange extends HTMLElement {
 	}
 
 	#allowsDecimal(): boolean {
-		return this.step % 1 !== 0;
+		return gridDigits(this.min, this.step) > 0;
 	}
 
 	#onValueFocus = (side: Side) => {
@@ -1076,7 +1076,7 @@ export class NeoSliderRange extends HTMLElement {
 		} else if (e.key === "Escape") {
 			e.preventDefault();
 			const v = side === "min" ? this.valueMin : this.valueMax;
-			if (el) el.textContent = formatNumber(v, this.step);
+			if (el) el.textContent = formatOnGrid(v, this.min, this.step);
 			el?.blur();
 		} else if (e.key === "ArrowUp") {
 			e.preventDefault();
@@ -1104,7 +1104,7 @@ export class NeoSliderRange extends HTMLElement {
 		const el = side === "min" ? this.#valueMinEl : this.#valueMaxEl;
 		if (!el) return;
 		const v = side === "min" ? this.valueMin : this.valueMax;
-		el.textContent = formatNumber(v, this.step);
+		el.textContent = formatOnGrid(v, this.min, this.step);
 		const r = document.createRange();
 		r.selectNodeContents(el);
 		r.collapse(false);
@@ -1119,7 +1119,7 @@ export class NeoSliderRange extends HTMLElement {
 		const parsed = Number(raw);
 		if (raw === "" || !Number.isFinite(parsed)) {
 			const v = side === "min" ? this.valueMin : this.valueMax;
-			if (el) el.textContent = formatNumber(v, this.step);
+			if (el) el.textContent = formatOnGrid(v, this.min, this.step);
 			return;
 		}
 		this.#commit(side, parsed, "change");
@@ -1393,10 +1393,6 @@ function readMarkValue(el: Element): number | null {
 	if (raw === null) return null;
 	const v = Number(raw);
 	return Number.isFinite(v) ? v : null;
-}
-
-function formatNumber(v: number, step: number): string {
-	return v.toFixed(decimalDigits(step));
 }
 
 function projectInsertion(el: HTMLElement, insert: string): string {

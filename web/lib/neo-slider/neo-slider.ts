@@ -22,7 +22,7 @@ import {
 import tooltipCss from "../neo-tooltip/tooltip-pill.css";
 import { num } from "../num";
 import { scopeCssToHost, setTextInPlace } from "../shadow-utils";
-import { decimalDigits, snapToGrid, stepOnGrid } from "../step-grid";
+import { formatOnGrid, gridDigits, snapToGrid, stepOnGrid } from "../step-grid";
 import { TooltipController } from "../tooltip-controller";
 import sliderCss from "./neo-slider.css";
 
@@ -374,7 +374,7 @@ export class NeoSlider extends HTMLElement {
 			this.#tooltipEl.setAttribute("hover-open-delay", "0");
 			this.#tooltipEl.setAttribute("data-neo-slider-thumb-host", "");
 			// Seed `text` before the controller binds and reads it.
-			this.#tooltipEl.setAttribute("text", formatNumber(this.value, this.step));
+			this.#tooltipEl.setAttribute("text", formatOnGrid(this.value, this.min, this.step));
 			this.#tooltipEl.appendChild(this.#thumbEl);
 			this.#trackEl.appendChild(this.#tooltipEl);
 			this.#tooltipCtrl = new TooltipController(this.#tooltipEl);
@@ -612,7 +612,7 @@ export class NeoSlider extends HTMLElement {
 
 	#syncValue() {
 		const v = this.value;
-		const formatted = formatNumber(v, this.step);
+		const formatted = formatOnGrid(v, this.min, this.step);
 		// Don't stomp the user's typing; re-render text only when the
 		// field isn't focused. The value field lives in the shadow and
 		// `document.activeElement` retargets to the host; read focus from
@@ -815,7 +815,7 @@ export class NeoSlider extends HTMLElement {
 	}
 
 	#allowsDecimal(): boolean {
-		return this.step % 1 !== 0;
+		return gridDigits(this.min, this.step) > 0;
 	}
 
 	#onValueFocus = () => {
@@ -882,7 +882,7 @@ export class NeoSlider extends HTMLElement {
 		} else if (e.key === "Escape") {
 			e.preventDefault();
 			if (this.#valueEl) {
-				this.#valueEl.textContent = formatNumber(this.value, this.step);
+				this.#valueEl.textContent = formatOnGrid(this.value, this.min, this.step);
 			}
 			this.#valueEl?.blur();
 		} else if (e.key === "ArrowUp") {
@@ -912,7 +912,7 @@ export class NeoSlider extends HTMLElement {
 	// blur reads the stale text and commits it back, reverting the nudge.
 	#refreshValueText() {
 		if (!this.#valueEl) return;
-		this.#valueEl.textContent = formatNumber(this.value, this.step);
+		this.#valueEl.textContent = formatOnGrid(this.value, this.min, this.step);
 		const r = document.createRange();
 		r.selectNodeContents(this.#valueEl);
 		r.collapse(false);
@@ -926,7 +926,7 @@ export class NeoSlider extends HTMLElement {
 		const parsed = Number(raw);
 		if (raw === "" || !Number.isFinite(parsed)) {
 			if (this.#valueEl) {
-				this.#valueEl.textContent = formatNumber(this.value, this.step);
+				this.#valueEl.textContent = formatOnGrid(this.value, this.min, this.step);
 			}
 			return;
 		}
@@ -1160,10 +1160,6 @@ function readMarkValue(el: Element): number | null {
 function part<E extends Element>(el: E, name: string): E {
 	el.setAttribute("part", name);
 	return el;
-}
-
-function formatNumber(v: number, step: number): string {
-	return v.toFixed(decimalDigits(step));
 }
 
 function projectInsertion(el: HTMLElement, insert: string): string {

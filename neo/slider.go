@@ -1,7 +1,6 @@
 package neo
 
 import (
-	"math"
 	"strconv"
 	"strings"
 )
@@ -54,7 +53,7 @@ func (o SliderOpts[N]) valueText() string {
 
 // sliderBounds mirrors the min and max getters of the JS hosts.
 func sliderBounds[N Number](lo, hi Attr[N]) (float64, float64) {
-	l, h := float64(lo.Or(0)), float64(hi.Or(100))
+	l, h := parsedNumber(lo.Or(0)), parsedNumber(hi.Or(100))
 	if h <= l {
 		h = l + 1
 	}
@@ -62,14 +61,22 @@ func sliderBounds[N Number](lo, hi Attr[N]) (float64, float64) {
 }
 
 // formatSliderValue clamps v, or dflt when unset, to [lo, hi] and renders it
-// with the decimals of step. It mirrors formatNumber of the JS hosts.
+// with the decimals of the grid lo + k*step. It mirrors formatOnGrid of the JS hosts.
 func formatSliderValue[N Number](v, step Attr[N], dflt, lo, hi float64) string {
 	f := dflt
 	if v.IsSet() {
-		f = float64(v.Or(0))
+		f = parsedNumber(v.Or(0))
 	}
-	digits := decimalDigits(float64(step.Or(1)))
+	// The hosts use a step of 1 for one that isn't positive, which has no decimals.
+	digits := max(decimalDigits(lo), decimalDigits(max(parsedNumber(step.Or(1)), 0)))
 	return strconv.FormatFloat(min(max(f, lo), hi), 'f', digits, 64)
+}
+
+// parsedNumber returns n as the JS hosts parse it from its attribute. A plain
+// conversion of a float32 adds digits (0.1 becomes 0.10000000149011612).
+func parsedNumber[N Number](n N) float64 {
+	f, _ := strconv.ParseFloat(formatNumber(n), 64)
+	return f
 }
 
 // formatNumber renders n in its shortest string form, minimum-precision
@@ -88,28 +95,12 @@ func formatNumber[N Number](n N) string {
 	}
 }
 
-// decimalDigits returns the number of decimal digits in a step value,
-// mirroring the JS `decimalDigits(step)` helper.
-func decimalDigits(step float64) int {
-	if step <= 0 || math.IsNaN(step) || math.IsInf(step, 0) {
-		return 0
-	}
-	s := strconv.FormatFloat(step, 'g', -1, 64)
-	if _, after, ok := strings.Cut(s, "."); ok {
-		// Account for trailing exponent like "1.5e-3".
-		tail := after
-		if exp := strings.IndexByte(tail, 'e'); exp >= 0 {
-			frac := exp
-			extra, _ := strconv.Atoi(strings.TrimPrefix(tail[exp+1:], "+"))
-			return frac - extra
-		}
-		return len(tail)
-	}
-	if _, after, ok := strings.Cut(s, "e-"); ok {
-		n, _ := strconv.Atoi(after)
-		return n
-	}
-	return 0
+// decimalDigits returns the number of decimal digits in f, mirroring the JS helper
+// of the same name. 15 significant digits drop the FP debris of a computed value.
+func decimalDigits(f float64) int {
+	f, _ = strconv.ParseFloat(strconv.FormatFloat(f, 'g', 15, 64), 64)
+	_, frac, _ := strings.Cut(strconv.FormatFloat(f, 'f', -1, 64), ".")
+	return len(frac)
 }
 
 // formatPct renders a percentage trimmed to its minimum representation.
