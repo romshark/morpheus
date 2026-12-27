@@ -34,9 +34,9 @@ export class NeoClipcopy extends HTMLElement {
 		this.addEventListener("click", this.#onClick);
 	}
 
+	// The copied timer keeps running, because :state(copied) outlives a move.
 	disconnectedCallback() {
 		this.removeEventListener("click", this.#onClick);
-		this.#clearCopiedTimer();
 	}
 
 	#onClick = async (e: MouseEvent) => {
