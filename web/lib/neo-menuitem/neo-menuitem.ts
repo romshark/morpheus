@@ -90,13 +90,13 @@ const RESILIENT_ATTRS = ["role", "tabindex", "aria-disabled"];
 export class NeoMenuItem extends HTMLElement {
 	static readonly observedAttributes = ["disabled", "shortcut"];
 
-	#shortcutHandler: ((e: KeyboardEvent) => void) | null = null;
+	#shortcut: ShortcutMatcher | null = null;
 	#morphObserver: MutationObserver | null = null;
 
 	connectedCallback() {
 		this.#resync();
 		this.#renderShortcutHint();
-		this.#bindShortcut();
+		this.#syncShortcut();
 		this.addEventListener("click", this.#onClick);
 		this.addEventListener("keydown", this.#onKeyDown);
 		if (this.getAttribute("shortcut")) observeKeyboardOnce();
@@ -106,7 +106,7 @@ export class NeoMenuItem extends HTMLElement {
 	disconnectedCallback() {
 		this.removeEventListener("click", this.#onClick);
 		this.removeEventListener("keydown", this.#onKeyDown);
-		this.#unbindShortcut();
+		document.removeEventListener("keydown", this.#onShortcut);
 		this.#morphObserver?.disconnect();
 		this.#morphObserver = null;
 	}
@@ -115,8 +115,7 @@ export class NeoMenuItem extends HTMLElement {
 		if (name === "disabled") this.#syncDisabled();
 		else if (name === "shortcut") {
 			this.#renderShortcutHint();
-			this.#unbindShortcut();
-			this.#bindShortcut();
+			this.#syncShortcut();
 		}
 	}
 
@@ -178,29 +177,22 @@ export class NeoMenuItem extends HTMLElement {
 		this.appendChild(hint);
 	}
 
-	#bindShortcut(): void {
-		const shortcut = this.getAttribute("shortcut");
-		if (!shortcut) return;
-		const matcher = parseShortcut(shortcut);
-		if (!matcher) return;
-		const handler = (e: KeyboardEvent) => {
-			if (boolAttr(this, "disabled", false)) return;
-			if (!matchesShortcut(e, matcher)) return;
-			// Don't fire when typing into an editable target.
-			const target = e.target as HTMLElement | null;
-			if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
-			e.preventDefault();
-			this.activate();
-		};
-		this.#shortcutHandler = handler;
-		document.addEventListener("keydown", handler);
+	#syncShortcut(): void {
+		this.#shortcut = parseShortcut(this.getAttribute("shortcut") ?? "");
+		// A detached item gets no disconnectedCallback to remove the listener.
+		if (this.#shortcut && this.isConnected) document.addEventListener("keydown", this.#onShortcut);
+		else document.removeEventListener("keydown", this.#onShortcut);
 	}
 
-	#unbindShortcut(): void {
-		if (!this.#shortcutHandler) return;
-		document.removeEventListener("keydown", this.#shortcutHandler);
-		this.#shortcutHandler = null;
-	}
+	#onShortcut = (e: KeyboardEvent) => {
+		if (boolAttr(this, "disabled", false)) return;
+		if (!this.#shortcut || !matchesShortcut(e, this.#shortcut)) return;
+		// Don't fire when typing into an editable target.
+		const target = e.target as HTMLElement | null;
+		if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+		e.preventDefault();
+		this.activate();
+	};
 }
 
 if (!customElements.get("neo-menuitem")) {
