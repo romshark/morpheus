@@ -534,14 +534,6 @@ glitch-cycle-text {
 	font-variant-numeric: tabular-nums;
 }
 
-/* Selected row: --muted lacks contrast on the accent fill.
- * Flip the price/description/icon to the selected fill's fg. */
-neo-option[role="option"][aria-selected="true"] .ship-price,
-neo-option[role="option"][aria-selected="true"] .ship-desc,
-neo-option[role="option"][aria-selected="true"] .ship-icon {
-	color: var(--neo-select-option-selected-color);
-}
-
 .landing-custom-example site-codemirror {
 	display: block;
 	min-width: 0;
@@ -2506,7 +2498,8 @@ neo-combobox.lf-deploy-ref:defined neo-option[role="option"]:not([hidden]) {
 	column-gap: 0.6rem;
 	row-gap: 0.1rem;
 	align-items: baseline;
-	padding: 0.45rem 0.6rem;
+	padding-block: 0.45rem;
+	padding-inline-start: 0.6rem;
 }
 
 /* Branch name + separator are redundant with the optgroup header. */
@@ -2562,27 +2555,6 @@ neo-combobox.lf-deploy-ref .lf-deploy-ref-row-sep {
 	content: "·";
 	color: var(--muted);
 	margin-right: 0.45rem;
-}
-
-/* Selected row: keep the hash chip readable against the accent fill. */
-neo-combobox.lf-deploy-ref
-	neo-option[role="option"][aria-selected="true"]
-	.lf-deploy-ref-row-hash {
-	background: color-mix(
-		in srgb,
-		var(--neo-popover-bg) 22%,
-		transparent
-	);
-	color: var(--neo-select-option-selected-color);
-}
-
-neo-combobox.lf-deploy-ref
-	neo-option[role="option"][aria-selected="true"]
-	.lf-deploy-ref-row-meta,
-neo-combobox.lf-deploy-ref
-	neo-option[role="option"][aria-selected="true"]
-	.lf-deploy-ref-row-author {
-	color: var(--neo-select-option-selected-color);
 }
 
 .lf-deploy-row {
