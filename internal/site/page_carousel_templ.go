@@ -494,11 +494,12 @@ func PageCarousel(morpheusVersion string) templ.Component {
 				return nil
 			})
 			templ_7745c5c3_Err = demoFrameWith(DemoFrameOpts{
-				Width:       "100%",
-				Height:      "14rem",
-				HTMLSource:  carouselCustomDotsHTML,
-				TemplSource: carouselCustomDotsTempl,
-				CSSSource:   carouselCustomDotsCSS,
+				Width:          "100%",
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselCustomDotsHTML,
+				TemplSource:    carouselCustomDotsTempl,
+				CSSSource:      carouselCustomDotsCSS,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var19), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -564,10 +565,11 @@ func PageCarousel(morpheusVersion string) templ.Component {
 				return nil
 			})
 			templ_7745c5c3_Err = demoFrameWith(DemoFrameOpts{
-				Height:      "14rem",
-				HTMLSource:  carouselAutoplayHTML,
-				TemplSource: carouselAutoplayTempl,
-				CSSSource:   carouselAutoplayCSS,
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselAutoplayHTML,
+				TemplSource:    carouselAutoplayTempl,
+				CSSSource:      carouselAutoplayCSS,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var21), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -625,11 +627,12 @@ func PageCarousel(morpheusVersion string) templ.Component {
 				return nil
 			})
 			templ_7745c5c3_Err = demoFrameWith(DemoFrameOpts{
-				Width:       "100%",
-				Height:      "14rem",
-				HTMLSource:  carouselEasingHTML,
-				TemplSource: carouselEasingTempl,
-				CSSSource:   carouselEasingCSS,
+				Width:          "100%",
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselEasingHTML,
+				TemplSource:    carouselEasingTempl,
+				CSSSource:      carouselEasingCSS,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var23), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -803,11 +806,12 @@ func PageCarousel(morpheusVersion string) templ.Component {
 				return nil
 			})
 			templ_7745c5c3_Err = demoFrameWith(DemoFrameOpts{
-				Width:       "100%",
-				Height:      "14rem",
-				HTMLSource:  carouselManySlidesHTML,
-				TemplSource: carouselManySlidesTempl,
-				CSSSource:   carouselManySlidesCSS,
+				Width:          "100%",
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselManySlidesHTML,
+				TemplSource:    carouselManySlidesTempl,
+				CSSSource:      carouselManySlidesCSS,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var29), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err

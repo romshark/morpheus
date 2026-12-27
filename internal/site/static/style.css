@@ -1175,7 +1175,7 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 	 * transparent so the wrapper's dot grid shows through and stays
 	 * visible in any slack space the user opens up by dragging. */
 	background: transparent;
-	& .card-deck-example {
+	&.card-deck-example {
 		padding: 0;
 	}
 }

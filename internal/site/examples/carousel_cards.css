@@ -2,6 +2,9 @@
 
 .cx-vessels neo-carousel-track { padding: 2rem; }
 
+/* Below 3 cards of this width, fewer fit in view. */
+.cx-vessels neo-carousel-slide { min-width: 10rem; }
+
 .cx-vessels::part(dots) { margin-bottom: 0.5rem; }
 
 .cx-vessels:not(:defined)::after { margin-bottom: 0.5rem; }
@@ -13,28 +16,21 @@
 		box-shadow 220ms var(--neo-easing, ease-out);
 }
 
-.cx-vessel-media {
-	aspect-ratio: 4 / 5;
-	overflow: hidden;
-	background: #000;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
+/* 2 classes outrank the kit's card media and footer rules. */
+.cx-vessel .cx-vessel-media { aspect-ratio: 2 / 3; }
 
-.cx-vessel-media img {
-	max-width: 100%;
-	max-height: 100%;
-	width: auto;
-	height: auto;
-	object-fit: contain;
-	object-position: center;
-	display: block;
+.cx-vessel .cx-vessel-media img {
+	height: 100%;
+	object-fit: cover;
 	filter: saturate(0.65);
 	transition: filter 320ms var(--neo-easing, ease-out);
 }
 
-.cx-vessel-footer { font-size: 0.82rem; color: var(--muted); }
+.cx-vessel .cx-vessel-footer {
+	justify-content: center;
+	font-size: 0.82rem;
+	color: var(--muted);
+}
 
 .cx-vessel-footer a {
 	color: inherit;
@@ -51,6 +47,6 @@ neo-carousel-slide:state(full) > .cx-vessel {
 		0 4px 10px -4px rgba(0, 0, 0, 0.2);
 }
 
-neo-carousel-slide:state(full) .cx-vessel-media img {
+neo-carousel-slide:state(full) .cx-vessel .cx-vessel-media img {
 	filter: saturate(1);
 }

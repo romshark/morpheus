@@ -112,11 +112,12 @@ templ PageCarousel(morpheusVersion string) {
 				buttons into bars.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
-				Width:       "100%",
-				Height:      "14rem",
-				HTMLSource:  carouselCustomDotsHTML,
-				TemplSource: carouselCustomDotsTempl,
-				CSSSource:   carouselCustomDotsCSS,
+				Width:          "100%",
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselCustomDotsHTML,
+				TemplSource:    carouselCustomDotsTempl,
+				CSSSource:      carouselCustomDotsCSS,
 			}) {
 				@examples.CarouselCustomDots()
 			}
@@ -131,10 +132,11 @@ templ PageCarousel(morpheusVersion string) {
 				button.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
-				Height:      "14rem",
-				HTMLSource:  carouselAutoplayHTML,
-				TemplSource: carouselAutoplayTempl,
-				CSSSource:   carouselAutoplayCSS,
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselAutoplayHTML,
+				TemplSource:    carouselAutoplayTempl,
+				CSSSource:      carouselAutoplayCSS,
 			}) {
 				@examples.CarouselAutoplay()
 			}
@@ -147,11 +149,12 @@ templ PageCarousel(morpheusVersion string) {
 				scrolls. Durations can also reuse the theme easing.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
-				Width:       "100%",
-				Height:      "14rem",
-				HTMLSource:  carouselEasingHTML,
-				TemplSource: carouselEasingTempl,
-				CSSSource:   carouselEasingCSS,
+				Width:          "100%",
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselEasingHTML,
+				TemplSource:    carouselEasingTempl,
+				CSSSource:      carouselEasingCSS,
 			}) {
 				@examples.CarouselEasing()
 			}
@@ -197,11 +200,12 @@ templ PageCarousel(morpheusVersion string) {
 				wheel, or touch navigation.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
-				Width:       "100%",
-				Height:      "14rem",
-				HTMLSource:  carouselManySlidesHTML,
-				TemplSource: carouselManySlidesTempl,
-				CSSSource:   carouselManySlidesCSS,
+				Width:          "100%",
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselManySlidesHTML,
+				TemplSource:    carouselManySlidesTempl,
+				CSSSource:      carouselManySlidesCSS,
 			}) {
 				@examples.CarouselManySlides()
 			}
