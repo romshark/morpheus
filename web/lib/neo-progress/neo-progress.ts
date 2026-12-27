@@ -10,6 +10,7 @@ import {
 	type MarkSpec,
 	markValueNearPointer,
 	measureMarkLabelOverlaps,
+	observeMarks,
 	renderMarks as renderMarkRail,
 	syncActiveMarkLabelVisibility,
 	syncHoveredMarkLabel,
@@ -118,13 +119,14 @@ export class NeoProgress extends HTMLElement {
 	// won't touch the shadow. The observer re-collects and re-renders the rail.
 	// The rendered internals themselves are shadow-only and never wiped.
 	#observeChildren() {
-		if (this.#childObserver) return;
-		this.#childObserver = new MutationObserver(() => {
+		this.#childObserver ??= observeMarks(this, MARK_CFG, () => {
 			if (!this.#rendered) return;
 			this.#captureUserContent();
 			this.#renderMarks();
+			// A marks-only morph fires no attribute change, which leaves the active
+			// state of the fresh dots and labels to this call.
+			this.#syncMarkActive(this.value);
 		});
-		this.#childObserver.observe(this, { childList: true });
 	}
 
 	attributeChangedCallback(name: string, _old: string | null, newValue: string | null) {

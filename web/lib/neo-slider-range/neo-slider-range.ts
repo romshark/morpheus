@@ -12,6 +12,7 @@ import {
 	type MarkSpec,
 	markValueNearPointer,
 	measureMarkLabelOverlaps,
+	observeMarks,
 	renderMarks as renderMarkRail,
 	syncHoveredMarkLabel,
 	syncActiveMarkLabelVisibility as syncMarkLabelVisibility,
@@ -205,10 +206,8 @@ export class NeoSliderRange extends HTMLElement {
 	// won't touch the shadow. This observer re-collects and re-renders the rail.
 	// The rendered internals themselves are shadow-only and never wiped.
 	#observeChildren() {
-		if (this.#childObserver) return;
-		this.#childObserver = new MutationObserver((mutations) => {
+		this.#childObserver ??= observeMarks(this, MARK_CFG, () => {
 			if (!this.#rendered) return;
-			if (!this.#markSourceChanged(mutations)) return;
 			this.#captureUserContent();
 			this.#renderMarks();
 			// Apply the current values to the fresh dots/labels. A marks-only
@@ -216,34 +215,6 @@ export class NeoSliderRange extends HTMLElement {
 			// #syncValues and the active state would wait until the first interaction.
 			this.#syncValues();
 		});
-		this.#childObserver.observe(this, {
-			childList: true,
-			subtree: true,
-			characterData: true,
-			attributes: true,
-		});
-	}
-
-	#markSourceChanged(mutations: MutationRecord[]): boolean {
-		for (const mutation of mutations) {
-			if (mutation.type === "childList") {
-				if (mutation.target === this || this.#nodeWithinMark(mutation.target)) return true;
-				continue;
-			}
-			if (mutation.type === "characterData") {
-				if (this.#nodeWithinMark(mutation.target)) return true;
-				continue;
-			}
-			if (mutation.type === "attributes") {
-				if (mutation.attributeName === MARK_CFG.markAttr || this.#nodeWithinMark(mutation.target)) return true;
-			}
-		}
-		return false;
-	}
-
-	#nodeWithinMark(node: Node): boolean {
-		const el = node instanceof Element ? node : node.parentElement;
-		return el?.closest(`[${MARK_CFG.markAttr}]`) !== null;
 	}
 
 	attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null) {
