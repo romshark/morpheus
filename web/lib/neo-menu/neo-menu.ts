@@ -7,13 +7,12 @@ import { setAriaRef } from "../aria-ref";
 import { boolAttr, openCommand } from "../command";
 import { setState } from "../internal-state";
 import { isMenuLengthAttr, keyMenuLengths } from "../menu-length-sheet";
+import { isRowEnabled, menuRows, siblingRow } from "../menu-rows";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 import { type Placement, positionPanel, resolveCssLengthPx, resolveCssLengthPxOrContent } from "../neo-position";
 import { eventEnters, isIndependentBoundaryScroll, scopingBoundary } from "../shadow-utils";
 
 let nextId = 0;
-
-const ITEM_SELECTOR = "neo-menuitem, neo-submenu";
 
 const PUSH_MEDIA_QUERY = "(hover: none) and (pointer: coarse), (max-width: 36rem)";
 
@@ -44,7 +43,6 @@ export class NeoMenu extends HTMLElement {
 	#haspopupTrigger: HTMLElement | null = null;
 	#ownsHaspopup = false;
 
-	#items: HTMLElement[] = [];
 	#childObserver: MutationObserver | null = null;
 	#hostObserver: MutationObserver | null = null;
 	#triggerObserver: MutationObserver | null = null;
@@ -222,7 +220,6 @@ export class NeoMenu extends HTMLElement {
 		this.#hostEl = null;
 		this.#anchorEl = null;
 		this.panel = null;
-		this.#items = [];
 	}
 
 	// Everything that isn't the panel is a row; move it inside.
@@ -392,17 +389,16 @@ export class NeoMenu extends HTMLElement {
 		this.#applyOpen();
 	}
 
+	// Read live, because `disabled` can change at runtime.
+	get #items(): HTMLElement[] {
+		return menuRows(this.panel).filter(isRowEnabled);
+	}
+
 	#setRovingTabindex(active: HTMLElement | undefined): void {
-		this.#items.forEach((el) => {
-			el.tabIndex = el === active ? 0 : -1;
-		});
+		for (const el of menuRows(this.panel)) el.tabIndex = el === active ? 0 : -1;
 	}
 
 	#refreshItems(): void {
-		if (!this.panel) return;
-		this.#items = Array.from(this.panel.querySelectorAll<HTMLElement>(ITEM_SELECTOR))
-			.filter((el) => el.parentElement === this.panel)
-			.filter((el) => !boolAttr(el, "disabled", false));
 		this.#setRovingTabindex(this.#items[0]);
 	}
 
@@ -433,14 +429,9 @@ export class NeoMenu extends HTMLElement {
 		this.#focusedItemValue = item ? item.getAttribute("value") : null;
 	};
 
-	#moveFocus(delta: number): void {
-		const active = document.activeElement as HTMLElement | null;
-		if (!active) return;
-		// Focus may live inside a submenu's auto-generated trigger row.
-		const i = this.#items.findIndex((it) => it === active || it.contains(active));
-		if (i < 0) return;
-		const len = this.#items.length;
-		const next = this.#items[(i + delta + len) % len];
+	#moveFocus(delta: 1 | -1): void {
+		const next = siblingRow(menuRows(this.panel), delta);
+		if (!next) return;
 		this.#setRovingTabindex(next);
 		next.focus();
 	}
