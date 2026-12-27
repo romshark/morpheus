@@ -3,7 +3,7 @@ import { boolAttr, openCommand } from "../command";
 import { retryWhileParsing, stillParsing } from "../document-parsing";
 import { takeEscape } from "../native-dialog";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
-import { deepActiveElement, eventEnters } from "../shadow-utils";
+import { deepActiveElement, eventEnters, tabStops } from "../shadow-utils";
 
 const TRIGGER_ATTRS = ["aria-haspopup", "aria-controls", "aria-expanded", "role", "tabindex"];
 
@@ -185,30 +185,6 @@ function radiusPx(el: Element, w: number, h: number): number {
 
 function sameItems<T>(a: readonly T[], b: readonly T[]): boolean {
 	return a.length === b.length && a.every((x, i) => x === b[i]);
-}
-
-// The Tab stops under root in flat-tree order, which takes in the open shadow
-// roots of slotted components, such as the trigger of a <neo-select>.
-function tabStops(root: Element): HTMLElement[] {
-	const out: HTMLElement[] = [];
-	const walk = (el: Element): void => {
-		if (el instanceof HTMLElement && isTabStop(el)) out.push(el);
-		const kids =
-			el.shadowRoot?.children ?? (el instanceof HTMLSlotElement ? el.assignedElements({ flatten: true }) : el.children);
-		for (const k of Array.from(kids)) walk(k);
-	};
-	walk(root);
-	return out;
-}
-
-// A disabled-looking control is skipped, which keeps the first stop on a
-// control that acts.
-function isTabStop(el: HTMLElement): boolean {
-	if (el.tabIndex < 0 || (el as HTMLButtonElement).disabled) return false;
-	// tabIndex is 0 for an <a> without href, which takes no focus.
-	if (el instanceof HTMLAnchorElement && !el.hasAttribute("href") && !el.hasAttribute("tabindex")) return false;
-	if (el.getAttribute("aria-disabled") === "true" || el.closest("[inert]")) return false;
-	return el.checkVisibility({ visibilityProperty: true });
 }
 
 // The shadow tree holds a default slot for the triggers followed by an

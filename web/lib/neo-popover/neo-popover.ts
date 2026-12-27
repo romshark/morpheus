@@ -14,7 +14,13 @@ import {
 	scrollAnchorIntoOpenView,
 	visibleViewportRect,
 } from "../neo-position";
-import { deepActiveElement, eventEnters, isIndependentBoundaryScroll, scopingBoundary } from "../shadow-utils";
+import {
+	deepActiveElement,
+	eventEnters,
+	isIndependentBoundaryScroll,
+	scopingBoundary,
+	tabStops,
+} from "../shadow-utils";
 
 const TRIGGER_RESILIENT_ATTRS = ["aria-controls", "aria-expanded", "aria-haspopup", "role", "tabindex"];
 
@@ -204,6 +210,7 @@ export class NeoPopover extends HTMLElement {
 		this.#panel.addEventListener("scroll", this.#onPanelScroll, { passive: true });
 		this.addEventListener("click", this.#onContentClick);
 		this.addEventListener("keydown", this.#onKeyDown);
+		this.addEventListener("keydown", this.#onTriggerKeyDown);
 		document.addEventListener("pointerdown", this.#onDocPointerDown, true);
 		document.addEventListener("focusin", this.#onDocFocusIn, true);
 		window.addEventListener("resize", this.reposition);
@@ -358,6 +365,7 @@ export class NeoPopover extends HTMLElement {
 		this.#panel.removeEventListener("scroll", this.#onPanelScroll);
 		this.removeEventListener("click", this.#onContentClick);
 		this.removeEventListener("keydown", this.#onKeyDown);
+		this.removeEventListener("keydown", this.#onTriggerKeyDown);
 		document.removeEventListener("pointerdown", this.#onDocPointerDown, true);
 		document.removeEventListener("focusin", this.#onDocFocusIn, true);
 		window.removeEventListener("resize", this.reposition);
@@ -578,7 +586,7 @@ export class NeoPopover extends HTMLElement {
 			if (!opts.noFocus) {
 				// preventScroll under silent, because a morph-triggered restore
 				// mustn't scroll the viewport.
-				const target = this.#firstTabbable() ?? this.#content;
+				const target = this.#firstTabbable() ?? this.#panel;
 				target.focus({ preventScroll: !!opts.silent });
 			}
 			if (!wasOpen && !opts.silent) {
@@ -611,22 +619,10 @@ export class NeoPopover extends HTMLElement {
 		}
 	}
 
-	// First natural focus target in content; skips disabled, removed
-	// from tab order, or inert subtrees. Returns null for informational
-	// panels so the caller can focus the panel itself.
+	// Returns null for informational panels so the caller can focus the panel
+	// itself.
 	#firstTabbable(): HTMLElement | null {
-		if (!this.#content) return null;
-		const selector =
-			'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
-			"select:not([disabled]), textarea:not([disabled]), " +
-			'[tabindex]:not([tabindex="-1"]):not([tabindex=""])';
-		for (const el of this.#content.querySelectorAll<HTMLElement>(selector)) {
-			if (el.getAttribute("aria-disabled") === "true") continue;
-			if (el.closest("[inert]")) continue;
-			if (el.offsetParent === null && getComputedStyle(el).position !== "fixed") continue;
-			return el;
-		}
-		return null;
+		return this.#content ? (tabStops(this.#content)[0] ?? null) : null;
 	}
 
 	#onTriggerClick = (e: MouseEvent) => {
@@ -733,6 +729,17 @@ export class NeoPopover extends HTMLElement {
 		if (target?.closest("[data-neo-popover-close]")) {
 			this.hide({ restoreFocus: true });
 		}
+	};
+
+	// Enter and Space on a trigger without native button keys. This runs on the
+	// host, after the trigger's own listeners, because a trigger such as
+	// <neo-button> clicks itself and would toggle the popover back.
+	#onTriggerKeyDown = (e: KeyboardEvent) => {
+		if (e.defaultPrevented || e.repeat || (e.key !== "Enter" && e.key !== " ")) return;
+		if (!this.#trigger || e.target !== this.#trigger) return;
+		if (this.#trigger.matches("button, input, select, textarea, summary")) return;
+		e.preventDefault();
+		this.#trigger.click();
 	};
 
 	#onKeyDown = (e: KeyboardEvent) => {
