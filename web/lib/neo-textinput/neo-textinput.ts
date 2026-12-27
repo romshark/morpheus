@@ -10,8 +10,8 @@ import { mirrorValidity } from "../field-validity";
 import { setState } from "../internal-state";
 import { labelAttr } from "../label-name";
 import { asciiDigits, type ClassSlot, isDigit, type MaskSlot, parseMask } from "../mask";
-import { cloneDatalistOptionsInto, externalDatalistFor } from "../neo-datalist";
-import { OPTION_OBSERVE_ATTRS, readOptionData, wireOptionEl } from "../neo-listbox";
+import { cloneDatalistOptionsInto, externalDatalistFor, lostDatalistClones } from "../neo-datalist";
+import { OPTION_OBSERVE_ATTRS, optionValue, readOptionData, wireOptionEl } from "../neo-listbox";
 import { setAttrIfChanged } from "../neo-morph-resilient";
 import {
 	anchorPopoverResult,
@@ -900,6 +900,7 @@ export class NeoTextInput extends HTMLElement {
 	#beforeInputState: { value: string; selectionStart: number; raw: string } | null = null;
 	// Reconciles suggestion options a server patch adds, removes or changes in place.
 	#childObserver = new MutationObserver(() => {
+		if (lostDatalistClones(this)) this.#restoreDatalistClones();
 		this.#adoptSuggestions();
 		this.#scheduleSuggestionsChanged();
 	});
@@ -1714,6 +1715,12 @@ export class NeoTextInput extends HTMLElement {
 		}
 		cloneDatalistOptionsInto(container, datalist);
 		this.#scheduleSuggestionsChanged();
+	}
+
+	#restoreDatalistClones() {
+		const active = this.#suggestActiveEl && optionValue(this.#suggestActiveEl);
+		this.#withObserverPaused(() => this.syncDatalist());
+		if (active !== null) this.#setActive(this.#suggestEnabledEls().find((el) => optionValue(el) === active) ?? null);
 	}
 
 	// A server patch inserts options without `slot`, and the shadow root has no

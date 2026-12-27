@@ -5,6 +5,7 @@
 import { boolAttr } from "../command";
 import { NAME_ATTRS, setOrRemove } from "../field-name";
 import { labelAttr } from "../label-name";
+import { lostDatalistClones } from "../neo-datalist";
 import {
 	cloneAsyncPlaceholder,
 	cloneTemplateSource,
@@ -1320,6 +1321,7 @@ export class NeoCombobox extends NeoListbox {
 
 	protected override reconcileOpenCommandPatch(): void {
 		this.withLightDomObserverPaused(() => {
+			if (lostDatalistClones(this)) this.syncDatalist();
 			this.#cacheTemplates();
 			if (this.loading && (this.optionData().length > 0 || !this.#sourceHasAsyncPlaceholder())) this.loading = false;
 			this.#syncA11y();
@@ -1347,6 +1349,7 @@ export class NeoCombobox extends NeoListbox {
 		const wasOpen = this.open;
 		if (wasOpen) this.#optionsEl.style.overflow = "hidden";
 		this.withLightDomObserverPaused(() => {
+			if (lostDatalistClones(this)) this.syncDatalist();
 			this.#cacheTemplates();
 			if (this.loading && (this.optionData().length > 0 || !this.#sourceHasAsyncPlaceholder())) this.loading = false;
 			this.#syncA11y();

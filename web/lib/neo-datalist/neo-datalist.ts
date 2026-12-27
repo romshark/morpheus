@@ -106,6 +106,12 @@ export function externalDatalistFor(host: HTMLElement): NeoDatalist | null {
 	return el instanceof NeoDatalist ? el : null;
 }
 
+// A morph removes the clones, which the server markup lacks. The datalist itself
+// doesn't change then and notifies no one.
+export function lostDatalistClones(host: HTMLElement): boolean {
+	return host.hasAttribute("list") && !host.querySelector(":scope > [data-neo-datalist-managed] > *");
+}
+
 // Reconcile a control's managed container with clones of the datalist's options.
 // Clones (not the live nodes) because one datalist may feed several controls,
 // and a node can't be slotted into more than one at once.

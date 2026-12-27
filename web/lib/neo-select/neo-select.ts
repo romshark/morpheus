@@ -5,6 +5,7 @@
 import { boolAttr } from "../command";
 import { NAME_ATTRS, setOrRemove } from "../field-name";
 import { NavEngine } from "../nav-engine";
+import { lostDatalistClones } from "../neo-datalist";
 import {
 	cloneAsyncPlaceholder,
 	isOwnTabindexWrite,
@@ -751,6 +752,7 @@ export class NeoSelect extends NeoListbox {
 
 	protected override reconcileOpenCommandPatch(): void {
 		this.withLightDomObserverPaused(() => {
+			if (lostDatalistClones(this)) this.syncDatalist();
 			this.#cacheTemplates();
 			if (this.loading && (this.optionData().length > 0 || !this.#sourceHasAsyncPlaceholder())) this.loading = false;
 			this.#syncOptionSlot();
