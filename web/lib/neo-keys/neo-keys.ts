@@ -8,6 +8,7 @@ import { type Alternative, type Chord, IS_APPLE, parseKeys } from "../platform";
 
 const EVENT_NAME = "neo-keys";
 const DEFAULT_SEQUENCE_TIMEOUT = 1000;
+const MODIFIER_KEYS = new Set(["Control", "Shift", "Alt", "AltGraph", "Meta"]);
 
 function chordMatches(c: Chord, e: KeyboardEvent): boolean {
 	const wantMeta = c.meta || (c.mod && IS_APPLE);
@@ -98,6 +99,8 @@ export class NeoKeys extends HTMLElement {
 		if (boolAttr(this, "disabled", false)) return;
 		if (e.repeat && !boolAttr(this, "repeat", false)) return;
 		if (this.#bindings.length === 0) return;
+		// The modifier of the next step, as in `g,shift+i`, is no mismatch.
+		if (MODIFIER_KEYS.has(e.key)) return;
 
 		// Drop stale sequence progress once the inter-key gap elapses.
 		if (this.#lastTime && e.timeStamp - this.#lastTime > this.#sequenceTimeout()) {
