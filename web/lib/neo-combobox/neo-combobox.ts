@@ -418,7 +418,7 @@ export class NeoCombobox extends NeoListbox {
 
 	connectedCallback() {
 		if (this.ready) return;
-		this.defaultValue = this.getAttribute("value");
+		this.captureDefaultValue();
 		this.trigger = this.shadowRoot!.querySelector("[data-neo-combobox-trigger]")!;
 		this.labelEl = this.shadowRoot!.querySelector("[data-neo-combobox-label]")!;
 		this.listEl = this.shadowRoot!.querySelector("[data-neo-combobox-list]")!;

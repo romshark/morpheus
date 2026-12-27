@@ -163,8 +163,9 @@ export abstract class NeoListbox extends HTMLElement {
 	// Disabled by a containing <fieldset> or the host's own `disabled`, tracked
 	// via formDisabledCallback and OR'd into isDisabled().
 	protected formDisabled = false;
-	// Authored `value`, captured on connect; restored on form reset.
-	protected defaultValue: string | null = null;
+	// Authored `value`, null for none, undefined before the first connect.
+	// Restored on form reset.
+	#defaultValue: string | null | undefined;
 
 	abstract show(opts?: { focus?: boolean; scrollIntoView?: boolean }): void;
 	abstract hide(opts?: { restoreFocus?: boolean }): void;
@@ -340,11 +341,19 @@ export abstract class NeoListbox extends HTMLElement {
 		return true;
 	}
 
+	// Only the first connect captures. A moved element connects again, with the
+	// user's choice in `value`.
+	protected captureDefaultValue(): void {
+		if (this.#defaultValue !== undefined) return;
+		this.#defaultValue = this.getAttribute("value");
+	}
+
 	// Restore the authored value on form reset; the observed `value` change
 	// re-renders the trigger and re-submits through updateFormValue.
 	formResetCallback(): void {
-		if (this.defaultValue === null) this.removeValue();
-		else this.setAttribute("value", this.defaultValue);
+		if (this.#defaultValue === undefined) return;
+		if (this.#defaultValue === null) this.removeValue();
+		else this.setAttribute("value", this.#defaultValue);
 	}
 
 	// Submit the current value under the host `name`; no value present submits nothing.

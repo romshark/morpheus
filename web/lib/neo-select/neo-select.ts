@@ -258,7 +258,7 @@ export class NeoSelect extends NeoListbox {
 
 	connectedCallback() {
 		if (this.ready) return;
-		this.defaultValue = this.getAttribute("value");
+		this.captureDefaultValue();
 		this.trigger = this.shadowRoot!.querySelector("[data-neo-select-trigger]")!;
 		this.labelEl = this.shadowRoot!.querySelector("[data-neo-select-label]")!;
 		this.listEl = this.shadowRoot!.querySelector("[data-neo-select-list]")!;
