@@ -32,6 +32,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Suppress a `<neo-menuitem>` `shortcut` while typing in a kit field such as `<neo-textinput>`, as in a native `<input>`. The key was lost, and `Mod+V` blocked paste. A focused checkbox or other non-text `<input>` no longer suppresses it, and a `<select>` now does.
 - Scroll the current item of a `<neo-scroller>` into view when a blocking or `async` script loads the bundle.
 - Clear custom states such as `:state(dragging)` reliably in Safari. They could stay set after garbage collection.
+- Stop the separators of a `<neo-buttongroup>` from flickering on hover beside a `primary` button. Each separator is now the start border of the button after it.
 - Draw the full accent border on `<neo-alert variant>` under `prefers-contrast: more`. The faint tinted border won.
 - Stop a `<neo-avatars>` rule from slowing down inserts on every page in Safari. Appending 2000 elements took over 0.3s.
 - Fit `<neo-avatars>` to its avatars in Safari. Images with a large natural size left empty space after the row.

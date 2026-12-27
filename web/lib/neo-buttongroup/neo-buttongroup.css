@@ -1,5 +1,5 @@
-/* <neo-buttongroup> joins its buttons into a single segmented pill by
- * overlapping their 1px borders and re-rounding only the outermost corners.
+/* <neo-buttongroup> joins its buttons into a single segmented pill with 1
+ * border between neighbors and rounds only the outermost corners.
  * With `value` on the host plus `value` on each button it becomes a
  * radiogroup; the selected button uses the primary-button colors. */
 
@@ -16,14 +16,64 @@ neo-buttongroup > neo-button {
 	--neo-contrast-ring: 0 0 0 0 transparent;
 }
 
-/* Keep every button's full border and overlap adjacent edges. This gives
- * hover/selection a border to repaint without changing control geometry. */
-neo-buttongroup > * + * {
+/* Each separator is the start border of the button after it. Where 2 borders
+ * overlap, the z-index on hover swaps the visible one in 1 frame, and the
+ * separator flickers between their colors. */
+neo-buttongroup:not([orientation="vertical"]) > neo-button:not(:last-child) {
+	border-inline-end-width: 0;
+}
+
+neo-buttongroup[orientation="vertical"] > neo-button:not(:last-child) {
+	border-block-end-width: 0;
+}
+
+/* These variants have a transparent border, which would leave no separator.
+ * :where() lets the selected colors win. */
+neo-buttongroup:where(:not([orientation="vertical"]))
+	> neo-button[variant="secondary"]:where(:not(:first-child, :focus-visible)) {
+	border-inline-start-color: var(--neo-button-secondary-bg);
+}
+
+neo-buttongroup:where([orientation="vertical"])
+	> neo-button[variant="secondary"]:where(:not(:first-child, :focus-visible)) {
+	border-block-start-color: var(--neo-button-secondary-bg);
+}
+
+neo-buttongroup:where(:not([orientation="vertical"]))
+	> neo-button:where(:not([variant]), [variant="default"])
+	+ neo-button[variant="ghost"]:where(:not(:focus-visible)) {
+	border-inline-start-color: var(--neo-button-border-color);
+}
+
+neo-buttongroup:where([orientation="vertical"])
+	> neo-button:where(:not([variant]), [variant="default"])
+	+ neo-button[variant="ghost"]:where(:not(:focus-visible)) {
+	border-block-start-color: var(--neo-button-border-color);
+}
+
+/* A focused or selected button needs a border on all sides. The negative
+ * margin puts it over the next separator, which keeps the group's size. */
+neo-buttongroup:not([orientation="vertical"]) > neo-button:not(:last-child):is(:focus-visible, [aria-checked="true"]) {
+	border-inline-end-width: var(--neo-button-border-width, 1px);
+	margin-inline-end: calc(-1 * var(--neo-button-border-width, 1px));
+}
+
+neo-buttongroup[orientation="vertical"] > neo-button:not(:last-child):is(:focus-visible, [aria-checked="true"]) {
+	border-block-end-width: var(--neo-button-border-width, 1px);
+	margin-block-end: calc(-1 * var(--neo-button-border-width, 1px));
+}
+
+/* A button in a wrapper such as <neo-tooltip> has all its borders. */
+neo-buttongroup:not([orientation="vertical"]) > :not(neo-button) + * {
 	margin-inline-start: -1px;
 }
 
-/* Primary's default `border-color: transparent` would leave no
- * divider on its inline-end edge. Set it to its own bg. */
+neo-buttongroup[orientation="vertical"] > :not(neo-button) + * {
+	margin-block-start: -1px;
+}
+
+/* Primary has a transparent border by default. Its own bg color keeps the edge
+ * visible where the hover bg is translucent. */
 neo-buttongroup > neo-button[variant="primary"] {
 	border-color: var(--neo-button-primary-bg);
 }
@@ -88,11 +138,6 @@ neo-buttongroup[value]
  * top/bottom ones. */
 neo-buttongroup[orientation="vertical"] {
 	flex-direction: column;
-}
-
-neo-buttongroup[orientation="vertical"] > * + * {
-	margin-inline-start: 0;
-	margin-top: -1px;
 }
 
 neo-buttongroup[orientation="vertical"] > neo-button:first-child {
