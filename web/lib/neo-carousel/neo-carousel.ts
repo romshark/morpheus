@@ -206,7 +206,7 @@ export class NeoCarousel extends HTMLElement {
 		this.#hostStyle = attachHostStyle(root);
 	}
 
-	// Holds --neo-carousel-autoplay-interval.
+	// Holds the spacing, the clamped per-view and the autoplay interval.
 	#hostStyle: HostStyle;
 	#ready = false;
 	#dotsEl: HTMLElement | null = null;
@@ -1089,31 +1089,30 @@ export class NeoCarousel extends HTMLElement {
 	#applySpacing() {
 		const raw = this.getAttribute("spacing");
 		if (raw === null || raw.trim() === "") {
-			this.style.removeProperty("--neo-carousel-spacing");
+			this.#hostStyle.removeProperty("--neo-carousel-spacing");
 			return;
 		}
-		this.style.setProperty("--neo-carousel-spacing", raw);
+		this.#hostStyle.setProperty("--neo-carousel-spacing", raw);
 	}
 
-	// Override --neo-carousel-per-view inline with min(per-view, slides.length)
-	// so per-view=7 with 5 slides splits into 5 columns,
-	// not the CSS attribute selectors' fallback (which only cover per-view 1..6).
-	// Cleared when not clamping or per-view="auto".
+	// Clamp --neo-carousel-per-view to the slide count, which splits per-view=7
+	// with 5 slides into 5 columns. Important, because the document's
+	// neo-carousel[per-view] rules beat a normal :host one.
 	#clampPerView(slides: HTMLElement[]) {
 		const raw = this.getAttribute("per-view");
 		if (raw === null || raw === "auto") {
-			this.style.removeProperty("--neo-carousel-per-view");
+			this.#hostStyle.removeProperty("--neo-carousel-per-view");
 			return;
 		}
 		const n = parseInt(raw, 10);
 		if (!Number.isFinite(n) || n <= 0) {
-			this.style.removeProperty("--neo-carousel-per-view");
+			this.#hostStyle.removeProperty("--neo-carousel-per-view");
 			return;
 		}
 		if (slides.length > 0 && n > slides.length) {
-			this.style.setProperty("--neo-carousel-per-view", String(slides.length));
+			this.#hostStyle.setProperty("--neo-carousel-per-view", String(slides.length), "important");
 		} else {
-			this.style.removeProperty("--neo-carousel-per-view");
+			this.#hostStyle.removeProperty("--neo-carousel-per-view");
 		}
 	}
 

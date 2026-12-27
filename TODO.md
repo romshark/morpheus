@@ -9,7 +9,6 @@ Carousel doc page:
   - examples "Autoplay + loop", "Custom navigation styling", "100 slides" and "Custom easing" - preview resizable are too short in height by default.
 - Slider, slider range, progress: a vertical placeholder reserves a 6em header (`_placeholders.css:148`). The upgraded header is as wide as the label plus the formatted value, which grows `<neo-slider vertical label="Volume" value="65" unit="%">` from 96px to 104.4px and the range "Range 5 - 22°C" from 96px to 131.5px. CSS can't read the formatted value (`formatNumber`, `neo-slider.ts:1183`).
 - Sidebar: before upgrade the overlay decision is a fixed 50rem media or container query (`neo-sidebar.css:227`, `:270`), which CSS can't take from `overlay-breakpoint`. A sidebar with another breakpoint switches between overlay and in-flow on upgrade. On /tree/ "File explorer in a sidebar" (`24rem`) grows from 188.8px to 349px high, and on /sidebar/ the mixed-breakpoints example (`30rem`) narrows its main column from 524px to 268px.
-- Carousel: `#applySpacing` and `#clampPerView` (`neo-carousel.ts:1089`, `:1102`) write `--neo-carousel-spacing` and `--neo-carousel-per-view` into the host `style`. A morph strips them. Per-instance values belong in the shadow `:host` rule (`attachHostStyle`).
 
 # Nice to have
 
