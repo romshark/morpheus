@@ -1,11 +1,12 @@
 // The chevron and animation-wrapper markup lives in shadow so a fat morph
 // reaching the host can't strip it; manual slot assignment projects the
-// label and nested items, and slot= is never written to light DOM so a
-// morph can't reconcile it away either.
+// label and nested items without a slot= in light DOM, which a morph would
+// reconcile away.
 
 import { boolCommand } from "../command";
 import { logicalArrow } from "../direction";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
+import "../print-slots";
 
 const ITEM_ARIA = ["role", "tabindex", "aria-expanded"];
 

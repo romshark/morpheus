@@ -14,6 +14,7 @@ import {
 	scrollAnchorIntoOpenView,
 	visibleViewportRect,
 } from "../neo-position";
+import "../print-slots";
 import {
 	deepActiveElement,
 	eventEnters,

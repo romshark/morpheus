@@ -1,3 +1,5 @@
+import "./print-slots";
+
 // attachSlotRoot gives a host whose content stays in the light DOM a shadow root,
 // which holds state and per-instance CSS out of a morph's reach. The children render
 // through 1 manually assigned <slot>: a child with a `slot` attribute would match no

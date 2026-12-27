@@ -3,6 +3,7 @@ import { boolAttr, openCommand } from "../command";
 import { retryWhileParsing, stillParsing } from "../document-parsing";
 import { takeEscape } from "../native-dialog";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
+import "../print-slots";
 import { deepActiveElement, eventEnters, tabStops } from "../shadow-utils";
 
 const TRIGGER_ATTRS = ["aria-haspopup", "aria-controls", "aria-expanded", "role", "tabindex"];
