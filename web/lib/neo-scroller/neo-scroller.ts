@@ -26,6 +26,8 @@ const TEMPLATE = document.createElement("template");
 //   A page restyles them through ::part(prev) and ::part(next).
 // - :state(ready) arms the arrow transition. Without it the arrows fade from
 //   their unset first style to the edge state on upgrade.
+// - Print: Firefox prints a copy of the page without custom states, which shows
+//   both arrows and fades. WebKit prints nothing of an element with a gradient mask.
 TEMPLATE.innerHTML = `
 <style>
   :host {
@@ -169,6 +171,15 @@ TEMPLATE.innerHTML = `
       border: 1px solid ButtonText;
       background: ButtonFace;
       color: ButtonText;
+    }
+  }
+  @media print {
+    [data-neo-scroller-viewport] {
+      mask-image: none !important;
+    }
+    [data-neo-scroller-prev],
+    [data-neo-scroller-next] {
+      display: none;
     }
   }
 </style>
