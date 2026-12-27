@@ -90,7 +90,8 @@ neo-spinner:defined {
 neo-toaster:not(:defined),
 neo-option:not(:defined),
 neo-optgroup:not(:defined) {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display meant for the list. */
+	display: none !important;
 }
 
 /* Concealed cover veil. The same ::after renders before and after the

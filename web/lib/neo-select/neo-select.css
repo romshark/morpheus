@@ -71,8 +71,11 @@ neo-select:not(:defined)[caret=""]::after {
 	display: none;
 }
 
+/* biome-ignore-start lint/complexity/noImportantStyles: an inline display on an
+ * option or its content is meant for the list. Before the upgrade it would show
+ * hidden parts in the trigger or change its layout. */
 neo-select:not(:defined) > * {
-	display: none;
+	display: none !important;
 }
 
 /* A disabled host fades its pre-hydration shell too, matching the hydrated
@@ -129,7 +132,7 @@ neo-select:not(:defined):is(
  * without the group's ::before header. */
 neo-select:not(:defined) > :not(neo-option, [data-neo-async-placeholder]):has(neo-option[aria-selected="true"]),
 neo-select:not(:defined) > * > neo-optgroup:has(> neo-option[aria-selected="true"]) {
-	display: contents;
+	display: contents !important;
 
 	&::before,
 	&::after {
@@ -158,7 +161,7 @@ neo-select:not(:defined):not(:has(neo-option[aria-selected="true"]))
 
 	/* Plain text, as in the shadow label. */
 	&:not([label], :has(> *)) {
-		display: block;
+		display: block !important;
 		line-height: 1.3;
 		margin-block: -0.15em;
 		text-overflow: ellipsis;
@@ -168,7 +171,7 @@ neo-select:not(:defined):not(:has(neo-option[aria-selected="true"]))
 
 	/* The label in place of the content. */
 	&[label]:not(:has(> [data-neo-option-trigger])) {
-		display: block;
+		display: block !important;
 		font-size: 0;
 
 		&::before {
@@ -187,7 +190,7 @@ neo-select:not(:defined):not(:has(neo-option[aria-selected="true"]))
 	/* The trigger face, or else the content, as in the trigger view. */
 	&:has(> [data-neo-option-trigger]),
 	&:not([label]):has(> *) {
-		display: flex;
+		display: flex !important;
 		align-items: center;
 		gap: var(--neo-select-option-gap, 0.5rem);
 	}
@@ -196,7 +199,7 @@ neo-select:not(:defined):not(:has(neo-option[aria-selected="true"]))
 		font-size: 0;
 
 		& > [data-neo-option-trigger] {
-			display: contents;
+			display: contents !important;
 			font-size: var(--_neo-select-font-size);
 		}
 	}
@@ -209,9 +212,10 @@ neo-select:not(:defined) :is(neo-option[aria-selected="true"], [data-neo-select-
 	&[label] > :not([data-neo-option-trigger]),
 	& > [data-neo-option-trigger] ~ :not([data-neo-option-trigger]),
 	& > :not([data-neo-option-trigger]):has(~ [data-neo-option-trigger]) {
-		display: none;
+		display: none !important;
 	}
 }
+/* biome-ignore-end lint/complexity/noImportantStyles: end pre-upgrade display rules */
 
 /* Trigger / label / caret / list markup live in the select's shadow
  * stylesheet (see neo-select.ts). Descendant selectors here can't pierce the shadow
