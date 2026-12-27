@@ -342,8 +342,8 @@ export class NeoTabs extends HTMLElement {
 
 		this.#previousActiveValue = value;
 
-		const list = this.querySelector<HTMLElement>(":scope > neo-tablist");
-		if (list) {
+		for (const list of this.querySelectorAll("neo-tablist")) {
+			if (!this.#isPart(list)) continue;
 			if (!list.hasAttribute("role")) list.setAttribute("role", "tablist");
 			setAttrIfChanged(list, "aria-orientation", orientation);
 		}
