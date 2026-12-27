@@ -83,6 +83,7 @@ function observeKeyboardOnce(): void {
 }
 
 import { boolAttr } from "../command";
+import { isEditableTarget } from "../editable-target";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 
 const RESILIENT_ATTRS = ["role", "tabindex", "aria-disabled"];
@@ -187,9 +188,7 @@ export class NeoMenuItem extends HTMLElement {
 	#onShortcut = (e: KeyboardEvent) => {
 		if (boolAttr(this, "disabled", false)) return;
 		if (!this.#shortcut || !matchesShortcut(e, this.#shortcut)) return;
-		// Don't fire when typing into an editable target.
-		const target = e.target as HTMLElement | null;
-		if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+		if (isEditableTarget(e)) return;
 		e.preventDefault();
 		this.activate();
 	};
