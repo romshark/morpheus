@@ -43,7 +43,7 @@ export class NeoButton extends HTMLElement {
 		if (e.defaultPrevented) return;
 		if (e.key !== "Enter" && e.key !== " ") return;
 		e.preventDefault();
-		this.click();
+		if (!e.repeat) this.click();
 	};
 
 	// Swallow disabled clicks so downstream handlers (popover trigger etc.) don't fire.

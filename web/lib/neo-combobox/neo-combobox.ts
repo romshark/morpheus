@@ -1204,7 +1204,7 @@ export class NeoCombobox extends NeoListbox {
 			if (row) {
 				e.preventDefault();
 				e.stopPropagation();
-				this.#activate(row);
+				if (!e.repeat) this.#activate(row);
 			}
 			return;
 		}
@@ -1261,7 +1261,7 @@ export class NeoCombobox extends NeoListbox {
 			const first = this.#focusableOptions()[0];
 			if (first) {
 				e.preventDefault();
-				this.#activate(first);
+				if (!e.repeat) this.#activate(first);
 			}
 		}
 	};

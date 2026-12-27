@@ -462,7 +462,7 @@ export class NeoTreeItem extends HTMLElement {
 		if (e.key === "Enter" || e.key === " ") {
 			if (!this.#branch) return;
 			e.preventDefault();
-			this.setExpanded(!this.hasAttribute("expanded"));
+			if (!e.repeat) this.setExpanded(!this.hasAttribute("expanded"));
 		}
 	};
 }

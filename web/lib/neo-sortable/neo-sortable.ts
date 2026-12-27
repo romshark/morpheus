@@ -1325,6 +1325,7 @@ export class NeoSortable extends HTMLElement {
 		// Space/Enter picks the focused item up, or drops the held one.
 		if (key === " " || key === "Enter") {
 			e.preventDefault();
+			if (e.repeat) return;
 			if (this.#keyboard) this.#keyboardDrop();
 			else this.#keyboardPick(item);
 			return;

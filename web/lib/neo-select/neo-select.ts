@@ -688,7 +688,7 @@ export class NeoSelect extends NeoListbox {
 			const row = (e.target as Element | null)?.closest<HTMLElement>("neo-option");
 			if (row) {
 				e.preventDefault();
-				this.#activate(row);
+				if (!e.repeat) this.#activate(row);
 			}
 			return;
 		}

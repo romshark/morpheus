@@ -34,6 +34,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Support `-` and `+` as the key of a `<neo-menuitem>` `shortcut`, as in `Ctrl+-`. It never fired, and the hint left out the key.
 - Follow a runtime change of `disabled` on the rows of a `<neo-menu>` and `<neo-submenu>` with the arrow keys. They skipped enabled rows, visited disabled ones, and stopped working when the focused row was disabled.
 - Continue a `<neo-keys>` sequence when a modifier is pressed for the next step. `g,shift+i` never fired, and `ctrl+k,ctrl+s` needed Ctrl held throughout.
+- Act 1 time while Space or Enter is held on `<neo-button>`, `<neo-checkbox>`, `<neo-switch>`, `<neo-toggle>`, `<neo-tree-item>`, `<neo-sortable>`, the `<neo-carousel>` pause and the rows of menus, `<neo-select>` and `<neo-combobox>`. Every key repeat acted again, which selected the first row of a menu right after it opened.
 - Scroll the current item of a `<neo-scroller>` into view when a blocking or `async` script loads the bundle.
 - Clear custom states such as `:state(dragging)` reliably in Safari. They could stay set after garbage collection.
 - Keep `<neo-carousel>` autoplay running in Firefox. It stopped for good after a garbage collection. Menus ignored a new `screen-offset`, `min-fit-height` or `min-fit-width` for the same reason, and other elements such as `<neo-popover>` and `<neo-sidebar>` could stop updating their styles.

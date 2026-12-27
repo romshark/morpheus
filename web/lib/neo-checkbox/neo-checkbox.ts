@@ -146,7 +146,7 @@ export class NeoCheckbox extends HTMLElement {
 		if (e.defaultPrevented) return;
 		if (e.key !== " " && e.key !== "Enter") return;
 		e.preventDefault();
-		this.toggle();
+		if (!e.repeat) this.toggle();
 	};
 
 	// Forward clicks landing in a wrapping <label> (resolved per click,

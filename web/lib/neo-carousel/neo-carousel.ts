@@ -1483,6 +1483,7 @@ export class NeoCarousel extends HTMLElement {
 		} else if (e.key === " " || e.key === "Spacebar") {
 			if (this.#autoplayInterval === null) return;
 			e.preventDefault();
+			if (e.repeat) return;
 			if (boolAttr(this, "paused", false)) this.removeAttribute("paused");
 			else this.setAttribute("paused", "");
 		}

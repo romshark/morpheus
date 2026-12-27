@@ -160,7 +160,7 @@ export class NeoMenuItem extends HTMLElement {
 		if (boolAttr(this, "disabled", false)) return;
 		if (e.key !== "Enter" && e.key !== " ") return;
 		e.preventDefault();
-		this.activate();
+		if (!e.repeat) this.activate();
 	};
 
 	#renderShortcutHint(): void {
