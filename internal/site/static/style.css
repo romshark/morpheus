@@ -172,6 +172,57 @@ code {
 	height: 100dvh;
 }
 
+/* Print only the content, at its full height. A box that is 1 screen high
+ * and scrolls or clips would end the print after the first sheet. */
+@media print {
+	html,
+	body,
+	.app-shell-main {
+		/* WebKit takes 100vw from the window, not from the sheet. */
+		width: auto;
+		height: auto;
+	}
+
+	html,
+	body,
+	.main-viewport {
+		overflow: visible;
+	}
+
+	.app-shell {
+		min-height: 0;
+	}
+
+	/* Chrome moves a whole flex column to the next sheet when 1 of its
+	 * items doesn't fit, which can leave the first sheet empty. */
+	.app-shell,
+	.app-shell-main,
+	section.demo {
+		display: block;
+	}
+
+	/* The sheet has its own margins. */
+	.main-viewport > #app-main {
+		padding-block: 0;
+	}
+
+	/* Chrome prints every sheet blank when a page break cuts a <neo-aura>. */
+	.demo-frame {
+		break-inside: avoid;
+	}
+
+	/* A margin that doesn't fit on the last sheet adds an empty one. */
+	section.demo:last-of-type > :last-child {
+		margin-block-end: 0;
+	}
+
+	.skip-link,
+	.app-bar,
+	.app-shell > :not(.app-shell-main) {
+		display: none;
+	}
+}
+
 /* Single source for the shell-row height (app bar + sidebar header).
  * 2 independent calc passes would round to 1px-different values on
  * sub-pixel inputs. */
