@@ -247,11 +247,8 @@ templ PageCombobox(morpheusVersion string) {
 			</ul>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "26rem",
-				// Sit the trigger at the frame's bottom so the top-start
-				// panel has room to open above it inside the frame.
-				StageAttrs:  templ.Attributes{"style": "align-items: flex-end;"},
-				HTMLSource:  comboboxOpenAboveHTML,
-				TemplSource: comboboxOpenAboveTempl,
+				HTMLSource:     comboboxOpenAboveHTML,
+				TemplSource:    comboboxOpenAboveTempl,
 			}) {
 				@examples.ComboboxOpenAbove()
 			}
