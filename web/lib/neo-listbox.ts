@@ -159,6 +159,9 @@ export abstract class NeoListbox extends HTMLElement {
 	protected reflectingOpen = false;
 	protected loading = false;
 	protected lastFocusedOptionValue: string | null = null;
+	// Set once focus belongs in the open panel, because it opened with focus or
+	// the user moved there. A hover or the `open` attribute alone leaves it unset.
+	protected ownsFocus = false;
 	protected loadingTemplateEl: HTMLElement | null = null;
 	// Disabled by a containing <fieldset> or the host's own `disabled`, tracked
 	// via formDisabledCallback and OR'd into isDisabled().
@@ -370,6 +373,13 @@ export abstract class NeoListbox extends HTMLElement {
 
 	override blur(): void {
 		this.trigger?.blur();
+	}
+
+	// A patch that removes the focused option leaves focus on the body.
+	// Focus in another field stays there.
+	protected lostFocusToPatch(active: Element | null): boolean {
+		if (!this.ownsFocus) return false;
+		return !active || active === document.body || this.contains(active) || this.shadowRoot!.contains(active);
 	}
 
 	protected applyOpenCommand(): void {

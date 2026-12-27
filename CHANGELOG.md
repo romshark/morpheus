@@ -72,6 +72,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Set `aria-orientation` on a `<neo-tablist>` inside a wrapper, restore its role after a morph, and stack its tabs when `<neo-tabs>` is vertical. Only a direct child got them.
 - Ignore the tabs of a nested `<neo-tabs>` in the outer one. A click on an inner tab hid every outer panel, and arrow keys moved between the two.
 - Enable a `<neo-option>` again when its `disabled` or `aria-disabled` is removed, also in a `<neo-datalist>`. It stayed disabled in `<neo-select>`, `<neo-combobox>` and `<neo-textinput>`.
+- Keep focus in another field when `open` is set on a `<neo-select>` or `<neo-combobox>`, or when options arrive in a panel opened by `hover`. An option took it. The arrow keys, `Enter` and `Space` on the trigger now move into a panel that is already open.
 - Stop the separators of a `<neo-buttongroup>` from flickering on hover beside a `primary` button. Each separator is now the start border of the button after it.
 - Fade the hover shadow of a `<neo-buttongroup>` or `<neo-toggle-group>` button over the next one. It was cut off when the pointer left. The `z-index` is now 3 on hover and 4 when selected, up from 1 and 2.
 - Stop `<neo-button>`, `<neo-toggle>` and `button-` links from flickering when the pointer is on their bottom edge, where the hover lift moved them off it. A click on the outermost pixel could also get lost. A hovered button that lifts now uses its `::before`.

@@ -582,6 +582,7 @@ export class NeoCombobox extends NeoListbox {
 		if (this.open) return;
 		this.#closeCleanupGeneration += 1;
 		this.open = true;
+		this.ownsFocus = opts.focus !== false;
 		this.reflectOpen();
 		this.trigger.setAttribute("aria-expanded", "true");
 		this.listEl.hidden = false;
@@ -601,7 +602,7 @@ export class NeoCombobox extends NeoListbox {
 		if (this.loading) this.#dispatchLoad();
 		// Hover-open passes focus:false so it can't pull the caret out of
 		// whatever the user is typing in.
-		if (opts.focus !== false) queueMicrotask(() => this.#focusInitialOption());
+		if (this.ownsFocus) queueMicrotask(() => this.#focusInitialOption());
 	}
 
 	hide(opts: { restoreFocus?: boolean } = {}): void {
@@ -916,6 +917,7 @@ export class NeoCombobox extends NeoListbox {
 	}
 
 	#onInputFocusIn = () => {
+		this.ownsFocus = true;
 		this.#lastFocusedKind = "search";
 		this.lastFocusedOptionValue = null;
 		this.#captureInputSelection();
@@ -935,6 +937,7 @@ export class NeoCombobox extends NeoListbox {
 	#onHostFocusIn = (e: FocusEvent) => {
 		const opt = (e.target as Element | null)?.closest<HTMLElement>("neo-option");
 		if (!opt || !this.contains(opt)) return;
+		this.ownsFocus = true;
 		this.#lastFocusedKind = "option";
 		this.lastFocusedOptionValue = optionValue(opt);
 	};
@@ -1105,6 +1108,7 @@ export class NeoCombobox extends NeoListbox {
 		if (active instanceof HTMLElement && active.closest("neo-option") && this.contains(active)) {
 			return;
 		}
+		if (!this.lostFocusToPatch(active)) return;
 		if (this.#lastFocusedKind === "search") {
 			this.#focusSearch({ preventScroll: true });
 			this.#restoreInputSelection();
@@ -1191,7 +1195,8 @@ export class NeoCombobox extends NeoListbox {
 		}
 		if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Enter" && e.key !== " ") return;
 		e.preventDefault();
-		this.show();
+		if (this.open) this.#focusInitialOption();
+		else this.show();
 	};
 
 	#onOptionClick = (e: MouseEvent) => {
