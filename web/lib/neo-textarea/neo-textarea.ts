@@ -127,6 +127,9 @@ export class NeoTextarea extends HTMLElement {
 	#fieldName: FieldName;
 	#resizeObserver: ResizeObserver | null = null;
 	#ready = false;
+	// Disabled by a containing <fieldset> or the platform's reading of the
+	// host's own `disabled`.
+	#formDisabled = false;
 
 	constructor() {
 		super();
@@ -219,7 +222,8 @@ export class NeoTextarea extends HTMLElement {
 	}
 
 	formDisabledCallback(disabled: boolean) {
-		this.#textarea.disabled = disabled;
+		this.#formDisabled = disabled;
+		this.#syncOnePassthrough("disabled");
 		mirrorValidity(this.#internals, this.#textarea);
 	}
 
@@ -241,9 +245,14 @@ export class NeoTextarea extends HTMLElement {
 		for (const a of PASSTHROUGH_ATTRS) this.#syncOnePassthrough(a);
 	}
 
+	#isDisabled(): boolean {
+		return boolAttr(this, "disabled", false) || this.#formDisabled;
+	}
+
 	#syncOnePassthrough(attr: string) {
 		if (BOOL_PASSTHROUGH_ATTRS.includes(attr)) {
-			if (boolAttr(this, attr, false)) this.#textarea.setAttribute(attr, "");
+			const on = attr === "disabled" ? this.#isDisabled() : boolAttr(this, attr, false);
+			if (on) this.#textarea.setAttribute(attr, "");
 			else this.#textarea.removeAttribute(attr);
 			return;
 		}

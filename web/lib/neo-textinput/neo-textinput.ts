@@ -879,6 +879,9 @@ export class NeoTextInput extends HTMLElement {
 	#internals: ElementInternals;
 	#innerInput: HTMLInputElement | null = null;
 	#fieldName: FieldName;
+	// Disabled by a containing <fieldset> or the platform's reading of the
+	// host's own `disabled`.
+	#formDisabled = false;
 	#chipsEl!: HTMLElement;
 	#chipStatusEl!: HTMLElement;
 	#placeholderMeasure!: HTMLElement;
@@ -1225,7 +1228,11 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	formDisabledCallback(disabled: boolean) {
-		if (this.#innerInput) this.#innerInput.disabled = disabled;
+		this.#formDisabled = disabled;
+		// The first connect applies it.
+		if (!this.#innerInput) return;
+		this.#syncOnePassthrough("disabled");
+		this.#renderChips();
 		this.#syncValidity();
 		this.#syncStepper();
 	}
@@ -1357,11 +1364,15 @@ export class NeoTextInput extends HTMLElement {
 		for (const a of PASSTHROUGH_ATTRS) this.#syncOnePassthrough(a);
 	}
 
+	#isDisabled(): boolean {
+		return boolAttr(this, "disabled", false) || this.#formDisabled;
+	}
+
 	#syncOnePassthrough(attr: string) {
 		const inp = this.#innerInput;
 		if (!inp) return;
 		if (BOOL_PASSTHROUGH_ATTRS.includes(attr)) {
-			const on = boolAttr(this, attr, false);
+			const on = attr === "disabled" ? this.#isDisabled() : boolAttr(this, attr, false);
 			// In chips mode, required means at least 1 committed chip. The draft
 			// remains optional and is committed when focus leaves the component.
 			if (attr === "required" && this.#chipsEnabled() && this.#chipItems.length > 0) {
@@ -2497,7 +2508,7 @@ export class NeoTextInput extends HTMLElement {
 		this.#selectedChipCount = Math.min(this.#selectedChipCount, this.#chipItems.length);
 		this.#syncChipSelectionStatus();
 		const selectedStart = this.#chipItems.length - this.#selectedChipCount;
-		const disabled = boolAttr(this, "disabled", false) || boolAttr(this, "readonly", false);
+		const disabled = this.#isDisabled() || boolAttr(this, "readonly", false);
 		const icon = this.getAttribute(ATTR_CHIP_REMOVE_ICON) || "x";
 		const chips = this.#chipItems.map((item, index) => {
 			const chip = this.#chipEl(item);
