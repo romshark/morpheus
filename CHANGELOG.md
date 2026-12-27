@@ -91,6 +91,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Stop the cursor rules of `<neo-resizable>` from restyling the whole page on almost every insert in Chrome, also on pages without one. Page load took up to 0.2s longer. Page CSS that sets a `cursor` on a handle now applies on hover.
 - Keep the backdrop of an open `<neo-sidebar>` overlay when a morph patches its parent. The backdrop disappeared and a click outside no longer closed the sidebar, or the morph reused it as page content that closed the sidebar on click.
 - Keep focus in Chrome when a morph from raw HTML removes the `tabindex` a component set. `<neo-button>`, `<neo-toggle>`, `<neo-checkbox>`, `<neo-switch>`, `<neo-rating>`, `<neo-color-field>`, `<neo-revealable>`, `<neo-sidebar>`, a `<neo-tabpanel>`, a `<neo-carousel>` track whose slides all fit, and the triggers of popovers, lightboxes and context menus lost it to the page.
+- Stop the wheel and touch over the backdrop of an open `<neo-dialog>` or `<neo-drawer>` from scrolling the page behind in Chrome and Firefox. In a shadow root, the content of the dialog didn't scroll either.
 
 #### Templ wrappers
 
