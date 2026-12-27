@@ -221,14 +221,17 @@ export class NeoOtp extends HTMLElement {
 			if (this.#reflecting) return;
 			this.#pendingValue = value;
 		}
-		// A morph sets mask and value in either order. 1 sync after the batch
-		// fits a new value to the new mask.
-		if (!this.#syncQueued) {
-			this.#syncQueued = true;
-			queueMicrotask(() => {
-				if (this.#syncQueued) this.#sync();
-			});
-		}
+		this.#queueSync();
+	}
+
+	// A morph sets mask and value in either order. 1 sync after the batch
+	// fits a new value to the new mask.
+	#queueSync() {
+		if (this.#syncQueued) return;
+		this.#syncQueued = true;
+		queueMicrotask(() => {
+			if (this.#syncQueued) this.#sync();
+		});
 	}
 
 	get value(): string {
@@ -237,6 +240,12 @@ export class NeoOtp extends HTMLElement {
 	}
 
 	set value(v: string) {
+		// The first #sync builds the boxes, from a mask that can be set after the value.
+		if (this.#maskSource === undefined) {
+			this.#pendingValue = String(v);
+			this.#queueSync();
+			return;
+		}
 		if (this.#syncQueued) this.#sync();
 		this.#command(String(v));
 	}

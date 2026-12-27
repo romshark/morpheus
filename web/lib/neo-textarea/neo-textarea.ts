@@ -180,7 +180,6 @@ export class NeoTextarea extends HTMLElement {
 		this.#resizeObserver.observe(this);
 		this.#syncPassthrough();
 		this.#fieldName.queue();
-		this.#textarea.value = this.getAttribute("value") ?? "";
 		this.#syncFormValue();
 		this.#syncAll();
 	}
@@ -194,19 +193,17 @@ export class NeoTextarea extends HTMLElement {
 	}
 
 	attributeChangedCallback(name: string, _old: string | null, value: string | null) {
-		if (!this.#ready) return;
 		if (name === "value") {
 			// An absent attribute is no command. A fat morph that omits
 			// `value` leaves the current value untouched, like the `open`
 			// command contract. An explicit value="" still clears.
 			// Skip while the field is focused so a write never stomps live typing.
-			if (value !== null && this.shadowRoot!.activeElement !== this.#textarea) {
-				this.#textarea.value = value;
-				this.#syncFormValue();
-				this.#autoResize();
-			}
+			// Applied before connect too. A connect that applied it instead would
+			// replace a value set by script, or the text of a moved element.
+			if (value !== null && this.shadowRoot!.activeElement !== this.#textarea) this.value = value;
 			return;
 		}
+		if (!this.#ready) return;
 		if (NAME_AND_DESCRIPTION_ATTRS.includes(name)) {
 			this.#fieldName.queue();
 			return;
@@ -302,6 +299,7 @@ export class NeoTextarea extends HTMLElement {
 	}
 
 	#autoResize = () => {
+		if (!this.#ready) return;
 		const ta = this.#textarea;
 		if (boolAttr(this, "auto-resize-width", false)) {
 			// Reset to auto so scrollWidth reflects natural content width, not

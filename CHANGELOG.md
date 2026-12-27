@@ -50,6 +50,8 @@ This file records the notable changes of each release in the format of [Keep a C
 - Keep the custom prev and next content of a `<neo-pagination>` that is moved in the page. It went back to the default chevrons.
 - Restore the initial `value` of a `<neo-otp>` on a form reset. The reset cleared it.
 - Keep the initial `value` of a `<neo-otp>` in Chrome and Firefox when a blocking script loads the bundle and another attribute, such as `aria-label`, precedes `value`. The field ended up empty.
+- Keep the `value` that a script sets on a `<neo-textinput>`, `<neo-textarea>` or `<neo-otp>` before adding it to the page. It was lost.
+- Keep the entered text of a `<neo-textinput>` or `<neo-textarea>` that is moved in the page. It went back to the `value` attribute.
 - Ignore a release over a `<neo-rating>` whose press was elsewhere. It set the value if an earlier press on the rating was released outside.
 - Keep `pressed` on the toggles of a `<neo-toggle-group>` without `value` when a blocking or `async` script loads the bundle. They ended up unpressed.
 - Follow the decimals of `min` in `<neo-slider>` and `<neo-slider-range>`, and stop at `max`. With `min="0.5" max="5.5" step="1"`, 2.5 showed as 3 and the last step went to 6.

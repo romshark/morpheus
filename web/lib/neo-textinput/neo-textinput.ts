@@ -878,6 +878,9 @@ export class NeoTextInput extends HTMLElement {
 
 	#internals: ElementInternals;
 	#innerInput: HTMLInputElement | null = null;
+	// The value or values set by script before the first connect, which applies
+	// them once the attributes that shape the formatter are present.
+	#pendingValue: string | string[] | undefined;
 	#fieldName: FieldName;
 	// Disabled by a containing <fieldset> or the platform's reading of the
 	// host's own `disabled`.
@@ -972,9 +975,16 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	connectedCallback() {
+		const first = !this.#innerInput;
 		this.#render();
 		this.#rebuildFormatter();
-		this.#applyValue(this.getAttribute(ATTR_VALUE) ?? "");
+		// A moved element keeps its value.
+		if (first) {
+			const value = this.#pendingValue ?? this.getAttribute(ATTR_VALUE) ?? "";
+			this.#pendingValue = undefined;
+			if (Array.isArray(value)) this.values = value;
+			else this.#applyValue(value);
+		}
 		this.#syncPassthrough();
 		this.#fieldName.queue();
 		this.#syncFormValue();
@@ -1065,7 +1075,11 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	attributeChangedCallback(name: string, old: string | null, value: string | null) {
-		if (!this.#innerInput) return;
+		if (!this.#innerInput) {
+			// The last write before the first connect wins.
+			if (name === ATTR_VALUE) this.#pendingValue = undefined;
+			return;
+		}
 		switch (name) {
 			case ATTR_OPEN:
 				if (!this.#reflectingSuggestOpen) this.#applyOpenCommand();
@@ -1156,8 +1170,10 @@ export class NeoTextInput extends HTMLElement {
 	// A number field's value is the canonical number, without the separators
 	// and the decimal mark of the shown text.
 	get value(): string {
-		if (!this.#innerInput) return "";
 		if (this.#chipsEnabled()) return this.#joinChipValues(this.values);
+		if (!this.#innerInput) {
+			return Array.isArray(this.#pendingValue) ? "" : (this.#pendingValue ?? this.getAttribute(ATTR_VALUE) ?? "");
+		}
 		if (this.#formatter instanceof NumberFormatter) {
 			return this.#formatter.extractRaw(this.#innerInput.value);
 		}
@@ -1175,6 +1191,7 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	set values(values: string[]) {
+		if (!this.#innerInput) this.#pendingValue = values;
 		this.#setChipValues(values);
 		this.#clearDraft();
 		this.#syncFormValue();
@@ -1343,6 +1360,7 @@ export class NeoTextInput extends HTMLElement {
 	// canonical-looking string as canonical, which keeps thousands-separator="."
 	// from taking the decimal point of "1234.56" for a separator.
 	#applyValue(value: string) {
+		if (!this.#innerInput) this.#pendingValue = value;
 		if (this.#chipsEnabled()) {
 			this.#setChipValues(this.#parseChipValues(value));
 			this.#clearDraft();
