@@ -93,7 +93,6 @@ export class NeoResizable extends HTMLElement {
 		"height",
 	];
 
-	#handleEls = new Map<Handle, HTMLElement>();
 	#wired = new WeakSet<HTMLElement>();
 	#childObserver: MutationObserver | null = null;
 	#active: ActiveDrag | null = null;
@@ -110,10 +109,10 @@ export class NeoResizable extends HTMLElement {
 
 	connectedCallback() {
 		this.#ready = true;
-		this.#syncAll();
+		this.#syncHandles();
+		assignChildren(this, this.#slot);
 		// Re-reconcile handles when a morph strips/replaces the injected
 		// handle spans while the host stays connected (no disconnect/ connect fires).
-		// Handles are re-resolved from the DOM, never trusted from the cached map.
 		// childList only (not subtree) so slotted-content morphs don't thrash this.
 		this.#childObserver = new MutationObserver(() => {
 			if (this.#ready) this.#syncHandles();
@@ -127,26 +126,14 @@ export class NeoResizable extends HTMLElement {
 		this.#endDrag();
 		this.#childObserver?.disconnect();
 		this.#childObserver = null;
-		for (const el of this.#handleEls.values()) el.remove();
-		this.#handleEls.clear();
+		// The handles stay, because they hold the page's own icons.
 	}
 
+	// Sizes apply here even while disconnected. Applying them on connect
+	// would undo a drag or a reset each time the element moves in the page.
 	attributeChangedCallback(name: string) {
-		if (!this.#ready) return;
-		if (name === "handles") {
-			this.#syncHandles();
-			return;
-		}
-		this.#applyAttr(name);
-	}
-
-	#syncAll() {
-		for (const attr of NeoResizable.observedAttributes) {
-			if (attr === "handles") continue;
-			if (this.hasAttribute(attr)) this.#applyAttr(attr);
-		}
-		this.#syncHandles();
-		assignChildren(this, this.#slot);
+		if (name !== "handles") this.#applyAttr(name);
+		else if (this.#ready) this.#syncHandles();
 	}
 
 	// Mirror 1 size attribute, which is named like its CSS property.
@@ -185,13 +172,13 @@ export class NeoResizable extends HTMLElement {
 	#syncHandles() {
 		const desired = this.#parseHandles();
 
-		// Reconcile against the live DOM, not the cached map, because a morph
-		// can strip or replace handle spans while the host stays connected.
-		// Adopt the DOM's handles (prerendered or morph-preserved) so the
-		// inlined icon survives, drop undesired/duplicate ones, then create
-		// whatever's still missing. wireHandle self-guards against double-binding,
-		// which makes re-entrant observer calls converge.
-		const seen = new Map<Handle, HTMLElement>();
+		// Reconcile against the live DOM, because a morph can strip or replace
+		// handle spans while the host stays connected. Adopt the DOM's handles
+		// (prerendered, morph-preserved or from before a move) so the inlined icon
+		// survives, drop undesired/duplicate ones, then create whatever's still
+		// missing. wireHandle self-guards against double-binding, which makes
+		// re-entrant observer calls converge.
+		const seen = new Set<Handle>();
 		for (const el of this.querySelectorAll<HTMLElement>(":scope > [data-neo-resizable-handle]")) {
 			const dir = el.getAttribute("data-neo-resizable-handle") as Handle | null;
 			const valid = dir !== null && (ALL_HANDLES as readonly string[]).includes(dir);
@@ -200,18 +187,15 @@ export class NeoResizable extends HTMLElement {
 				continue;
 			}
 			this.#wireHandle(el);
-			seen.set(dir as Handle, el);
+			seen.add(dir as Handle);
 		}
 
 		for (const dir of desired) {
-			if (seen.has(dir)) continue;
-			seen.set(dir, this.#createHandle(dir));
+			if (!seen.has(dir)) this.#createHandle(dir);
 		}
-
-		this.#handleEls = seen;
 	}
 
-	#createHandle(dir: Handle): HTMLElement {
+	#createHandle(dir: Handle): void {
 		const wrap = document.createElement("span");
 		wrap.setAttribute("data-neo-resizable-handle", dir);
 		const userIcon = this.querySelector<HTMLElement>(`:scope > [data-neo-resizable-icon="${dir}"]`);
@@ -225,7 +209,6 @@ export class NeoResizable extends HTMLElement {
 		}
 		this.#wireHandle(wrap);
 		this.appendChild(wrap);
-		return wrap;
 	}
 
 	// Wires a handle element at most once, even if syncHandles re-adopts it
