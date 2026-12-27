@@ -277,6 +277,7 @@ export class NeoTextarea extends HTMLElement {
 
 	#applyWrap() {
 		if (boolAttr(this, "auto-resize-width", false)) this.#textarea.setAttribute("wrap", "off");
+		else this.#syncOnePassthrough("wrap");
 	}
 
 	#applyOverflow() {
