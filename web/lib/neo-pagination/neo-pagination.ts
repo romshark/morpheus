@@ -212,11 +212,14 @@ export class NeoPagination extends HTMLElement {
 		return boolAttr(this, ATTR_DISABLED, false);
 	}
 
+	// Rendering removes the templates. While the rendered row is in place, as after
+	// a move, a missing template keeps its content instead of meaning the default.
 	#captureSlots() {
 		const prev = this.querySelector<HTMLTemplateElement>(":scope > template[data-neo-pagination-prev]");
 		const next = this.querySelector<HTMLTemplateElement>(":scope > template[data-neo-pagination-next]");
-		this.#prevSlotHTML = prev?.innerHTML ?? DEFAULT_PREV_HTML;
-		this.#nextSlotHTML = next?.innerHTML ?? DEFAULT_NEXT_HTML;
+		const rendered = this.querySelector(":scope > [data-neo-pagination-page]") !== null;
+		this.#prevSlotHTML = prev?.innerHTML ?? (rendered ? this.#prevSlotHTML : DEFAULT_PREV_HTML);
+		this.#nextSlotHTML = next?.innerHTML ?? (rendered ? this.#nextSlotHTML : DEFAULT_NEXT_HTML);
 	}
 
 	setPage(p: number) {
