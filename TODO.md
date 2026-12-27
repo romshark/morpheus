@@ -3,7 +3,6 @@
 ## BUGS
 
 - Unsure: landing: different color from background (fixed, but there's still these weird trails from the glow effect of the matrix rain - ghosting)
-- Sidebar: before upgrade the overlay decision is a fixed 50rem media or container query (`neo-sidebar.css:227`, `:270`), which CSS can't take from `overlay-breakpoint`. A sidebar with another breakpoint switches between overlay and in-flow on upgrade. On /tree/ "File explorer in a sidebar" (`24rem`) grows from 188.8px to 349px high, and on /sidebar/ the mixed-breakpoints example (`30rem`) narrows its main column from 524px to 268px.
 
 # Nice to have
 

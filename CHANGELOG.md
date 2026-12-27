@@ -20,6 +20,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Open a `<neo-popover>` with `Enter` and `Space` on a trigger that is no button, such as a `<span>`.
 - Size a masked `<neo-textinput>` with `data-neo-textinput-mask-text` to its mask before upgrade. The field changed width on upgrade. `neo.TextInput` renders the attribute.
 - Size a vertical `<neo-slider>`, `<neo-slider-range>` and `<neo-progress>` to its header before upgrade. They changed width on upgrade.
+- Follow `overlay-breakpoint` of `<neo-sidebar>` before upgrade. Every sidebar switched to the overlay at 50rem, which moved the page on upgrade. Safari needs `neo.Sidebar` for this.
 - Style a `<neo-input-group>` button wrapped in a `<neo-popover>` or `<neo-tooltip>` as an addon.
 - Fade a `<neo-input-group>` evenly once all its controls are disabled, including `<neo-select>` and `<neo-combobox>`.
 - Draw the kit's focus ring on `<neo-breadcrumb>` links and its overflow menu. They used a text-colored ring, which forced colors mode removes.
@@ -39,6 +40,7 @@ This file records the notable changes of each release in the format of [Keep a C
 
 - Render the widest text of the mask in `data-neo-textinput-mask-text` in `neo.TextInput`, which sizes the field before upgrade.
 - Render the formatted value in `data-neo-slider-value-text` in vertical `neo.Slider` and `neo.SliderRange`, which sizes the header before upgrade.
+- Render `OverlayBreakpoint` also as an inline CSS variable in `neo.Sidebar`, which applies the breakpoint before upgrade.
 - Render no `disabled` attribute for `Disabled: neo.Set(false)` in `neo.TextInput`, `neo.Textarea`, `neo.OTP`, `neo.Select` and `neo.Combobox`. They rendered `disabled="false"`, which disables a form field.
 
 ## [0.11.0] - 2026-12-20

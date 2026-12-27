@@ -755,6 +755,8 @@ neo-sidebar.landing-a11y-demo-nav:state(overlay) {
 }
 
 neo-sidebar.landing-a11y-demo-nav:not(:defined) {
+	/* The kit's overlay before the upgrade is fixed to the viewport. */
+	animation: none;
 	position: static;
 	width: var(--neo-sidebar-width);
 	max-width: var(--neo-sidebar-width);
