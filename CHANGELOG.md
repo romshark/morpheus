@@ -46,6 +46,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Show lists, popovers, menus and tooltips in full inside a `<neo-dialog>` and `<neo-drawer>`. They were cut off at its edge, and a `<neo-popover>` in a small dialog closed right after opening in Chrome.
 - Keep the custom `+N` content of a `<neo-avatars>` through a morph and when an avatar is added. It disappeared or went back to the default circle. A `<template data-neo-avatars-overflow>` as the first child no longer shifts the row before upgrade.
 - Keep the popover of a custom `+N` in `<neo-avatars>` open, and its focus in place, through a morph, also in a `<neo-dialog>` and `<neo-drawer>`.
+- Stop the open popover of a custom `+N` in `<neo-avatars>` from fading in again through a morph or when the row changes its width. This affected Safari, and all browsers if the row is too narrow for its avatars.
 - Update the `aria-label` of the `+N` in `<neo-avatars>` when the count changes. Screen readers announced the first count.
 - Name `<neo-textinput>`, `<neo-textarea>`, `<neo-select>`, `<neo-combobox>`, `<neo-slider>` and `<neo-slider-range>` from `aria-labelledby` and a `<label>`, and `<neo-rating>` from a wrapping `<label>`. Screen readers announced them without a name.
 - Describe `<neo-textinput>` and `<neo-textarea>` with the text of their `aria-describedby`, including a `<neo-tooltip>`. It was lost.

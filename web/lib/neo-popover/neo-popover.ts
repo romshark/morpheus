@@ -87,7 +87,7 @@ POPOVER_SHADOW_TEMPLATE.innerHTML = `
     visibility: hidden;
   }
   @starting-style {
-    :host([open]) [data-neo-popover-panel] {
+    :host([open]) [data-neo-popover-panel][data-neo-popover-entering] {
       opacity: 0;
       transform: translateY(-4px);
     }
@@ -242,7 +242,10 @@ export class NeoPopover extends HTMLElement {
 		else if (cmd === "close") this.#openIntent = false;
 		this.#ready = true;
 		if (this.#openIntent) {
-			if (this.#firstConnect) this.#initialOpenPending = true;
+			if (this.#firstConnect) {
+				this.#initialOpenPending = true;
+				this.#armEntryAnimation();
+			}
 			// applyOpen would normally focus firstTabbable (e.g. the search input);
 			// noFocus skips that and #restoreFocusedDescendant restores
 			// the focused descendant for a morph re-attach.
@@ -257,10 +260,6 @@ export class NeoPopover extends HTMLElement {
 				// and re-anchor next frame so it appears once at the trigger.
 				delete this.#panel.dataset.neoPopoverPositioned;
 				this.#scheduleReposition();
-			} else {
-				// Morph re-attach of an already-open panel. Layout is ready;
-				// snap it back in place without replaying the entry animation.
-				this.#suppressEntryAnimation();
 			}
 		} else {
 			// A close command left on the host would match `:host([open])`.
@@ -497,13 +496,12 @@ export class NeoPopover extends HTMLElement {
 		});
 	}
 
-	// Drop the panel's transition for 1 frame so a recovery rebuild
-	// snaps in place; restore so real open/close still animate.
-	#suppressEntryAnimation(): void {
-		const panel = this.#panel;
-		panel.style.transition = "none";
+	// Limits @starting-style to a real open. It also matches when an open panel
+	// renders anew, as after a reconnect or a parent's slot.assign().
+	#armEntryAnimation(): void {
+		this.#panel.dataset.neoPopoverEntering = "";
 		requestAnimationFrame(() => {
-			panel.style.transition = "";
+			delete this.#panel.dataset.neoPopoverEntering;
 		});
 	}
 
@@ -518,12 +516,7 @@ export class NeoPopover extends HTMLElement {
 		const prevContent = this.#content;
 		if (!this.#bindChildren() || !this.#ready || !this.#openIntent) return;
 		const refsChanged = this.#trigger !== prevTrigger || this.#content !== prevContent;
-		if (refsChanged) {
-			this.#reflectOpen();
-			// A replaced content node is freshly inserted under [open] and
-			// would replay the @starting-style entry transition.
-			if (this.#content !== prevContent) this.#suppressEntryAnimation();
-		}
+		if (refsChanged) this.#reflectOpen();
 		if (this.hasAttribute("open")) this.#position();
 		if (refsChanged) {
 			// Only restore if the morph actually moved focus out of content.
@@ -575,7 +568,10 @@ export class NeoPopover extends HTMLElement {
 	#applyOpen(opts: { silent?: boolean; noFocus?: boolean } = {}): void {
 		const wasOpen = this.#openIntent;
 		this.#openIntent = true;
-		if (!wasOpen) this.#previousFocus = document.activeElement;
+		if (!wasOpen) {
+			this.#previousFocus = document.activeElement;
+			this.#armEntryAnimation();
+		}
 		this.#reflectOpen();
 		if (!this.#trigger || !this.#content) return;
 		const finishOpen = () => {
