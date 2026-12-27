@@ -168,9 +168,10 @@ export class NeoOtp extends HTMLElement {
 	// The mask attribute #slots were built from, undefined before the first build.
 	#maskSource: string | null | undefined = undefined;
 	#value = "";
-	// The `value` of the first connect, which a form reset restores.
-	// The attribute reflects later edits.
-	#defaultValue: string | undefined;
+	// The `value` the page sets before the first connect, which a form reset
+	// restores. The attribute itself also reflects edits.
+	#defaultValue = "";
+	#connectedOnce = false;
 	// The value neo-otp-change last fired with; null while incomplete, which
 	// lets a retyped code fire again after a reset.
 	#committed: string | null = null;
@@ -208,7 +209,7 @@ export class NeoOtp extends HTMLElement {
 	}
 
 	connectedCallback() {
-		this.#defaultValue ??= this.getAttribute("value") ?? "";
+		this.#connectedOnce = true;
 		this.#sync();
 	}
 
@@ -219,6 +220,7 @@ export class NeoOtp extends HTMLElement {
 	attributeChangedCallback(name: string, _old: string | null, value: string | null) {
 		if (name === "value") {
 			if (this.#reflecting) return;
+			if (!this.#connectedOnce) this.#defaultValue = value ?? "";
 			this.#pendingValue = value;
 		}
 		this.#queueSync();
@@ -280,7 +282,7 @@ export class NeoOtp extends HTMLElement {
 	}
 
 	formResetCallback() {
-		this.value = this.#defaultValue ?? "";
+		this.value = this.#defaultValue;
 	}
 
 	formStateRestoreCallback(state: unknown) {
@@ -291,8 +293,12 @@ export class NeoOtp extends HTMLElement {
 		this.#syncQueued = false;
 		// With a blocking script, Chrome and Firefox run microtasks between the
 		// attribute callbacks of a parsed element. The first #sync can then
-		// precede the callback for `value`.
-		if (this.#maskSource === undefined) this.#pendingValue ??= this.getAttribute("value") ?? undefined;
+		// precede the callback for `value`, which arrives while #reflecting.
+		if (this.#maskSource === undefined) {
+			const value = this.getAttribute("value");
+			this.#defaultValue = value ?? "";
+			this.#pendingValue ??= value ?? undefined;
+		}
 		const mask = this.getAttribute("mask");
 		if (mask !== this.#maskSource) this.#applyMask(mask);
 		const pending = this.#pendingValue;
