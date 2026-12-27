@@ -171,10 +171,6 @@ neo-select:not(:defined):not(:has(neo-option[aria-selected="true"]))
 		display: block;
 		font-size: 0;
 
-		& > * {
-			display: none;
-		}
-
 		&::before {
 			content: attr(label);
 			display: block;
@@ -199,14 +195,21 @@ neo-select:not(:defined):not(:has(neo-option[aria-selected="true"]))
 	&:has(> [data-neo-option-trigger]) {
 		font-size: 0;
 
-		& > :not([data-neo-option-trigger]) {
-			display: none;
-		}
-
 		& > [data-neo-option-trigger] {
 			display: contents;
 			font-size: var(--_neo-select-font-size);
 		}
+	}
+}
+
+/* A label hides the content, and a trigger face hides its siblings.
+ * `:has(> [data-neo-option-trigger]) > *` would let Chrome restyle the whole
+ * page on an insert. */
+neo-select:not(:defined) :is(neo-option[aria-selected="true"], [data-neo-select-empty]) {
+	&[label] > :not([data-neo-option-trigger]),
+	& > [data-neo-option-trigger] ~ :not([data-neo-option-trigger]),
+	& > :not([data-neo-option-trigger]):has(~ [data-neo-option-trigger]) {
+		display: none;
 	}
 }
 

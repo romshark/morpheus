@@ -166,10 +166,6 @@ neo-combobox:not(:defined):not(:has(neo-option[aria-selected="true"])) > [data-n
 		display: block;
 		font-size: 0;
 
-		& > * {
-			display: none;
-		}
-
 		&::before {
 			content: attr(label);
 			display: block;
@@ -194,10 +190,6 @@ neo-combobox:not(:defined):not(:has(neo-option[aria-selected="true"])) > [data-n
 
 	&:has(> [data-neo-option-trigger]) {
 		font-size: 0;
-
-		& > :not([data-neo-option-trigger]) {
-			display: none;
-		}
 
 		& > [data-neo-option-trigger] {
 			display: contents;
@@ -253,19 +245,9 @@ neo-combobox:not(:defined)[multiple]:not([multiple="false"]):has(neo-option[aria
 	& neo-option[aria-selected="true"] {
 		color: inherit;
 
-		&:not([label], :has(> [data-neo-option-trigger])) * {
-			display: contents;
-			font: inherit;
-			color: inherit;
-		}
-
 		&[label]:not(:has(> [data-neo-option-trigger])),
 		&:has(> [data-neo-option-trigger]) {
 			font-size: 0;
-
-			& > :not([data-neo-option-trigger]) {
-				display: none;
-			}
 		}
 
 		/* A block, because text beside the hidden children would add a flex gap. */
@@ -282,6 +264,28 @@ neo-combobox:not(:defined)[multiple]:not([multiple="false"]):has(neo-option[aria
 			display: contents;
 			font-size: calc(var(--_neo-combobox-font-size) * 0.9);
 		}
+	}
+}
+
+/* The text of a chip without a label, stripped of its own layout and font.
+ * `:where()` lets the next rule win. */
+neo-combobox:not(:defined):where([multiple]:not([multiple="false"])) neo-option[aria-selected="true"]:not([label]) {
+	& > :not([data-neo-option-trigger]),
+	& > :not([data-neo-option-trigger]) * {
+		display: contents;
+		font: inherit;
+		color: inherit;
+	}
+}
+
+/* A label hides the content, and a trigger face hides its siblings.
+ * `:has(> [data-neo-option-trigger]) > *` would let Chrome restyle the whole
+ * page on an insert. */
+neo-combobox:not(:defined) :is(neo-option[aria-selected="true"], [data-neo-combobox-empty]) {
+	&[label] > :not([data-neo-option-trigger]),
+	& > [data-neo-option-trigger] ~ :not([data-neo-option-trigger]),
+	& > :not([data-neo-option-trigger]):has(~ [data-neo-option-trigger]) {
+		display: none;
 	}
 }
 

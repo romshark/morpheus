@@ -189,7 +189,7 @@ neo-card[orientation="horizontal"]:not(:has(> [data-neo-card-inner] > [data-neo-
 
 neo-card[orientation="horizontal"]:not(:has(> [data-neo-card-inner] > [data-neo-card-media]))
 	> [data-neo-card-inner]
-	> * {
+	> :where([data-neo-card-header], [data-neo-card-body], [data-neo-card-footer]) {
 	grid-column: 1;
 }
 
