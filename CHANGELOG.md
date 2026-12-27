@@ -34,6 +34,9 @@ This file records the notable changes of each release in the format of [Keep a C
 - Keep focus, the text selection and the scroll position in an open `<neo-dialog>` and `<neo-drawer>` through a morph. Focus jumped to the first button while the user was typing.
 - Keep a `<neo-dialog>` and `<neo-drawer>` open through a morph when the server renders `open`. It disappeared.
 - Close a `<neo-dialog>` and `<neo-drawer>` when 1 server response patches the page and closes it. The page stayed blocked.
+- Close a `<neo-dialog>` and `<neo-drawer>` when a script calls `close()` or `requestClose()` on the `<dialog>` right after a morph. The call was ignored.
+- Stop an open `<neo-dialog>` and `<neo-drawer>` from fading in again in Safari and Firefox when a morph adds a `<neo-avatars>`, `<neo-collapsible>` or `<neo-scroller>` to it.
+- Keep a `<neo-dialog>` and `<neo-drawer>` working when a script moves it in the page. The trigger no longer opened it, and an open one was no longer modal.
 - Keep the custom `+N` content of a `<neo-avatars>` through a morph and when an avatar is added. It disappeared or went back to the default circle. A `<template data-neo-avatars-overflow>` as the first child no longer shifts the row before upgrade.
 - Keep the popover of a custom `+N` in `<neo-avatars>` open, and its focus in place, through a morph.
 - Update the `aria-label` of the `+N` in `<neo-avatars>` when the count changes. Screen readers announced the first count.

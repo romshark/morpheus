@@ -71,9 +71,15 @@ neo-dialog > dialog {
 		overlay var(--neo-dialog-enter-duration) allow-discrete;
 }
 
-neo-dialog > dialog[open] {
+/* A morph strips `open` until the next microtask, but the dialog stays :modal.
+ * Without :modal here, a layout read in between replays the transition. */
+neo-dialog > dialog:is([open], :modal) {
 	opacity: 1;
 	transform: translateY(0) scale(1);
+}
+
+neo-dialog > dialog:modal:not([open]) {
+	display: block;
 }
 
 @starting-style {
@@ -94,7 +100,7 @@ neo-dialog > dialog::backdrop {
 		overlay var(--neo-dialog-enter-duration) allow-discrete;
 }
 
-neo-dialog > dialog[open]::backdrop {
+neo-dialog > dialog:is([open], :modal)::backdrop {
 	opacity: 1;
 }
 

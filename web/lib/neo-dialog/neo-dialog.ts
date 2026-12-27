@@ -92,6 +92,9 @@ export class NeoDialog extends HTMLElement {
 		this.#childObserver = null;
 		this.#aria.disconnect();
 		this.#keeper.disconnect();
+		// #bindChildren adds the listeners again on reconnect.
+		this.#trigger = null;
+		this.#dialog = null;
 		// Browser closes the dialog implicitly on host teardown, but
 		// no `close` event fires for that path. Release the lock here
 		// too or it leaks on navigation away from any page with an
@@ -170,14 +173,14 @@ export class NeoDialog extends HTMLElement {
 	// showModal() + scroll lock, idempotent and event-free, shared by
 	// sync()'s open transition and [ModalKeeper].
 	#openModal(): void {
-		if (!this.#dialog || this.#dialog.open) return;
+		if (!this.#dialog) return;
 		// Re-open within the close-transition window keeps freshly-loading
 		// content; cancel the pending skeleton restore.
 		if (this.#asyncRestoreTimer !== null) {
 			window.clearTimeout(this.#asyncRestoreTimer);
 			this.#asyncRestoreTimer = null;
 		}
-		this.#dialog.showModal();
+		if (!this.#dialog.open) this.#dialog.showModal();
 		if (!this.#holdsScrollLock) {
 			lockBodyScroll();
 			this.#holdsScrollLock = true;
@@ -239,7 +242,7 @@ export class NeoDialog extends HTMLElement {
 			this.#openModal();
 			this.dispatchEvent(new CustomEvent("neo-dialog-open", { bubbles: true }));
 		} else if (!want) {
-			this.#keeper.close();
+			this.#dialog.close();
 			// close event runs onDialogClose (focus restore +
 			// neo-dialog-close emit); don't double-emit here.
 		}

@@ -134,12 +134,19 @@ code {
 }
 
 /* The settings panel ends the HTML, and a first load paints the page
- * before the parser reaches it. Hold the column the panel opens into,
- * or the main column narrows when it arrives. 70rem is the panel's
- * overlay-breakpoint, above which it starts open. */
+ * before the parser reaches it. The main column always leaves room for the
+ * panel, and the panel's negative margin takes that room back, which also
+ * lets the column grow when the panel closes. 70rem is the panel's
+ * overlay-breakpoint, above which it is a column.
+ * `:has(#app-settings-panel)` would make Chrome restyle more elements on
+ * every insert in the page. */
 @media (width > 70rem) {
-	.app-shell:not(:has(> #app-settings-panel)) > .app-shell-main {
+	.app-shell-main {
 		margin-inline-end: var(--app-settings-width);
+	}
+
+	.app-settings-sidebar {
+		margin-inline-start: calc(-1 * var(--app-settings-width));
 	}
 }
 

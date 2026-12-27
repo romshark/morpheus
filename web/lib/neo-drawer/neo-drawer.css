@@ -39,9 +39,11 @@ neo-drawer > dialog {
 		overlay var(--neo-drawer-enter-duration) allow-discrete;
 }
 
-/* Scoped to [open] so the closed <dialog> reverts to UA `display:
- * none` and stops intercepting scroll/touch on the viewport edge. */
-neo-drawer > dialog[open] {
+/* Scoped to the open state so the closed <dialog> reverts to UA `display:
+ * none` and stops intercepting scroll/touch on the viewport edge.
+ * A morph strips `open` until the next microtask, but the dialog stays :modal.
+ * Without :modal here, a layout read in between replays the transition. */
+neo-drawer > dialog:is([open], :modal) {
 	display: flex;
 	flex-direction: column;
 }
@@ -109,7 +111,7 @@ neo-drawer[side="bottom"] > dialog {
 	transform: translateY(100%);
 }
 
-neo-drawer > dialog[open] {
+neo-drawer > dialog:is([open], :modal) {
 	opacity: 1;
 	transform: translate(0, 0);
 }
@@ -150,7 +152,7 @@ neo-drawer > dialog::backdrop {
 		overlay var(--neo-drawer-enter-duration) allow-discrete;
 }
 
-neo-drawer > dialog[open]::backdrop {
+neo-drawer > dialog:is([open], :modal)::backdrop {
 	opacity: 1;
 }
 
