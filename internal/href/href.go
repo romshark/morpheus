@@ -22,6 +22,7 @@ func PageServerDriven() string   { return "/server-driven/" }
 func PageLayout() string         { return "/layout/" }
 func PageProjectStatus() string  { return "/project-status/" }
 func PageBundleBuilder() string  { return "/bundle-builder/" }
+func PageCodeColors() string     { return "/code-colors/" }
 func PageAlert() string          { return "/alert/" }
 func PageAura() string           { return "/aura/" }
 func PageAutohide() string       { return "/autohide/" }

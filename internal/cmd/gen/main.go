@@ -160,6 +160,7 @@ func buildPages(
 			href.PageBundleBuilder(),
 			site.PageBundleBuilder(morpheusVersion, bundleVersions),
 		},
+		{href.PageCodeColors(), site.PageCodeColors(morpheusVersion)},
 		{href.PageAlert(), site.PageAlert(morpheusVersion)},
 		{href.PageAura(), site.PageAura(morpheusVersion)},
 		{href.PageAutohide(), site.PageAutohide(morpheusVersion)},

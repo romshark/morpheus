@@ -1,0 +1,294 @@
+package site
+
+import (
+	"github.com/romshark/morpheus/internal/href"
+	"github.com/romshark/morpheus/neo"
+)
+
+templ PageCodeColors(morpheusVersion string) {
+	@PageDoc(href.PageCodeColors(), "Code colors", morpheusVersion) {
+		for _, s := range codeColorSamples {
+			<script type="module" src={ href.Asset("min/lang/" + s.Language + ".js") }></script>
+		}
+		<script type="module" src={ href.Asset("min/code_colors.js") }></script>
+		<section class="demo">
+			@anchoredH2("code-colors") {
+				Code colors
+			}
+			<p class="intro">
+				Pick the token colors of @ComponentLink("neo-codearea", href.PageCodearea())
+				and @ComponentLink("neo-textdiff", href.PageTextDiff()+"#code-diff")
+				in the light and the dark color scheme, and copy the CSS.
+				Type in a preview to try your own code.
+			</p>
+			<site-code-colors>
+				@templ.JSONScript("code-colors-data", codeColorsData{
+					Samples: codeColorSamples,
+					Themes:  codeColorThemes,
+				})
+				<neo-layout class="code-colors-bar" gap="md" wrap>
+					<neo-layout align-items="center" gap="sm">
+						<span>Theme</span>
+						@neo.SelectAttrs(neo.SelectOpts{
+							Value:     neo.Set(codeColorThemes[0].Name),
+							AriaLabel: neo.Set("Theme"),
+						}, templ.Attributes{"data-themes": true}) {
+							for _, t := range codeColorThemes {
+								@neo.Option(neo.OptionOpts{Value: neo.Set(t.Name)}) {
+									{ t.Label }
+								}
+							}
+							@neo.Option(neo.OptionOpts{Value: neo.Set("custom")}) {
+								Custom
+							}
+						}
+					</neo-layout>
+					<neo-layout align-items="center" gap="sm">
+						<span>Sample</span>
+						@neo.SelectAttrs(neo.SelectOpts{
+							Value:     neo.Set(codeColorSample0().Language),
+							AriaLabel: neo.Set("Sample"),
+						}, templ.Attributes{"data-samples": true}) {
+							for _, s := range codeColorSamples {
+								@neo.Option(neo.OptionOpts{Value: neo.Set(s.Language)}) {
+									{ s.Label }
+								}
+							}
+						}
+					</neo-layout>
+				</neo-layout>
+				@neo.ResizableAttrs(neo.ResizableOpts[float64]{
+					Handles:   neo.Set(neo.ResizableBottom),
+					Height:    neo.Set("18rem"),
+					MinHeight: neo.Set("12rem"),
+					MaxHeight: neo.Set("40rem"),
+				}, templ.Attributes{"class": "code-colors-previews"}) {
+					@neo.TabsAttrs(neo.TabsOpts{Value: neo.Set("codearea")}, templ.Attributes{"class": "code-colors-tabs"}) {
+						@neo.TabList("Preview") {
+							@neo.Tab("codearea", "codearea") {
+								<code>{ "<neo-codearea>" }</code>
+							}
+							@neo.Tab("textdiff", "codearea") {
+								<code>{ "<neo-textdiff>" }</code>
+							}
+						}
+						@neo.TabPanel("codearea", "codearea") {
+							<div class="code-colors-panes">
+								@codeColorsPane("light") {
+									@codeColorsCodearea("light")
+								}
+								@codeColorsPane("dark") {
+									@codeColorsCodearea("dark")
+								}
+							</div>
+						}
+						@neo.TabPanel("textdiff", "codearea") {
+							<div class="code-colors-panes">
+								@codeColorsPane("light") {
+									@codeColorsTextDiff()
+								}
+								@codeColorsPane("dark") {
+									@codeColorsTextDiff()
+								}
+							</div>
+						}
+					}
+				}
+				<div class="code-colors-scroll">
+					<table class="code-colors-table">
+						<thead>
+							<tr>
+								<th scope="col">Token</th>
+								<th scope="col">Light</th>
+								<th scope="col">Dark</th>
+							</tr>
+						</thead>
+						<tbody>
+							for _, c := range codeColorBase {
+								<tr>
+									<th scope="row">
+										<neo-layout align-items="center" gap="sm">
+											<span>{ c.Label }</span>
+											<span class="code-colors-hint">preview only</span>
+										</neo-layout>
+									</th>
+									@codeColorsCell(c, "light")
+									@codeColorsCell(c, "dark")
+								</tr>
+							}
+						</tbody>
+						<tbody>
+							for _, c := range codeColorTokens {
+								<tr>
+									<th scope="row">
+										<neo-layout align-items="center" gap="sm">
+											if c.Optional {
+												@neo.CheckboxAttrs(neo.CheckboxOpts{
+													AriaLabel: neo.Set("Own color for " + c.Label),
+												}, templ.Attributes{"data-own": c.Name})
+											}
+											<span>{ c.Label }</span>
+											<code class="code-colors-hint">{ c.Hint }</code>
+										</neo-layout>
+									</th>
+									@codeColorsCell(c, "light")
+									@codeColorsCell(c, "dark")
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+				<neo-layout class="code-colors-output-head" align-items="center" justify-content="space-between" gap="md">
+					<neo-layout align-items="center" gap="xs">
+						@anchoredH3("css") {
+							CSS
+						}
+						@codeColorsInfo("How the CSS picks light or dark") {
+							<p>
+								<code>light-dark()</code> picks the value by the
+								page's <code>color-scheme</code>.
+							</p>
+						}
+					</neo-layout>
+					@neo.ClipcopyAttrs(neo.ClipcopyOpts{Value: neo.Set(codeColorsCSS())}, templ.Attributes{"data-copy": true}) {
+						<neo-button size="sm">
+							<span data-neo-clipcopy-idle>
+								@neo.Icon("clipboard")
+							</span>
+							<span data-neo-clipcopy-copied>
+								@neo.Icon("check")
+							</span>
+							Copy
+						</neo-button>
+					}
+				</neo-layout>
+				@neo.CodeareaAttrs(neo.CodeareaOpts{
+					Value:    neo.Set(codeColorsCSS()),
+					Language: neo.Set("css"),
+					Readonly: neo.Set(true),
+				}, templ.Attributes{"aria-label": "CSS", "data-output": true})
+			</site-code-colors>
+		</section>
+	}
+}
+
+// codeColorsPane is the preview of 1 color scheme.
+templ codeColorsPane(scheme string) {
+	<figure class="code-colors-preview" data-preview={ scheme } style={ templ.SafeCSS(codeColorsPreviewStyle(scheme == "dark")) }>
+		<figcaption>
+			if scheme == "dark" {
+				Dark
+			} else {
+				Light
+			}
+		</figcaption>
+		{ children... }
+	</figure>
+}
+
+templ codeColorsCodearea(scheme string) {
+	{{ s := codeColorSample0() }}
+	@neo.CodeareaAttrs(neo.CodeareaOpts{
+		Value:    neo.Set(s.Value),
+		Language: neo.Set(s.Language),
+	}, templ.Attributes{"aria-label": s.Label + " sample, " + scheme})
+}
+
+// codeColorsTextDiff compares the sample's earlier version with the text
+// of the codearea previews.
+templ codeColorsTextDiff() {
+	{{ s := codeColorSample0() }}
+	@neo.TextDiff(neo.TextDiffOpts{
+		Before:      neo.Set(s.Before),
+		After:       neo.Set(s.Value),
+		Granularity: neo.Set(neo.TextDiffGranularityLine),
+		LineNumbers: neo.Set(true),
+		Language:    neo.Set(s.Language),
+	})
+}
+
+// codeColorsCell edits the color of c in scheme, starting at the first
+// theme. An optional token's field stays empty while it keeps the text color.
+templ codeColorsCell(c codeColorRow, scheme string) {
+	{{
+		t := codeColorThemes[0]
+		v, bg := t.color(c.Name, scheme == "dark"), t.color("background", scheme == "dark")
+	}}
+	<td data-token={ c.Name } data-scheme={ scheme }>
+		<neo-input-group>
+			<span class="code-colors-swatch">
+				<input
+					type="color"
+					value={ v }
+					aria-label={ c.Label + ", " + scheme }
+					disabled?={ c.Optional }
+				/>
+			</span>
+			@neo.TextInputAttrs(neo.TextInputOpts{
+				Value:       neo.Set(codeColorsField(c, v)),
+				Mask:        neo.Set(`\#aaaaaa`),
+				Placeholder: codeColorsPlaceholder(c),
+				Size:        neo.Set("sm"),
+				Disabled:    codeColorsDisabled(c),
+			}, templ.Attributes{
+				"aria-label": c.Label + ", " + scheme + ", hex",
+				"spellcheck": "false",
+			})
+			if c.Name != "background" {
+				@codeColorsContrast(c, v, bg)
+			}
+		</neo-input-group>
+	</td>
+}
+
+// codeColorsContrast is the contrast badge of a cell. code-colors.ts
+// rewrites its ratio, variant and label.
+templ codeColorsContrast(c codeColorRow, v, bg string) {
+	{{ ratio := codeColorBadge(v, bg) }}
+	@neo.PopoverAttrs(neo.PopoverOpts{
+		Placement: neo.Set(neo.PlacementBottomEnd),
+	}, templ.Attributes{"class": "code-colors-contrast", "hidden": c.Optional}) {
+		<neo-button
+			{ neo.PopoverTrigger()... }
+			variant="ghost"
+			size="sm"
+			aria-label={ "Contrast " + ratio }
+		>
+			@neo.BadgeAttrs(neo.BadgeOpts{Variant: codeColorsBadgeVariant(v, bg)}, nil) {
+				{ ratio }
+			}
+		</neo-button>
+		<div { neo.PopoverContent()... } class="code-colors-info-text">
+			<p>
+				The contrast with the background is <strong data-ratio>{ ratio }</strong>.{ " " }
+				@neo.Link(neo.LinkOpts{
+					Href:   neo.Set("https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"),
+					Target: neo.Set("_blank"),
+					Rel:    neo.Set("noopener noreferrer"),
+				}) {
+					WCAG AA
+				}
+				{ " asks for at least 4.5:1 for body text." }
+			</p>
+		</div>
+	}
+}
+
+// codeColorsInfo is an info button with children in its popover.
+templ codeColorsInfo(label string) {
+	@neo.PopoverAttrs(neo.PopoverOpts{
+		Placement: neo.Set(neo.PlacementBottomStart),
+	}, nil) {
+		<neo-button
+			{ neo.PopoverTrigger()... }
+			variant="ghost"
+			size="sm"
+			aria-label={ label }
+		>
+			@neo.Icon("info")
+		</neo-button>
+		<div { neo.PopoverContent()... } class="code-colors-info-text">
+			{ children... }
+		</div>
+	}
+}

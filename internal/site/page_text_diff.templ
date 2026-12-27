@@ -93,6 +93,7 @@ templ PageTextDiff(morpheusVersion string) {
 					Languages and colors are shared with @ComponentLink("neo-codearea", href.PageCodearea())&comma;
 					whose page <a href={ templ.SafeURL(href.PageCodearea() + "#languages") }>lists the languages</a>
 					in <code>min/lang/</code> and explains how to <a href={ templ.SafeURL(href.PageCodearea() + "#defining-a-language") }>define your own</a>.
+					The <a href={ templ.SafeURL(href.PageCodeColors()) }>code colors</a> tool picks the colors of both.
 				</li>
 			</ul>
 			@demoFrameWith(DemoFrameOpts{

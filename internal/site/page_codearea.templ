@@ -459,6 +459,8 @@ templ PageCodearea(morpheusVersion string) {
 				This field has a class that sets @AnchorCode("#css-variables-neo-code-type", "--neo-code-<type>")&period;
 				Each field reads the colors from its own variables, which leaves
 				the other fields in the theme colors.
+				The <a href={ templ.SafeURL(href.PageCodeColors()) }>code colors</a> tool
+				picks them for the light and the dark color scheme.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",

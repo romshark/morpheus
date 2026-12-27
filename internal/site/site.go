@@ -190,6 +190,7 @@ var DocLinks = []NavLink{
 // ToolLinks are the pages under the sidebar's Tools heading.
 var ToolLinks = []NavLink{
 	{href.PageBundleBuilder(), "Bundle builder", "download"},
+	{href.PageCodeColors(), "Code colors", "palette"},
 }
 
 // NavGroup is a titled list of pages in the sidebar, on the components index

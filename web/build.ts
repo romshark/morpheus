@@ -196,6 +196,13 @@ async function buildJS() {
 		outfile: path.join(MIN_DIR, "bundle_graph.js"),
 	});
 
+	// The /code-colors page's editor.
+	esbuild.buildSync({
+		...commonBuildOptions,
+		entryPoints: ["site/code-colors.ts"],
+		outfile: path.join(MIN_DIR, "code_colors.js"),
+	});
+
 	// The bundle builder's brotli worker.
 	// bundle-size.ts loads it from next to bundlebuilder.min.js.
 	esbuild.buildSync({
