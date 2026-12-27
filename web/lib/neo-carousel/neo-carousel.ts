@@ -8,7 +8,7 @@ import { isRTL, logicalArrow } from "../direction";
 import { attachHostStyle, type HostStyle } from "../host-style";
 import { setState } from "../internal-state";
 import { labelAttr } from "../label-name";
-import { setAttrIfChanged } from "../neo-morph-resilient";
+import { keepFocusOnStrip, setAttrIfChanged } from "../neo-morph-resilient";
 
 // Shadow template for <neo-carousel>. Holds dot markup + autoplay sweep
 // + the slot for slides/track/buttons. Pages override layout via
@@ -698,7 +698,10 @@ export class NeoCarousel extends HTMLElement {
 		// (useful when the carousel is controlled entirely by external prev /
 		// next buttons and the scrollable region itself has no value as a focus stop).
 		const track = this.#track();
-		if (track && !track.hasAttribute("tabindex")) track.setAttribute("tabindex", "0");
+		if (track && !track.hasAttribute("tabindex")) {
+			track.setAttribute("tabindex", "0");
+			keepFocusOnStrip(track);
+		}
 		for (let i = 0; i < slides.length; i++) {
 			const slide = slides[i];
 			if (!slide.hasAttribute("role")) slide.setAttribute("role", "group");

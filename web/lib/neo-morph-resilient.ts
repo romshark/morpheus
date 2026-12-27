@@ -22,5 +22,22 @@ export function observeManagedAttrs(el: Element, attrs: readonly string[], resyn
 		attributes: true,
 		attributeFilter: [...attrs],
 	});
+	if (attrs.includes("tabindex")) keepFocusOnStrip(el);
 	return observer;
+}
+
+// keepFocusOnStrip gives focus back to el when a morph strips its tabindex.
+// Chrome drops the focus on removal, Firefox and Safari keep it. The caller has
+// to restore the tabindex from a MutationObserver, which runs before the
+// microtask below. Repeated calls add a single listener.
+export function keepFocusOnStrip(el: Element): void {
+	el.addEventListener("blur", refocusStripped);
+}
+
+function refocusStripped(e: Event): void {
+	const el = e.currentTarget as HTMLElement;
+	if (el.hasAttribute("tabindex")) return;
+	queueMicrotask(() => {
+		if (el.hasAttribute("tabindex") && document.activeElement === document.body) el.focus({ preventScroll: true });
+	});
 }

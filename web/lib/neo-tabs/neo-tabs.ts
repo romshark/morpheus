@@ -3,7 +3,7 @@ import { boolAttr, warnBadAxis } from "../command";
 import { logicalArrow } from "../direction";
 import { cancelFirstLayout, onFirstLayout } from "../first-layout";
 import { setState } from "../internal-state";
-import { setAttrIfChanged } from "../neo-morph-resilient";
+import { keepFocusOnStrip, setAttrIfChanged } from "../neo-morph-resilient";
 
 // The attributes #sync writes on tabs, panels and the tablist, which a morph strips.
 const MANAGED_ATTRS = [
@@ -338,6 +338,7 @@ export class NeoTabs extends HTMLElement {
 			);
 			const wantsFocus = (isActive || isLeaving) && hasContent && !hasFocusable;
 			setAttrIfChanged(panel, "tabindex", wantsFocus ? "0" : "-1");
+			keepFocusOnStrip(panel);
 		}
 
 		this.#previousActiveValue = value;
