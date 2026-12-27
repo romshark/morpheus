@@ -46,6 +46,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Keep the custom handle icon of a `<neo-resizable>` when `handles` drops its direction and lists it again. The default grip replaced it.
 - Show the custom handle icon of a `<neo-resizable>` when a blocking or `async` script loads the bundle, or when a script adds the icon later. The default grip stayed.
 - Keep the custom prev and next content of a `<neo-pagination>` that is moved in the page. It went back to the default chevrons.
+- Restore the initial `value` of a `<neo-otp>` on a form reset. The reset cleared it.
 - Ignore a release over a `<neo-rating>` whose press was elsewhere. It set the value if an earlier press on the rating was released outside.
 - Keep `pressed` on the toggles of a `<neo-toggle-group>` without `value` when a blocking or `async` script loads the bundle. They ended up unpressed.
 - Scroll the current item of a `<neo-scroller>` into view when a blocking or `async` script loads the bundle.

@@ -168,6 +168,9 @@ export class NeoOtp extends HTMLElement {
 	// The mask attribute #slots were built from, undefined before the first build.
 	#maskSource: string | null | undefined = undefined;
 	#value = "";
+	// The `value` of the first connect, which a form reset restores.
+	// The attribute reflects later edits.
+	#defaultValue: string | undefined;
 	// The value neo-otp-change last fired with; null while incomplete, which
 	// lets a retyped code fire again after a reset.
 	#committed: string | null = null;
@@ -205,6 +208,7 @@ export class NeoOtp extends HTMLElement {
 	}
 
 	connectedCallback() {
+		this.#defaultValue ??= this.getAttribute("value") ?? "";
 		this.#sync();
 	}
 
@@ -267,7 +271,7 @@ export class NeoOtp extends HTMLElement {
 	}
 
 	formResetCallback() {
-		this.#command("");
+		this.value = this.#defaultValue ?? "";
 	}
 
 	formStateRestoreCallback(state: unknown) {
