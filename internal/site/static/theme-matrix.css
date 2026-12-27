@@ -136,7 +136,8 @@
 
 	--page-fg: #2da55a;
 	--page-bg: #000a04;
-	--muted: #0a3018;
+	/* 4.5:1 also on tab strips and code chips, which are lighter than the page. */
+	--muted: #289551;
 
 	/* Dim mode: body is the dimmer green; links keep the brighter
 	 * mint so they still read as interactive. */
