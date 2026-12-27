@@ -51,6 +51,7 @@ neo-sidebar:state(ready) {
 	transition:
 		width var(--neo-sidebar-transition-duration) var(--neo-easing, ease),
 		max-width var(--neo-sidebar-transition-duration) var(--neo-easing, ease),
+		border-width var(--neo-sidebar-transition-duration) var(--neo-easing, ease),
 		border-color var(--neo-sidebar-transition-duration) var(--neo-easing, ease);
 }
 
@@ -91,6 +92,12 @@ neo-sidebar:defined:not([open]):not(:state(overlay)) {
 	width: 0;
 	max-width: 0;
 	border-color: transparent;
+}
+
+/* A border-box is never narrower than its borders. */
+neo-sidebar:not(:defined)[open="false"]:not(:has(> [data-neo-sidebar-minimized])),
+neo-sidebar:defined:not([open]):not(:state(overlay)):not(:has(> [data-neo-sidebar-minimized])) {
+	border-width: 0;
 }
 
 neo-sidebar:not(:defined)[open="false"]:has(> [data-neo-sidebar-minimized]),
