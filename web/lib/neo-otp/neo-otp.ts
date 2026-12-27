@@ -280,6 +280,10 @@ export class NeoOtp extends HTMLElement {
 
 	#sync() {
 		this.#syncQueued = false;
+		// With a blocking script, Chrome and Firefox run microtasks between the
+		// attribute callbacks of a parsed element. The first #sync can then
+		// precede the callback for `value`.
+		if (this.#maskSource === undefined) this.#pendingValue ??= this.getAttribute("value") ?? undefined;
 		const mask = this.getAttribute("mask");
 		if (mask !== this.#maskSource) this.#applyMask(mask);
 		const pending = this.#pendingValue;
