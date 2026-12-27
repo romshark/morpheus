@@ -1,5 +1,6 @@
 import { boolAttr, warnBadAxis } from "../command";
 import { logicalArrow } from "../direction";
+import { retryWhileParsing } from "../document-parsing";
 import { setAttrIfChanged } from "../neo-morph-resilient";
 import { joinValues as joinValueList, parseValues } from "../value-list";
 
@@ -18,13 +19,19 @@ export class NeoToggleGroup extends HTMLElement {
 	// A morph stripping `value` (newValue null) must not clear selection;
 	// re-reflect this kept value instead of treating absence as a command.
 	#valueIntent: string | null = null;
+	// Without a `value` command, the toggles set the value until the parser is done.
+	// Applying it earlier would unpress the toggles still to come.
+	#seeding = true;
 	#childObserver: MutationObserver | null = null;
 	// Value of the toggle that last held focus, for restoration after a morph.
 	#focusedValue: string | null = null;
 
 	connectedCallback() {
 		warnBadAxis(this);
-		this.#valueIntent = this.getAttribute("value");
+		const value = this.getAttribute("value");
+		// An equal value is the group's own reflection after a move, no command.
+		if (value !== this.#valueIntent) this.#seeding = value === null;
+		this.#valueIntent = value;
 		this.#syncHostRole();
 		this.addEventListener("neo-toggle-change", this.#onToggleChange);
 		this.addEventListener("keydown", this.#onKeyDown);
@@ -100,15 +107,15 @@ export class NeoToggleGroup extends HTMLElement {
 
 	// Connect/morph seed. Pressed state follows the kept value list once the group
 	// is value-controlled, else `value` is derived from children. A morph
-	// stripping `value` keeps the intent. Absence here means uncontrolled
-	// (never had a value), not a command to clear. Never dispatches.
+	// stripping `value` keeps the intent. Never dispatches.
 	#resync() {
 		this.#syncHostRole();
-		if (this.#valueIntent !== null) {
-			this.#reflectValue(this.#valueIntent);
-			this.#syncFromValue();
-		} else {
+		if (this.#seeding) {
 			this.#rebuildValueFromChildren(false);
+			this.#seeding = retryWhileParsing(this, () => this.#resync());
+		} else {
+			this.#reflectValue(this.value);
+			this.#syncFromValue();
 		}
 		this.#syncChildTabIndex();
 	}
@@ -139,6 +146,7 @@ export class NeoToggleGroup extends HTMLElement {
 				this.#reflectValue(this.#valueIntent ?? "");
 			} else {
 				this.#valueIntent = newValue;
+				this.#seeding = false;
 			}
 			this.#syncFromValue();
 			this.#syncChildTabIndex();
@@ -150,6 +158,7 @@ export class NeoToggleGroup extends HTMLElement {
 	}
 
 	set value(v: string) {
+		this.#seeding = false;
 		this.#writeValue(v, false);
 		this.#syncFromValue();
 		this.#syncChildTabIndex();
