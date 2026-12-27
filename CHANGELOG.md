@@ -111,6 +111,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Stop the wheel and touch over the backdrop of an open `<neo-dialog>` or `<neo-drawer>` from scrolling the page behind in Chrome and Firefox. In a shadow root, the content of the dialog didn't scroll either.
 - Print `<neo-popover>`, `<neo-lightbox>`, `<neo-avatars>`, `<neo-breadcrumb>` and `<neo-tree>` in Firefox as the page shows them. Closed and folded content was printed too, and the tree had no labels.
 - Stop a `<neo-toaster>` from freezing the tab when its toasts change places, as when a morph reorders them. A toast that a script moves to another toaster stays open there.
+- Remove a `<neo-toast>` that the server fades out with `data-neo-toast-leaving` and then leaves out, and one that fades out while its `<neo-toaster>` moves in the page. Both stayed off screen, where screen readers read them.
 - Print a page in Chrome when a page break cuts a `<neo-aura>` in it. Every sheet was blank. The light now prints unrotated.
 - Print the items of a `<neo-scroller>` without the arrows and the fade. Safari printed it empty, and Firefox printed both arrows over the items.
 - Set `aria-controls` on the trigger of a `<neo-select>` and `<neo-combobox>` without an `id`, or with one that a script or morph sets later. Screen readers got no link to the list.

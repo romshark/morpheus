@@ -278,10 +278,7 @@ export class NeoToaster extends HTMLElement {
 					// A moved toast. Putting it back would be another move, without end.
 					if (entry && n.isConnected) {
 						if (n.parentNode === this) this.#updateLayout();
-						else {
-							this.#cancelToastRemoval(entry);
-							this.#releaseToast(n);
-						}
+						else this.#releaseToast(n);
 						return;
 					}
 					if (entry) {
@@ -426,7 +423,9 @@ export class NeoToaster extends HTMLElement {
 			el.setStackState("mounted", true);
 		});
 
-		this.#startTimer(entry);
+		// Closed before it came here, as when the toaster moves in the page.
+		if (el.hasStackState("leaving")) this.#finishRemoval(entry);
+		else this.#startTimer(entry);
 	}
 
 	#patchToastByHtmlId(incoming: HTMLElement): ToastEntry | null {
@@ -798,7 +797,8 @@ export class NeoToaster extends HTMLElement {
 	}
 
 	#removeToast(entry: ToastEntry, reason: ToastCloseReason): void {
-		if (isLeaving(entry.el)) return;
+		// Not isLeaving, because nothing removes a toast that only the server marked.
+		if (entry.removalTimer !== null) return;
 		if (entry.timer !== null) {
 			window.clearTimeout(entry.timer);
 			entry.timer = null;
@@ -806,14 +806,7 @@ export class NeoToaster extends HTMLElement {
 		if (entry.el.isConnected) {
 			entry.el.setStackState("leaving", true);
 			this.#updateLayout();
-
-			entry.removalTimer = window.setTimeout(() => {
-				entry.removalTimer = null;
-				this.#resizeObserver?.unobserve(entry.el);
-				this.#toasts = this.#toasts.filter((t) => t !== entry);
-				entry.el.remove();
-				this.#updateLayout();
-			}, REMOVE_DELAY_MS);
+			this.#finishRemoval(entry);
 		} else {
 			this.#resizeObserver?.unobserve(entry.el);
 			this.#toasts = this.#toasts.filter((t) => t !== entry);
@@ -824,6 +817,17 @@ export class NeoToaster extends HTMLElement {
 		entry.el.dispatchEvent(
 			new CustomEvent("neo-toast-close", { bubbles: true, composed: true, detail: { reason, item: entry.el } }),
 		);
+	}
+
+	// Removes the toast once its exit has played.
+	#finishRemoval(entry: ToastEntry): void {
+		entry.removalTimer = window.setTimeout(() => {
+			entry.removalTimer = null;
+			this.#resizeObserver?.unobserve(entry.el);
+			this.#toasts = this.#toasts.filter((t) => t !== entry);
+			entry.el.remove();
+			this.#updateLayout();
+		}, REMOVE_DELAY_MS);
 	}
 
 	#cancelToastRemoval(entry: ToastEntry): void {
