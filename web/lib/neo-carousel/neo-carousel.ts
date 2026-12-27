@@ -8,6 +8,7 @@ import { isRTL, logicalArrow } from "../direction";
 import { attachHostStyle, type HostStyle } from "../host-style";
 import { setState } from "../internal-state";
 import { labelAttr } from "../label-name";
+import { setAttrIfChanged } from "../neo-morph-resilient";
 
 // Shadow template for <neo-carousel>. Holds dot markup + autoplay sweep
 // + the slot for slides/track/buttons. Pages override layout via
@@ -180,6 +181,18 @@ function prefersReducedMotion(): boolean {
 	return document.documentElement.hasAttribute("data-pref-reduced-motion");
 }
 
+// Attributes the carousel sets on itself, the track, the slides and the controls.
+const MANAGED_ATTRS = [
+	"role",
+	"aria-roledescription",
+	"aria-label",
+	"tabindex",
+	"disabled",
+	"aria-disabled",
+	"aria-pressed",
+];
+const CONTROLS = "[data-neo-carousel-prev], [data-neo-carousel-next], [data-neo-carousel-pause]";
+
 export class NeoCarousel extends HTMLElement {
 	static readonly observedAttributes = [
 		"value",
@@ -211,6 +224,8 @@ export class NeoCarousel extends HTMLElement {
 	#ready = false;
 	#dotsEl: HTMLElement | null = null;
 	#childObserver: MutationObserver | null = null;
+	// Re-applies MANAGED_ATTRS after a morph stripped them.
+	#attrObserver: MutationObserver | null = null;
 	#resizeObserver: ResizeObserver | null = null;
 	// Track had a measurable box at the last resize tick. A `value` set
 	// while display:none (hidden tab panel, closed lightbox) can't scroll;
@@ -276,19 +291,7 @@ export class NeoCarousel extends HTMLElement {
 
 	connectedCallback() {
 		warnBadAxis(this);
-		if (!this.hasAttribute("role")) this.setAttribute("role", "region");
-		if (!this.hasAttribute("aria-roledescription")) {
-			this.setAttribute("aria-roledescription", "carousel");
-		}
-		if (this.hasAttribute("tabindex")) this.removeAttribute("tabindex");
-
-		const track = this.#track();
-		// Author can opt the track out of the tab order with `tabindex="-1"`
-		// (useful when the carousel is controlled entirely by external prev /
-		// next buttons and the scrollable region itself has no value as a focus stop).
-		if (track && !track.hasAttribute("tabindex")) {
-			track.setAttribute("tabindex", "0");
-		}
+		this.removeAttribute("tabindex");
 
 		this.addEventListener("click", this.#onClick);
 		this.addEventListener("keydown", this.#onKeyDown);
@@ -308,6 +311,12 @@ export class NeoCarousel extends HTMLElement {
 			subtree: true,
 			attributes: true,
 			attributeFilter: ["value"],
+		});
+		this.#attrObserver = new MutationObserver(this.#onManagedAttrs);
+		this.#attrObserver.observe(this, {
+			subtree: true,
+			attributes: true,
+			attributeFilter: MANAGED_ATTRS,
 		});
 
 		// Track width changes can shift which slide is centered;
@@ -336,6 +345,8 @@ export class NeoCarousel extends HTMLElement {
 		}
 		this.#childObserver?.disconnect();
 		this.#childObserver = null;
+		this.#attrObserver?.disconnect();
+		this.#attrObserver = null;
 		this.#resizeObserver?.disconnect();
 		this.#resizeObserver = null;
 		if (this.#scrollSettleTimer !== null) {
@@ -522,8 +533,8 @@ export class NeoCarousel extends HTMLElement {
 	#sync() {
 		const slides = this.#slides();
 		const value = this.#resolvedValue();
-		const total = slides.length;
 
+		this.#syncAria(slides);
 		this.#clampPerView(slides);
 		this.#applySpacing();
 
@@ -533,11 +544,6 @@ export class NeoCarousel extends HTMLElement {
 			const slide = slides[i];
 			const v = slide.getAttribute("value") ?? String(i + 1);
 			seen.set(v, (seen.get(v) ?? 0) + 1);
-			if (!slide.hasAttribute("role")) slide.setAttribute("role", "group");
-			if (!slide.hasAttribute("aria-roledescription")) {
-				slide.setAttribute("aria-roledescription", "slide");
-			}
-			slide.setAttribute("aria-label", `${i + 1} of ${total}`);
 		}
 		this.#warnOnDuplicateValues(seen);
 
@@ -683,6 +689,39 @@ export class NeoCarousel extends HTMLElement {
 		});
 	}
 
+	#syncAria(slides: HTMLElement[]) {
+		if (!this.hasAttribute("role")) this.setAttribute("role", "region");
+		if (!this.hasAttribute("aria-roledescription")) {
+			this.setAttribute("aria-roledescription", "carousel");
+		}
+		// Author can opt the track out of the tab order with `tabindex="-1"`
+		// (useful when the carousel is controlled entirely by external prev /
+		// next buttons and the scrollable region itself has no value as a focus stop).
+		const track = this.#track();
+		if (track && !track.hasAttribute("tabindex")) track.setAttribute("tabindex", "0");
+		for (let i = 0; i < slides.length; i++) {
+			const slide = slides[i];
+			if (!slide.hasAttribute("role")) slide.setAttribute("role", "group");
+			if (!slide.hasAttribute("aria-roledescription")) {
+				slide.setAttribute("aria-roledescription", "slide");
+			}
+			setAttrIfChanged(slide, "aria-label", `${i + 1} of ${slides.length}`);
+		}
+	}
+
+	#onManagedAttrs = (records: MutationRecord[]) => {
+		// Skip changes inside the slides' content, because #syncNavButtons reads layout.
+		const track = this.#track();
+		const managed = (el: Element) => el === this || el === track || el.parentElement === track || el.matches(CONTROLS);
+		if (!records.some((r) => managed(r.target as Element))) return;
+		this.#syncAria(this.#slides());
+		this.#syncNavButtons();
+		// Only a missing aria-pressed, because <neo-toggle> manages its own.
+		for (const btn of this.#carouselControls("[data-neo-carousel-pause]")) {
+			if (!btn.hasAttribute("aria-pressed")) this.#syncPauseButtons();
+		}
+	};
+
 	#syncPauseButtons() {
 		const paused = boolAttr(this, "paused", false);
 		const autoplaying = this.#autoplayInterval !== null;
@@ -712,7 +751,9 @@ export class NeoCarousel extends HTMLElement {
 	}
 
 	#setControlDisabled(el: HTMLElement, disabled: boolean) {
-		const supportsDisabled = el instanceof HTMLButtonElement || el.localName === "neo-button";
+		// Kit elements derive aria-disabled from `disabled` and remove it without,
+		// which #onManagedAttrs would undo in an endless loop.
+		const supportsDisabled = el instanceof HTMLButtonElement || el.localName.startsWith("neo-");
 		const isDisabled = this.#isControlDisabled(el);
 		if (isDisabled === disabled) return;
 		if (disabled) {
