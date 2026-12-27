@@ -27,14 +27,17 @@ export function optionValue(el: Element): string {
 	return el.getAttribute("value") ?? el.getAttribute("data-neo-value") ?? "";
 }
 
+// Options whose `aria-disabled` mirrors `disabled`. On any other option the page set it.
+const mirrorsDisabled = new WeakSet<Element>();
+
 export function readOptionData(el: HTMLElement): OptionData {
 	return {
 		value: optionValue(el),
 		label: el.getAttribute("label") ?? el.textContent?.trim() ?? "",
 		// `disabled` is a command; an explicit value overrides the ARIA hint.
-		// `disabled="false"` re-enables an option whose aria-disabled the
-		// wiring already stamped. Absent falls back to authored aria-disabled.
-		disabled: boolCommand(el, "disabled") ?? el.getAttribute("aria-disabled") === "true",
+		// Absent falls back to authored aria-disabled.
+		disabled:
+			boolCommand(el, "disabled") ?? (el.getAttribute("aria-disabled") === "true" && !mirrorsDisabled.has(el)),
 		el,
 	};
 }
@@ -79,6 +82,8 @@ export function wireOptionEl(el: HTMLElement, opt: OptionData, roving: boolean) 
 	if (!el.hasAttribute("aria-selected")) el.setAttribute("aria-selected", "false");
 	if (opt.disabled) setAttrIfChanged(el, "aria-disabled", "true");
 	else el.removeAttribute("aria-disabled");
+	if (boolAttr(el, "disabled", false)) mirrorsDisabled.add(el);
+	else mirrorsDisabled.delete(el);
 }
 
 // Light-DOM attributes a control reconciles when an option set changes in place:

@@ -146,6 +146,10 @@ function syncClone(target: HTMLElement, source: HTMLElement) {
 	for (const name of target.getAttributeNames()) {
 		if (!source.hasAttribute(name) && !CONTROL_OWNED_OPTION_ATTRS.has(name)) target.removeAttribute(name);
 	}
+	// With neither on the source, the clone holds a leftover of a removed one.
+	if (!source.hasAttribute("disabled") && !source.hasAttribute("aria-disabled")) {
+		target.removeAttribute("aria-disabled");
+	}
 	for (const name of source.getAttributeNames()) {
 		const value = source.getAttribute(name) ?? "";
 		if (target.getAttribute(name) !== value) target.setAttribute(name, value);
