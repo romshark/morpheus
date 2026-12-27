@@ -208,12 +208,12 @@ SELECT_SHADOW_TEMPLATE.innerHTML = `
     display: none !important;
   }
 </style>
-<button type="button" id="trigger" tabindex="0" data-neo-select-trigger aria-haspopup="listbox" aria-expanded="false">
+<button type="button" id="trigger" tabindex="0" data-neo-select-trigger aria-haspopup="listbox" aria-expanded="false" aria-controls="list">
   <span id="value" data-neo-select-value><span part="label" data-neo-select-label></span>
   <slot name="trigger" data-neo-select-trigger-slot></slot></span>
   <neo-icon name="chevrons-up-down" part="caret" data-neo-select-caret aria-hidden="true"></neo-icon>
 </button>
-<div data-neo-select-list role="listbox" tabindex="-1" hidden>
+<div id="list" data-neo-select-list role="listbox" tabindex="-1" hidden>
   <div data-neo-select-loading hidden><slot name="loading"></slot></div>
   <div data-neo-select-empty-message hidden>No options</div>
   <div data-neo-select-options>
@@ -297,7 +297,6 @@ export class NeoSelect extends NeoListbox {
 		this.syncCaret();
 		this.withLightDomObserverPaused(() => {
 			this.#cacheTemplates();
-			this.#syncA11y();
 			this.#syncOptionSlot();
 			this.#syncOptions();
 			this.#applyValueFromAttr();
@@ -357,7 +356,6 @@ export class NeoSelect extends NeoListbox {
 			return;
 		}
 		if (name === "placeholder") {
-			this.#syncA11y();
 			this.#applyValueFromAttr();
 			return;
 		}
@@ -545,15 +543,6 @@ export class NeoSelect extends NeoListbox {
 	protected override syncName() {
 		super.syncName();
 		setOrRemove(this.listEl, "aria-label", this.accName);
-	}
-
-	#syncA11y() {
-		if (this.id) {
-			const listID = `${this.id}-list`;
-			// biome-ignore lint/plugin/no-id-write: listEl is in the shadow root
-			this.listEl.id = listID;
-			this.trigger.setAttribute("aria-controls", listID);
-		}
 	}
 
 	#applyValueFromAttr() {

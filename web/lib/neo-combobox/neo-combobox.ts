@@ -363,12 +363,12 @@ COMBOBOX_SHADOW_TEMPLATE.innerHTML = `
     display: none !important;
   }
 </style>
-<button type="button" id="trigger" tabindex="0" data-neo-combobox-trigger aria-haspopup="listbox" aria-expanded="false">
+<button type="button" id="trigger" tabindex="0" data-neo-combobox-trigger aria-haspopup="listbox" aria-expanded="false" aria-controls="list">
   <span id="value" data-neo-combobox-value><span part="label" data-neo-combobox-label></span>
   <slot name="trigger" data-neo-combobox-trigger-slot></slot></span>
   <neo-icon name="chevrons-up-down" part="caret" data-neo-combobox-caret aria-hidden="true"></neo-icon>
 </button>
-<div data-neo-combobox-list hidden>
+<div id="list" data-neo-combobox-list hidden>
   <div data-neo-combobox-search>
     <neo-icon name="search" aria-hidden="true"></neo-icon>
     <input type="text" data-neo-combobox-input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
@@ -803,12 +803,6 @@ export class NeoCombobox extends NeoListbox {
 
 	#syncA11y() {
 		this.#input.placeholder = this.getAttribute("search-placeholder") ?? "Search…";
-		if (this.id) {
-			const listID = `${this.id}-list`;
-			// biome-ignore lint/plugin/no-id-write: listEl is in the shadow root
-			this.listEl.id = listID;
-			this.trigger.setAttribute("aria-controls", listID);
-		}
 		if (this.isMultiple()) this.#optionsEl.setAttribute("aria-multiselectable", "true");
 		else this.#optionsEl.removeAttribute("aria-multiselectable");
 	}
