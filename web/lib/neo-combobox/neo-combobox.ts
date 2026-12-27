@@ -513,6 +513,7 @@ export class NeoCombobox extends NeoListbox {
 	}
 
 	attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null) {
+		if (name === "value" && !this.acceptValue(newValue)) return;
 		if (!this.ready) return;
 		if (name === "open") {
 			this.applyOpenCommand();
@@ -563,7 +564,7 @@ export class NeoCombobox extends NeoListbox {
 	}
 
 	set value(v: string | null) {
-		if (v === null) this.removeAttribute("value");
+		if (v === null) this.removeValue();
 		else this.setAttribute("value", v);
 	}
 
@@ -964,7 +965,7 @@ export class NeoCombobox extends NeoListbox {
 		// letting the observer see the host's own value write would re-run the
 		// whole reconcile pass a microtask later for nothing.
 		this.withLightDomObserverPaused(() => {
-			if (next.length === 0) this.removeAttribute("value");
+			if (next.length === 0) this.removeValue();
 			else this.setAttribute("value", this.isMultiple() ? joinValues(next, "neo-combobox") : (next[0] ?? ""));
 		});
 		this.applyingValue = false;
@@ -985,7 +986,7 @@ export class NeoCombobox extends NeoListbox {
 		const had = this.getAttribute("value");
 		this.applyingValue = true;
 		this.withLightDomObserverPaused(() => {
-			this.removeAttribute("value");
+			this.removeValue();
 		});
 		this.applyingValue = false;
 		this.#applyValuesFromAttr();

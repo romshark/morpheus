@@ -154,6 +154,7 @@ export abstract class NeoListbox extends HTMLElement {
 	protected observerPauseDepth = 0;
 	protected ready = false;
 	protected applyingValue = false;
+	#lastValue: string | null = null;
 	protected open = false;
 	protected reflectingOpen = false;
 	protected loading = false;
@@ -318,10 +319,31 @@ export abstract class NeoListbox extends HTMLElement {
 		this.syncDisabledState();
 	}
 
+	// Removing the attribute is a command only through here. A morph that strips
+	// it, because the server markup has no `value`, keeps the user's choice.
+	protected removeValue(): void {
+		this.#lastValue = null;
+		this.removeAttribute("value");
+	}
+
+	// Tracks a change of the `value` attribute. Puts a stripped one back and
+	// reports false, which leaves nothing to apply.
+	protected acceptValue(value: string | null): boolean {
+		if (value === null && this.#lastValue !== null) {
+			const was = this.applyingValue;
+			this.applyingValue = true;
+			this.setAttribute("value", this.#lastValue);
+			this.applyingValue = was;
+			return false;
+		}
+		this.#lastValue = value;
+		return true;
+	}
+
 	// Restore the authored value on form reset; the observed `value` change
 	// re-renders the trigger and re-submits through updateFormValue.
 	formResetCallback(): void {
-		if (this.defaultValue === null) this.removeAttribute("value");
+		if (this.defaultValue === null) this.removeValue();
 		else this.setAttribute("value", this.defaultValue);
 	}
 

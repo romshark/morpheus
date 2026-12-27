@@ -335,7 +335,8 @@ export class NeoSelect extends NeoListbox {
 		window.visualViewport?.removeEventListener("scroll", this.reposition);
 	}
 
-	attributeChangedCallback(name: string) {
+	attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null) {
+		if (name === "value" && !this.acceptValue(newValue)) return;
 		if (!this.ready) return;
 		if (name === "open") {
 			this.applyOpenCommand();
@@ -374,7 +375,7 @@ export class NeoSelect extends NeoListbox {
 	}
 
 	set value(v: string | null) {
-		if (v === null) this.removeAttribute("value");
+		if (v === null) this.removeValue();
 		else this.setAttribute("value", v);
 	}
 
@@ -618,7 +619,7 @@ export class NeoSelect extends NeoListbox {
 		const had = this.getAttribute("value");
 		this.applyingValue = true;
 		this.withLightDomObserverPaused(() => {
-			this.removeAttribute("value");
+			this.removeValue();
 		});
 		this.applyingValue = false;
 		this.#applyValueFromAttr();

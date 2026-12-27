@@ -410,7 +410,7 @@ templ PageCombobox(morpheusVersion string) {
 var comboboxDoc = ComponentDoc{
 	Attributes: []DocAttribute{
 		{Name: "value", Type: "string", Reflected: true, Observed: true,
-			Description: templ.Raw("Selected value(s); comma-separated when <code>multiple</code> is set. In <code>multiple</code> mode an option value must not contain a comma; the separator is unescaped.")},
+			Description: templ.Raw("Selected value(s); comma-separated when <code>multiple</code> is set. In <code>multiple</code> mode an option value must not contain a comma; the separator is unescaped. Empty clears the selection. Removing the attribute keeps it, as in a morph without <code>value</code>.")},
 		{Name: "name", Type: "string", Observed: true,
 			Description: templ.Raw("Form field name. The control is form-associated. With a <code>name</code> set it submits its value in a native <code>&lt;form&gt;</code>, resets with the form, and is barred from submission while disabled. With <code>multiple</code> it submits one entry per selected value under the same name, like <code>&lt;select multiple&gt;</code>.")},
 		{Name: "size", Type: `"sm" | "lg"`,

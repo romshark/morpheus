@@ -388,7 +388,7 @@ templ PageSelect(morpheusVersion string) {
 var selectDoc = ComponentDoc{
 	Attributes: []DocAttribute{
 		{Name: "value", Type: "string", Reflected: true, Observed: true,
-			Description: templ.Raw("Selected option value. Empty clears the selection.")},
+			Description: templ.Raw("Selected option value. Empty clears the selection. Removing the attribute keeps it, as in a morph without <code>value</code>.")},
 		{Name: "name", Type: "string",
 			Description: templ.Raw("Form field name. The control is form-associated. With a <code>name</code> set it submits its value in a native <code>&lt;form&gt;</code> like a <code>&lt;select&gt;</code>, resets with the form, and is barred from submission while disabled.")},
 		{Name: "size", Type: `"sm" | "lg"`,
