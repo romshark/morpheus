@@ -39,6 +39,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Reset the copied state of a `<neo-clipcopy>` that is moved in the page right after a copy. It showed "Copied" until the next copy.
 - Keep the custom handle icon and the dragged size of a `<neo-resizable>` that is moved in the page. Both went back to their defaults.
 - Keep the custom handle icon of a `<neo-resizable>` when `handles` drops its direction and lists it again. The default grip replaced it.
+- Show the custom handle icon of a `<neo-resizable>` when a blocking or `async` script loads the bundle, or when a script adds the icon later. The default grip stayed.
 - Keep the custom prev and next content of a `<neo-pagination>` that is moved in the page. It went back to the default chevrons.
 - Ignore a release over a `<neo-rating>` whose press was elsewhere. It set the value if an earlier press on the rating was released outside.
 - Scroll the current item of a `<neo-scroller>` into view when a blocking or `async` script loads the bundle.

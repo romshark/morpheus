@@ -94,9 +94,8 @@ export class NeoResizable extends HTMLElement {
 	];
 
 	#wired = new WeakSet<HTMLElement>();
-	// Handles missing from `handles`. They render nowhere, and stay in the DOM
-	// because they may hold the page's own icon.
-	#unlisted = new Set<HTMLElement>();
+	// Handles the component created, which give way to the page's own.
+	#generated = new WeakSet<HTMLElement>();
 	#childObserver: MutationObserver | null = null;
 	#active: ActiveDrag | null = null;
 	// Tracks the previous pointerdown for synthetic double-tap detection.
@@ -177,25 +176,31 @@ export class NeoResizable extends HTMLElement {
 		// survives, hide unlisted and drop duplicate ones, then create whatever's
 		// still missing. wireHandle self-guards against double-binding, which makes
 		// re-entrant observer calls converge.
-		const seen = new Set<Handle>();
-		const unlisted = new Set<HTMLElement>();
+		const handles = new Map<Handle, HTMLElement>();
 		for (const el of this.querySelectorAll<HTMLElement>(":scope > [data-neo-resizable-handle]")) {
 			const dir = el.getAttribute("data-neo-resizable-handle") as Handle | null;
 			const valid = dir !== null && (ALL_HANDLES as readonly string[]).includes(dir);
-			// An icon the page adds while the handle is unlisted replaces the handle.
-			if (!valid || seen.has(dir as Handle) || (this.#unlisted.has(el) && this.#newIcon(dir as Handle))) {
+			const prev = handles.get(dir as Handle);
+			// The page's icon or handle can arrive after the host connects, from
+			// the parser or a script, and then replaces the existing handle.
+			if (!valid || this.#newIcon(dir as Handle) || (prev && !this.#generated.has(prev))) {
 				el.remove();
 				continue;
 			}
-			seen.add(dir as Handle);
-			if (desired.has(dir as Handle)) this.#wireHandle(el);
-			else unlisted.add(el);
+			prev?.remove();
+			handles.set(dir as Handle, el);
 		}
 
-		for (const dir of desired) {
-			if (!seen.has(dir)) this.#createHandle(dir);
+		// Unlisted handles render nowhere, and stay in the DOM because they may
+		// hold the page's own icon.
+		const unlisted = new Set<HTMLElement>();
+		for (const [dir, el] of handles) {
+			if (desired.has(dir)) this.#wireHandle(el);
+			else unlisted.add(el);
 		}
-		this.#unlisted = unlisted;
+		for (const dir of desired) {
+			if (!handles.has(dir)) this.#createHandle(dir);
+		}
 		assignChildren(this, this.#slot, unlisted);
 	}
 
@@ -216,6 +221,7 @@ export class NeoResizable extends HTMLElement {
 			icon.setAttribute("aria-hidden", "true");
 			wrap.appendChild(icon);
 		}
+		this.#generated.add(wrap);
 		this.#wireHandle(wrap);
 		this.appendChild(wrap);
 	}
