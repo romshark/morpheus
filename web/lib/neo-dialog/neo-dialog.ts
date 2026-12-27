@@ -9,6 +9,7 @@ import {
 	DialogBackdropClickTracker,
 	lockBodyScroll,
 	ModalKeeper,
+	returnFocus,
 	takeEscape,
 	unlockBodyScroll,
 } from "../native-dialog";
@@ -103,10 +104,6 @@ export class NeoDialog extends HTMLElement {
 			unlockBodyScroll();
 			this.#holdsScrollLock = false;
 		}
-		if (this.#asyncRestoreTimer !== null) {
-			window.clearTimeout(this.#asyncRestoreTimer);
-			this.#asyncRestoreTimer = null;
-		}
 		this.#backdropClick.reset();
 	}
 
@@ -180,6 +177,8 @@ export class NeoDialog extends HTMLElement {
 			window.clearTimeout(this.#asyncRestoreTimer);
 			this.#asyncRestoreTimer = null;
 		}
+		// showModal() throws on a <dialog> that is open but not modal.
+		if (!this.#dialog.matches(":modal")) this.#dialog.removeAttribute("open");
 		if (!this.#dialog.open) this.#dialog.showModal();
 		if (!this.#holdsScrollLock) {
 			lockBodyScroll();
@@ -231,7 +230,7 @@ export class NeoDialog extends HTMLElement {
 	#sync() {
 		if (!this.#dialog || !this.#trigger) return;
 		const want = this.#openIntent;
-		const have = this.#dialog.open;
+		const have = this.#dialog.matches(":modal");
 		this.#aria.sync();
 		if (want && !have) {
 			// Fallback capture for opens made through [open] (Datastar
@@ -303,15 +302,15 @@ export class NeoDialog extends HTMLElement {
 	};
 
 	#onDialogClose = () => {
+		// The event is queued, and show() can reopen the dialog before it arrives.
+		if (this.#dialog?.open) return;
 		this.#openIntent = false;
 		this.#reflectClose();
 		if (this.#holdsScrollLock) {
 			unlockBodyScroll();
 			this.#holdsScrollLock = false;
 		}
-		if (this.#previousFocus instanceof HTMLElement) {
-			this.#previousFocus.focus();
-		}
+		returnFocus(this.#previousFocus, this.#trigger);
 		this.#previousFocus = null;
 		this.dispatchEvent(new CustomEvent("neo-dialog-close", { bubbles: true }));
 		// After dispatch (so `data-on:neo-dialog-close` handlers run
@@ -360,7 +359,7 @@ export class NeoDialog extends HTMLElement {
 		if (!this.#asyncSlot || this.#asyncSlotInitialHTML === null) return;
 		// Wrapper patched away entirely; invalidate so future closes
 		// don't keep retrying.
-		if (!document.contains(this.#asyncSlot)) {
+		if (!this.contains(this.#asyncSlot)) {
 			this.#asyncSlot = null;
 			this.#asyncSlotInitialHTML = null;
 			return;

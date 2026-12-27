@@ -10,6 +10,7 @@ import {
 	DialogBackdropClickTracker,
 	lockBodyScroll,
 	ModalKeeper,
+	returnFocus,
 	takeEscape,
 	unlockBodyScroll,
 } from "../native-dialog";
@@ -129,10 +130,6 @@ export class NeoDrawer extends HTMLElement {
 			unlockBodyScroll();
 			this.#holdsScrollLock = false;
 		}
-		if (this.#asyncRestoreTimer !== null) {
-			window.clearTimeout(this.#asyncRestoreTimer);
-			this.#asyncRestoreTimer = null;
-		}
 		this.#backdropClick.reset();
 	}
 
@@ -187,6 +184,8 @@ export class NeoDrawer extends HTMLElement {
 			window.clearTimeout(this.#asyncRestoreTimer);
 			this.#asyncRestoreTimer = null;
 		}
+		// showModal() throws on a <dialog> that is open but not modal.
+		if (!this.#dialog.matches(":modal")) this.#dialog.removeAttribute("open");
 		if (!this.#dialog.open) this.#dialog.showModal();
 		if (!this.#holdsScrollLock) {
 			lockBodyScroll();
@@ -275,7 +274,7 @@ export class NeoDrawer extends HTMLElement {
 	#sync() {
 		if (!this.#dialog) return;
 		const want = this.#openIntent;
-		const have = this.#dialog.open;
+		const have = this.#dialog.matches(":modal");
 		this.#aria.sync();
 		if (want && !have) {
 			if (!this.#previousFocus) this.#previousFocus = document.activeElement;
@@ -336,15 +335,15 @@ export class NeoDrawer extends HTMLElement {
 	// (Esc, backdrop, [data-neo-drawer-close], programmatic close()).
 	// Clear intent so a later silent fat-morph recovery won't re-open it.
 	#onDialogClose = () => {
+		// The event is queued, and show() can reopen the dialog before it arrives.
+		if (this.#dialog?.open) return;
 		this.#openIntent = false;
 		this.#reflectClose();
 		if (this.#holdsScrollLock) {
 			unlockBodyScroll();
 			this.#holdsScrollLock = false;
 		}
-		if (this.#previousFocus instanceof HTMLElement) {
-			this.#previousFocus.focus();
-		}
+		returnFocus(this.#previousFocus, this.#trigger);
 		this.#previousFocus = null;
 		this.dispatchEvent(new CustomEvent("neo-drawer-close", { bubbles: true }));
 		// Defer placeholder restore until after slide-out so the skeleton
@@ -389,7 +388,7 @@ export class NeoDrawer extends HTMLElement {
 	#restoreAsyncSlot() {
 		if (!this.#asyncSlot || this.#asyncSlotInitialHTML === null) return;
 		// Slot wrapper got patched away; invalidate so future closes don't keep retrying.
-		if (!document.contains(this.#asyncSlot)) {
+		if (!this.contains(this.#asyncSlot)) {
 			this.#asyncSlot = null;
 			this.#asyncSlotInitialHTML = null;
 			return;

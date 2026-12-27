@@ -72,6 +72,13 @@ function linkPart(dialog: HTMLElement, name: AriaRef, partSel: string, owned: bo
 	return false;
 }
 
+// returnFocus focuses the element that had focus before the dialog opened. If a
+// morph replaced it, focus goes to the one with its id or to the trigger.
+export function returnFocus(before: Element | null, trigger: HTMLElement | null): void {
+	const to = !before || before.isConnected ? before : document.getElementById(before.id) || trigger;
+	if (to instanceof HTMLElement) to.focus();
+}
+
 // ModalKeeper keeps an open modal <dialog> open and its focus in place through a
 // morph. The server markup has no `open` on the <dialog>, which strips it.
 export class ModalKeeper {
@@ -105,8 +112,8 @@ export class ModalKeeper {
 				native.call(dialog, returnValue);
 			};
 		}
-		// A <dialog> that a script moved in the page is still open but not modal.
-		if (this.#isOpen() && (replaced || dialog.open)) this.#reopen();
+		if (replaced) this.#queueReopen();
+		else if (this.#isOpen() && dialog.open) this.#reopenMoved(dialog);
 	}
 
 	disconnect(): void {
@@ -126,27 +133,40 @@ export class ModalKeeper {
 		const dialog = this.#dialog;
 		// A dialog that close() closed no longer matches :modal, a stripped one does.
 		if (!dialog || dialog.open || !this.#isOpen() || !dialog.matches(":modal")) return;
-		if (this.#focused && !this.#focused.isConnected) this.#reopen();
+		if (this.#focused && !this.#focused.isConnected) this.#queueReopen();
 		else dialog.setAttribute("open", "");
+	}
+
+	// Runs after every other observer, because a control can't take focus before it
+	// restores the `tabindex` that the morph stripped.
+	#queueReopen(): void {
+		const focused = this.#focused;
+		queueMicrotask(() => {
+			if (!this.#dialog || !this.#isOpen()) return;
+			this.#showModal();
+			this.#refocus(focused);
+		});
+	}
+
+	// A <dialog> that a script moved in the page is still open but not modal, except
+	// after moveBefore().
+	#reopenMoved(dialog: HTMLDialogElement): void {
+		const focused = this.#focused;
+		this.#showModal();
+		// The browser renders it like a new element, which replays the transition.
+		for (const a of dialog.getAnimations({ subtree: true })) if (a instanceof CSSTransition) a.finish();
+		// Queued, because the controls inside connect after the host.
+		queueMicrotask(() => {
+			if (this.#dialog === dialog && this.#isOpen()) this.#refocus(focused);
+		});
 	}
 
 	// showModal() focuses the first control. Focus goes back to the element that
 	// had it, or to the one with its id if a morph replaced it.
-	#reopen(): void {
-		// Read here, because Chrome's focusout for a moved element clears it.
-		const focused = this.#focused;
-		// Runs after every other observer, because a control can't take focus
-		// before it restores the `tabindex` that the morph stripped.
-		queueMicrotask(() => {
-			const dialog = this.#dialog;
-			if (!dialog || !this.#isOpen()) return;
-			// showModal() throws on an open <dialog> that isn't modal.
-			if (dialog.open && !dialog.matches(":modal")) dialog.removeAttribute("open");
-			this.#showModal();
-			if (!focused) return;
-			if (dialog.contains(focused)) focused.focus();
-			else if (focused.id) dialog.querySelector<HTMLElement>(`#${CSS.escape(focused.id)}`)?.focus();
-		});
+	#refocus(focused: HTMLElement | null): void {
+		if (!focused) return;
+		if (this.#dialog?.contains(focused)) focused.focus();
+		else if (focused.id) this.#dialog?.querySelector<HTMLElement>(`#${CSS.escape(focused.id)}`)?.focus();
 	}
 
 	#onFocusIn = (e: FocusEvent): void => {
