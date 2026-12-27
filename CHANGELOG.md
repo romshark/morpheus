@@ -36,6 +36,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Clear custom states such as `:state(dragging)` reliably in Safari. They could stay set after garbage collection.
 - Stop the separators of a `<neo-buttongroup>` from flickering on hover beside a `primary` button. Each separator is now the start border of the button after it.
 - Stop `<neo-button>`, `<neo-toggle>` and `button-` links from flickering when the pointer is on their bottom edge, where the hover lift moved them off it. A click on the outermost pixel could also get lost. A hovered button that lifts now uses its `::before`.
+- Fire `neo-elastic-end` and apply `reset-on-collapse` of a `<neo-elastic>` with reduced motion, or when it is hidden during the transition. Neither happened.
 - Draw the full accent border on `<neo-alert variant>` under `prefers-contrast: more`. The faint tinted border won.
 - Stop a `<neo-avatars>` rule from slowing down inserts on every page in Safari. Appending 2000 elements took over 0.3s.
 - Fit `<neo-avatars>` to its avatars in Safari. Images with a large natural size left empty space after the row.

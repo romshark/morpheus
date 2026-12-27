@@ -26,6 +26,7 @@ export class NeoElastic extends HTMLElement {
 	#firstMeasure = true;
 	#pinnedHeight: number | null = null;
 	#applyScheduled = false;
+	#runs = 0;
 
 	constructor() {
 		super();
@@ -40,7 +41,6 @@ export class NeoElastic extends HTMLElement {
 			this.#resizeObserver.observe(this.#inner);
 			this.#mutationObserver = new MutationObserver(() => this.#sync());
 			this.#mutationObserver.observe(this, { childList: true });
-			this.addEventListener("transitionend", this.#onTransitionEnd);
 		}
 		this.#sync();
 	}
@@ -48,7 +48,6 @@ export class NeoElastic extends HTMLElement {
 	disconnectedCallback() {
 		this.#resizeObserver?.disconnect();
 		this.#mutationObserver?.disconnect();
-		this.removeEventListener("transitionend", this.#onTransitionEnd);
 		this.#resizeObserver = null;
 		this.#mutationObserver = null;
 		this.#firstMeasure = true;
@@ -111,23 +110,27 @@ export class NeoElastic extends HTMLElement {
 				detail: { from, to: height },
 			}),
 		);
+		void this.#finish();
 	}
 
-	#onTransitionEnd = (e: TransitionEvent) => {
-		// Only the host's own height transition counts; children bubble
-		// and other host properties (e.g. theme transforms) shouldn't fire.
-		if (e.target !== this) return;
-		if (e.propertyName !== "height") return;
+	// transitionend is no substitute. It never fires for a 0s transition, as with
+	// reduced motion, nor for a host that is or becomes display: none.
+	async #finish() {
+		const run = ++this.#runs;
+		const transition = this.getAnimations().find(
+			(a) => a instanceof CSSTransition && a.transitionProperty === "height",
+		);
+		await transition?.finished.catch(() => {});
+		// A newer height change cancels the transition and fires its own end event.
+		if (run !== this.#runs || !this.isConnected) return;
 		this.dispatchEvent(
 			new CustomEvent("neo-elastic-end", {
 				bubbles: true,
 				detail: { height: this.#inner.offsetHeight },
 			}),
 		);
-		if (!boolAttr(this, "open", true)) {
-			this.#resetToPlaceholder();
-		}
-	};
+		if (!boolAttr(this, "open", true)) this.#resetToPlaceholder();
+	}
 
 	#resetToPlaceholder() {
 		if (!boolAttr(this, "reset-on-collapse", false)) return;
