@@ -225,7 +225,7 @@ export class NeoTabs extends HTMLElement {
 	}
 
 	#tabs(): HTMLElement[] {
-		return Array.from(this.querySelectorAll<HTMLElement>("neo-tablist > neo-tab"));
+		return Array.from(this.querySelectorAll<HTMLElement>("neo-tablist > neo-tab")).filter((t) => this.#isPart(t));
 	}
 
 	#panels(): HTMLElement[] {
@@ -372,7 +372,7 @@ export class NeoTabs extends HTMLElement {
 
 	#onFocusIn = (e: FocusEvent) => {
 		const tab = (e.target as Element | null)?.closest<HTMLElement>("neo-tab");
-		this.#focusedTabValue = tab && this.contains(tab) ? tab.getAttribute("value") : null;
+		this.#focusedTabValue = tab && this.#isPart(tab) ? tab.getAttribute("value") : null;
 	};
 
 	#onFocusOut = (e: FocusEvent) => {
@@ -411,8 +411,7 @@ export class NeoTabs extends HTMLElement {
 
 	#onClick = (e: MouseEvent) => {
 		const tab = (e.target as Element | null)?.closest<HTMLElement>("neo-tab");
-		if (!tab) return;
-		if (!this.contains(tab)) return;
+		if (!tab || !this.#isPart(tab)) return;
 		if (isDisabled(tab)) return;
 		const v = tab.getAttribute("value");
 		if (v === null) return;
@@ -423,7 +422,7 @@ export class NeoTabs extends HTMLElement {
 	#onKeyDown = (e: KeyboardEvent) => {
 		if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
 		const focused = (e.target as Element | null)?.closest<HTMLElement>("neo-tab");
-		if (!focused || !this.contains(focused)) return;
+		if (!focused || !this.#isPart(focused)) return;
 
 		const tabs = this.#tabs().filter((t) => !isDisabled(t));
 		if (tabs.length === 0) return;
