@@ -104,7 +104,8 @@ export class NeoAvatars extends HTMLElement {
 
 	#captureChildren() {
 		this.#overflowTemplate = this.querySelector<HTMLTemplateElement>(`:scope > ${OVERFLOW_TEMPLATE_SELECTOR}`);
-		this.#overflow = this.querySelector<HTMLElement>(`:scope > [${OVERFLOW_ATTR}]`);
+		// The template carries the mark too.
+		this.#overflow = this.querySelector<HTMLElement>(`:scope > [${OVERFLOW_ATTR}]:not(template)`);
 		this.#items = Array.from(this.children).filter(
 			(child): child is HTMLElement =>
 				child instanceof HTMLElement &&

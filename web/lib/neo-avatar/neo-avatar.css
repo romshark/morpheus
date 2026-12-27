@@ -99,6 +99,11 @@ neo-avatars > * + * {
 	margin-inline-start: calc(-1 * var(--neo-avatars-overlap));
 }
 
+/* The first avatar overlaps nothing when the overflow template precedes it. */
+neo-avatars > template:first-child + * {
+	margin-inline-start: 0;
+}
+
 neo-avatars > :where(a, button) {
 	display: inline-flex;
 	align-items: center;
