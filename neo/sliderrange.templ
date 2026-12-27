@@ -14,11 +14,23 @@ type SliderRangeOpts[N Number] struct {
 	AriaLabel   Attr[string]
 }
 
+// valueText returns the shown interval, or "" for a horizontal slider. The CSS
+// sizes a vertical one to it before upgrade.
+func (o SliderRangeOpts[N]) valueText() string {
+	if !o.Vertical.Or(false) {
+		return ""
+	}
+	lo, hi := sliderBounds(o.Min, o.Max)
+	return formatSliderValue(o.ValueMin, o.Step, lo, lo, hi) + "-" +
+		formatSliderValue(o.ValueMax, o.Step, hi, lo, hi)
+}
+
 // SliderRange renders <neo-slider-range>. Unlike [Slider], this wrapper
 // does not server-prerender markup; the 2-thumb / fill-between
 // layout is built on connect, and there's no JS adopt() path. The
 // kit's `:not(:defined)` placeholder reserves a header + track skeleton
-// so layout doesn't shift on upgrade.
+// so layout doesn't shift on upgrade. A vertical one renders its shown interval
+// in data-neo-slider-value-text, which sizes that header.
 templ SliderRange[N Number](opts SliderRangeOpts[N]) {
 	@SliderRangeAttrs(opts, nil) {
 		{ children... }
@@ -42,6 +54,9 @@ templ SliderRangeAttrs[N Number](opts SliderRangeOpts[N], attrs templ.Attributes
 		{ opts.Disabled.Attrs("disabled")... }
 		{ opts.StaticMarks.Attrs("static-marks")... }
 		{ opts.AriaLabel.Attrs("aria-label")... }
+		if text := opts.valueText(); text != "" {
+			data-neo-slider-value-text={ text }
+		}
 		{ attrs... }
 	>
 		{ children... }

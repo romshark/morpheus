@@ -42,6 +42,36 @@ type SliderOpts[N Number] struct {
 	AriaLabel Attr[string]
 }
 
+// valueText returns the shown value, or "" for a horizontal slider. The CSS
+// sizes a vertical one to it before upgrade.
+func (o SliderOpts[N]) valueText() string {
+	if !o.Vertical.Or(false) {
+		return ""
+	}
+	lo, hi := sliderBounds(o.Min, o.Max)
+	return formatSliderValue(o.Value, o.Step, lo, lo, hi)
+}
+
+// sliderBounds mirrors the min and max getters of the JS hosts.
+func sliderBounds[N Number](lo, hi Attr[N]) (float64, float64) {
+	l, h := float64(lo.Or(0)), float64(hi.Or(100))
+	if h <= l {
+		h = l + 1
+	}
+	return l, h
+}
+
+// formatSliderValue clamps v, or dflt when unset, to [lo, hi] and renders it
+// with the decimals of step. It mirrors formatNumber of the JS hosts.
+func formatSliderValue[N Number](v, step Attr[N], dflt, lo, hi float64) string {
+	f := dflt
+	if v.IsSet() {
+		f = float64(v.Or(0))
+	}
+	digits := decimalDigits(float64(step.Or(1)))
+	return strconv.FormatFloat(min(max(f, lo), hi), 'f', digits, 64)
+}
+
 // formatNumber renders n in its shortest string form, minimum-precision
 // 'g' for floats and base 10 for integers. Matches the JS `String(num)`
 // pretty-print used in min/max/value attrs.

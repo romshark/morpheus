@@ -23,11 +23,23 @@ type SliderRangeOpts[N Number] struct {
 	AriaLabel   Attr[string]
 }
 
+// valueText returns the shown interval, or "" for a horizontal slider. The CSS
+// sizes a vertical one to it before upgrade.
+func (o SliderRangeOpts[N]) valueText() string {
+	if !o.Vertical.Or(false) {
+		return ""
+	}
+	lo, hi := sliderBounds(o.Min, o.Max)
+	return formatSliderValue(o.ValueMin, o.Step, lo, lo, hi) + "-" +
+		formatSliderValue(o.ValueMax, o.Step, hi, lo, hi)
+}
+
 // SliderRange renders <neo-slider-range>. Unlike [Slider], this wrapper
 // does not server-prerender markup; the 2-thumb / fill-between
 // layout is built on connect, and there's no JS adopt() path. The
 // kit's `:not(:defined)` placeholder reserves a header + track skeleton
-// so layout doesn't shift on upgrade.
+// so layout doesn't shift on upgrade. A vertical one renders its shown interval
+// in data-neo-slider-value-text, which sizes that header.
 func SliderRange[N Number](opts SliderRangeOpts[N]) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -155,6 +167,25 @@ func SliderRangeAttrs[N Number](opts SliderRangeOpts[N], attrs templ.Attributes)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
+			if text := opts.valueText(); text != "" {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " data-neo-slider-value-text=\"")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var4 string
+				templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(text).Resolve(ctx)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `neo/sliderrange.templ`, Line: 58, Col: 36}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\"")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
 			templ_7745c5c3_Err = templruntime.RenderAttributes(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_ElementWriter, "neo-slider-range", attrs)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -169,7 +200,7 @@ func SliderRangeAttrs[N Number](opts SliderRangeOpts[N], attrs templ.Attributes)
 			}
 			templ.ReleaseBuffer(templ_7745c5c3_Buffer)
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, ">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -177,7 +208,7 @@ func SliderRangeAttrs[N Number](opts SliderRangeOpts[N], attrs templ.Attributes)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</neo-slider-range>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</neo-slider-range>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

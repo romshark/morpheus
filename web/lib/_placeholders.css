@@ -183,16 +183,117 @@ neo-progress:not(:defined):not([vertical]:not([vertical="false"])):has(> [data-n
 	);
 }
 
+/* A vertical host is as wide as its header, which is the label and value in
+ * ::before plus the smaller unit in ::after. The max-content width of a
+ * wrapping row is the sum of both. The percentage bases, which don't count
+ * for that width, then put the rail on its own line. */
 :is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical]:not([vertical="false"]) {
+	--_neo-placeholder-value: "0";
+	--_neo-placeholder-value-space: 0.4rem;
+	--_neo-placeholder-label-gap: 0rem;
+	--_neo-placeholder-unit-gap: 0rem;
+	--_neo-placeholder-marks: 0rem;
+	flex-flow: row wrap;
+	align-content: start;
+	gap: 0.5rem var(--_neo-placeholder-unit-gap);
 	width: max-content;
+	/* The rail, the column gap of the upgraded grid and the marks. */
+	min-width: calc(var(--neo-slider-track-height, 0.375rem) + 0.75rem + var(--_neo-placeholder-marks));
+	max-width: 100%;
+}
+
+:is(neo-slider, neo-progress):not(:defined)[vertical][min] {
+	--_neo-placeholder-value: attr(min);
+}
+
+:is(neo-slider, neo-progress):not(:defined)[vertical][value] {
+	--_neo-placeholder-value: attr(value);
+}
+
+neo-progress:not(:defined)[vertical]:not([vertical="false"]) {
+	--_neo-placeholder-value-space: 0rem;
+}
+
+/* An indeterminate bar keeps the 1ch minimum of its empty value. */
+neo-progress:not(:defined)[vertical][indeterminate]:not([indeterminate="false"]) {
+	--_neo-placeholder-value: "0";
+}
+
+/* 2 padded values and the gaps around the separator. */
+neo-slider-range:not(:defined)[vertical]:not([vertical="false"]) {
+	--_neo-placeholder-min: "0";
+	--_neo-placeholder-max: "100";
+	--_neo-placeholder-value: var(--_neo-placeholder-min) "-" var(--_neo-placeholder-max);
+	--_neo-placeholder-value-space: 1.3rem;
+}
+
+neo-slider-range:not(:defined)[vertical][min] {
+	--_neo-placeholder-min: attr(min);
+}
+
+neo-slider-range:not(:defined)[vertical][max] {
+	--_neo-placeholder-max: attr(max);
+}
+
+neo-slider-range:not(:defined)[vertical][value-min] {
+	--_neo-placeholder-min: attr(value-min);
+}
+
+neo-slider-range:not(:defined)[vertical][value-max] {
+	--_neo-placeholder-max: attr(value-max);
+}
+
+/* CSS can't format a value to the decimals of `step`. neo.Slider and
+ * neo.SliderRange render the formatted text. */
+:is(neo-slider, neo-slider-range):not(:defined)[vertical][data-neo-slider-value-text] {
+	--_neo-placeholder-value: attr(data-neo-slider-value-text);
+}
+
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical][label]:not([label=""]) {
+	--_neo-placeholder-label-gap: 0.5rem;
+}
+
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical][unit]:not([unit=""]) {
+	--_neo-placeholder-unit-gap: 0.25rem;
+}
+
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical][hide-value]:not([hide-value="false"]) {
+	--_neo-placeholder-value: "";
+	--_neo-placeholder-value-space: 0rem;
+	--_neo-placeholder-label-gap: 0rem;
+	--_neo-placeholder-unit-gap: 0rem;
+}
+
+/* The zero-width space prevents kerning between label and value. The empty
+ * alternative text hides the content from screen readers. */
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical]:not([vertical="false"])::before {
+	content: attr(label) "\200b" var(--_neo-placeholder-value) / "";
+	box-sizing: border-box;
+	flex: 0 0 100%;
+	width: auto;
+	padding-inline-end: calc(var(--_neo-placeholder-label-gap) + var(--_neo-placeholder-value-space));
+	overflow: clip;
+	color: transparent;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
 
 :is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical]:not([vertical="false"])::after {
-	width: var(--neo-slider-track-height, 0.375rem);
+	content: attr(unit) / "";
+	box-sizing: border-box;
+	flex: 0 0 calc(0% + var(--neo-slider-track-height, 0.375rem));
+	min-width: 0;
 	height: var(--neo-slider-vertical-track-length, 12rem);
 	min-height: 6rem;
-	/* The column gap the upgraded grid puts between rail and marks. */
-	margin-inline: 0 0.75rem;
+	margin-inline: 0;
+	overflow: clip;
+	color: transparent;
+	font-size: 0.85em;
+	white-space: nowrap;
+}
+
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical][hide-value]:not([hide-value="false"])::after {
+	content: "";
 }
 
 :is(neo-slider, neo-slider-range):not(:defined)[vertical]:not([vertical="false"])::after {
@@ -201,21 +302,22 @@ neo-progress:not(:defined):not([vertical]:not([vertical="false"])):has(> [data-n
 
 /* A mark with a label adds the marks column after the gap, 1 line of the
  * mark font wide. The labels overflow it. */
-:is(neo-slider, neo-slider-range):not(:defined)[vertical]:not([vertical="false"]):has(
-	> [data-neo-slider-mark]:not(:empty)
-)::after,
-neo-progress:not(:defined)[vertical]:not([vertical="false"]):has(> [data-neo-progress-mark]:not(:empty))::after {
-	margin-inline-end: calc(0.75rem + 1.2 * var(--neo-slider-mark-label-font-size, 0.75rem));
+:is(neo-slider, neo-slider-range):not(:defined)[vertical]:has(> [data-neo-slider-mark]:not(:empty)) {
+	--_neo-placeholder-marks: calc(1.2 * var(--neo-slider-mark-label-font-size, 0.75rem));
+}
+
+/* 0.4rem is the inline margin of the marks column. */
+neo-progress:not(:defined)[vertical]:has(> [data-neo-progress-mark]:not(:empty)) {
+	--_neo-placeholder-marks: calc(0.4rem + 1.2 * var(--neo-slider-mark-label-font-size, 0.75rem));
 }
 
 /* A collapsed header still leaves its empty grid row and row gap above the
- * vertical rail; keep ::before as a 0-size item to match. */
+ * vertical rail; keep ::before as a 0-height line to match. */
 :is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical]:not([vertical="false"]):is(
 	:not([label]),
 	[label=""]
 )[hide-value]:not([hide-value="false"])::before {
 	display: block;
-	width: 0;
 	height: 0;
 	margin-block: 0;
 }

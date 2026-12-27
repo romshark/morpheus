@@ -5,6 +5,8 @@ package neo
 // The JS host builds the painted slider (header, track + fill + thumb, marks)
 // into a shadow root on connect, kept out of light DOM so a Datastar fat-morph
 // can't wipe it, letting a plain `value` change ease instead of snapping.
+// A vertical slider renders its shown value in data-neo-slider-value-text,
+// which sizes the header before the upgrade.
 templ Slider[N Number](opts SliderOpts[N]) {
 	@SliderAttrs(opts, nil) {
 		{ children... }
@@ -31,6 +33,9 @@ templ SliderAttrs[N Number](opts SliderOpts[N], attrs templ.Attributes) {
 			aria-disabled="true"
 		}
 		{ opts.AriaLabel.Attrs("aria-label")... }
+		if text := opts.valueText(); text != "" {
+			data-neo-slider-value-text={ text }
+		}
 		{ attrs... }
 	>
 		for _, m := range opts.Marks {
