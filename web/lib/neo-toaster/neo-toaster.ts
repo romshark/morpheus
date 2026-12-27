@@ -275,6 +275,15 @@ export class NeoToaster extends HTMLElement {
 						return;
 					}
 					const entry = this.#toasts.find((t) => t.el === n);
+					// A moved toast. Putting it back would be another move, without end.
+					if (entry && n.isConnected) {
+						if (n.parentNode === this) this.#updateLayout();
+						else {
+							this.#cancelToastRemoval(entry);
+							this.#releaseToast(n);
+						}
+						return;
+					}
 					if (entry) {
 						// A fat morph removed a tracked toast. Re-attach it and
 						// run the animated leave; `removeToast` pulls it out for
