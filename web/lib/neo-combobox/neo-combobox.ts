@@ -3,6 +3,7 @@
 // options live instead of cloned.
 
 import { boolAttr } from "../command";
+import { NAME_ATTRS, setOrRemove } from "../field-name";
 import { labelAttr } from "../label-name";
 import {
 	cloneAsyncPlaceholder,
@@ -142,6 +143,7 @@ COMBOBOX_SHADOW_TEMPLATE.innerHTML = `
       outline-offset: 2px;
     }
   }
+  [data-neo-combobox-value] { display: contents; }
   [data-neo-combobox-label] {
     flex: 1 1 auto;
     display: flex;
@@ -357,9 +359,9 @@ COMBOBOX_SHADOW_TEMPLATE.innerHTML = `
     display: none !important;
   }
 </style>
-<button type="button" tabindex="0" data-neo-combobox-trigger aria-haspopup="listbox" aria-expanded="false">
-  <span part="label" data-neo-combobox-label></span>
-  <slot name="trigger" data-neo-combobox-trigger-slot></slot>
+<button type="button" id="trigger" tabindex="0" data-neo-combobox-trigger aria-haspopup="listbox" aria-expanded="false">
+  <span id="value" data-neo-combobox-value><span part="label" data-neo-combobox-label></span>
+  <slot name="trigger" data-neo-combobox-trigger-slot></slot></span>
   <neo-icon name="chevrons-up-down" part="caret" data-neo-combobox-caret aria-hidden="true"></neo-icon>
 </button>
 <div data-neo-combobox-list hidden>
@@ -385,7 +387,7 @@ export class NeoCombobox extends NeoListbox {
 		"placeholder",
 		"search-placeholder",
 		"search-label",
-		"aria-label",
+		...NAME_ATTRS,
 		"caret",
 		"list",
 		...POPOVER_ATTRS,
@@ -467,6 +469,7 @@ export class NeoCombobox extends NeoListbox {
 			this.#syncOptions();
 			this.#applyValuesFromAttr();
 		});
+		this.fieldName.queue();
 		this.syncDisabledState();
 		// Read options from the external <neo-datalist> this host's list="<id>"
 		// points at; its writes reconcile through the light-DOM observer.
@@ -479,6 +482,7 @@ export class NeoCombobox extends NeoListbox {
 		this.observer = null;
 		this.observerPauseDepth = 0;
 		this.ready = false;
+		this.fieldName.disconnect();
 		this.disconnectPanelResize();
 		this.trigger?.removeEventListener("click", this.#onTriggerClick);
 		this.trigger?.removeEventListener("keydown", this.#onTriggerKeyDown);
@@ -535,8 +539,12 @@ export class NeoCombobox extends NeoListbox {
 			this.#input.placeholder = newValue ?? "Search…";
 			return;
 		}
-		if (name === "aria-label" || name === "search-label") {
-			this.#syncA11y();
+		if (NAME_ATTRS.includes(name)) {
+			this.fieldName.queue();
+			return;
+		}
+		if (name === "search-label") {
+			this.syncName();
 			return;
 		}
 		if (name === "caret") {
@@ -779,17 +787,15 @@ export class NeoCombobox extends NeoListbox {
 		this.#dispatchLoad();
 	}
 
+	protected override syncName() {
+		super.syncName();
+		setOrRemove(this.#optionsEl, "aria-label", this.accName);
+		const search = this.accName ? `${this.accName}: search` : "Search";
+		setAttrIfChanged(this.#input, "aria-label", labelAttr(this, "search-label", search));
+	}
+
 	#syncA11y() {
 		this.#input.placeholder = this.getAttribute("search-placeholder") ?? "Search…";
-		const label = this.getAttribute("aria-label");
-		if (label) {
-			this.trigger.setAttribute("aria-label", label);
-			this.#optionsEl.setAttribute("aria-label", label);
-		} else {
-			this.trigger.removeAttribute("aria-label");
-			this.#optionsEl.removeAttribute("aria-label");
-		}
-		this.#input.setAttribute("aria-label", labelAttr(this, "search-label", label ? `${label}: search` : "Search"));
 		if (this.id) {
 			const listID = `${this.id}-list`;
 			// biome-ignore lint/plugin/no-id-write: listEl is in the shadow root

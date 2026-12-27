@@ -25,6 +25,10 @@ This file records the notable changes of each release in the format of [Keep a C
 - Fade a `<neo-input-group>` evenly once all its controls are disabled, including `<neo-select>` and `<neo-combobox>`.
 - Draw the kit's focus ring on `<neo-breadcrumb>` links and its overflow menu. They used a text-colored ring, which forced colors mode removes.
 - Replace the whole selection when typing over it to the end of a masked `<neo-textinput>`.
+- Name `<neo-textinput>`, `<neo-textarea>`, `<neo-select>`, `<neo-combobox>`, `<neo-slider>` and `<neo-slider-range>` from `aria-labelledby` and a `<label>`, and `<neo-rating>` from a wrapping `<label>`. Screen readers announced them without a name.
+- Describe `<neo-textinput>` and `<neo-textarea>` with the text of their `aria-describedby`, including a `<neo-tooltip>`. It was lost.
+- Announce the value of a named `<neo-select>` and `<neo-combobox>`. An `aria-label` replaced it.
+- Name a `<neo-checkbox>`, `<neo-switch>` and `<neo-radio-group>` from label text after it when a blocking script loads the bundle, and leave out `aria-hidden` text.
 - Fire `change` 1 time per committed `<neo-textinput>` edit. Reformatted fields could skip it or send it 2 times.
 - Block the form while a `<neo-textinput>` or `<neo-textarea>` is invalid, as native fields do. An empty `required` field, a `pattern` mismatch or an invalid `type="email"` was submitted. `novalidate` on the form turns validation off.
 - Keep the `spacing` and the clamped `per-view` of a `<neo-carousel>` through a morph. A `--neo-carousel-spacing` set on the element in page CSS now wins over `spacing`.

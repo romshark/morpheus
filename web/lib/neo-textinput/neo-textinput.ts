@@ -5,6 +5,7 @@ import "../neo-icon";
 import { setAriaRef } from "../aria-ref";
 import { boolAttr, openCommand } from "../command";
 import { isRTL, logicalArrow } from "../direction";
+import { type FieldName, NAME_AND_DESCRIPTION_ATTRS, nativeFieldName } from "../field-name";
 import { mirrorValidity } from "../field-validity";
 import { setState } from "../internal-state";
 import { labelAttr } from "../label-name";
@@ -125,10 +126,6 @@ const PASSTHROUGH_ATTRS = [
 	"minlength",
 	"pattern",
 	"autofocus",
-	// The host's accessible name goes to the field, the focusable control.
-	"aria-label",
-	"aria-labelledby",
-	"aria-describedby",
 	// A text field ignores these natively.
 	"min",
 	"max",
@@ -876,10 +873,12 @@ export class NeoTextInput extends HTMLElement {
 		"list",
 		...POPOVER_ATTRS,
 		...PASSTHROUGH_ATTRS,
+		...NAME_AND_DESCRIPTION_ATTRS,
 	];
 
 	#internals: ElementInternals;
 	#innerInput: HTMLInputElement | null = null;
+	#fieldName: FieldName;
 	#chipsEl!: HTMLElement;
 	#chipStatusEl!: HTMLElement;
 	#placeholderMeasure!: HTMLElement;
@@ -955,6 +954,7 @@ export class NeoTextInput extends HTMLElement {
 		this.#internals = this.attachInternals();
 		const root = this.attachShadow({ mode: "open" });
 		root.appendChild(SHADOW_TEMPLATE.content.cloneNode(true));
+		this.#fieldName = nativeFieldName(this, this.#internals, root.querySelector("input")!);
 		this.#chipsEl = root.querySelector("[data-neo-textinput-chips]")!;
 		this.#chipStatusEl = root.querySelector("[data-neo-textinput-chip-status]")!;
 		this.#placeholderMeasure = root.querySelector("[data-neo-textinput-measure] > span")!;
@@ -973,6 +973,7 @@ export class NeoTextInput extends HTMLElement {
 		this.#rebuildFormatter();
 		this.#applyValue(this.getAttribute(ATTR_VALUE) ?? "");
 		this.#syncPassthrough();
+		this.#fieldName.queue();
 		this.#syncFormValue();
 		this.#connectChildObserver();
 		this.addEventListener("focusin", this.#onHostFocusIn);
@@ -1018,6 +1019,7 @@ export class NeoTextInput extends HTMLElement {
 		this.#scrubDrag = null;
 		setState(this.#internals, "scrubbing", false);
 		this.#childObserver.disconnect();
+		this.#fieldName.disconnect();
 		this.removeEventListener("focusin", this.#onHostFocusIn);
 		this.removeEventListener("focusout", this.#onHostFocusOut);
 		this.removeEventListener("click", this.#onSuggestClick);
@@ -1123,6 +1125,10 @@ export class NeoTextInput extends HTMLElement {
 			case "list":
 				this.syncDatalist();
 				return;
+		}
+		if (NAME_AND_DESCRIPTION_ATTRS.includes(name)) {
+			this.#fieldName.queue();
+			return;
 		}
 		if (PASSTHROUGH_ATTRS.includes(name)) {
 			this.#syncOnePassthrough(name);

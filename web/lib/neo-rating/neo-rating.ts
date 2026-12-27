@@ -1,4 +1,5 @@
 import { boolAttr } from "../command";
+import { nameFromLabel } from "../label-name";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 
 const ATTR_VALUE = "value";
@@ -299,7 +300,7 @@ export class NeoRating extends HTMLElement {
 		const label = this.getAttribute(ATTR_LABEL);
 		if (label && !this.hasAttribute("aria-labelledby")) {
 			setAttrIfChanged(this, "aria-label", label);
-		}
+		} else nameFromLabel(this);
 
 		const disabled = boolAttr(this, ATTR_DISABLED, false);
 		const readonly = boolAttr(this, ATTR_READONLY, false);

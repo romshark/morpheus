@@ -3,6 +3,7 @@
 // content then keeps its real custom-element lifecycle instead of being cloned.
 
 import { boolAttr } from "../command";
+import { NAME_ATTRS, setOrRemove } from "../field-name";
 import { NavEngine } from "../nav-engine";
 import {
 	cloneAsyncPlaceholder,
@@ -104,6 +105,7 @@ SELECT_SHADOW_TEMPLATE.innerHTML = `
     background-image: var(--neo-disabled-overlay);
     pointer-events: none;
   }
+  [data-neo-select-value] { display: contents; }
   [data-neo-select-label] {
     flex: 1 1 auto;
     display: flex;
@@ -205,9 +207,9 @@ SELECT_SHADOW_TEMPLATE.innerHTML = `
     display: none !important;
   }
 </style>
-<button type="button" tabindex="0" data-neo-select-trigger aria-haspopup="listbox" aria-expanded="false">
-  <span part="label" data-neo-select-label></span>
-  <slot name="trigger" data-neo-select-trigger-slot></slot>
+<button type="button" id="trigger" tabindex="0" data-neo-select-trigger aria-haspopup="listbox" aria-expanded="false">
+  <span id="value" data-neo-select-value><span part="label" data-neo-select-label></span>
+  <slot name="trigger" data-neo-select-trigger-slot></slot></span>
   <neo-icon name="chevrons-up-down" part="caret" data-neo-select-caret aria-hidden="true"></neo-icon>
 </button>
 <div data-neo-select-list role="listbox" tabindex="-1" hidden>
@@ -225,7 +227,7 @@ export class NeoSelect extends NeoListbox {
 		"open",
 		"disabled",
 		"placeholder",
-		"aria-label",
+		...NAME_ATTRS,
 		"caret",
 		"list",
 		...POPOVER_ATTRS,
@@ -298,6 +300,7 @@ export class NeoSelect extends NeoListbox {
 			this.#syncOptions();
 			this.#applyValueFromAttr();
 		});
+		this.fieldName.queue();
 		this.syncDisabledState();
 		// Read options from the external <neo-datalist> this host's list="<id>"
 		// points at; its DOM writes reconcile through the light-DOM observer.
@@ -310,6 +313,7 @@ export class NeoSelect extends NeoListbox {
 		this.observer = null;
 		this.observerPauseDepth = 0;
 		this.ready = false;
+		this.fieldName.disconnect();
 		this.disconnectPanelResize();
 		this.trigger?.removeEventListener("click", this.#onTriggerClick);
 		this.trigger?.removeEventListener("keydown", this.#onTriggerKeyDown);
@@ -345,7 +349,11 @@ export class NeoSelect extends NeoListbox {
 			if (!this.applyingValue) this.#applyValueFromAttr();
 			return;
 		}
-		if (name === "placeholder" || name === "aria-label") {
+		if (NAME_ATTRS.includes(name)) {
+			this.fieldName.queue();
+			return;
+		}
+		if (name === "placeholder") {
 			this.#syncA11y();
 			this.#applyValueFromAttr();
 			return;
@@ -530,12 +538,12 @@ export class NeoSelect extends NeoListbox {
 		this.#dispatchLoad();
 	}
 
+	protected override syncName() {
+		super.syncName();
+		setOrRemove(this.listEl, "aria-label", this.accName);
+	}
+
 	#syncA11y() {
-		const label = this.getAttribute("aria-label");
-		if (label) this.trigger.setAttribute("aria-label", label);
-		else this.trigger.removeAttribute("aria-label");
-		if (label) this.listEl.setAttribute("aria-label", label);
-		else this.listEl.removeAttribute("aria-label");
 		if (this.id) {
 			const listID = `${this.id}-list`;
 			// biome-ignore lint/plugin/no-id-write: listEl is in the shadow root

@@ -5,6 +5,7 @@
 
 import { boolAttr } from "../command";
 import { isRTL, logicalArrow } from "../direction";
+import { FieldName, NAME_ATTRS, wrappingLabel } from "../field-name";
 import { setState } from "../internal-state";
 import {
 	collectMarks,
@@ -72,9 +73,9 @@ export class NeoSliderRange extends HTMLElement {
 		ATTR_EASING,
 		ATTR_DISABLED,
 		ATTR_STATIC_MARKS,
-		// Observed so a runtime aria-label change refreshes the derived
+		// Observed so a runtime name change refreshes the derived
 		// min/max accessible names (see #syncAriaMeta).
-		"aria-label",
+		...NAME_ATTRS,
 	];
 
 	#rendered = false;
@@ -135,6 +136,15 @@ export class NeoSliderRange extends HTMLElement {
 	#markLayoutFrame: number | null = null;
 
 	#internals: ElementInternals;
+	#accName = "";
+	#fieldName = new FieldName(
+		this,
+		() => wrappingLabel(this),
+		(name) => {
+			this.#accName = name;
+			this.#syncAriaMeta();
+		},
+	);
 
 	constructor() {
 		super();
@@ -142,6 +152,7 @@ export class NeoSliderRange extends HTMLElement {
 	}
 
 	connectedCallback() {
+		this.#fieldName.queue();
 		if (!this.shadowRoot) {
 			const root = this.attachShadow({ mode: "open" });
 			root.adoptedStyleSheets = [SHEET];
@@ -172,6 +183,7 @@ export class NeoSliderRange extends HTMLElement {
 	}
 
 	disconnectedCallback() {
+		this.#fieldName.disconnect();
 		this.#endDrag();
 		window.removeEventListener("scroll", this.#invalidateDragRect, true);
 		window.removeEventListener("resize", this.#invalidateDragRect);
@@ -223,7 +235,7 @@ export class NeoSliderRange extends HTMLElement {
 			this.#syncLabel();
 			this.#syncHeaderVisibility();
 			this.#syncAriaMeta();
-		} else if (name === "aria-label") this.#syncAriaMeta();
+		} else if (NAME_ATTRS.includes(name)) this.#fieldName.queue();
 		else if (name === ATTR_UNIT) this.#syncUnit();
 		else if (name === ATTR_HIDE_VALUE) {
 			this.#syncValueVisibility();
@@ -643,7 +655,7 @@ export class NeoSliderRange extends HTMLElement {
 		const orientation = this.#isVertical() ? "vertical" : "horizontal";
 		const min = String(this.min);
 		const max = String(this.max);
-		const labelText = this.getAttribute(ATTR_LABEL) || this.getAttribute("aria-label") || "";
+		const labelText = this.getAttribute(ATTR_LABEL) || this.#accName;
 		const minName = labelText ? `${labelText} minimum` : "Minimum";
 		const maxName = labelText ? `${labelText} maximum` : "Maximum";
 		if (this.#thumbMinEl) {

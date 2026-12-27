@@ -1,4 +1,5 @@
 import { boolAttr, boolCommand, openCommand } from "./command";
+import { FieldName, setOrRemove } from "./field-name";
 import { setState } from "./internal-state";
 import { cloneDatalistOptionsInto, externalDatalistFor } from "./neo-datalist";
 import { setAttrIfChanged } from "./neo-morph-resilient";
@@ -120,6 +121,23 @@ export abstract class NeoListbox extends HTMLElement {
 	constructor() {
 		super();
 		this.internals = this.attachInternals();
+	}
+
+	protected accName = "";
+	protected fieldName = new FieldName(
+		this,
+		() => this.internals.labels,
+		(name) => {
+			this.accName = name;
+			this.syncName();
+		},
+	);
+
+	// The trigger's aria-label replaces its content as the name. Referencing
+	// itself and the shown value keeps both announced.
+	protected syncName() {
+		setOrRemove(this.trigger, "aria-label", this.accName);
+		setOrRemove(this.trigger, "aria-labelledby", this.accName && "trigger value");
 	}
 
 	protected trigger!: HTMLButtonElement;

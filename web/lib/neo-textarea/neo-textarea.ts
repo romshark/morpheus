@@ -4,6 +4,7 @@
 // (border, background, resize handle); the field fills it.
 
 import { boolAttr } from "../command";
+import { type FieldName, NAME_AND_DESCRIPTION_ATTRS, nativeFieldName } from "../field-name";
 import { mirrorValidity } from "../field-validity";
 import { attachHostStyle, type HostStyle } from "../host-style";
 import { setState } from "../internal-state";
@@ -31,11 +32,6 @@ const PASSTHROUGH_ATTRS = [
 	"spellcheck",
 	"autocapitalize",
 	"inputmode",
-	// A host-level accessible name must be forwarded because the field is in
-	// the shadow root; the host itself isn't the focusable control.
-	"aria-label",
-	"aria-labelledby",
-	"aria-describedby",
 ];
 
 const TEMPLATE = document.createElement("template");
@@ -122,11 +118,13 @@ export class NeoTextarea extends HTMLElement {
 		"scale-horizontal",
 		"scale-vertical",
 		...PASSTHROUGH_ATTRS,
+		...NAME_AND_DESCRIPTION_ATTRS,
 	];
 
 	#internals: ElementInternals;
 	#textarea!: HTMLTextAreaElement;
 	#hostStyle: HostStyle;
+	#fieldName: FieldName;
 	#resizeObserver: ResizeObserver | null = null;
 	#ready = false;
 
@@ -137,6 +135,7 @@ export class NeoTextarea extends HTMLElement {
 		root.appendChild(TEMPLATE.content.cloneNode(true));
 		this.#textarea = root.querySelector("textarea")!;
 		this.#hostStyle = attachHostStyle(root);
+		this.#fieldName = nativeFieldName(this, this.#internals, this.#textarea);
 	}
 
 	get value(): string {
@@ -177,6 +176,7 @@ export class NeoTextarea extends HTMLElement {
 		this.#resizeObserver = new ResizeObserver(this.#autoResize);
 		this.#resizeObserver.observe(this);
 		this.#syncPassthrough();
+		this.#fieldName.queue();
 		this.#textarea.value = this.getAttribute("value") ?? "";
 		this.#syncFormValue();
 		this.#syncAll();
@@ -184,6 +184,7 @@ export class NeoTextarea extends HTMLElement {
 
 	disconnectedCallback() {
 		this.#ready = false;
+		this.#fieldName.disconnect();
 		this.#textarea.removeEventListener("input", this.#onInput);
 		this.#resizeObserver?.disconnect();
 		this.#resizeObserver = null;
@@ -201,6 +202,10 @@ export class NeoTextarea extends HTMLElement {
 				this.#syncFormValue();
 				this.#autoResize();
 			}
+			return;
+		}
+		if (NAME_AND_DESCRIPTION_ATTRS.includes(name)) {
+			this.#fieldName.queue();
 			return;
 		}
 		if (PASSTHROUGH_ATTRS.includes(name)) {

@@ -5,6 +5,7 @@
 
 import { boolAttr } from "../command";
 import { isRTL, logicalArrow } from "../direction";
+import { FieldName, NAME_ATTRS, wrappingLabel } from "../field-name";
 import { setState } from "../internal-state";
 import {
 	collectMarks,
@@ -71,9 +72,9 @@ export class NeoSlider extends HTMLElement {
 		ATTR_MARKS_ONLY,
 		ATTR_EASING,
 		ATTR_DISABLED,
-		// Observed so a runtime aria-label change refreshes the derived
+		// Observed so a runtime name change refreshes the derived
 		// aria-label on the thumb / value field (see #syncAriaMeta).
-		"aria-label",
+		...NAME_ATTRS,
 	];
 
 	#rendered = false;
@@ -126,6 +127,15 @@ export class NeoSlider extends HTMLElement {
 	#reflectingValue = false;
 
 	#internals: ElementInternals;
+	#accName = "";
+	#fieldName = new FieldName(
+		this,
+		() => wrappingLabel(this),
+		(name) => {
+			this.#accName = name;
+			this.#syncAriaMeta();
+		},
+	);
 
 	constructor() {
 		super();
@@ -157,9 +167,11 @@ export class NeoSlider extends HTMLElement {
 		this.#observeMarkLayout();
 		this.#scheduleMarkLayoutSync();
 		this.#observeChildren();
+		this.#fieldName.queue();
 	}
 
 	disconnectedCallback() {
+		this.#fieldName.disconnect();
 		this.#endDrag();
 		window.removeEventListener("scroll", this.#invalidateDragRect, true);
 		window.removeEventListener("resize", this.#invalidateDragRect);
@@ -217,7 +229,7 @@ export class NeoSlider extends HTMLElement {
 			this.#syncLabel();
 			this.#syncHeaderVisibility();
 			this.#syncAriaMeta();
-		} else if (name === "aria-label") this.#syncAriaMeta();
+		} else if (NAME_ATTRS.includes(name)) this.#fieldName.queue();
 		else if (name === ATTR_UNIT) this.#syncUnit();
 		else if (name === ATTR_HIDE_VALUE) {
 			this.#syncValueVisibility();
@@ -585,7 +597,7 @@ export class NeoSlider extends HTMLElement {
 	// attributes per thumb every frame; the relevant attribute handlers and
 	// #syncAll call it instead.
 	#syncAriaMeta() {
-		const accName = this.getAttribute(ATTR_LABEL) || this.getAttribute("aria-label");
+		const accName = this.getAttribute(ATTR_LABEL) || this.#accName;
 		const min = String(this.min);
 		const max = String(this.max);
 		this.#thumbEl?.setAttribute("aria-orientation", this.#isVertical() ? "vertical" : "horizontal");
