@@ -64,6 +64,8 @@ const COMBOBOX_SHADOW_TEMPLATE = document.createElement("template");
 //   push a single chip row past the single-select height. Trim it; min-height
 //   holds the floor, and wrapped chip rows still grow it. The placeholder text
 //   keeps the padding, because no floor applies without trigger-rich.
+// - [data-neo-combobox-list] padding: undoes the browser's [popover] rule,
+//   which applies in a dialog.
 // - :host([popover-fit-content]) [data-neo-combobox-list]: the positioner
 //   leaves width unset in this mode. Size to the option rows instead of
 //   forcing the trigger width, floored by min-width (trigger width) and capped
@@ -188,6 +190,7 @@ COMBOBOX_SHADOW_TEMPLATE.innerHTML = `
     max-width: min(var(--neo-popover-max-width, 22rem), calc(100vw - 1rem));
     max-height: calc(100dvh - 1rem);
     overflow: hidden;
+    padding: 0;
     box-sizing: border-box;
     background: var(--neo-popover-bg, #ffffff);
     color: var(--neo-popover-color, var(--page-fg, #111827));

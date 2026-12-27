@@ -3,7 +3,7 @@
 
 import { boolAttr } from "./command";
 import { isRTL } from "./direction";
-import { boundaryRect, scopingBoundary } from "./shadow-utils";
+import { boundaryRect, flatParent, scopingBoundary } from "./shadow-utils";
 
 export type Placement =
 	| "bottom-start"
@@ -111,6 +111,34 @@ interface PositionOptions {
 	minOpenWidth?: number;
 }
 
+// A modal <dialog> with a transform or backdrop-filter is the containing block
+// of a fixed panel and clips it. In the top layer nothing does.
+function raiseInDialog(panel: HTMLElement): void {
+	if (panel.matches(":popover-open") || !isClippedByDialog(panel)) return;
+	panel.popover = "manual";
+	// The browser centers a [popover] with these.
+	panel.style.margin = "0";
+	panel.style.inset = "0 auto auto 0";
+	panel.showPopover();
+	// The top layer stacks in the order of showPopover() and showModal(). Leaving
+	// it once the exit transition ends puts the panel on top again on the next open.
+	const observer = new ResizeObserver(() => {
+		if (panel.offsetHeight > 0) return;
+		observer.disconnect();
+		panel.popover = null;
+	});
+	observer.observe(panel);
+}
+
+// A panel nested in a raised one, such as a submenu, is out of the dialog already.
+function isClippedByDialog(panel: HTMLElement): boolean {
+	for (let el = flatParent(panel); el; el = flatParent(el)) {
+		if (el.matches(":popover-open")) return false;
+		if (el.matches("dialog:modal")) return true;
+	}
+	return false;
+}
+
 /**
  * Place `panel` relative to `anchor` per `placement`. `panel` must
  * already have `position: fixed`; this writes inline `top` / `left`.
@@ -142,6 +170,7 @@ export function positionPanelResult(
 	triggerGap: number,
 	opts: PositionOptions = {},
 ): PositionResult {
+	raiseInDialog(panel);
 	const rtl = isRTL(anchor);
 	if (rtl) placement = mirrorInline(placement);
 	const clamp = !!opts.clamp;
