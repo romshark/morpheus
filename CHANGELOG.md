@@ -15,9 +15,14 @@ This file records the notable changes of each release in the format of [Keep a C
 
 #### Components
 
+- Size a masked `<neo-textinput>` with `data-neo-textinput-mask-text` to its mask before upgrade. The field changed width on upgrade. `neo.TextInput` renders the attribute.
 - Fit `<neo-avatars>` to its avatars in Safari. Images with a large natural size left empty space after the row.
 - Draw the `<neo-kbd>` label in the full surrounding text color on a fainter background. At 70% it had a contrast of 2.6:1 in muted text of the default light theme, below the 4.5:1 of WCAG AA.
 - Stop `<neo-tabs>`, `<neo-slider>`, `<neo-slider-range>` and `<neo-progress>` from forcing a layout or style recalculation per element on page load. A page with many of them blocked the main thread for up to 0.9s.
+
+#### Templ wrappers
+
+- Render the widest text of the mask in `data-neo-textinput-mask-text` in `neo.TextInput`, which sizes the field before upgrade.
 
 ## [0.11.0] - 2026-12-20
 

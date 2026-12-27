@@ -13,7 +13,8 @@ import templruntime "github.com/a-h/templ/runtime"
 // component's shadow root. The host carries the options/passthrough
 // attributes; the field appears on upgrade. A chips field renders 1 hidden
 // [data-neo-textinput-preview] child per chip of Value, which shows the chips
-// before the element upgrades.
+// before the element upgrades. A masked field renders its mask's widest text in
+// data-neo-textinput-mask-text, which sizes the field before the upgrade.
 func TextInput(opts TextInputOpts) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -94,7 +95,7 @@ func TextInputAttrs(opts TextInputOpts, attrs templ.Attributes) templ.Component 
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression(chip).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `neo/textinput.templ`, Line: 19, Col: 42}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `neo/textinput.templ`, Line: 20, Col: 42}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
 			if templ_7745c5c3_Err != nil {

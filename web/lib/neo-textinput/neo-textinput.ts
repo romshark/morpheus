@@ -93,7 +93,8 @@ const measureObserver = new ResizeObserver((entries) => {
 });
 
 // The widest text a mask takes. A digit is "0" because the field sets
-// tabular-nums, and any other slot is a wide letter.
+// tabular-nums, and any other slot is a wide letter. textInputMaskText in
+// neo/textinput.go mirrors this. Keep the 2 in sync.
 function widestMaskText(mask: string): string {
 	let text = "";
 	for (const slot of parseMask(mask)) {

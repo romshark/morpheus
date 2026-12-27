@@ -205,7 +205,50 @@ func textInputMergedAttrs(opts TextInputOpts, attrs templ.Attributes) templ.Attr
 	maps.Copy(a, opts.Readonly.Attrs("readonly"))
 	maps.Copy(a, opts.Required.Attrs("required"))
 	maps.Copy(a, attrs)
+	if text := textInputMaskText(a); text != "" {
+		a["data-neo-textinput-mask-text"] = text
+	}
 	return a
+}
+
+// textInputMaskText returns the widest text of the mask in effect, or "" where
+// the field doesn't fit a mask. The CSS sizes the field to it before upgrade.
+// It mirrors parseMask in web/lib/mask.ts and widestMaskText in
+// web/lib/neo-textinput/neo-textinput.ts. Keep them in sync.
+// attrs is the merged attribute map.
+func textInputMaskText(attrs templ.Attributes) string {
+	mask, _ := attrs["mask"].(string)
+	if mask == "" || attrs["format"] == "number" {
+		return ""
+	}
+	if chips, _ := attrs["chips"].(string); chips != "" {
+		return ""
+	}
+	var b strings.Builder
+	prefix, _ := attrs["prefix"].(string)
+	b.WriteString(prefix)
+	escaped := false
+	for _, c := range mask {
+		switch {
+		case escaped:
+			b.WriteRune(c)
+			escaped = false
+		case c == '\\':
+			escaped = true
+		case c == '#':
+			b.WriteByte('0')
+		case c == 'l', c == 'a':
+			b.WriteByte('m')
+		case strings.ContainsRune("UAX*", c):
+			b.WriteByte('W')
+		default:
+			b.WriteRune(c)
+		}
+	}
+	if escaped {
+		b.WriteByte('\\')
+	}
+	return b.String()
 }
 
 // textInputChips returns the chips of a chips field's value as <neo-textinput>
