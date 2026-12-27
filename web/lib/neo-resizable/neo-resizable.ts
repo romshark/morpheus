@@ -94,6 +94,9 @@ export class NeoResizable extends HTMLElement {
 	];
 
 	#wired = new WeakSet<HTMLElement>();
+	// Handles missing from `handles`. They render nowhere, and stay in the DOM
+	// because they may hold the page's own icon.
+	#unlisted = new Set<HTMLElement>();
 	#childObserver: MutationObserver | null = null;
 	#active: ActiveDrag | null = null;
 	// Tracks the previous pointerdown for synthetic double-tap detection.
@@ -110,14 +113,10 @@ export class NeoResizable extends HTMLElement {
 	connectedCallback() {
 		this.#ready = true;
 		this.#syncHandles();
-		assignChildren(this, this.#slot);
 		// Re-reconcile handles when a morph strips/replaces the injected
 		// handle spans while the host stays connected (no disconnect/ connect fires).
 		// childList only (not subtree) so slotted-content morphs don't thrash this.
-		this.#childObserver = new MutationObserver(() => {
-			if (this.#ready) this.#syncHandles();
-			assignChildren(this, this.#slot);
-		});
+		this.#childObserver = new MutationObserver(() => this.#syncHandles());
 		this.#childObserver.observe(this, { childList: true });
 	}
 
@@ -175,30 +174,40 @@ export class NeoResizable extends HTMLElement {
 		// Reconcile against the live DOM, because a morph can strip or replace
 		// handle spans while the host stays connected. Adopt the DOM's handles
 		// (prerendered, morph-preserved or from before a move) so the inlined icon
-		// survives, drop undesired/duplicate ones, then create whatever's still
-		// missing. wireHandle self-guards against double-binding, which makes
+		// survives, hide unlisted and drop duplicate ones, then create whatever's
+		// still missing. wireHandle self-guards against double-binding, which makes
 		// re-entrant observer calls converge.
 		const seen = new Set<Handle>();
+		const unlisted = new Set<HTMLElement>();
 		for (const el of this.querySelectorAll<HTMLElement>(":scope > [data-neo-resizable-handle]")) {
 			const dir = el.getAttribute("data-neo-resizable-handle") as Handle | null;
 			const valid = dir !== null && (ALL_HANDLES as readonly string[]).includes(dir);
-			if (!valid || !desired.has(dir as Handle) || seen.has(dir as Handle)) {
+			// An icon the page adds while the handle is unlisted replaces the handle.
+			if (!valid || seen.has(dir as Handle) || (this.#unlisted.has(el) && this.#newIcon(dir as Handle))) {
 				el.remove();
 				continue;
 			}
-			this.#wireHandle(el);
 			seen.add(dir as Handle);
+			if (desired.has(dir as Handle)) this.#wireHandle(el);
+			else unlisted.add(el);
 		}
 
 		for (const dir of desired) {
 			if (!seen.has(dir)) this.#createHandle(dir);
 		}
+		this.#unlisted = unlisted;
+		assignChildren(this, this.#slot, unlisted);
+	}
+
+	// The page's icon for dir that no handle holds yet.
+	#newIcon(dir: Handle): HTMLElement | null {
+		return this.querySelector<HTMLElement>(`:scope > [data-neo-resizable-icon="${dir}"]`);
 	}
 
 	#createHandle(dir: Handle): void {
 		const wrap = document.createElement("span");
 		wrap.setAttribute("data-neo-resizable-handle", dir);
-		const userIcon = this.querySelector<HTMLElement>(`:scope > [data-neo-resizable-icon="${dir}"]`);
+		const userIcon = this.#newIcon(dir);
 		if (userIcon) {
 			wrap.appendChild(userIcon);
 		} else {
