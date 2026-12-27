@@ -732,7 +732,7 @@ func PageSlider(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " to drop the entire header row. The thumb still focuses on <neo-kbd>Tab</neo-kbd> and the value bubble still pops on hover/press, which keeps the control operable. This is the variant for inline placements where the value is shown elsewhere or doesn't need to be edited as text.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " to drop the entire header row. Name the slider with <code>aria-label</code> instead. The thumb still focuses on <neo-kbd>Tab</neo-kbd> and the value bubble still pops on hover/press, which keeps the control operable. This is the variant for inline placements where the value is shown elsewhere or doesn't need to be edited as text.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -20,10 +20,11 @@ neo-kbd {
 	padding: var(--neo-kbd-padding-y) 0.4rem;
 	border-radius: 0.3rem;
 	/* Colors derive from currentColor, not --page-fg, which keeps a chip
-	 * legible inside a colored container such as a primary button. */
+	 * legible inside a colored container such as a primary button.
+	 * The text keeps the inherited color undimmed, and a stronger tint puts
+	 * muted text on white below the 4.5:1 of WCAG 1.4.3. */
 	border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-	background: color-mix(in srgb, currentColor 5%, transparent);
-	color: color-mix(in srgb, currentColor 70%, transparent);
+	background: color-mix(in srgb, currentColor 3%, transparent);
 	font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 	font-size: 0.7em;
 	font-weight: 500;

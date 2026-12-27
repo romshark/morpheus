@@ -23,6 +23,14 @@ This file records the notable changes of each release in the format of [Keep a C
 
 - Raise the Firefox minimum from 129 to 136, which makes the floor Baseline March 2025. `<neo-codearea>` needs `contenteditable="plaintext-only"` to edit. The other components still run in Firefox 129.
 - Size a masked `<neo-textinput>` to the widest value its mask takes, or its placeholder if that is wider, instead of the 12rem `--neo-input-min-width`. A card number mask was cut off, and a short mask left empty space. A `width` on the element still wins.
+- Read the text direction from `dir` alone. A page that sets only the CSS `direction: rtl` gets left-to-right slider positions and arrow keys. Migration: set `dir="rtl"`.
+
+### Fixed
+
+#### Components
+
+- Draw the `<neo-kbd>` label in the full surrounding text color on a fainter background. At 70% it had a contrast of 2.6:1 in muted text of the default light theme, below the 4.5:1 of WCAG AA.
+- Stop `<neo-tabs>`, `<neo-slider>`, `<neo-slider-range>` and `<neo-progress>` from forcing a layout or style recalculation per element on page load. A page with many of them blocked the main thread for up to 0.9s.
 
 ## [0.11.0] - 2026-12-20
 

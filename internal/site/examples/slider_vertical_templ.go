@@ -36,6 +36,7 @@ func SliderVertical() templ.Component {
 			Unit:      neo.Set("°C"),
 			HideValue: neo.Set(true),
 			Vertical:  neo.Set(true),
+			AriaLabel: neo.Set("Temperature"),
 			Marks: []neo.SliderMark{
 				{Value: -20, Label: "-20"},
 				{Value: 0, Label: "0"},
