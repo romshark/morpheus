@@ -15,13 +15,18 @@ interface ShortcutMatcher {
 	key: string;
 }
 
-function parseShortcut(s: string): ShortcutMatcher | null {
-	const parts = s
-		.split(/[+-]/)
-		.map((p) => p.trim().toLowerCase())
+// A `+` or `-` at the end is the key itself, as in `Ctrl+-`.
+function splitShortcut(s: string): string[] {
+	return s
+		.trim()
+		.split(/[+-](?=.)/)
+		.map((p) => p.trim())
 		.filter(Boolean);
+}
+
+function parseShortcut(s: string): ShortcutMatcher | null {
 	const m: ShortcutMatcher = { cmd: false, ctrl: false, shift: false, alt: false, key: "" };
-	for (const p of parts) {
+	for (const p of splitShortcut(s.toLowerCase())) {
 		if (p === "cmd" || p === "meta" || p === "command") m.cmd = true;
 		else if (p === "mod") {
 			if (isMac()) m.cmd = true;
@@ -35,12 +40,8 @@ function parseShortcut(s: string): ShortcutMatcher | null {
 }
 
 function formatShortcut(s: string): string {
-	const parts = s
-		.split(/[+-]/)
-		.map((p) => p.trim())
-		.filter(Boolean);
 	const mac = isMac();
-	return parts
+	return splitShortcut(s)
 		.map((p) => {
 			const lower = p.toLowerCase();
 			if (lower === "cmd" || lower === "meta" || lower === "command" || lower === "mod") return mac ? "⌘" : "Ctrl";

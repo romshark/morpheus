@@ -30,6 +30,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Keep the disabled prev and next buttons, the ARIA attributes and the track's `tabindex` of a `<neo-carousel>` through a morph. Previous was enabled on the first slide until the next scroll.
 - Fire a `<neo-menuitem>` `shortcut` 1 time per press, and no longer after the item is removed. It fired 2 times.
 - Suppress a `<neo-menuitem>` `shortcut` while typing in a kit field such as `<neo-textinput>`, as in a native `<input>`. The key was lost, and `Mod+V` blocked paste. A focused checkbox or other non-text `<input>` no longer suppresses it, and a `<select>` now does.
+- Support `-` and `+` as the key of a `<neo-menuitem>` `shortcut`, as in `Ctrl+-`. It never fired, and the hint left out the key.
 - Scroll the current item of a `<neo-scroller>` into view when a blocking or `async` script loads the bundle.
 - Clear custom states such as `:state(dragging)` reliably in Safari. They could stay set after garbage collection.
 - Stop the separators of a `<neo-buttongroup>` from flickering on hover beside a `primary` button. Each separator is now the start border of the button after it.
