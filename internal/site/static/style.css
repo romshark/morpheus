@@ -206,7 +206,6 @@ code {
 		padding-block: 0;
 	}
 
-	/* Chrome prints every sheet blank when a page break cuts a <neo-aura>. */
 	.demo-frame {
 		break-inside: avoid;
 	}
