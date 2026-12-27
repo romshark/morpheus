@@ -934,6 +934,10 @@ export class NeoTextInput extends HTMLElement {
 	// The digit group a masked field steps while unfocused,
 	// which is the group the caret left on blur or the last one stepped.
 	#stepGroup: number | null = null;
+	// The value before the first user edit since the last change event.
+	#editStart: string | null = null;
+	// A change event went out and no edit followed.
+	#changeSent = false;
 	// sign maps pointer travel to the step direction.
 	// Up, or toward the inline end, increases.
 	#scrubDrag: {
@@ -1225,10 +1229,11 @@ export class NeoTextInput extends HTMLElement {
 		inp.type = this.getAttribute("type") ?? "text";
 		inp.addEventListener("beforeinput", this.#onBeforeInput);
 		inp.addEventListener("input", this.#onInput);
-		inp.addEventListener("change", this.#onChange);
+		inp.addEventListener("change", this.#onNativeChange);
 		inp.addEventListener("compositionstart", this.#onCompositionStart);
 		inp.addEventListener("compositionend", this.#onCompositionEnd);
 		inp.addEventListener("keydown", this.#onKeyDown);
+		inp.addEventListener("keypress", this.#onKeyPress);
 		inp.addEventListener("blur", this.#onInputBlur);
 		this.#innerInput = inp;
 	}
@@ -1399,6 +1404,7 @@ export class NeoTextInput extends HTMLElement {
 
 	#onCompositionStart = () => {
 		this.#composing = true;
+		this.#editStart ??= this.#innerInput!.value;
 	};
 
 	#onCompositionEnd = (e: Event) => {
@@ -1416,9 +1422,10 @@ export class NeoTextInput extends HTMLElement {
 		this.#beforeInputState = { value, selectionStart: start ?? value.length, raw };
 		const data = e.data;
 		if (fmt instanceof MaskFormatter && e.inputType === "insertText" && data && start !== null && end !== null) {
-			// Typing over a longer selection fills its class slots 1 char at a time.
-			// The browser's replace-and-reformat would repack raw and drop a trailing
-			// char ("123-456" with "123" selected, typing "777" gives "777-45").
+			// Typing over a longer selection with chars after it fills its class
+			// slots 1 char at a time. The browser's replace-and-reformat would move
+			// those chars into slots that can reject them ("AB-12" with "AB"
+			// selected, typing "C" gives "C").
 			if (end - start > data.length) {
 				e.preventDefault();
 				this.#writeMask(inp, fmt, data, start, end);
@@ -1479,6 +1486,7 @@ export class NeoTextInput extends HTMLElement {
 
 	// Re-emits input from the host, where frameworks listen.
 	#emitInput(value = this.value, rawValue = this.rawValue): void {
+		this.#changeSent = false;
 		this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
 		this.dispatchEvent(
 			new CustomEvent("neo-textinput-input", {
@@ -1490,6 +1498,8 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	#emitChange() {
+		this.#editStart = null;
+		this.#changeSent = true;
 		this.dispatchEvent(new Event("change", { bubbles: true }));
 		this.dispatchEvent(
 			new CustomEvent("neo-textinput-change", {
@@ -1500,15 +1510,18 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	// Writes data 1 char per class slot from start, skipping mask literals,
-	// which keeps the raw chars after it in place. Over a selection it stops at end,
-	// skips a char a slot rejects and leaves the rest selected for the next keys.
+	// which keeps the raw chars after it in place. Over a selection it stops at end
+	// and skips a char a slot rejects. The rest of the selection is deleted when
+	// only literals follow it, else it stays selected for the next keys.
 	// At a caret (end null) it overstrikes to the value's end, which a `*` slot
 	// taking a 2-unit char grows. It stops at a rejected char and parks the caret
 	// past any literals, on the next class slot.
 	#writeMask(inp: HTMLInputElement, fmt: MaskFormatter, data: string, start: number, end: number | null) {
 		const literals = fmt.literalPositions(inp.value);
+		this.#editStart ??= inp.value;
 		let v = inp.value;
 		let p = start;
+		let written = 0;
 		const skipLiterals = () => {
 			while (p < (end ?? v.length) && literals.has(p)) p++;
 		};
@@ -1522,8 +1535,15 @@ export class NeoTextInput extends HTMLElement {
 			}
 			v = v.slice(0, p) + out + v.slice(p + 1);
 			p++;
+			written = p;
 		}
 		skipLiterals();
+		let tail = end ?? v.length;
+		while (tail < v.length && literals.has(tail)) tail++;
+		if (end !== null && written > 0 && tail === v.length) {
+			v = fmt.format(fmt.extractRaw(v.slice(0, written))).formatted;
+			p = end = v.length;
+		}
 		inp.value = v;
 		inp.setSelectionRange(p, end ?? p);
 		this.#beforeInputState = null;
@@ -1538,6 +1558,7 @@ export class NeoTextInput extends HTMLElement {
 		const inp = this.#innerInput!;
 		const beforeInputState = this.#beforeInputState;
 		this.#beforeInputState = null;
+		this.#editStart ??= beforeInputState?.value ?? null;
 		const raw = this.#formatter.extractRaw(inp.value);
 		let { formatted, raw: canonRaw } = this.#formatter.format(raw);
 
@@ -1605,10 +1626,23 @@ export class NeoTextInput extends HTMLElement {
 	};
 
 	// The native change isn't composed and stops at the shadow root.
-	#onChange = () => {
+	#onNativeChange = () => {
 		// A chips draft isn't the control's committed value. Blur commits it
 		// from the host focusout path, which emits the one meaningful change.
-		if (!this.#chipsEnabled()) this.#emitChange();
+		if (this.#chipsEnabled() || this.#changeSent || this.#editStart === this.#innerInput!.value) return;
+		this.#emitChange();
+	};
+
+	// Browsers can skip the native change once script has written the value,
+	// as reformatting does.
+	#emitMissedChange() {
+		if (this.#chipsEnabled() || this.#editStart === null) return;
+		if (this.#editStart !== this.#innerInput!.value) this.#emitChange();
+	}
+
+	// Enter fires the native change after keypress, which a canceled keydown skips.
+	#onKeyPress = (e: KeyboardEvent) => {
+		if (e.key === "Enter") this.#emitMissedChange();
 	};
 
 	// Clones the options of the <neo-datalist> named by `list` into a managed
@@ -1906,7 +1940,7 @@ export class NeoTextInput extends HTMLElement {
 		this.#syncFormValue();
 		this.#syncStepper();
 		this.#emitInput();
-		if (commit) this.#onChange();
+		if (commit) this.#emitChange();
 	}
 
 	#caretGroup(fmt: MaskFormatter): number {
@@ -1919,6 +1953,8 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	#onInputBlur = () => {
+		this.#emitMissedChange();
+		this.#editStart = null;
 		const fmt = this.#formatter;
 		if (fmt instanceof MaskFormatter && this.#isMaskStep()) this.#stepGroup = this.#caretGroup(fmt);
 	};
@@ -2078,7 +2114,7 @@ export class NeoTextInput extends HTMLElement {
 		this.#scrubDrag = null;
 		setState(this.#internals, "scrubbing", false);
 		this.#scrubCover?.hidePopover();
-		if (this.#innerInput && this.#innerInput.value !== drag.start) this.#onChange();
+		if (this.#innerInput && this.#innerInput.value !== drag.start) this.#emitChange();
 	};
 
 	// The field is in the shadow root and the options in the light DOM,

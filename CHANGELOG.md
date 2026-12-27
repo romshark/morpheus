@@ -21,6 +21,8 @@ This file records the notable changes of each release in the format of [Keep a C
 - Style a `<neo-input-group>` button wrapped in a `<neo-popover>` or `<neo-tooltip>` as an addon.
 - Fade a `<neo-input-group>` evenly once all its controls are disabled, including `<neo-select>` and `<neo-combobox>`.
 - Draw the kit's focus ring on `<neo-breadcrumb>` links and its overflow menu. They used a text-colored ring, which forced colors mode removes.
+- Replace the whole selection when typing over it to the end of a masked `<neo-textinput>`.
+- Fire `change` 1 time per committed `<neo-textinput>` edit. Reformatted fields could skip it or send it 2 times.
 - Draw the full accent border on `<neo-alert variant>` under `prefers-contrast: more`. The faint tinted border won.
 - Fit `<neo-avatars>` to its avatars in Safari. Images with a large natural size left empty space after the row.
 - Draw the `<neo-kbd>` label in the full surrounding text color on a fainter background. At 70% it had a contrast of 2.6:1 in muted text of the default light theme, below the 4.5:1 of WCAG AA.
