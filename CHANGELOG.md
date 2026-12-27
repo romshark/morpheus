@@ -46,6 +46,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Follow reduced motion in the `easing` of `<neo-progress>`. The fill kept animating.
 - Redraw a `<neo-progress>` mark whose text or value changes in place, as in a morph. Adding or removing a mark also cleared the highlight of the reached ones.
 - Follow a changed or removed `label` of `<neo-progress>` in its `aria-label`. Screen readers announced the old label until the next value change, and a removed one for good.
+- Move the tab stop and the focus of `<neo-tree>` to an item that collapses over them. Tab skipped the tree, focus dropped to the page, and Safari could hang.
 - Stop the separators of a `<neo-buttongroup>` from flickering on hover beside a `primary` button. Each separator is now the start border of the button after it.
 - Fade the hover shadow of a `<neo-buttongroup>` or `<neo-toggle-group>` button over the next one. It was cut off when the pointer left. The `z-index` is now 3 on hover and 4 when selected, up from 1 and 2.
 - Stop `<neo-button>`, `<neo-toggle>` and `button-` links from flickering when the pointer is on their bottom edge, where the hover lift moved them off it. A click on the outermost pixel could also get lost. A hovered button that lifts now uses its `::before`.

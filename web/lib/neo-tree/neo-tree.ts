@@ -124,8 +124,8 @@ ITEM_TEMPLATE.innerHTML = `
 export class NeoTree extends HTMLElement {
 	#observer: MutationObserver | null = null;
 	#roleObserver: MutationObserver | null = null;
-	// Id of the item that last held focus, for restoration after a morph.
-	#focusedItemId = "";
+	// Item that last held focus, for restoration after a morph or a collapse.
+	#focusedItem: HTMLElement | null = null;
 
 	constructor() {
 		super();
@@ -143,8 +143,9 @@ export class NeoTree extends HTMLElement {
 		// The roving tabindex is kit-set and absent from SSR. A fat morph
 		// strips it (leaving no tab stop) and blurs a focused item to <body>.
 		// connectedCallback runs once; re-establish a tab stop and reseat focus
-		// after every morph. The observer settles even though the callbacks write
-		// tabindex themselves because they are idempotent.
+		// after every morph. A collapse can hide both, which `expanded` reports.
+		// The observer settles even though the callbacks write tabindex
+		// themselves because they are idempotent.
 		this.#observer = new MutationObserver(() => {
 			this.#ensureEntry();
 			this.#restoreFocusIfLost();
@@ -153,7 +154,7 @@ export class NeoTree extends HTMLElement {
 			childList: true,
 			subtree: true,
 			attributes: true,
-			attributeFilter: ["tabindex"],
+			attributeFilter: ["tabindex", "expanded"],
 		});
 	}
 
@@ -171,30 +172,51 @@ export class NeoTree extends HTMLElement {
 		if (!this.hasAttribute("role")) this.setAttribute("role", "tree");
 	};
 
-	// Make the first visible item the tab-stop unless one already is.
+	// Keep the tab stop on a visible item: the current one, the focused one if a
+	// morph stripped its tabindex, the collapsed item that hides it, or the first.
 	#ensureEntry() {
 		const items = this.#allItems();
 		if (items.length === 0) return;
-		if (items.some((it) => it.tabIndex === 0)) return;
-		const first = visibleItems(this)[0] ?? items[0];
-		first.tabIndex = 0;
+		const stop = items.find((it) => it.tabIndex === 0);
+		const last = stop ?? items.find((it) => it === this.#focusedItem);
+		const entry = last ? visibleEntry(last, this) : (visibleItems(this)[0] ?? items[0]);
+		if (entry === stop) return;
+		if (stop) stop.tabIndex = -1;
+		entry.tabIndex = 0;
 	}
 
-	// Reseat focus on the item whose id matches #focusedItemId if a morph
-	// stripped its tabindex (blurring it to <body>). Drops the target when
-	// the item is gone so a later patch re-adding the id can't grab focus.
+	// Reseat focus after a morph stripped the tabindex of #focusedItem or
+	// replaced it (found by id), blurring it to <body>, or after a collapse hid
+	// it. Drops the target when it can't take focus so a later patch can't grab it.
 	#restoreFocusIfLost() {
-		if (!this.#focusedItemId) return;
-		if (this.contains(document.activeElement)) return;
+		const last = this.#focusedItem;
+		if (!last) return;
 		const ae = document.activeElement;
-		if (ae && ae !== document.body) return;
-		const item = this.querySelector<HTMLElement>(`neo-tree-item[id="${CSS.escape(this.#focusedItemId)}"]`);
-		if (!item || !this.contains(item)) {
-			this.#focusedItemId = "";
+		const within = this.contains(ae);
+		if (!within && ae && ae !== document.body) return;
+		const item = this.contains(last) ? last : this.#itemById(last.id);
+		if (!item) {
+			this.#focusedItem = null;
 			return;
 		}
-		item.tabIndex = 0;
-		item.focus();
+		if (item !== last) {
+			// The parent slots the replacement in its own observer, which can run
+			// after this one, and an unslotted item can't take focus.
+			this.#focusedItem = item;
+			queueMicrotask(() => this.#restoreFocusIfLost());
+			return;
+		}
+		const entry = visibleEntry(item, this);
+		if (within && entry === item) return;
+		// Written only when missing. An unconditional write re-fires the observer
+		// forever if the entry can't take focus.
+		if (!entry.hasAttribute("tabindex")) entry.tabIndex = -1;
+		entry.focus();
+		if (document.activeElement !== entry) this.#focusedItem = null;
+	}
+
+	#itemById(id: string): HTMLElement | null {
+		return id ? this.querySelector<HTMLElement>(`neo-tree-item[id="${CSS.escape(id)}"]`) : null;
 	}
 
 	#allItems(): HTMLElement[] {
@@ -206,7 +228,7 @@ export class NeoTree extends HTMLElement {
 		if (!target) return;
 		const item = target.closest<HTMLElement>("neo-tree-item");
 		if (!item || !this.contains(item)) return;
-		this.#focusedItemId = item.id || "";
+		this.#focusedItem = item;
 		for (const it of this.#allItems()) {
 			it.tabIndex = it === item ? 0 : -1;
 		}
@@ -216,15 +238,17 @@ export class NeoTree extends HTMLElement {
 		const next = e.relatedTarget as Node | null;
 		if (next && this.contains(next)) return;
 		if (next) {
-			this.#focusedItemId = "";
+			this.#focusedItem = null;
 			return;
 		}
 		// A blur to nothing comes from a morph strip (the observer reseats
 		// focus first, same microtask checkpoint) or a real click-away. Drop
-		// the target only if focus is still gone after the observer ran.
+		// the target only if focus is still gone after the observer ran. A
+		// removed item is left to the observer, which runs later in that case.
 		queueMicrotask(() => {
 			if (this.contains(document.activeElement)) return;
-			this.#focusedItemId = "";
+			if (!this.contains(this.#focusedItem)) return;
+			this.#focusedItem = null;
 		});
 	};
 
@@ -477,6 +501,15 @@ function visibleItems(root: HTMLElement): HTMLElement[] {
 	};
 	walk(root);
 	return result;
+}
+
+// The item itself, or the outermost collapsed ancestor that hides it.
+function visibleEntry(item: HTMLElement, root: HTMLElement): HTMLElement {
+	let entry = item;
+	for (let p = parentItem(item, root); p; p = parentItem(p, root)) {
+		if (!p.hasAttribute("expanded")) entry = p;
+	}
+	return entry;
 }
 
 function nextVisible(item: HTMLElement, root: HTMLElement): HTMLElement | null {
