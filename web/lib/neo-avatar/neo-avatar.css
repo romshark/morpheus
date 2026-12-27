@@ -79,6 +79,9 @@ neo-avatars > * {
 	height: 100%;
 	width: auto;
 	aspect-ratio: 1 / 1;
+	/* WebKit sizes the row from the natural width of the images, not from the
+	 * width aspect-ratio gives each avatar. */
+	contain: inline-size;
 	border-radius: var(--neo-avatars-radius);
 	border: var(--neo-avatars-border-width) solid var(--neo-avatars-border-color);
 	background: var(--neo-avatars-bg);
