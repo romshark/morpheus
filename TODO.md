@@ -11,10 +11,6 @@ Carousel doc page:
 - Sidebar: before upgrade the overlay decision is a fixed 50rem media or container query (`neo-sidebar.css:227`, `:270`), which CSS can't take from `overlay-breakpoint`. A sidebar with another breakpoint switches between overlay and in-flow on upgrade. On /tree/ "File explorer in a sidebar" (`24rem`) grows from 188.8px to 349px high, and on /sidebar/ the mixed-breakpoints example (`30rem`) narrows its main column from 524px to 268px.
 - Carousel: `#applySpacing` and `#clampPerView` (`neo-carousel.ts:1089`, `:1102`) write `--neo-carousel-spacing` and `--neo-carousel-per-view` into the host `style`. A morph strips them. Per-instance values belong in the shadow `:host` rule (`attachHostStyle`).
 
-Carousel:
-
-- Active status set on carousel and on slides, e.g. check landing page example.
-
 # Nice to have
 
 - NavGroup: Grid diagonal navigation (nice to have? I'm not sure this would be good).

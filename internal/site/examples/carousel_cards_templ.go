@@ -12,7 +12,7 @@ import templruntime "github.com/a-h/templ/runtime"
 import "github.com/romshark/morpheus/neo"
 
 // Card-deck carousel. The kit's [highlight-active] dims non-current slides;
-// the [data-neo-carousel-slide-visibility="full"] rules lift the active one
+// the :state(full) rules lift the fully visible ones
 // (translate + shadow + saturation).
 func CarouselCards() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {

@@ -44,13 +44,13 @@
 
 .cx-vessel-footer a:hover { color: var(--accent); }
 
-neo-carousel-slide[data-neo-carousel-slide-visibility="full"] > .cx-vessel {
+neo-carousel-slide:state(full) > .cx-vessel {
 	transform: translateY(-0.4rem);
 	box-shadow:
 		0 12px 28px -12px rgba(0, 0, 0, 0.35),
 		0 4px 10px -4px rgba(0, 0, 0, 0.2);
 }
 
-neo-carousel-slide[data-neo-carousel-slide-visibility="full"] .cx-vessel-media img {
+neo-carousel-slide:state(full) .cx-vessel-media img {
 	filter: saturate(1);
 }

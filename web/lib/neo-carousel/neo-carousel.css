@@ -149,10 +149,8 @@ neo-carousel[align="end"] neo-carousel-slide {
 }
 
 /* Opt-in via [highlight-active]:where(:not([highlight-active="false"]));
- * styles every slide visibility state via the same
- * `data-neo-carousel-slide-visibility` marker the kit writes on every
- * slide. Off-screen (attribute absent) is dimmed; "partial" / "full"
- * fade up to fully opaque so any visible card reads as active. */
+ * dims off-screen slides. :state(partial) and :state(full) slides fade up
+ * to fully opaque so any visible card reads as active. */
 neo-carousel[highlight-active]:where(:not([highlight-active="false"])) > neo-carousel-track > neo-carousel-slide {
 	opacity: var(--neo-carousel-slide-inactive-opacity);
 	transition: opacity 200ms var(--neo-easing, ease-out);
@@ -160,7 +158,7 @@ neo-carousel[highlight-active]:where(:not([highlight-active="false"])) > neo-car
 
 neo-carousel[highlight-active]:where(:not([highlight-active="false"]))
 	> neo-carousel-track
-	> neo-carousel-slide[data-neo-carousel-slide-visibility] {
+	> neo-carousel-slide:is(:state(full), :state(partial)) {
 	opacity: 1;
 }
 

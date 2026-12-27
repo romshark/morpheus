@@ -59,23 +59,20 @@
 		<code>&lt;neo-carousel&gt;</code> writes attributes at runtime that no server template
 		renders: <code>id</code>, <code>role</code> and <code>aria-roledescription</code> on the
 		host, <code>tabindex="0"</code> on the track, and <code>id</code>, <code>role</code>,
-		<code>aria-roledescription</code>, <code>aria-label</code> and
-		<code>data-neo-carousel-slide-visibility</code> on each slide. A morph strips every
+		<code>aria-roledescription</code> and <code>aria-label</code> on each slide. A morph strips every
 		attribute the template lacks and keeps the elements. The carousel sets the host and track
 		attributes only on connect, and the slide ARIA only in a sync that a <code>value</code> or
 		child change starts. After a morph that keeps <code>value</code>, they stay gone. The
 		track can no longer take focus, and screen readers lose the carousel and slide roles.
 	</p>
 	<p>
-		The slide visibility marker returns about 200ms later. Until then, the visible slides
-		dim under <code>highlight-active</code>. DESIGN.md "Internal state" puts this marker in a
-		custom state on <code>&lt;neo-carousel-slide&gt;</code>, which a morph can't reach, and the
-		ARIA attributes and <code>tabindex</code> need re-applying after a strip, as
-		<code>observeManagedAttrs</code> does in other components.
+		Slide visibility is <code>:state(full)</code> and <code>:state(partial)</code>, which a morph
+		can't reach. The ARIA attributes and <code>tabindex</code> need re-applying after a strip,
+		as <code>observeManagedAttrs</code> does in other components.
 	</p>
 	<ol>
 		<li>Click <b>Morph</b>. It reconciles the live carousel's attributes against the server markup below, as a Datastar morph does.</li>
-		<li>Every row should read PASS. Before the fix, the ARIA, <code>id</code> and <code>tabindex</code> rows fail, and the visible slides dim at 100ms.</li>
+		<li>Every row should read PASS. Before the fix, the ARIA and <code>tabindex</code> rows fail.</li>
 		<li>In Safari, press Tab from the <b>Reset</b> button. Before the morph, Tab reaches a dot and then the track. After it, Tab skips the track. Chrome focuses a scroll container without <code>tabindex</code> and still reaches it.</li>
 	</ol>
 
@@ -155,7 +152,7 @@
 			];
 			for (const s of visible) {
 				const n = s.getAttribute("value");
-				rows.push([`slide ${n} data-neo-carousel-slide-visibility`, attr(s, "data-neo-carousel-slide-visibility")]);
+				rows.push([`slide ${n} :state(full)`, String(s.matches(":state(full)"))]);
 				rows.push([`slide ${n} opacity`, getComputedStyle(s).opacity]);
 				rows.push([`slide ${n} role`, attr(s, "role")]);
 				rows.push([`slide ${n} aria-label`, attr(s, "aria-label")]);

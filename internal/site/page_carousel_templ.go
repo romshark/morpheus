@@ -906,9 +906,7 @@ var carouselDoc = ComponentDoc{
 				"Opt-in visibility styling. Off-screen slides dim " +
 					"to " +
 					"<code>--neo-carousel-slide-inactive-opacity</code> " +
-					"and visible slides remain opaque. The kit also " +
-					"writes <code>data-neo-carousel-slide-visibility</code> " +
-					"for custom styling.",
+					"and visible slides remain opaque.",
 			)},
 		{Name: "click-nav", Type: "boolean", Default: "false",
 			Description: templ.Raw(
@@ -944,6 +942,12 @@ var carouselDoc = ComponentDoc{
 					"exposes a whole new visible group; set to 1 (or " +
 					"any N) for finer stepping.",
 			)},
+	},
+	States: []DocState{
+		{Name: "full",
+			Description: templ.Raw("Set on a <code>&lt;neo-carousel-slide&gt;</code> that is fully visible.")},
+		{Name: "partial",
+			Description: templ.Raw("Set on a <code>&lt;neo-carousel-slide&gt;</code> that is partially visible.")},
 	},
 	Slots: []DocSlot{
 		{Name: "default",

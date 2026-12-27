@@ -600,8 +600,8 @@ export class NeoCarousel extends HTMLElement {
 	}
 
 	// Writes visibility markers on slides and dot buttons in a single pass:
-	//   - data-neo-carousel-slide-visibility="full" | "partial" on each
-	//     slide (absent when off-screen).
+	//   - :state(full) or :state(partial) on each slide (neither when
+	//     off-screen).
 	//   - data-neo-carousel-dot-visibility="full" | "partial" on each dot,
 	//     mirroring its slide.
 	//   - aria-current="true" on 1 dot. During user scroll this may
@@ -616,11 +616,11 @@ export class NeoCarousel extends HTMLElement {
 				? slides.findIndex((s) => s.getAttribute("value") === null)
 				: slides.findIndex((s, i) => (s.getAttribute("value") ?? String(i + 1)) === currentValue);
 		for (let i = 0; i < slides.length; i++) {
-			const v = visibility ? visibility[i] : i === anchorIdx ? "full" : "none";
-			if (v === "none") {
-				slides[i].removeAttribute("data-neo-carousel-slide-visibility");
-			} else {
-				slides[i].setAttribute("data-neo-carousel-slide-visibility", v);
+			const slide = slides[i];
+			// A carousel inserted with its slides connects before they upgrade.
+			if (!(slide instanceof NeoCarouselSlide)) customElements.upgrade(slide);
+			if (slide instanceof NeoCarouselSlide) {
+				slide.setVisibility(visibility ? visibility[i] : i === anchorIdx ? "full" : "none");
 			}
 		}
 		const host = this.#dotsHost();
@@ -661,7 +661,7 @@ export class NeoCarousel extends HTMLElement {
 	// entirely inside; "partial" means it intersects but pokes past an edge;
 	// "none" means it's off-screen. 2px tolerance avoids edge flicker.
 	// Returns null when layout isn't ready (track has zero dimensions).
-	#slideVisibility(slides: HTMLElement[]): ("full" | "partial" | "none")[] | null {
+	#slideVisibility(slides: HTMLElement[]): SlideVisibility[] | null {
 		const track = this.#track();
 		if (!track) return null;
 		const trackRect = track.getBoundingClientRect();
@@ -1590,11 +1590,21 @@ export class NeoCarousel extends HTMLElement {
 	}
 }
 
+type SlideVisibility = "full" | "partial" | "none";
+
 // Track + slide markers are light-DOM author wrappers; behaviour lives on the host.
 // Dots are not a light-DOM element;
 // the host auto-renders them inside <neo-carousel>'s shadow root.
 export class NeoCarouselTrack extends HTMLElement {}
-export class NeoCarouselSlide extends HTMLElement {}
+export class NeoCarouselSlide extends HTMLElement {
+	#internals = this.attachInternals();
+
+	// Called by the carousel. A custom state survives a morph.
+	setVisibility(v: SlideVisibility) {
+		setState(this.#internals, "full", v === "full");
+		setState(this.#internals, "partial", v === "partial");
+	}
+}
 
 // Horizontal positions run from the track's start edge, which is the right
 // edge right to left. There, scrollLeft runs from 0 at the start to -max.
@@ -1620,12 +1630,13 @@ function startOffset(track: HTMLElement, slide: HTMLElement, vertical: boolean):
 	return scale > 0 ? d / scale : d;
 }
 
-if (!customElements.get("neo-carousel")) {
-	customElements.define("neo-carousel", NeoCarousel);
-}
 if (!customElements.get("neo-carousel-track")) {
 	customElements.define("neo-carousel-track", NeoCarouselTrack);
 }
 if (!customElements.get("neo-carousel-slide")) {
 	customElements.define("neo-carousel-slide", NeoCarouselSlide);
+}
+// Last, because connecting the carousel sets state on its slides.
+if (!customElements.get("neo-carousel")) {
+	customElements.define("neo-carousel", NeoCarousel);
 }

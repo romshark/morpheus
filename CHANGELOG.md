@@ -9,6 +9,7 @@ This file records the notable changes of each release in the format of [Keep a C
 #### Components
 
 - Size a masked `<neo-textinput>` to the widest value its mask takes, or its placeholder if that is wider, instead of the 12rem `--neo-input-min-width`. A card number mask was cut off, and a short mask left empty space. A `width` on the element still wins.
+- Mark visible `<neo-carousel>` slides with `:state(full)` and `:state(partial)` instead of `data-neo-carousel-slide-visibility`, which a morph removed. Migration: replace `[data-neo-carousel-slide-visibility="full"]` with `:state(full)`, and `"partial"` with `:state(partial)`.
 - Read the text direction from `dir` alone. A page that sets only the CSS `direction: rtl` gets left-to-right slider positions and arrow keys. Migration: set `dir="rtl"`.
 
 ### Fixed
@@ -23,6 +24,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Draw the kit's focus ring on `<neo-breadcrumb>` links and its overflow menu. They used a text-colored ring, which forced colors mode removes.
 - Replace the whole selection when typing over it to the end of a masked `<neo-textinput>`.
 - Fire `change` 1 time per committed `<neo-textinput>` edit. Reformatted fields could skip it or send it 2 times.
+- Clear custom states such as `:state(dragging)` reliably in Safari. They could stay set after garbage collection.
 - Draw the full accent border on `<neo-alert variant>` under `prefers-contrast: more`. The faint tinted border won.
 - Fit `<neo-avatars>` to its avatars in Safari. Images with a large natural size left empty space after the row.
 - Draw the `<neo-kbd>` label in the full surrounding text color on a fainter background. At 70% it had a contrast of 2.6:1 in muted text of the default light theme, below the 4.5:1 of WCAG AA.
