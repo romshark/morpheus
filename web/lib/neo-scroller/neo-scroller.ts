@@ -200,6 +200,9 @@ export class NeoScroller extends HTMLElement {
 	// False until the current item has been scrolled to in a measurable
 	// viewport. That first scroll jumps, later ones animate.
 	#positioned = false;
+	// The last scroll stopped short at the end of the items parsed so far. It
+	// repeats as the rest arrive, until the user takes over.
+	#provisional = false;
 	#edgeFrame = 0;
 	#readyFrame = 0;
 	#sorting = false;
@@ -217,6 +220,9 @@ export class NeoScroller extends HTMLElement {
 		root.querySelector("[data-neo-scroller-prev]")?.addEventListener("click", () => this.#step(-1));
 		root.querySelector("[data-neo-scroller-next]")?.addEventListener("click", () => this.#step(1));
 		this.#viewport.addEventListener("scroll", () => this.#scheduleEdges(), { passive: true });
+		for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+			this.addEventListener(type, () => (this.#provisional = false), { capture: true, passive: true });
+		}
 		// <neo-sortable> sets :state(active) before it sends either event.
 		this.addEventListener("neo-sortable-start", () => this.#syncSorting());
 		this.addEventListener("neo-sortable-end", () => this.#syncSorting());
@@ -287,7 +293,7 @@ export class NeoScroller extends HTMLElement {
 	}
 
 	#onResize() {
-		if (!this.#positioned && this.#current) this.#reveal(this.#current);
+		if ((!this.#positioned || this.#provisional) && this.#current) this.#reveal(this.#current);
 		this.#updateEdges();
 	}
 
@@ -351,8 +357,9 @@ export class NeoScroller extends HTMLElement {
 		if (size === 0) return;
 		const { start, end } = this.#span(el);
 		const target = (start + end) / 2 - size / 2;
-		const smooth = this.#positioned && !reducedMotion();
+		const smooth = this.#positioned && !this.#provisional && !reducedMotion();
 		this.#positioned = true;
+		this.#provisional = document.readyState === "loading" && target > this.#max;
 		this.#scrollTo(target, smooth ? "smooth" : "instant");
 	}
 

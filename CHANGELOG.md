@@ -25,6 +25,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Replace the whole selection when typing over it to the end of a masked `<neo-textinput>`.
 - Fire `change` 1 time per committed `<neo-textinput>` edit. Reformatted fields could skip it or send it 2 times.
 - Keep the `spacing` and the clamped `per-view` of a `<neo-carousel>` through a morph. A `--neo-carousel-spacing` set on the element in page CSS now wins over `spacing`.
+- Scroll the current item of a `<neo-scroller>` into view when a blocking or `async` script loads the bundle.
 - Clear custom states such as `:state(dragging)` reliably in Safari. They could stay set after garbage collection.
 - Draw the full accent border on `<neo-alert variant>` under `prefers-contrast: more`. The faint tinted border won.
 - Fit `<neo-avatars>` to its avatars in Safari. Images with a large natural size left empty space after the row.
