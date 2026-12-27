@@ -4,7 +4,14 @@
 
 import { boolAttr, openCommand } from "../command";
 import { retryWhileParsing, stillParsing } from "../document-parsing";
-import { DialogAria, DialogBackdropClickTracker, lockBodyScroll, takeEscape, unlockBodyScroll } from "../native-dialog";
+import {
+	DialogAria,
+	DialogBackdropClickTracker,
+	lockBodyScroll,
+	ModalKeeper,
+	takeEscape,
+	unlockBodyScroll,
+} from "../native-dialog";
 
 export class NeoDialog extends HTMLElement {
 	static readonly observedAttributes = ["open"];
@@ -22,12 +29,13 @@ export class NeoDialog extends HTMLElement {
 	// strip so a re-created <dialog> re-enters the top layer.
 	#openIntent = false;
 	#reflecting = false;
-	#recoverScheduled = false;
-	// Id of the dialog-body descendant that held focus, to reseat after a
-	// morph re-creates it (showModal otherwise lands on the first focusable).
-	#focusedDescendantId = "";
 	#backdropClick = new DialogBackdropClickTracker();
 	#aria = new DialogAria("[data-neo-dialog-title]", "[data-neo-dialog-description]", () => this.#openIntent);
+	#keeper = new ModalKeeper(
+		this,
+		() => this.#openIntent,
+		() => this.#openModal(),
+	);
 
 	// Captured once at connect. asyncSlot is the parent of the
 	// [data-neo-async-placeholder]; asyncSlotInitialHTML is the
@@ -52,11 +60,9 @@ export class NeoDialog extends HTMLElement {
 		this.#captureAsyncSlot();
 
 		this.addEventListener("click", this.#onContentClick);
-		this.addEventListener("focusin", this.#onHostFocusIn);
-		this.addEventListener("focusout", this.#onHostFocusOut);
 		// Re-acquire refs after a Datastar morph swaps children; else
 		// `this.trigger` points at a detached node.
-		this.#childObserver = new MutationObserver(this.#onChildMutation);
+		this.#childObserver = new MutationObserver(() => this.#bindChildren());
 		this.#childObserver.observe(this, { childList: true });
 
 		// On connect, an explicit open/close command is obeyed; an absent
@@ -72,14 +78,6 @@ export class NeoDialog extends HTMLElement {
 		this.#sync();
 	}
 
-	#onChildMutation = () => {
-		if (!this.#bindChildren()) return;
-		// A fat morph can strip the inner <dialog> from the top layer or
-		// replace it; if still meant open, re-enter once layout settles and
-		// reseat focus on the row the user was on.
-		if (this.#openIntent) this.#scheduleRecover();
-	};
-
 	disconnectedCallback() {
 		this.#ready = false;
 		this.#trigger?.removeEventListener("click", this.#onTriggerClick);
@@ -90,11 +88,10 @@ export class NeoDialog extends HTMLElement {
 		this.#dialog?.removeEventListener("keydown", this.#onDialogKeydown, true);
 		this.#dialog?.removeEventListener("keydown", this.#onDialogEscape);
 		this.removeEventListener("click", this.#onContentClick);
-		this.removeEventListener("focusin", this.#onHostFocusIn);
-		this.removeEventListener("focusout", this.#onHostFocusOut);
 		this.#childObserver?.disconnect();
 		this.#childObserver = null;
 		this.#aria.disconnect();
+		this.#keeper.disconnect();
 		// Browser closes the dialog implicitly on host teardown, but
 		// no `close` event fires for that path. Release the lock here
 		// too or it leaks on navigation away from any page with an
@@ -114,12 +111,8 @@ export class NeoDialog extends HTMLElement {
 		if (name !== "open" || !this.#ready || this.#reflecting) return;
 		const cmd = openCommand(this);
 		if (cmd === null) {
-			// Absent (e.g. morph strip): keep state; re-assert, then
-			// re-establish the modal (the morph can drop it from the top layer).
-			if (this.#openIntent) {
-				this.#reflectOpen();
-				this.#scheduleRecover();
-			}
+			// Absent (e.g. morph strip): keep state and re-assert.
+			if (this.#openIntent) this.#reflectOpen();
 			return;
 		}
 		if (cmd === "open") {
@@ -175,7 +168,7 @@ export class NeoDialog extends HTMLElement {
 	}
 
 	// showModal() + scroll lock, idempotent and event-free, shared by
-	// sync()'s open transition and silent morph recovery.
+	// sync()'s open transition and [ModalKeeper].
 	#openModal(): void {
 		if (!this.#dialog || this.#dialog.open) return;
 		// Re-open within the close-transition window keeps freshly-loading
@@ -189,50 +182,6 @@ export class NeoDialog extends HTMLElement {
 			lockBodyScroll();
 			this.#holdsScrollLock = true;
 		}
-	}
-
-	// After a morph settles (post-layout), re-enter the top layer if the
-	// <dialog> was dropped, then reseat focus. Silent (no open re-fire).
-	#scheduleRecover(): void {
-		if (this.#recoverScheduled) return;
-		this.#recoverScheduled = true;
-		requestAnimationFrame(() => {
-			this.#recoverScheduled = false;
-			if (this.#openIntent && this.#dialog && !this.#dialog.open && this.isConnected) {
-				this.#openModal();
-				this.#aria.sync();
-				this.#restoreFocusedDescendant();
-			}
-		});
-	}
-
-	// Track / reseat the body control the user was on. showModal lands on
-	// the first focusable; if a specific descendant (by id) had focus,
-	// restore it after recovery.
-	#onHostFocusIn = (e: FocusEvent) => {
-		const t = e.target as Element | null;
-		if (t instanceof HTMLElement && this.#dialog?.contains(t)) {
-			this.#focusedDescendantId = t.id || "";
-		}
-	};
-
-	#onHostFocusOut = (e: FocusEvent) => {
-		const next = e.relatedTarget as Node | null;
-		if (next && this.contains(next)) return;
-		if (next) {
-			this.#focusedDescendantId = "";
-			return;
-		}
-		queueMicrotask(() => {
-			if (this.contains(document.activeElement)) return;
-			this.#focusedDescendantId = "";
-		});
-	};
-
-	#restoreFocusedDescendant(): void {
-		if (!this.#focusedDescendantId || !this.#dialog) return;
-		const el = this.#dialog.querySelector<HTMLElement>(`#${CSS.escape(this.#focusedDescendantId)}`);
-		el?.focus();
 	}
 
 	#bindChildren(): boolean {
@@ -272,6 +221,7 @@ export class NeoDialog extends HTMLElement {
 		}
 
 		this.#aria.bind(this.#trigger, this.#dialog);
+		this.#keeper.bind(this.#dialog);
 		return true;
 	}
 
@@ -288,8 +238,8 @@ export class NeoDialog extends HTMLElement {
 			if (!this.#previousFocus) this.#previousFocus = document.activeElement;
 			this.#openModal();
 			this.dispatchEvent(new CustomEvent("neo-dialog-open", { bubbles: true }));
-		} else if (!want && have) {
-			this.#dialog.close();
+		} else if (!want) {
+			this.#keeper.close();
 			// close event runs onDialogClose (focus restore +
 			// neo-dialog-close emit); don't double-emit here.
 		}

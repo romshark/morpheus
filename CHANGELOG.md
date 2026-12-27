@@ -31,6 +31,9 @@ This file records the notable changes of each release in the format of [Keep a C
 - Keep the choice in a `<neo-select>`, `<neo-combobox>` and `<neo-color-field>` through a morph without `value`. It was lost. A script that removes `value` to clear the choice now sets `el.value = null` or `value=""` instead.
 - Keep the options of a `<neo-select>`, `<neo-combobox>` and `<neo-textinput>` with `list` through a morph. All of them were lost.
 - Keep a `<neo-revealable>` revealed through a morph that leaves its content unchanged. It hid the content again.
+- Keep focus, the text selection and the scroll position in an open `<neo-dialog>` and `<neo-drawer>` through a morph. Focus jumped to the first button while the user was typing.
+- Keep a `<neo-dialog>` and `<neo-drawer>` open through a morph when the server renders `open`. It disappeared.
+- Close a `<neo-dialog>` and `<neo-drawer>` when 1 server response patches the page and closes it. The page stayed blocked.
 - Keep the custom `+N` content of a `<neo-avatars>` through a morph and when an avatar is added. It disappeared or went back to the default circle. A `<template data-neo-avatars-overflow>` as the first child no longer shifts the row before upgrade.
 - Name `<neo-textinput>`, `<neo-textarea>`, `<neo-select>`, `<neo-combobox>`, `<neo-slider>` and `<neo-slider-range>` from `aria-labelledby` and a `<label>`, and `<neo-rating>` from a wrapping `<label>`. Screen readers announced them without a name.
 - Describe `<neo-textinput>` and `<neo-textarea>` with the text of their `aria-describedby`, including a `<neo-tooltip>`. It was lost.

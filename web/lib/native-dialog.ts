@@ -72,6 +72,91 @@ function linkPart(dialog: HTMLElement, name: AriaRef, partSel: string, owned: bo
 	return false;
 }
 
+// ModalKeeper keeps an open modal <dialog> open and its focus in place through a
+// morph. The server markup has no `open` on the <dialog>, which strips it.
+export class ModalKeeper {
+	#host: HTMLElement;
+	#isOpen: () => boolean;
+	#showModal: () => void;
+	#dialog: HTMLDialogElement | null = null;
+	#focused: HTMLElement | null = null;
+	#observer = new MutationObserver(() => this.#onOpenChange());
+
+	constructor(host: HTMLElement, isOpen: () => boolean, showModal: () => void) {
+		this.#host = host;
+		this.#isOpen = isOpen;
+		this.#showModal = showModal;
+	}
+
+	bind(dialog: HTMLDialogElement): void {
+		if (dialog === this.#dialog) return;
+		const replaced = this.#dialog !== null;
+		this.disconnect();
+		this.#dialog = dialog;
+		this.#observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
+		this.#host.addEventListener("focusin", this.#onFocusIn);
+		this.#host.addEventListener("focusout", this.#onFocusOut);
+		if (replaced) this.#reopen();
+	}
+
+	disconnect(): void {
+		this.#observer.disconnect();
+		this.#host.removeEventListener("focusin", this.#onFocusIn);
+		this.#host.removeEventListener("focusout", this.#onFocusOut);
+		this.#dialog = null;
+	}
+
+	// The native close() does nothing on a <dialog> without `open`, which would
+	// leave a stripped one modal and the page inert.
+	close(): void {
+		const dialog = this.#dialog;
+		if (!dialog) return;
+		if (!dialog.open && dialog.matches(":modal")) dialog.setAttribute("open", "");
+		dialog.close();
+	}
+
+	// Runs in the microtask after the morph. Putting `open` back before the next
+	// render keeps focus, selection and scroll position, and replays no transition.
+	#onOpenChange(): void {
+		const dialog = this.#dialog;
+		// A dialog that close() closed no longer matches :modal, a stripped one does.
+		if (!dialog || dialog.open || !this.#isOpen() || !dialog.matches(":modal")) return;
+		if (this.#focused && !this.#focused.isConnected) this.#reopen();
+		else dialog.setAttribute("open", "");
+	}
+
+	// showModal() focuses the first control. If the morph replaced the focused
+	// element with one of the same id, focus goes there.
+	#reopen(): void {
+		// Runs after every other observer, because a control can't take focus
+		// before it restores the `tabindex` that the morph stripped.
+		queueMicrotask(() => {
+			const dialog = this.#dialog;
+			if (!dialog || dialog.open || !this.#isOpen()) return;
+			const id = this.#focused?.id;
+			this.#showModal();
+			if (id) dialog.querySelector<HTMLElement>(`#${CSS.escape(id)}`)?.focus();
+		});
+	}
+
+	#onFocusIn = (e: FocusEvent): void => {
+		if (e.target instanceof HTMLElement && this.#dialog?.contains(e.target)) this.#focused = e.target;
+	};
+
+	#onFocusOut = (e: FocusEvent): void => {
+		const from = e.target as Element;
+		const next = e.relatedTarget as Node | null;
+		if (next) {
+			if (!this.#dialog?.contains(next)) this.#focused = null;
+			return;
+		}
+		queueMicrotask(() => {
+			// Chrome also fires this for an element that a morph removes.
+			if (from.isConnected && !this.#dialog?.contains(document.activeElement)) this.#focused = null;
+		});
+	};
+}
+
 // takeEscape cancels an Escape keydown that no descendant handled and reports
 // whether the caller should close. Safari leaves macOS full screen on an Escape
 // the page doesn't cancel, and the native <dialog> close doesn't cancel it.
