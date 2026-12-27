@@ -32,19 +32,21 @@ neo-option[role="option"] {
 	-webkit-user-select: none;
 }
 
-neo-option[role="option"]:hover:where(:not([aria-disabled="true"])) {
-	background: var(--neo-select-option-hover-bg);
-}
-
 /* Both tokens are unset by default, which leaves the row unfilled. */
 neo-option[role="option"][aria-selected="true"] {
-	background: var(--neo-select-option-selected-bg);
+	--_neo-option-bg: var(--neo-select-option-selected-bg);
+	background: var(--_neo-option-bg);
 	color: var(--neo-select-option-selected-color);
 }
 
-/* In <neo-textinput>, aria-selected marks the keyboard position. */
-neo-option[role="option"][aria-selected="true"]:where(:hover:not([aria-disabled="true"]), neo-textinput *) {
-	background: var(--neo-select-option-selected-bg, var(--neo-select-option-hover-bg));
+/* A focused row turns off the hover of the others, because the mouse can rest
+ * on a row while the arrow keys move. In <neo-textinput>, aria-selected marks
+ * the keyboard position. */
+neo-option[role="option"]:is(:hover, :focus):where(
+	:not([aria-disabled="true"], :is(neo-select, neo-combobox):has(neo-option:focus) neo-option:not(:focus))
+),
+neo-option[role="option"][aria-selected="true"]:where(neo-textinput *) {
+	background: var(--_neo-option-bg, var(--neo-select-option-hover-bg));
 }
 
 /* The check mark lies over reserved end padding, because a flex or grid item

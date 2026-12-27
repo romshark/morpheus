@@ -1282,7 +1282,7 @@ var selectDoc = ComponentDoc{
 		{Name: "--neo-select-option-gap", Default: "calc(var(--page-spacing, 0.25rem) * 2)",
 			Description: templ.Raw("Gap between the items in an option row, such as an icon and its label. The select and combobox trigger labels use it too.")},
 		{Name: "--neo-select-option-hover-bg", Default: "color-mix(in srgb, var(--accent) 16%, transparent)",
-			Description: templ.Raw("Background of a hovered option row and of the active text input suggestion.")},
+			Description: templ.Raw("Background of the focused or hovered option row and of the active text input suggestion.")},
 		{Name: "--neo-select-option-selected-bg", Default: "unset",
 			Description: templ.Raw("Background of a selected option row and of the active text input suggestion. Unset, only the check mark shows the selection.")},
 		{Name: "--neo-select-option-selected-color", Default: "unset",

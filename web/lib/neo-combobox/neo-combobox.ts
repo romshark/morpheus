@@ -442,6 +442,7 @@ export class NeoCombobox extends NeoListbox {
 		this.#input.addEventListener("mouseup", this.#onInputSnapshot);
 		this.#input.addEventListener("focusin", this.#onInputFocusIn);
 		this.#optionsEl.addEventListener("click", this.#onOptionClick);
+		this.#optionsEl.addEventListener("pointermove", this.onOptionPointerMove);
 		this.#optionsEl.addEventListener("scroll", this.#onOptionsScroll, { passive: true });
 		this.#optionsSlot.addEventListener("slotchange", this.#onOptionsSlotChange);
 		this.wireHoverOpen();
@@ -1058,19 +1059,23 @@ export class NeoCombobox extends NeoListbox {
 
 	// `center` puts the row mid-scroller (open-with-selection); the default
 	// nearest-edge scroll is for arrow nav, which must not recenter per press.
-	#focusOption(el: HTMLElement, opts: { preventScroll?: boolean; center?: boolean } = {}) {
+	#focusOption(el: HTMLElement, opts: FocusOptions & { center?: boolean } = {}) {
 		for (const opt of this.optionEls()) {
 			opt.tabIndex = opt === el ? 0 : -1;
 		}
 		this.#lastFocusedKind = "option";
 		this.lastFocusedOptionValue = optionValue(el);
-		el.focus({ preventScroll: !!opts.preventScroll || !!opts.center });
+		el.focus({ preventScroll: !!opts.preventScroll || !!opts.center, focusVisible: opts.focusVisible });
 		if (opts.center) this.centerOptionInScroller(this.#optionsEl, el);
 		else if (!opts.preventScroll) el.scrollIntoView({ block: "nearest" });
 		// Snapshot synchronously, because the scroll event lands a task later.
 		// A morph reconcile arriving first would restore the stale pre-scroll
 		// value and scroll the list back to the top.
 		this.#lastOptionsScrollTop = this.#optionsEl.scrollTop;
+	}
+
+	protected override focusHoveredOption(el: HTMLElement): void {
+		this.#focusOption(el, { preventScroll: true, focusVisible: false });
 	}
 
 	#focusSearch(opts: { preventScroll?: boolean } = {}) {

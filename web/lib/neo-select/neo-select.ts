@@ -274,6 +274,7 @@ export class NeoSelect extends NeoListbox {
 		this.trigger.addEventListener("focus", this.onTriggerFocus);
 		this.trigger.addEventListener("blur", this.onTriggerBlur);
 		this.listEl.addEventListener("click", this.#onOptionClick);
+		this.listEl.addEventListener("pointermove", this.onOptionPointerMove);
 		this.listEl.addEventListener("keydown", this.#onOptionKeyDown);
 		this.#optionsSlot.addEventListener("slotchange", this.#onOptionsSlotChange);
 		this.wireHoverOpen();

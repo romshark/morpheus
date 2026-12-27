@@ -11,7 +11,7 @@ import {
 	scrollAnchorIntoOpenView,
 } from "./neo-position";
 import { TriggerFace } from "./neo-trigger-face";
-import { eventEnters, isIndependentBoundaryScroll, scopingBoundary } from "./shadow-utils";
+import { deepActiveElement, eventEnters, isIndependentBoundaryScroll, scopingBoundary } from "./shadow-utils";
 
 export { POPOVER_ATTRS } from "./neo-position";
 
@@ -177,6 +177,7 @@ export abstract class NeoListbox extends HTMLElement {
 
 	#hoverOpenTimer: number | null = null;
 	#hoverCloseTimer: number | null = null;
+	#lastMouse: { x: number; y: number } | null = null;
 	#resizeObserver: ResizeObserver | null = null;
 	#repositionScheduled = false;
 	#openCommandReconcileScheduled = false;
@@ -379,6 +380,26 @@ export abstract class NeoListbox extends HTMLElement {
 		this.internals.setFormValue(this.submission(), fieldState(this, this.getAttribute("value")));
 	}
 
+	// Focus on an option follows the mouse, which keeps a single row highlighted.
+	// Focus in the search input or elsewhere on the page stays there.
+	protected onOptionPointerMove = (e: PointerEvent): void => {
+		if (e.pointerType !== "mouse") return;
+		// WebKit also fires this when rows appear or scroll under a resting mouse,
+		// where it would take focus back from the arrow keys.
+		const last = this.#lastMouse;
+		this.#lastMouse = { x: e.clientX, y: e.clientY };
+		const moved = last ? last.x !== e.clientX || last.y !== e.clientY : e.movementX !== 0 || e.movementY !== 0;
+		if (!moved) return;
+		const row = (e.target as Element | null)?.closest<HTMLElement>("neo-option");
+		if (!row || !this.contains(row) || row.getAttribute("aria-disabled") === "true") return;
+		const active = deepActiveElement()?.closest("neo-option");
+		if (active && active !== row && this.contains(active)) this.focusHoveredOption(row);
+	};
+
+	protected focusHoveredOption(el: HTMLElement): void {
+		el.focus({ preventScroll: true, focusVisible: false });
+	}
+
 	// The trigger owns focus (shadow DOM). Delegate host focus to it;
 	// a wrapping <label> then reaches the real control.
 	override focus(opts?: FocusOptions): void {
@@ -423,6 +444,7 @@ export abstract class NeoListbox extends HTMLElement {
 
 	protected reflectClosed(): void {
 		this.#trackedTriggerRect = null;
+		this.#lastMouse = null;
 		if (!this.hasAttribute("open")) return;
 		this.reflectingOpen = true;
 		try {

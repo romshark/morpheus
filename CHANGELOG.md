@@ -12,6 +12,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Mark visible `<neo-carousel>` slides with `:state(full)` and `:state(partial)` instead of `data-neo-carousel-slide-visibility`, which a morph removed. Migration: replace `[data-neo-carousel-slide-visibility="full"]` with `:state(full)`, and `"partial"` with `:state(partial)`.
 - Read the text direction from `dir` alone. A page that sets only the CSS `direction: rtl` gets left-to-right slider positions and arrow keys. Migration: set `dir="rtl"`.
 - Mark the selected options of `<neo-select>` and `<neo-combobox>` with a check mark instead of an accent fill, which also hid the hover of a selected row. The active suggestion of `<neo-textinput>` gets the softer hover fill. Migration: to keep the fill, set `--neo-select-option-selected-bg: var(--accent)` and `--neo-select-option-selected-color: var(--accent-fg)`, which are now unset. If you set `padding` on `neo-option`, leave room for the mark at the end.
+- Highlight the focused option of `<neo-select>` and `<neo-combobox>` like a hovered one, and move focus to the option under the mouse. After opening with the mouse, nothing showed where the arrow keys continue.
 
 ### Fixed
 
