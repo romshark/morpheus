@@ -7,6 +7,7 @@ import { boolAttr, openCommand } from "../command";
 import { isRTL, logicalArrow } from "../direction";
 import { type FieldName, NAME_AND_DESCRIPTION_ATTRS, nativeFieldName } from "../field-name";
 import { mirrorValidity } from "../field-validity";
+import { fieldState, restoredValue } from "../form-state";
 import { setState } from "../internal-state";
 import { labelAttr } from "../label-name";
 import { asciiDigits, type ClassSlot, isDigit, type MaskSlot, parseMask } from "../mask";
@@ -1150,7 +1151,7 @@ export class NeoTextInput extends HTMLElement {
 		}
 		if (PASSTHROUGH_ATTRS.includes(name)) {
 			this.#syncOnePassthrough(name);
-			this.#syncValidity();
+			this.#syncFormValue();
 			if (name === "disabled" || name === "readonly") this.#renderChips();
 			// type, min, max, step, disabled and
 			// readonly shape the spinbutton and the stepper.
@@ -1257,6 +1258,13 @@ export class NeoTextInput extends HTMLElement {
 
 	formResetCallback() {
 		this.#applyValue(this.getAttribute(ATTR_VALUE) ?? "");
+	}
+
+	formStateRestoreCallback(state: unknown) {
+		const value = restoredValue(this, state);
+		if (Array.isArray(value) && this.#chipsEnabled()) this.values = value;
+		else if (typeof value === "string") this.#applyValue(value);
+		else this.#syncFormValue();
 	}
 
 	#render() {
@@ -1422,26 +1430,24 @@ export class NeoTextInput extends HTMLElement {
 
 	// A number field's value is already the canonical number. Chips submit like
 	// <select multiple>: 1 entry per chip when a name is present.
+	#submission(): string | FormData | null {
+		if (!this.#chipsEnabled()) return boolAttr(this, ATTR_SUBMIT_RAW, false) ? this.rawValue : this.value;
+		const values = this.values;
+		if (values.length === 0) return null;
+		const name = this.getAttribute("name");
+		if (!name) return this.value;
+		const data = new FormData();
+		for (const value of values) data.append(name, value);
+		return data;
+	}
+
 	#syncFormValue() {
-		if (!this.#innerInput) return;
-		if (this.#chipsEnabled()) {
-			const values = this.values;
-			if (values.length === 0) {
-				this.#internals.setFormValue(null);
-			} else {
-				const name = this.getAttribute("name");
-				if (!name) this.#internals.setFormValue(this.value);
-				else {
-					const data = new FormData();
-					for (const value of values) data.append(name, value);
-					this.#internals.setFormValue(data);
-				}
-			}
-			this.#syncOnePassthrough("required");
-			this.#syncValidity();
-			return;
-		}
-		this.#internals.setFormValue(boolAttr(this, ATTR_SUBMIT_RAW, false) ? this.rawValue : this.value);
+		const inp = this.#innerInput;
+		if (!inp) return;
+		const chips = this.#chipsEnabled();
+		const state = fieldState(this, chips ? this.values : this.value, inp.type === "password");
+		this.#internals.setFormValue(this.#submission(), state);
+		if (chips) this.#syncOnePassthrough("required");
 		this.#syncValidity();
 	}
 

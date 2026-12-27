@@ -823,25 +823,16 @@ export class NeoCombobox extends NeoListbox {
 
 	// Multi-select submits 1 entry per value under the same `name`, like a
 	// native <select multiple>; single-select submits the lone value string.
-	protected override updateFormValue(): void {
-		if (!this.isMultiple()) {
-			this.internals.setFormValue(this.getAttribute("value"));
-			return;
-		}
+	protected override submission(): string | FormData | null {
+		if (!this.isMultiple()) return super.submission();
 		const values = this.selectedValues;
-		if (values.length === 0) {
-			this.internals.setFormValue(null);
-			return;
-		}
+		if (values.length === 0) return null;
 		const name = this.getAttribute("name");
-		if (!name) {
-			// Without a name it isn't submitted anyway. Keep the joined string.
-			this.internals.setFormValue(this.getAttribute("value"));
-			return;
-		}
+		// Without a name it isn't submitted anyway. Keep the joined string.
+		if (!name) return super.submission();
 		const data = new FormData();
 		for (const v of values) data.append(name, v);
-		this.internals.setFormValue(data);
+		return data;
 	}
 
 	// Effective selection for display. Single-select with no value (absent or

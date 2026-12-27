@@ -6,6 +6,7 @@
 import { boolAttr } from "../command";
 import { type FieldName, NAME_AND_DESCRIPTION_ATTRS, nativeFieldName } from "../field-name";
 import { mirrorValidity } from "../field-validity";
+import { fieldState, restoredValue } from "../form-state";
 import { attachHostStyle, type HostStyle } from "../host-style";
 import { setState } from "../internal-state";
 
@@ -210,7 +211,7 @@ export class NeoTextarea extends HTMLElement {
 		}
 		if (PASSTHROUGH_ATTRS.includes(name)) {
 			this.#syncOnePassthrough(name);
-			mirrorValidity(this.#internals, this.#textarea);
+			this.#syncFormValue();
 			// rows / cols / wrap change the field's intrinsic size.
 			this.#syncAll();
 			return;
@@ -228,13 +229,19 @@ export class NeoTextarea extends HTMLElement {
 		this.value = this.getAttribute("value") ?? "";
 	}
 
+	formStateRestoreCallback(state: unknown) {
+		const value = restoredValue(this, state);
+		if (typeof value === "string") this.value = value;
+		else this.#syncFormValue();
+	}
+
 	#onInput = () => {
 		this.#syncFormValue();
 		this.#autoResize();
 	};
 
 	#syncFormValue() {
-		this.#internals.setFormValue(this.#textarea.value);
+		this.#internals.setFormValue(this.value, fieldState(this, this.value));
 		mirrorValidity(this.#internals, this.#textarea);
 	}
 

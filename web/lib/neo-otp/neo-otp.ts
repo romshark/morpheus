@@ -7,6 +7,7 @@
 
 import { boolAttr } from "../command";
 import { type FieldName, NAME_AND_DESCRIPTION_ATTRS, nativeFieldName } from "../field-name";
+import { fieldState, restoredValue } from "../form-state";
 import { setState } from "../internal-state";
 import { type ClassSlot, parseMask } from "../mask";
 import { setAttrIfChanged } from "../neo-morph-resilient";
@@ -285,8 +286,17 @@ export class NeoOtp extends HTMLElement {
 		this.value = this.#defaultValue;
 	}
 
+	// Queued, because Chrome and Firefox run this in the middle of the first
+	// #sync, when it reflects the value. #sync would then overwrite the state
+	// with the initial value.
 	formStateRestoreCallback(state: unknown) {
-		if (typeof state === "string") this.#command(state);
+		const value = restoredValue(this, state);
+		if (typeof value !== "string") {
+			this.#syncFormValue();
+			return;
+		}
+		this.#pendingValue = value;
+		this.#queueSync();
 	}
 
 	#sync() {
@@ -358,10 +368,15 @@ export class NeoOtp extends HTMLElement {
 	#store(value: string) {
 		this.#value = value;
 		if (this.#input.value !== value) this.#input.value = value;
-		this.#internals.setFormValue(value);
+		this.#syncFormValue();
 		setState(this.#internals, "complete", value.length === this.#slots.length);
 		this.#syncValidity();
 		this.#reflectValue();
+	}
+
+	#syncFormValue() {
+		const state = fieldState(this, this.#value, this.#input.type === "password");
+		this.#internals.setFormValue(this.#value, state);
 	}
 
 	// An empty value reflects as no attribute, which a template without
@@ -407,6 +422,7 @@ export class NeoOtp extends HTMLElement {
 		this.#mirror("inputmode", digits ? "numeric" : "text");
 		this.#mirror("autocapitalize", upper ? "characters" : "off");
 		this.#mirror("aria-invalid", null);
+		this.#syncFormValue();
 		this.#syncValidity();
 	}
 

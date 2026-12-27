@@ -1,5 +1,6 @@
 import { boolAttr, boolCommand, openCommand } from "./command";
 import { FieldName, setOrRemove } from "./field-name";
+import { fieldState, restoredValue } from "./form-state";
 import { setState } from "./internal-state";
 import { cloneDatalistOptionsInto, externalDatalistFor } from "./neo-datalist";
 import { setAttrIfChanged } from "./neo-morph-resilient";
@@ -354,15 +355,28 @@ export abstract class NeoListbox extends HTMLElement {
 	// Restore the authored value on form reset; the observed `value` change
 	// re-renders the trigger and re-submits through updateFormValue.
 	formResetCallback(): void {
-		if (this.#defaultValue === undefined) return;
-		if (this.#defaultValue === null) this.removeValue();
-		else this.setAttribute("value", this.#defaultValue);
+		if (this.#defaultValue !== undefined) this.#writeValue(this.#defaultValue);
+	}
+
+	formStateRestoreCallback(state: unknown): void {
+		const value = restoredValue(this, state);
+		if (value === null || typeof value === "string") this.#writeValue(value);
+		this.updateFormValue();
+	}
+
+	#writeValue(value: string | null): void {
+		if (value === null) this.removeValue();
+		else this.setAttribute("value", value);
 	}
 
 	// Submit the current value under the host `name`; no value present submits nothing.
 	// Multi-select overrides this to emit 1 entry per value.
+	protected submission(): string | FormData | null {
+		return this.getAttribute("value");
+	}
+
 	protected updateFormValue(): void {
-		this.internals.setFormValue(this.getAttribute("value"));
+		this.internals.setFormValue(this.submission(), fieldState(this, this.getAttribute("value")));
 	}
 
 	// The trigger owns focus (shadow DOM). Delegate host focus to it;

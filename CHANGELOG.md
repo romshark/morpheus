@@ -61,6 +61,8 @@ This file records the notable changes of each release in the format of [Keep a C
 - Show the custom handle icon of a `<neo-resizable>` when a blocking or `async` script loads the bundle, or when a script adds the icon later. The default grip stayed.
 - Keep the custom prev and next content of a `<neo-pagination>` that is moved in the page. It went back to the default chevrons.
 - Restore the initial `value` of a `<neo-otp>` on a form reset. The reset cleared it. This also works when a script resets the form, or sets another value, before it adds the element to the page.
+- Restore the entered value of a `<neo-textinput>`, `<neo-textarea>`, `<neo-select>` or `<neo-combobox>` when the user goes back in history. It showed the initial value, and with a blocking script the form submitted the entered one. As in native fields, passwords and `autocomplete="off"` are not restored.
+- Restore the code of a `<neo-otp>` with an initial `value` when the user goes back in history in Chrome and Firefox. A code with `conceal` or `autocomplete="off"` is no longer restored.
 - Keep the initial `value` of a `<neo-otp>` in Chrome and Firefox when a blocking script loads the bundle and another attribute, such as `aria-label`, precedes `value`. The field ended up empty.
 - Keep the `value` that a script sets on a `<neo-textinput>`, `<neo-textarea>` or `<neo-otp>` before adding it to the page. It was lost.
 - Keep the entered text of a `<neo-textinput>` or `<neo-textarea>` that is moved in the page. It went back to the `value` attribute.
