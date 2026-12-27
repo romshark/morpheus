@@ -24,6 +24,8 @@ export class NeoElastic extends HTMLElement {
 	#resizeObserver: ResizeObserver | null = null;
 	#mutationObserver: MutationObserver | null = null;
 	#firstMeasure = true;
+	// The state at the last #applyHeight.
+	#open = false;
 	#pinnedHeight: number | null = null;
 	#applyScheduled = false;
 	#runs = 0;
@@ -86,6 +88,8 @@ export class NeoElastic extends HTMLElement {
 
 	#applyHeight() {
 		const open = boolAttr(this, "open", true);
+		const closing = this.#open && !open;
+		this.#open = open;
 		// A 0px host only clips the content, which stays in the Tab order and the
 		// accessibility tree. `inert` removes it from both, from the collapse start
 		// to the next expand start. toggleAttribute writes only on a change.
@@ -95,13 +99,18 @@ export class NeoElastic extends HTMLElement {
 		if (this.#firstMeasure) {
 			this.#firstMeasure = false;
 			this.#pin(height, false);
+			if (closing) this.#resetToPlaceholder();
 			return;
 		}
 
 		// Skip the redundant write to avoid a spurious start event with
 		// from === to (ResizeObserver fires on zero-delta noise).
 		const from = this.#pinnedHeight ?? this.offsetHeight;
-		if (from === height) return;
+		if (from === height) {
+			// Already 0px, as in a closed tab panel. No transition ends in the reset.
+			if (closing) this.#resetToPlaceholder();
+			return;
+		}
 
 		this.#pin(height);
 		this.dispatchEvent(
