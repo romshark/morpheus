@@ -1,6 +1,7 @@
 import { setAriaRef } from "../aria-ref";
 import { boolAttr, warnBadAxis } from "../command";
 import { logicalArrow } from "../direction";
+import { cancelFirstLayout, onFirstLayout } from "../first-layout";
 import { setState } from "../internal-state";
 import { setAttrIfChanged } from "../neo-morph-resilient";
 
@@ -74,7 +75,7 @@ export class NeoTabs extends HTMLElement {
 		// In the deep-link case a non-leading selected tab might already be
 		// off-screen in a narrow tablist on the first paint. Jump to it
 		// without animation so the page loads with the selection in view.
-		this.#scrollActiveTabIntoView("auto");
+		onFirstLayout(this, () => this.#measureActiveTabScroll("auto"));
 	}
 
 	#syncEasing() {
@@ -136,6 +137,7 @@ export class NeoTabs extends HTMLElement {
 	}
 
 	disconnectedCallback() {
+		cancelFirstLayout(this);
 		this.removeEventListener("click", this.#onClick);
 		this.removeEventListener("keydown", this.#onKeyDown);
 		this.removeEventListener("focusin", this.#onFocusIn);
@@ -439,17 +441,17 @@ export class NeoTabs extends HTMLElement {
 				detail: { value },
 			}),
 		);
-		this.#scrollActiveTabIntoView();
+		this.#measureActiveTabScroll("smooth")?.();
 	}
 
-	// Center the active tab in the tablist's strip.
+	// Returns the scroll that centers the active tab in the tablist's strip.
 	// Not Element.scrollIntoView, whose inline option walks every scrollable
 	// ancestor and would scroll the page too; only the tablist's own
 	// scrollLeft/scrollTop is touched. scrollTo clamps, which keeps
 	// first/last flush with no slack. Position derived from
 	// getBoundingClientRect + scroll offset, not offsetLeft/offsetTop,
 	// whose reference is the nearest positioned ancestor (not the tablist).
-	#scrollActiveTabIntoView(behavior: ScrollBehavior = "smooth") {
+	#measureActiveTabScroll(behavior: ScrollBehavior): (() => void) | undefined {
 		const value = this.#resolvedValue();
 		const tab = this.#tabs().find((t) => t.getAttribute("value") === value);
 		if (!tab) return;
@@ -462,11 +464,11 @@ export class NeoTabs extends HTMLElement {
 		if (this.getAttribute("orientation") === "vertical") {
 			const tabTopInList = tabRect.top - tlRect.top + tablist.scrollTop;
 			const top = tabTopInList - (tablist.clientHeight - tabRect.height) / 2;
-			tablist.scrollTo({ top, behavior: b });
+			return () => tablist.scrollTo({ top, behavior: b });
 		} else {
 			const tabLeftInList = tabRect.left - tlRect.left + tablist.scrollLeft;
 			const left = tabLeftInList - (tablist.clientWidth - tabRect.width) / 2;
-			tablist.scrollTo({ left, behavior: b });
+			return () => tablist.scrollTo({ left, behavior: b });
 		}
 	}
 }
