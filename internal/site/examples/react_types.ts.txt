@@ -34,6 +34,10 @@ declare module "react" {
       };
       "neo-textinput": NeoElementProps & {
         value?: string;
+        chips?: string;
+        "chips-wrap"?: boolean | "false";
+        "chip-remove-icon"?: string;
+        list?: string;
         mask?: string;
         prefix?: string;
       };

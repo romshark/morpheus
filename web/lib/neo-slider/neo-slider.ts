@@ -1,10 +1,11 @@
-// Internals render into a shadow root on connect with no <slot>. A fat morph
-// of the light host then keeps the same thumb and fill nodes, and the
+// Internals render into a shadow root on connect with no <slot>.
+// A fat morph of the light host then keeps the same thumb and fill nodes, and the
 // `easing` transition runs instead of rebuilding and snapping. The focusable
-// thumb (role="slider") and value field (role="spinbutton") live in the
-// shadow.
+// thumb (role="slider") and value field (role="spinbutton") live in the shadow.
 
 import { boolAttr } from "../command";
+import { isRTL, logicalArrow } from "../direction";
+import { FieldName, NAME_ATTRS, wrappingLabel } from "../field-name";
 import { setState } from "../internal-state";
 import {
 	collectMarks,
@@ -12,6 +13,7 @@ import {
 	type MarkSpec,
 	markValueNearPointer,
 	measureMarkLabelOverlaps,
+	observeMarks,
 	renderMarks as renderMarkRail,
 	syncActiveMarkLabelVisibility,
 	syncHoveredMarkLabel,
@@ -20,6 +22,8 @@ import {
 import tooltipCss from "../neo-tooltip/tooltip-pill.css";
 import { num } from "../num";
 import { scopeCssToHost, setTextInPlace } from "../shadow-utils";
+import { formatValue, hasDecimals, snapToGrid, stepOnGrid } from "../step-grid";
+import { caretToEnd, projectInsertion, selectText } from "../text-selection";
 import { TooltipController } from "../tooltip-controller";
 import sliderCss from "./neo-slider.css";
 
@@ -45,13 +49,12 @@ const MARK_CFG: MarkRailConfig = {
 };
 
 // The whole module stylesheet, tag selectors rewritten to `:host`,
-// adopted into every instance's shadow root. Built once and shared. The
-// internals live in the shadow so a fat morph of the light host
-// can't wipe them. The thumb / fill nodes persist, and an `easing`
-// transition runs on a plain `value` change instead of snapping after a
-// rebuild. The tooltip pill CSS is adopted here too because the thumb's
-// [data-neo-tooltip-host] bubble lives inside this shadow root and global
-// tooltip rules cannot reach it.
+// adopted into every instance's shadow root. Built once and shared.
+// The internals live in the shadow so a fat morph of the light host can't wipe them.
+// The thumb / fill nodes persist, and an `easing` transition runs on a plain `value`
+// change instead of snapping after a rebuild.
+// The tooltip pill CSS is adopted here too because the thumb's [data-neo-tooltip-host]
+// bubble lives inside this shadow root and global tooltip rules cannot reach it.
 const SHEET = new CSSStyleSheet();
 SHEET.replaceSync(`${scopeCssToHost(sliderCss, "neo-slider")}\n${tooltipCss}`);
 
@@ -70,9 +73,9 @@ export class NeoSlider extends HTMLElement {
 		ATTR_MARKS_ONLY,
 		ATTR_EASING,
 		ATTR_DISABLED,
-		// Observed so a runtime aria-label change refreshes the derived
+		// Observed so a runtime name change refreshes the derived
 		// aria-label on the thumb / value field (see #syncAriaMeta).
-		"aria-label",
+		...NAME_ATTRS,
 	];
 
 	#rendered = false;
@@ -80,6 +83,8 @@ export class NeoSlider extends HTMLElement {
 	#labelEl: HTMLElement | null = null;
 	#outputEl: HTMLElement | null = null;
 	#valueEl: HTMLElement | null = null;
+	// Whether the user edited #valueEl. A blur without an edit commits nothing.
+	#valueEdited = false;
 	#unitEl: HTMLElement | null = null;
 	#trackEl: HTMLElement | null = null;
 	#fillEl: HTMLElement | null = null;
@@ -92,12 +97,14 @@ export class NeoSlider extends HTMLElement {
 	#dragPointerId: number | null = null;
 	#dragStartX = 0;
 	#dragStartY = 0;
+	#dragStartValue = 0;
 	#dragStarted = false;
 	// Track rect captured once at drag start. Reading it per pointermove
 	// forces a synchronous layout each move; on a heavy page that reflow is
 	// expensive. The track can't move under a captured pointer. Cache it and
 	// only re-read on scroll/resize.
 	#dragTrackRect: DOMRect | null = null;
+	#dragMirrored = false;
 	// Thumb position (%) when the current drag crossed its threshold; the
 	// tooltip follows by shifting from this baseline (see #syncValue).
 	#followBasePct = 0;
@@ -113,8 +120,8 @@ export class NeoSlider extends HTMLElement {
 	#tooltipTrackStartedAt = 0;
 	#markResizeObserver: ResizeObserver | null = null;
 	#markLayoutFrame: number | null = null;
-	// Source of truth for the value (clamped live by `get value`). The
-	// attribute is a state mirror, not the store, because a fat morph that
+	// Source of truth for the value (clamped live by `get value`).
+	// The attribute is a state mirror, not the store, because a fat morph that
 	// strips `value` must keep the thumb where it is. Intent survives across
 	// re-connects when the attribute is absent.
 	#valueIntent = NaN;
@@ -123,6 +130,15 @@ export class NeoSlider extends HTMLElement {
 	#reflectingValue = false;
 
 	#internals: ElementInternals;
+	#accName = "";
+	#fieldName = new FieldName(
+		this,
+		() => wrappingLabel(this),
+		(name) => {
+			this.#accName = name;
+			this.#syncAriaMeta();
+		},
+	);
 
 	constructor() {
 		super();
@@ -134,14 +150,14 @@ export class NeoSlider extends HTMLElement {
 			const root = this.attachShadow({ mode: "open" });
 			root.adoptedStyleSheets = [SHEET];
 		}
-		// Seed intent from the attribute, but keep a prior value when the
-		// attribute is absent on a re-connect (morph that stripped `value`).
+		// Seed intent from the attribute, but keep a prior value when the attribute
+		// is absent (morph that stripped `value`) or unparsable on a re-connect.
+		if (!Number.isFinite(this.#valueIntent)) this.#valueIntent = this.min;
 		const attr = this.getAttribute(ATTR_VALUE);
-		if (attr !== null) this.#valueIntent = this.#clamp(num(attr, this.min));
-		else if (!Number.isFinite(this.#valueIntent)) this.#valueIntent = this.min;
+		if (attr !== null) this.#valueIntent = this.#clamp(num(attr, this.#valueIntent));
 		this.#render();
-		// On a reconnect #render early-returns (internals persist). The
-		// tooltip controller disconnected on the prior detach must re-bind
+		// On a reconnect #render early-returns (internals persist).
+		// The tooltip controller disconnected on the prior detach must re-bind
 		// its window listeners here. Idempotent when already connected.
 		this.#tooltipCtrl?.connect();
 		// Rect-invalidators live for the slider's lifetime, not per drag, to
@@ -154,9 +170,11 @@ export class NeoSlider extends HTMLElement {
 		this.#observeMarkLayout();
 		this.#scheduleMarkLayoutSync();
 		this.#observeChildren();
+		this.#fieldName.queue();
 	}
 
 	disconnectedCallback() {
+		this.#fieldName.disconnect();
 		this.#endDrag();
 		window.removeEventListener("scroll", this.#invalidateDragRect, true);
 		window.removeEventListener("resize", this.#invalidateDragRect);
@@ -181,10 +199,8 @@ export class NeoSlider extends HTMLElement {
 	// won't touch the shadow. The observer re-collects and re-renders the rail.
 	// The rendered internals themselves are shadow-only and never wiped.
 	#observeChildren() {
-		if (this.#childObserver) return;
-		this.#childObserver = new MutationObserver((mutations) => {
+		this.#childObserver ??= observeMarks(this, MARK_CFG, () => {
 			if (!this.#rendered) return;
-			if (!this.#markSourceChanged(mutations)) return;
 			this.#captureUserContent();
 			this.#renderMarks();
 			// Apply the current value to the fresh dots/labels; a marks-only
@@ -192,34 +208,6 @@ export class NeoSlider extends HTMLElement {
 			// The active state would otherwise wait until the first interaction.
 			this.#syncValue();
 		});
-		this.#childObserver.observe(this, {
-			childList: true,
-			subtree: true,
-			characterData: true,
-			attributes: true,
-		});
-	}
-
-	#markSourceChanged(mutations: MutationRecord[]): boolean {
-		for (const mutation of mutations) {
-			if (mutation.type === "childList") {
-				if (mutation.target === this || this.#nodeWithinMark(mutation.target)) return true;
-				continue;
-			}
-			if (mutation.type === "characterData") {
-				if (this.#nodeWithinMark(mutation.target)) return true;
-				continue;
-			}
-			if (mutation.type === "attributes") {
-				if (mutation.attributeName === MARK_CFG.markAttr || this.#nodeWithinMark(mutation.target)) return true;
-			}
-		}
-		return false;
-	}
-
-	#nodeWithinMark(node: Node): boolean {
-		const el = node instanceof Element ? node : node.parentElement;
-		return el?.closest(`[${MARK_CFG.markAttr}]`) !== null;
 	}
 
 	attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null) {
@@ -232,10 +220,9 @@ export class NeoSlider extends HTMLElement {
 				this.#writeValue(this.value);
 				return;
 			}
-			// Ignore a write that matches the current value. A 2-way binding
-			// echoes every drag `input` back into this attribute; without this
-			// guard each move runs #syncValue 2 times (24 setAttribute + 5
-			// querySelectorAll per move).
+			// Ignore a write that matches the current value. A 2-way binding echoes
+			// every drag `input` back into this attribute; without this guard each move
+			// runs #syncValue 2 times (24 setAttribute + 5 querySelectorAll per move).
 			const parsed = this.#clamp(num(newValue, this.value));
 			if (parsed !== this.value) this.#writeValue(parsed);
 			return;
@@ -245,7 +232,7 @@ export class NeoSlider extends HTMLElement {
 			this.#syncLabel();
 			this.#syncHeaderVisibility();
 			this.#syncAriaMeta();
-		} else if (name === "aria-label") this.#syncAriaMeta();
+		} else if (NAME_ATTRS.includes(name)) this.#fieldName.queue();
 		else if (name === ATTR_UNIT) this.#syncUnit();
 		else if (name === ATTR_HIDE_VALUE) {
 			this.#syncValueVisibility();
@@ -282,26 +269,28 @@ export class NeoSlider extends HTMLElement {
 
 	get value(): number {
 		// Clamp the stored intent live so a later min/max/step change keeps the
-		// kept value in range without re-snapping. No step-snapping here,
-		// because mark clicks commit off-step values verbatim (e.g. a mark at
-		// 25 on a step-10 slider) and need to survive the round-trip exactly
-		// where the user clicked.
+		// kept value in range without re-snapping. No step-snapping here, because mark
+		// clicks commit off-step values verbatim (e.g. a mark at 25 on a step-10 slider)
+		// and need to survive the round-trip exactly where the user clicked.
 		return this.#clamp(Number.isFinite(this.#valueIntent) ? this.#valueIntent : this.min);
 	}
 
 	set value(v: number) {
-		this.#writeValue(this.#clampSnap(v));
+		const n = Number(v);
+		// No command, like an unparsable attribute.
+		if (!Number.isFinite(n)) return;
+		this.#writeValue(this.#clampSnap(n));
 	}
 
-	// Single value writer. Updates intent, reflects to the attribute (guarded
-	// so it isn't read back as a command), and re-syncs the rendered geometry.
+	// Single value writer. Updates intent, reflects to the attribute
+	// (guarded so it isn't read back as a command), and re-syncs the rendered geometry.
 	// Every internal value change (drag, click, keyboard, field commit) routes
 	// here so the attribute stays a faithful state mirror.
 	#writeValue(v: number) {
 		this.#valueIntent = v;
 		// Skip attribute reflection mid-drag, because mutating a light-DOM
-		// `value` attribute restyles any page :has() scope keyed on `value`, a
-		// document-wide recalc on a large page. Intent + rendered geometry
+		// `value` attribute restyles any page :has() scope keyed on `value`,
+		// a document-wide recalc on a large page. Intent + rendered geometry
 		// stay live; #endDrag reflects the settled value once.
 		if (!this.#dragStarted) this.#reflectValue(v);
 		if (this.#rendered) this.#syncValue();
@@ -331,9 +320,8 @@ export class NeoSlider extends HTMLElement {
 
 		this.#captureUserContent();
 
-		// `part` exposes each internal to page CSS via
-		// `neo-slider::part(<name>)`, the only styling hook across the
-		// shadow boundary.
+		// `part` exposes each internal to page CSS via `neo-slider::part(<name>)`,
+		// the only styling hook across the shadow boundary.
 		this.#headerEl = part(document.createElement("div"), "header");
 		this.#headerEl.setAttribute("data-neo-slider-header", "");
 
@@ -392,7 +380,7 @@ export class NeoSlider extends HTMLElement {
 			this.#tooltipEl.setAttribute("hover-open-delay", "0");
 			this.#tooltipEl.setAttribute("data-neo-slider-thumb-host", "");
 			// Seed `text` before the controller binds and reads it.
-			this.#tooltipEl.setAttribute("text", formatNumber(this.value, this.step));
+			this.#tooltipEl.setAttribute("text", this.#formatValue());
 			this.#tooltipEl.appendChild(this.#thumbEl);
 			this.#trackEl.appendChild(this.#tooltipEl);
 			this.#tooltipCtrl = new TooltipController(this.#tooltipEl);
@@ -408,27 +396,27 @@ export class NeoSlider extends HTMLElement {
 		this.#tooltipCtrl?.connect();
 
 		this.#valueEl.addEventListener("beforeinput", this.#onValueBeforeInput);
+		this.#valueEl.addEventListener("input", this.#onValueInput);
 		this.#valueEl.addEventListener("keydown", this.#onValueKeyDown);
 		this.#valueEl.addEventListener("blur", this.#onValueBlur);
 		this.#valueEl.addEventListener("focus", this.#onValueFocus);
 
 		this.#trackEl.addEventListener("pointerdown", this.#onTrackPointerDown);
+		this.addEventListener("keydown", this.#clearPointerFocus);
+		this.addEventListener("focusout", this.#clearPointerFocus);
 		this.#trackEl.addEventListener("pointermove", this.#onTrackMarkPointerMove);
 		this.#trackEl.addEventListener("pointerleave", this.#onTrackMarkPointerLeave);
-		// Drag listeners are bound once here, not per pointerdown. Each
-		// addEventListener/removeEventListener pair allocates a listener object
-		// that lives until GC, and attaching on every drag churns the heap. All
-		// 4 short-circuit on `#dragPointerId` and stay inert until a drag is
-		// active. The track lives in the shadow and persists across morphs,
+		// Drag listeners are bound once here, not per pointerdown.
+		// Each addEventListener/removeEventListener pair allocates a listener object
+		// that lives until GC, and attaching on every drag churns the heap.
+		// All 4 short-circuit on `#dragPointerId` and stay inert until a drag is active.
+		// The track lives in the shadow and persists across morphs,
 		// which lets these survive a reconnect without re-binding.
 		this.#trackEl.addEventListener("pointermove", this.#onTrackPointerMove);
 		this.#trackEl.addEventListener("pointerup", this.#onTrackPointerUp);
 		this.#trackEl.addEventListener("pointercancel", this.#onTrackPointerCancel);
 		this.#trackEl.addEventListener("lostpointercapture", this.#onTrackLostPointerCapture);
-		// Delegate from track/marks rather than per-mark listeners. The
-		// browser suppresses `click` after a real drag. These only run for
-		// genuine taps that should snap to the mark's value.
-		this.#trackEl.addEventListener("click", this.#onAnchorClick);
+		// Delegate from the marks row rather than per-label listeners.
 		this.#marksEl.addEventListener("click", this.#onMarkLabelClick);
 		this.#marksEl.addEventListener("pointermove", this.#onMarkLabelPointerMove);
 		this.#marksEl.addEventListener("pointerleave", this.#onMarkLabelPointerLeave);
@@ -518,16 +506,15 @@ export class NeoSlider extends HTMLElement {
 	}
 
 	// Set the thumb `transition` via `--neo-slider-thumb-transition`.
-	// The shadow `:host [easing]` rules consume it; unset means instant
-	// jumps. The drag flow toggles the `dragging` state to disable
+	// The shadow `:host [easing]` rules consume it; unset means instant jumps.
+	// The drag flow toggles the `dragging` state to disable
 	// the transition while a pointer is captured.
 	//
 	// Set the var on the shadow track (the common ancestor of fill +
-	// thumb, which makes it inherit to both), not the host. A fat morph of
-	// the bare light host reconciles its attributes to the source,
-	// which has no `style`. Putting it on the host would strip the
-	// transition on every morph and the thumb/fill would snap instead of
-	// easing. The shadow tree is untouched by the morph.
+	// thumb, which makes it inherit to both), not the host. A fat morph of the bare
+	// light host reconciles its attributes to the source, which has no `style`.
+	// Putting it on the host would strip the transition on every morph and the
+	// thumb/fill would snap instead of easing. The shadow tree is untouched by the morph.
 	#syncEasing() {
 		if (!this.#trackEl) return;
 		const raw = this.getAttribute(ATTR_EASING);
@@ -538,9 +525,8 @@ export class NeoSlider extends HTMLElement {
 		const trimmed = raw.trim() || "200ms";
 		// Scale the duration by --neo-duration-scale so reduced motion (the OS
 		// query and the manual `data-pref-reduced-motion` toggle both zero it)
-		// makes the thumb jump. Live var; a runtime toggle needs no re-run.
-		// A bare duration gets the kit default timing function; a full pair
-		// keeps its own.
+		// makes the thumb jump. Live var; a runtime toggle needs no re-run. A bare
+		// duration gets the kit default timing function; a full pair keeps its own.
 		const m = trimmed.match(/^(\d*\.?\d+(?:ms|s))\s*(.*)$/);
 		const dur = m ? m[1] : "200ms";
 		const fn = m?.[2].trim() ? m[2].trim() : "var(--neo-easing, ease)";
@@ -605,12 +591,20 @@ export class NeoSlider extends HTMLElement {
 		return boolAttr(this, ATTR_VERTICAL, false);
 	}
 
+	// A horizontal rail runs right to left in a right-to-left context, which
+	// puts min at the right edge. A drag reads it once with the track rect,
+	// which keeps style reads off the per-frame path.
+	#mirrored(): boolean {
+		if (this.#dragTrackRect) return this.#dragMirrored;
+		return !this.#isVertical() && isRTL(this);
+	}
+
 	// Static ARIA that depends on min/max/label/orientation, not the live
 	// value. Kept out of #syncValue so a drag doesn't rewrite 4 unchanging
 	// attributes per thumb every frame; the relevant attribute handlers and
 	// #syncAll call it instead.
 	#syncAriaMeta() {
-		const accName = this.getAttribute(ATTR_LABEL) || this.getAttribute("aria-label");
+		const accName = this.getAttribute(ATTR_LABEL) || this.#accName;
 		const min = String(this.min);
 		const max = String(this.max);
 		this.#thumbEl?.setAttribute("aria-orientation", this.#isVertical() ? "vertical" : "horizontal");
@@ -625,17 +619,14 @@ export class NeoSlider extends HTMLElement {
 
 	#syncValue() {
 		const v = this.value;
-		const formatted = formatNumber(v, this.step);
+		const formatted = this.#formatValue();
 		// Don't stomp the user's typing; re-render text only when the
 		// field isn't focused. The value field lives in the shadow and
 		// `document.activeElement` retargets to the host; read focus from
 		// the shadow root. Commit handlers re-sync on blur. In-place text
 		// update avoids orphaning a text node every drag frame.
-		if (this.#valueEl && this.shadowRoot?.activeElement !== this.#valueEl) {
-			setTextInPlace(this.#valueEl, formatted);
-		}
-		// aria-valuenow is the only value-dependent ARIA; the rest is in
-		// #syncAriaMeta.
+		if (this.shadowRoot?.activeElement !== this.#valueEl) this.#writeValueText(formatted);
+		// aria-valuenow is the only value-dependent ARIA; the rest is in #syncAriaMeta.
 		const now = String(v);
 		this.#thumbEl?.setAttribute("aria-valuenow", now);
 		this.#valueEl?.setAttribute("aria-valuenow", now);
@@ -656,7 +647,7 @@ export class NeoSlider extends HTMLElement {
 			}
 			if (this.#thumbEl) {
 				this.#thumbEl.style.bottom = "";
-				this.#thumbEl.style.left = `${pct}%`;
+				this.#thumbEl.style.left = `${this.#mirrored() ? 100 - pct : pct}%`;
 			}
 		}
 		if (this.#tooltipCtrl) {
@@ -667,7 +658,7 @@ export class NeoSlider extends HTMLElement {
 				// there is no forced reflow per frame on a heavy page.
 				const move = (pct - this.#followBasePct) / 100;
 				if (this.#isVertical()) this.#tooltipCtrl.nudge(0, -move * this.#dragTrackRect.height);
-				else this.#tooltipCtrl.nudge(move * this.#dragTrackRect.width, 0);
+				else this.#tooltipCtrl.nudge((this.#mirrored() ? -move : move) * this.#dragTrackRect.width, 0);
 			} else {
 				// Trigger position moved; reposition any open tooltip.
 				this.#tooltipCtrl.reposition();
@@ -732,9 +723,8 @@ export class NeoSlider extends HTMLElement {
 		return Math.min(this.max, Math.max(this.min, v));
 	}
 
-	// marks-only is active iff at least 1 mark is declared. An author who
-	// toggles the attr without marks falls back to the step grid rather
-	// than a frozen slider.
+	// marks-only is active iff at least 1 mark is declared. An author who toggles
+	// the attr without marks falls back to the step grid rather than a frozen slider.
 	#marksOnlyActive(): boolean {
 		return boolAttr(this, ATTR_MARKS_ONLY, false) && this.#marks.length > 0;
 	}
@@ -758,8 +748,8 @@ export class NeoSlider extends HTMLElement {
 		return this.#clamp(this.#marks[this.#nearestMarkIndex(v)].value);
 	}
 
-	// Mark closest to the current value. Navigation primitive for
-	// marks-only keyboard nav.
+	// Mark closest to the current value.
+	// Navigation primitive for marks-only keyboard nav.
 	#currentMarkIndex(): number {
 		return this.#nearestMarkIndex(this.value);
 	}
@@ -771,16 +761,31 @@ export class NeoSlider extends HTMLElement {
 
 	#clampSnap(v: number): number {
 		if (!Number.isFinite(v)) return this.min;
-		const min = this.min;
-		const max = this.max;
-		const step = this.step;
-		let x = Math.min(max, Math.max(min, v));
-		const k = Math.round((x - min) / step);
-		x = min + k * step;
-		x = Math.min(max, Math.max(min, x));
-		// Round away the FP debris (0.1 + 0.2 -> 0.30000000000000004).
-		const decimals = decimalDigits(step);
-		return Number(x.toFixed(decimals));
+		return snapToGrid(v, this.min, this.step, this.min, this.max, this.#stops());
+	}
+
+	#stepFrom(v: number, dir: 1 | -1): number {
+		return stepOnGrid(v, dir, this.min, this.step, this.min, this.max, this.#stops());
+	}
+
+	// Static marks are decorative and add no stops to the step grid.
+	#stops(): readonly MarkSpec[] {
+		return boolAttr(this, ATTR_STATIC_MARKS, false) ? [] : this.#marks;
+	}
+
+	// Marks a commit can land on. In marks-only mode static ones count too.
+	#reachableMarks(): readonly MarkSpec[] {
+		return this.#marksOnlyActive() ? this.#marks : this.#stops();
+	}
+
+	#formatValue(): string {
+		return formatValue(this.value, this.min, this.step, this.max, this.#reachableMarks());
+	}
+
+	#writeValueText(text = this.#formatValue()) {
+		if (!this.#valueEl) return;
+		this.#valueEdited = false;
+		setTextInPlace(this.#valueEl, text);
 	}
 
 	// Commit a value. Defaults to step-snapping (drag/keyboard/typed);
@@ -798,12 +803,10 @@ export class NeoSlider extends HTMLElement {
 			next = this.#clampSnap(v);
 		}
 		if (next === before) {
-			// Value unchanged: revert any diverged typed text (e.g. "9"
-			// with min=10 shows "10" again), but emit nothing. Native
-			// input/change fire only on an actual value change; a
-			// blur/keydown that doesn't move the value is a no-op. This
-			// is what stops a focus->blur of the readout from spuriously
-			// committing.
+			// Value unchanged: revert any diverged typed text
+			// (e.g. "9" with min=10 shows "10" again), but emit nothing.
+			// Native input/change fire only on an actual value change;
+			// a blur/keydown that doesn't move the value is a no-op.
 			this.#syncValue();
 			return;
 		}
@@ -812,12 +815,16 @@ export class NeoSlider extends HTMLElement {
 		// `neo-slider-change` listener reading the attribute sees the value.
 		// Per-move `input` stays deferred (see #writeValue).
 		if (kind === "change") this.#reflectValue(next);
-		// `input` is the live mid-drag value; `change` is the committed value
-		// (drag end, mark click, keyboard, field edit). See DESIGN.md Events.
+		this.#emit(kind, next);
+	}
+
+	// `input` is the live mid-drag value; `change` is the committed value
+	// (drag end, mark click, keyboard, field edit).
+	#emit(kind: "input" | "change", value: number) {
 		this.dispatchEvent(
 			new CustomEvent(kind === "change" ? "neo-slider-change" : "neo-slider-input", {
 				bubbles: true,
-				detail: { value: next },
+				detail: { value },
 			}),
 		);
 	}
@@ -827,18 +834,14 @@ export class NeoSlider extends HTMLElement {
 	}
 
 	#allowsDecimal(): boolean {
-		return this.step % 1 !== 0;
+		return hasDecimals(this.min, this.step, this.max, this.#reachableMarks());
 	}
 
 	#onValueFocus = () => {
 		if (!this.#valueEl) return;
 		// Select all on focus so a single keystroke replaces the value,
 		// matching native <input type="number"> when tabbed into.
-		const r = document.createRange();
-		r.selectNodeContents(this.#valueEl);
-		const sel = window.getSelection();
-		sel?.removeAllRanges();
-		sel?.addRange(r);
+		selectText(this.#valueEl);
 	};
 
 	#onValueBeforeInput = (e: InputEvent) => {
@@ -855,10 +858,10 @@ export class NeoSlider extends HTMLElement {
 			return;
 		}
 		// Project the insertion against the current selection and reject
-		// anything that wouldn't still parse as a partial number (e.g. a
-		// second `.`, or a `-` in the middle of digits).
+		// anything that wouldn't still parse as a partial number
+		// (e.g. a second `.`, or a `-` in the middle of digits).
 		if (!this.#valueEl) return;
-		const next = projectInsertion(this.#valueEl, data);
+		const next = projectInsertion(this.#valueEl, e, data);
 		if (!this.#isPartialNumber(next)) e.preventDefault();
 	};
 
@@ -886,6 +889,10 @@ export class NeoSlider extends HTMLElement {
 		return re.test(s);
 	}
 
+	#onValueInput = () => {
+		this.#valueEdited = true;
+	};
+
 	#onValueKeyDown = (e: KeyboardEvent) => {
 		if (boolAttr(this, ATTR_DISABLED, false)) return;
 		if (e.key === "Enter") {
@@ -893,9 +900,7 @@ export class NeoSlider extends HTMLElement {
 			this.#valueEl?.blur();
 		} else if (e.key === "Escape") {
 			e.preventDefault();
-			if (this.#valueEl) {
-				this.#valueEl.textContent = formatNumber(this.value, this.step);
-			}
+			this.#writeValueText();
 			this.#valueEl?.blur();
 		} else if (e.key === "ArrowUp") {
 			e.preventDefault();
@@ -903,7 +908,7 @@ export class NeoSlider extends HTMLElement {
 				const delta = e.shiftKey ? 5 : 1;
 				this.#commitValue(this.#markValueAt(this.#currentMarkIndex() + delta), "change", { snap: false });
 			} else {
-				this.#commitValue(this.value + this.step * (e.shiftKey ? 10 : 1), "change");
+				this.#commitValue(e.shiftKey ? this.value + this.step * 10 : this.#stepFrom(this.value, 1), "change");
 			}
 			this.#refreshValueText();
 		} else if (e.key === "ArrowDown") {
@@ -912,37 +917,33 @@ export class NeoSlider extends HTMLElement {
 				const delta = e.shiftKey ? 5 : 1;
 				this.#commitValue(this.#markValueAt(this.#currentMarkIndex() - delta), "change", { snap: false });
 			} else {
-				this.#commitValue(this.value - this.step * (e.shiftKey ? 10 : 1), "change");
+				this.#commitValue(e.shiftKey ? this.value - this.step * 10 : this.#stepFrom(this.value, -1), "change");
 			}
 			this.#refreshValueText();
 		}
 	};
 
 	// Force-rewrite the value field's text and place caret at end.
-	// syncValue leaves a focused valueEl alone (so it doesn't stomp
-	// typing), but arrow-key nudges do need the displayed text
-	// updated; otherwise the next blur reads the stale text and
-	// commits it back, reverting the nudge.
+	// syncValue leaves a focused valueEl alone (so it doesn't stomp typing),
+	// but arrow-key nudges do need the displayed text updated; otherwise the next
+	// blur reads the stale text and commits it back, reverting the nudge.
 	#refreshValueText() {
 		if (!this.#valueEl) return;
-		this.#valueEl.textContent = formatNumber(this.value, this.step);
-		const r = document.createRange();
-		r.selectNodeContents(this.#valueEl);
-		r.collapse(false);
-		const sel = window.getSelection();
-		sel?.removeAllRanges();
-		sel?.addRange(r);
+		this.#writeValueText();
+		caretToEnd(this.#valueEl);
 	}
 
 	#onValueBlur = () => {
 		const raw = (this.#valueEl?.textContent ?? "").trim();
 		const parsed = Number(raw);
-		if (raw === "" || !Number.isFinite(parsed)) {
-			if (this.#valueEl) {
-				this.#valueEl.textContent = formatNumber(this.value, this.step);
-			}
+		// An unedited text can be rounded, or older than a value set meanwhile.
+		// Committing the exact value again could snap it, because a set value may be off the step.
+		if (!this.#valueEdited || raw === "" || !Number.isFinite(parsed) || parsed === this.value) {
+			this.#writeValueText();
 			return;
 		}
+		// Switching windows blurs a field that stays the active element, which #syncValue doesn't rewrite.
+		this.#valueEdited = false;
 		this.#commitValue(parsed, "change");
 	};
 
@@ -951,14 +952,14 @@ export class NeoSlider extends HTMLElement {
 		const useMarks = this.#marksOnlyActive();
 		let next: number | null = null;
 		const big = this.step * 10;
-		switch (e.key) {
+		switch (this.#isVertical() ? e.key : logicalArrow(this, e.key)) {
 			case "ArrowLeft":
 			case "ArrowDown":
-				next = useMarks ? this.#markValueAt(this.#currentMarkIndex() - 1) : this.value - this.step;
+				next = useMarks ? this.#markValueAt(this.#currentMarkIndex() - 1) : this.#stepFrom(this.value, -1);
 				break;
 			case "ArrowRight":
 			case "ArrowUp":
-				next = useMarks ? this.#markValueAt(this.#currentMarkIndex() + 1) : this.value + this.step;
+				next = useMarks ? this.#markValueAt(this.#currentMarkIndex() + 1) : this.#stepFrom(this.value, 1);
 				break;
 			case "PageDown":
 				next = useMarks ? this.#markValueAt(this.#currentMarkIndex() - 5) : this.value - big;
@@ -978,24 +979,24 @@ export class NeoSlider extends HTMLElement {
 			// marks-only nav lands on a known mark; commit verbatim so an
 			// off-step mark survives.
 			this.#commitValue(next, "change", useMarks ? { snap: false } : {});
+			// Focus opens the bubble only when it is :focus-visible. After a
+			// pointer press closed it, a key still shows the value.
+			this.#tooltipCtrl?.show();
 		}
 	};
 
-	#onAnchorClick = (e: MouseEvent) => {
-		if (boolAttr(this, ATTR_DISABLED, false)) return;
-		if (boolAttr(this, ATTR_STATIC_MARKS, false)) return;
-		const target = (e.target as Element | null)?.closest("[data-neo-slider-anchor]");
-		if (!target || !this.#trackEl?.contains(target)) return;
-		const v = readMarkValue(target);
-		if (v === null) return;
-		// Commit the mark's value verbatim so clicking a mark at 25 with
-		// step=10 lands on 25, not on the nearest step (30).
-		this.#commitValue(v, "change", { snap: false });
-	};
+	// Value of the anchor dot a press starts on. The press commits it, not a `click`
+	// handler, because the track's pointer capture retargets the `click` at the track.
+	#pressedAnchorValue(target: EventTarget | null): number | null {
+		if (boolAttr(this, ATTR_STATIC_MARKS, false)) return null;
+		const anchor = (target as Element | null)?.closest("[data-neo-slider-anchor]");
+		if (!anchor || !this.#trackEl?.contains(anchor)) return null;
+		return readMarkValue(anchor);
+	}
 
 	#onTrackMarkPointerMove = (e: PointerEvent) => {
-		// While a pointer is down (drag or click) the mark-hover highlight is
-		// irrelevant; skip it so the per-mark getBoundingClientRect scan
+		// While a pointer is down (drag or click) the mark-hover highlight
+		// is irrelevant; skip it so the per-mark getBoundingClientRect scan
 		// doesn't force a layout flush on every drag move.
 		if (this.#dragPointerId !== null) return;
 		const value = markValueNearPointer(this.#trackEl, MARK_CFG, this.#isVertical(), e.clientX, e.clientY);
@@ -1026,13 +1027,23 @@ export class NeoSlider extends HTMLElement {
 		this.#commitValue(v, "change", { snap: false });
 	};
 
+	// A press focuses the thumb from script, which Chrome and WebKit count as
+	// :focus-visible, and `focus({ focusVisible: false })` keeps the ring off
+	// after a later key in Chrome. `pointer-focus` hides the ring from the
+	// press until a key press. Focus leaving the host fires focusout here, and
+	// a move between its shadow elements doesn't.
+	#clearPointerFocus = () => {
+		setState(this.#internals, "pointer-focus", false);
+	};
+
 	#onTrackPointerDown = (e: PointerEvent) => {
 		if (boolAttr(this, ATTR_DISABLED, false)) return;
 		if (e.button !== 0) return;
 		if (!this.#trackEl) return;
 		e.preventDefault();
+		setState(this.#internals, "pointer-focus", true);
 		this.#thumbEl?.focus();
-		this.#tooltipCtrl?.show();
+		this.#tooltipCtrl?.hold();
 		try {
 			this.#trackEl.setPointerCapture(e.pointerId);
 		} catch {
@@ -1041,7 +1052,9 @@ export class NeoSlider extends HTMLElement {
 		this.#dragPointerId = e.pointerId;
 		this.#dragStartX = e.clientX;
 		this.#dragStartY = e.clientY;
+		this.#dragStartValue = this.value;
 		this.#dragStarted = false;
+		this.#dragMirrored = !this.#isVertical() && isRTL(this);
 		this.#dragTrackRect = this.#trackEl.getBoundingClientRect();
 		// The drag pointer listeners are bound once in #render; the scroll /
 		// resize rect-invalidators are bound for the slider's lifetime (see
@@ -1050,7 +1063,11 @@ export class NeoSlider extends HTMLElement {
 		// The dragging flag is set in onTrackPointerMove past the threshold,
 		// which lets a pure click animate via [easing]; only a real drag
 		// suppresses the animation.
-		this.#applyPointerPosition(e.clientX, e.clientY, "input");
+		// An anchor commits verbatim. A press near the dot's edge can sit nearer
+		// to a grid point than to the mark, and snapping would land there.
+		const anchor = this.#pressedAnchorValue(e.target);
+		if (anchor !== null) this.#commitValue(anchor, "input", { snap: false });
+		else this.#applyPointerPosition(e.clientX, e.clientY, "input");
 	};
 
 	#onTrackPointerMove = (e: PointerEvent) => {
@@ -1060,10 +1077,9 @@ export class NeoSlider extends HTMLElement {
 			return;
 		}
 		if (!this.#dragStarted) {
-			// 4px matches the OS-level click-vs-drag threshold. It is small
-			// enough that a deliberate drag clears it on the first sweep and
-			// large enough that finger jitter / sub-pixel mouse drift during
-			// a click stays out.
+			// 4px matches the OS-level click-vs-drag threshold. It's small enough
+			// that a deliberate drag clears it on the first sweep and large enough
+			// that finger jitter / sub-pixel mouse drift during a click stays out.
 			const delta = this.#isVertical()
 				? Math.abs(e.clientY - this.#dragStartY)
 				: Math.abs(e.clientX - this.#dragStartX);
@@ -1075,16 +1091,14 @@ export class NeoSlider extends HTMLElement {
 			this.#followBasePct = this.#valuePct(this.value);
 			this.#tooltipCtrl?.beginFollow();
 		}
-		// Defensive re-show in case capture was refused earlier. Without
-		// capture, dragging far from the thumb fires pointerleave and
-		// would blink the tooltip off mid-drag.
-		this.#tooltipCtrl?.show();
 		this.#applyPointerPosition(e.clientX, e.clientY, "input");
 	};
 
 	#onTrackPointerUp = (e: PointerEvent) => {
 		if (e.pointerId !== this.#dragPointerId) return;
-		this.#applyPointerPosition(e.clientX, e.clientY, "change");
+		// Under the drag threshold the pointerdown value stands, as it does on
+		// pointermove. Re-reading the pointer would step-snap a pressed anchor.
+		if (this.#dragStarted) this.#applyPointerPosition(e.clientX, e.clientY, "input");
 		this.#endDrag();
 	};
 
@@ -1108,28 +1122,26 @@ export class NeoSlider extends HTMLElement {
 		} catch {
 			// May already be released by the platform.
 		}
-		// Listeners stay bound (see #render / connectedCallback); clearing the
-		// pointer id disarms them.
+		// Listeners stay bound (see #render / connectedCallback);
+		// clearing the pointer id disarms them.
 		this.#dragPointerId = null;
 		this.#dragStarted = false;
 		this.#dragTrackRect = null;
 		// Reflect the value deferred during the drag now the flag is clear.
 		this.#reflectValue(this.value);
 		setState(this.#internals, "dragging", false);
-		// endFollow settles the exact placement after a follow drag; a plain
-		// click (never crossed the threshold) just repositions.
-		if (wasDragging) {
-			this.#tooltipCtrl?.endFollow();
-			this.#stopTooltipTracking();
-		} else {
-			this.#tooltipCtrl?.reposition();
-		}
+		this.#tooltipCtrl?.release();
+		if (wasDragging) this.#stopTooltipTracking();
+		// The release point is the last move point, which already committed as input.
+		// Compare against the pointerdown value instead, as a native range input does.
+		if (this.value !== this.#dragStartValue) this.#emit("change", this.value);
 	}
 
 	#invalidateDragRect = () => {
-		// Bound for the slider's lifetime; only a live drag caches a rect to
-		// refresh. Skip the getBoundingClientRect (a forced layout) otherwise.
+		// Bound for the slider's lifetime; only a live drag caches a rect to refresh.
+		// Skip the getBoundingClientRect (a forced layout) otherwise.
 		if (this.#dragPointerId === null || !this.#trackEl) return;
+		this.#dragMirrored = !this.#isVertical() && isRTL(this);
 		this.#dragTrackRect = this.#trackEl.getBoundingClientRect();
 	};
 
@@ -1141,7 +1153,9 @@ export class NeoSlider extends HTMLElement {
 		const vertical = this.#isVertical();
 		const spanPx = vertical ? rect.height : rect.width;
 		if (spanPx <= 0) return;
-		const t = vertical ? (rect.bottom - clientY) / spanPx : (clientX - rect.left) / spanPx;
+		let t = (clientX - rect.left) / spanPx;
+		if (vertical) t = (rect.bottom - clientY) / spanPx;
+		else if (this.#mirrored()) t = (rect.right - clientX) / spanPx;
 		const clamped = Math.min(1, Math.max(0, t));
 		const raw = this.min + clamped * (this.max - this.min);
 		this.#commitValue(raw, kind);
@@ -1160,56 +1174,6 @@ function readMarkValue(el: Element): number | null {
 function part<E extends Element>(el: E, name: string): E {
 	el.setAttribute("part", name);
 	return el;
-}
-
-function decimalDigits(step: number): number {
-	if (!Number.isFinite(step) || step <= 0) return 0;
-	const s = String(step);
-	const dot = s.indexOf(".");
-	if (dot < 0) {
-		// Handle scientific notation: "1e-3" -> 3 decimals.
-		const exp = s.indexOf("e-");
-		return exp < 0 ? 0 : Number(s.slice(exp + 2)) || 0;
-	}
-	return s.length - dot - 1;
-}
-
-function formatNumber(v: number, step: number): string {
-	return v.toFixed(decimalDigits(step));
-}
-
-function projectInsertion(el: HTMLElement, insert: string): string {
-	const text = el.textContent ?? "";
-	const sel = window.getSelection();
-	if (!sel || sel.rangeCount === 0) return text + insert;
-	const r = sel.getRangeAt(0);
-	if (!el.contains(r.startContainer) && el !== r.startContainer) {
-		return text + insert;
-	}
-	const start = textOffset(el, r.startContainer, r.startOffset);
-	const end = textOffset(el, r.endContainer, r.endOffset);
-	return text.slice(0, start) + insert + text.slice(end);
-}
-
-function textOffset(root: HTMLElement, node: Node, offset: number): number {
-	if (node === root) {
-		// For a selection anchored on the element itself (typical after
-		// selectNodeContents), translate the child-index offset to a text
-		// offset by summing the lengths of preceding children.
-		let n = 0;
-		for (let i = 0; i < offset && i < root.childNodes.length; i++) {
-			n += root.childNodes[i].textContent?.length ?? 0;
-		}
-		return n;
-	}
-	let n = 0;
-	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-	while (walker.nextNode()) {
-		const t = walker.currentNode as Text;
-		if (t === node) return n + offset;
-		n += t.textContent?.length ?? 0;
-	}
-	return n;
 }
 
 if (!customElements.get("neo-slider")) {

@@ -8,19 +8,21 @@ import (
 templ PageResizable(morpheusVersion string) {
 	@PageDoc(href.PageResizable(), "Resizable", morpheusVersion) {
 		<section class="demo">
-			@anchoredH2("overview") {
+			@overviewH2(href.PageResizable()) {
 				Resizable
 			}
 			<p class="intro">
 				Component <code>{ "<neo-resizable>" }</code> is a
 				wrapper that turns any content into a draggable box.
-				The <code>handles</code> attribute picks which edges
+				The @AnchorCode("#attributes-handles", "handles")
+				attribute picks which edges
 				and corners get a drag handle; clamp the
 				result with <code>min-/max-width</code> and
 				<code>min-/max-height</code>, and snap to a pixel grid
-				with <code>step-horizontal</code> and
-				<code>step-vertical</code>. After the first drag
-				the host owns size as inline styles. Double-click or double-tap a handle to reset its axis back to the natural size.
+				with @AnchorCode("#attributes-step-horizontal", "step-horizontal")
+				and @AnchorCode("#attributes-step-vertical", "step-vertical")&period;
+				The dragged size outlasts a morph and overrides page CSS on the host.
+				Double-click or double-tap a handle to reset its axis back to the natural size.
 			</p>
 			@Playground(PlaygroundOpts{
 				ID:     "resizable-playground",
@@ -35,13 +37,14 @@ templ PageResizable(morpheusVersion string) {
 			@anchoredH2("examples") {
 				Examples
 			}
-			@anchoredH3("bottom-right-corner") {
-				Bottom-right corner
+			@anchoredH3("bottom-left-corner") {
+				Bottom-left corner
 			}
 			<p class="demo-note">
-				A single corner handle, as on a textarea, for when
-				the surrounding layout pins 1 edge and only the
-				opposite corner should grow.
+				The element sets only its size, and the layout decides which
+				edge moves. Here <code>margin-inline-start: auto</code> pins the
+				right edge, as in a right-docked panel, and the left edge
+				follows the cursor.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -116,7 +119,8 @@ templ PageResizable(morpheusVersion string) {
 				Step grid
 			}
 			<p class="demo-note">
-				<code>step-horizontal</code> and <code>step-vertical</code>
+				@AnchorCode("#attributes-step-horizontal", "step-horizontal")
+				and @AnchorCode("#attributes-step-vertical", "step-vertical")
 				snap each axis to a multiple of their pixel value while
 				dragging. The box resizes one grid cell at a time
 				instead of continuously. Drag the corner over the grid to
@@ -148,6 +152,27 @@ templ PageResizable(morpheusVersion string) {
 			}) {
 				@examples.ResizableCustomIcon()
 			}
+			@anchoredH3("sidebar") {
+				Sidebar
+			}
+			<p class="demo-note">
+				The resizable wraps a
+				@ComponentLink("neo-sidebar", href.PageSidebar())
+				and sets the column width, and <code>--neo-sidebar-width: 100%</code>
+				makes the sidebar fill it.
+				When the frame is <code>24rem</code> or narrower, the sidebar's
+				<code>overlay-breakpoint</code> closes it into a <code>position: fixed</code>
+				overlay, and <code>contain: paint</code> on the frame keeps its slide-out inside.
+				Narrow the frame to see it collapse.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     resizableSidebarHTML,
+				TemplSource:    resizableSidebarTempl,
+				CSSSource:      resizableSidebarCSS,
+			}) {
+				@examples.ResizableSidebar()
+			}
 		</section>
 	}
 }
@@ -156,10 +181,10 @@ var resizableDoc = ComponentDoc{
 	Attributes: []DocAttribute{
 		{Name: "handles", Type: "string", Observed: true,
 			Description: templ.Raw("Space-separated list: <code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>top-left</code>, <code>top-right</code>, <code>bottom-left</code>, <code>bottom-right</code>.")},
-		{Name: "min-width", Type: "string", Observed: true, Description: templ.Raw("CSS length, mirrored to the inline <code>min-width</code> style. Omit for no minimum (<code>none</code> is invalid for <code>min-*</code>).")},
-		{Name: "max-width", Type: "string", Observed: true, Description: templ.Raw("CSS length or <code>none</code> (no maximum), mirrored to the inline <code>max-width</code> style.")},
-		{Name: "min-height", Type: "string", Observed: true, Description: templ.Raw("CSS length, mirrored to the inline <code>min-height</code> style. Omit for no minimum (<code>none</code> is invalid for <code>min-*</code>).")},
-		{Name: "max-height", Type: "string", Observed: true, Description: templ.Raw("CSS length or <code>none</code> (no maximum), mirrored to the inline <code>max-height</code> style.")},
+		{Name: "min-width", Type: "string", Observed: true, Description: templ.Raw("CSS length for the host's <code>min-width</code>, which page CSS can override. Omit for no minimum (<code>none</code> is invalid for <code>min-*</code>).")},
+		{Name: "max-width", Type: "string", Observed: true, Description: templ.Raw("CSS length or <code>none</code> (no maximum) for the host's <code>max-width</code>, which page CSS can override.")},
+		{Name: "min-height", Type: "string", Observed: true, Description: templ.Raw("CSS length for the host's <code>min-height</code>, which page CSS can override. Omit for no minimum (<code>none</code> is invalid for <code>min-*</code>).")},
+		{Name: "max-height", Type: "string", Observed: true, Description: templ.Raw("CSS length or <code>none</code> (no maximum) for the host's <code>max-height</code>, which page CSS can override.")},
 		{Name: "width", Type: "string", Observed: true, Description: templ.Raw("Initial width.")},
 		{Name: "height", Type: "string", Observed: true, Description: templ.Raw("Initial height.")},
 		{Name: "step-horizontal", Type: "number", Description: templ.Raw("Snap width to a multiple of this many pixels while dragging. Omit for free resize.")},
@@ -185,16 +210,6 @@ var resizableDoc = ComponentDoc{
 			Description: templ.Raw("Fires when the drag ends.")},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-resizable-handle-color", Default: "var(--muted, currentColor)",
-			Description: templ.Raw("Handle color at rest.")},
-		{Name: "--neo-resizable-handle-hover-color", Default: "var(--page-fg, currentColor)",
-			Description: templ.Raw("Handle color on hover or during a drag.")},
-		{Name: "--neo-resizable-handle-opacity", Default: "0.55",
-			Description: templ.Raw("Handle opacity at rest.")},
-		{Name: "--neo-resizable-handle-hover-opacity", Default: "1",
-			Description: templ.Raw("Handle opacity on hover or during a drag.")},
-		{Name: "--neo-resizable-handle-hover-bg", Default: "color-mix(in srgb, var(--page-fg) 5%, transparent)",
-			Description: templ.Raw("Handle background on hover or during a drag.")},
 		{Name: "--neo-resizable-edge-thickness", Default: "0.5rem",
 			Description: templ.Raw("Hit-area thickness of the edge handles.")},
 		{Name: "--neo-resizable-corner-size", Default: "1rem",

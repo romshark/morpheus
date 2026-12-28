@@ -1,0 +1,31 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ ScrollerCards() {
+	@neo.ScrollerAttrs(neo.ScrollerOpts{}, templ.Attributes{"class": "scroller-cards", "aria-label": "Schedule", "role": "group"}) {
+		for _, t := range []struct{ Title, Slot string }{
+			{"Opening keynote", "09:00, Main hall"},
+			{"Streaming HTML with server-sent events", "09:45, Room 1"},
+			{"Custom elements without a framework", "10:30, Room 2"},
+			{"Accessible comboboxes", "11:15, Room 1"},
+			{"Anchor positioning in practice", "12:00, Room 2"},
+			{"Morphing the DOM without losing state", "13:30, Room 1"},
+			{"Scroll snap", "14:15, Room 2"},
+			{"Testing web components in real browsers", "15:00, Room 1"},
+			{"Shipping without a build step", "15:45, Room 2"},
+			{"Closing panel", "16:30, Main hall"},
+		} {
+			@neo.Card(neo.CardOpts{}) {
+				@neo.CardHeader() {
+					@neo.CardTitle() {
+						{ t.Title }
+					}
+					@neo.CardDescription() {
+						{ t.Slot }
+					}
+				}
+			}
+		}
+	}
+}

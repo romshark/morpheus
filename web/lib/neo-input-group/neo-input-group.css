@@ -6,7 +6,6 @@
  * unified. */
 
 :root {
-	--neo-input-group-addon-padding: 0 0.6rem;
 	--neo-input-group-addon-bg: color-mix(in srgb, var(--page-fg) 4%, transparent);
 }
 
@@ -27,6 +26,9 @@ neo-input-group {
 	 * paint its own ring. Inherits to the whole subtree. The host's own
 	 * frame is a direct box-shadow, not this variable, and is unaffected. */
 	--neo-contrast-ring: 0 0 0 0 transparent;
+	/* The textinput stepper's end corners. Computed here, where
+	 * --neo-textarea-radius isn't zeroed yet, and inherited into the field. */
+	--neo-textinput-stepper-radius: max(0px, calc(var(--neo-textarea-radius) - 1px));
 }
 
 /* The group stands in with its own outline only for the plain text
@@ -38,8 +40,9 @@ neo-input-group {
  * field is focus-visible whenever focused, which makes the two agree. */
 neo-input-group:has(> neo-textinput:focus-within),
 neo-input-group:has(> input:focus-visible) {
-	outline: 2px solid var(--neo-textarea-focus-ring);
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-textarea-focus-ring);
+	outline-offset: 0;
+	border-color: var(--neo-focus-border);
 }
 
 /* High contrast: an outset ring (not the inset --neo-contrast-ring used
@@ -84,6 +87,7 @@ neo-input-group > neo-combobox {
 
 neo-input-group > neo-select:not(:defined),
 neo-input-group > neo-combobox:not(:defined) {
+	min-height: 0;
 	border: 0;
 	background: transparent;
 }
@@ -100,6 +104,11 @@ neo-input-group > neo-textinput {
 	--neo-textarea-radius: 0;
 	--neo-textarea-bg: transparent;
 	--neo-textarea-focus-outline: none;
+}
+
+/* Only a last-child field's stepper meets the group's rounded border. */
+neo-input-group > neo-textinput:not(:last-child) {
+	--neo-textinput-stepper-radius: 0px;
 }
 
 /* A bare <input> is light DOM; reach it directly. */
@@ -143,7 +152,7 @@ neo-input-group > input:focus-visible {
 neo-input-group > :is(span, neo-kbd, neo-kbd-group) {
 	display: inline-flex;
 	align-items: center;
-	padding: var(--neo-input-group-addon-padding);
+	padding: 0 0.6rem;
 	color: var(--muted);
 	background: var(--neo-input-group-addon-bg);
 	font-size: 0.9em;
@@ -161,7 +170,7 @@ neo-input-group > neo-icon {
 	 * centering. */
 	align-self: center;
 	/* Icons read as glyphs, not text; they want tighter padding than
-	 * the addon-padding token (which is sized so `[...text]` doesn't
+	 * a text addon (whose padding is sized so `[...text]` doesn't
 	 * crowd the input). The wider edge sits against the group's
 	 * border for breathing room; the tighter edge sits against the
 	 * input, trusting the input's own left/right padding to handle
@@ -178,22 +187,13 @@ neo-input-group > neo-icon:last-child {
 	padding-inline: 0.25rem 0.6rem;
 }
 
-/* Round the outer corners to match the group's own radius. The group
- * has overflow: visible (so focus rings on inner buttons aren't
- * clipped); clip via per-child border-radius instead. */
-neo-input-group > :first-child,
-neo-input-group > :first-child > input {
-	border-top-left-radius: calc(var(--neo-textarea-radius) - var(--neo-textarea-border-width, 1px));
-	border-bottom-left-radius: calc(var(--neo-textarea-radius) - var(--neo-textarea-border-width, 1px));
+/* Stretch the trigger to the group's height, as a direct child is. */
+neo-input-group > neo-popover:not([hidden]) {
+	display: flex;
 }
 
-neo-input-group > :last-child,
-neo-input-group > :last-child > input {
-	border-top-right-radius: calc(var(--neo-textarea-radius) - var(--neo-textarea-border-width, 1px));
-	border-bottom-right-radius: calc(var(--neo-textarea-radius) - var(--neo-textarea-border-width, 1px));
-}
-
-/* Buttons inside the group: drop their own border / radius / elevation
+/* Buttons inside the group, or 1 level down as the trigger of a popover
+ * or tooltip: drop their own border / radius / elevation
  * so they sit flush against the group's perimeter, take the group's
  * full height, and use the addon background so they read as a distinct
  * surface from the input itself. Plain <button> (UA-styled) and
@@ -203,7 +203,8 @@ neo-input-group > :last-child > input {
  * (0,0,2) and the direct overrides do not apply to it. Re-suppress
  * through the --neo-button-* tokens the base rule reads (as the
  * `neo-input-group > neo-select` rule does); no specificity fight. */
-neo-input-group > :is(button, neo-button, neo-toggle) {
+neo-input-group > :is(button, neo-button, neo-toggle),
+neo-input-group > :is(neo-popover, neo-tooltip) > :is(button, neo-button, neo-toggle) {
 	margin: 0;
 	border: none;
 	background: var(--neo-input-group-addon-bg);
@@ -220,7 +221,27 @@ neo-input-group > :is(button, neo-button, neo-toggle) {
 	--neo-button-active-lift: 0px;
 }
 
+/* Round the outer corners to match the group's own radius. The group
+ * has overflow: visible (so focus rings on inner buttons aren't
+ * clipped); clip via per-child border-radius instead. */
+neo-input-group > :first-child,
+neo-input-group > :first-child > input,
+neo-input-group > :is(neo-popover, neo-tooltip):first-child > :is(button, neo-button, neo-toggle) {
+	border-start-start-radius: calc(var(--neo-textarea-radius) - var(--neo-textarea-border-width, 1px));
+	border-end-start-radius: calc(var(--neo-textarea-radius) - var(--neo-textarea-border-width, 1px));
+}
+
+neo-input-group > :last-child,
+neo-input-group > :last-child > input,
+neo-input-group > :is(neo-popover, neo-tooltip):last-child > :is(button, neo-button, neo-toggle) {
+	border-start-end-radius: calc(var(--neo-textarea-radius) - var(--neo-textarea-border-width, 1px));
+	border-end-end-radius: calc(var(--neo-textarea-radius) - var(--neo-textarea-border-width, 1px));
+}
+
 neo-input-group
+	> :is(button, neo-button, neo-toggle):hover:where(:not([disabled]:not([disabled="false"]), [aria-disabled="true"])),
+neo-input-group
+	> :is(neo-popover, neo-tooltip)
 	> :is(button, neo-button, neo-toggle):hover:where(:not([disabled]:not([disabled="false"]), [aria-disabled="true"])) {
 	background: var(--neo-button-hover-bg);
 }
@@ -231,25 +252,46 @@ neo-input-group
  * group's perimeter. A blanket `border-radius: 0` would outrank those
  * rules (higher specificity) and leak the square hover bg past the
  * group's rounded outer border. */
-neo-input-group > :is(button, neo-button, neo-toggle):not(:first-child) {
-	border-top-left-radius: 0;
-	border-bottom-left-radius: 0;
+neo-input-group > :is(button, neo-button, neo-toggle):not(:first-child),
+neo-input-group > :is(neo-popover, neo-tooltip):not(:first-child) > :is(button, neo-button, neo-toggle) {
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
 }
 
-neo-input-group > :is(button, neo-button, neo-toggle):not(:last-child) {
-	border-top-right-radius: 0;
-	border-bottom-right-radius: 0;
+neo-input-group > :is(button, neo-button, neo-toggle):not(:last-child),
+neo-input-group > :is(neo-popover, neo-tooltip):not(:last-child) > :is(button, neo-button, neo-toggle) {
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
 }
 
-/* Disabled: the JS mirrors the inner input's disabled state to the
- * host's aria-disabled, which lets a single CSS rule fade the entire group
- * (including all addons) without each addon needing its own state
- * mirror. Pointer events stay live on real <button>s so the developer
- * can opt-out of the cascade by handling the click anyway, but the
- * default look is clearly inert. */
+/* High contrast: the divider goes on the wrapped button, whose hover
+ * background would cover one on the popover. A tooltip has no box. */
+@media (prefers-contrast: more) {
+	neo-input-group > :is(neo-popover, neo-tooltip):not(:first-child) > :is(button, neo-button, neo-toggle) {
+		box-shadow: inset 2px 0 0 currentColor;
+	}
+}
+
+:root[data-pref-contrast-more]
+	neo-input-group
+	> :is(neo-popover, neo-tooltip):not(:first-child)
+	> :is(button, neo-button, neo-toggle) {
+	box-shadow: inset 2px 0 0 currentColor;
+}
+
+/* Disabled: the JS sets aria-disabled while every control is disabled, which
+ * fades the entire group (including all addons) without each addon needing
+ * its own state mirror. Pointer events stay live on real <button>s so the
+ * developer can opt-out of the cascade by handling the click anyway, but
+ * the default look is clearly inert. */
 neo-input-group[aria-disabled="true"] {
 	opacity: 0.55;
 	cursor: not-allowed;
+}
+
+/* Opacity multiplies down the tree. A disabled child would fade 2 times. */
+neo-input-group[aria-disabled="true"] > * {
+	--neo-disabled-opacity: 1;
 }
 
 neo-input-group[aria-disabled="true"] > :is(span, neo-kbd, neo-kbd-group),

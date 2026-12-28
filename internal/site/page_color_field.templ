@@ -8,18 +8,18 @@ import (
 templ PageColorField(morpheusVersion string) {
 	@PageDoc(href.PageColorField(), "Color field", morpheusVersion) {
 		<section class="demo">
-			@anchoredH2("overview") {
+			@overviewH2(href.PageColorField()) {
 				Color field
 			}
 			<p class="intro">
 				Component <code>{ "<neo-color-field>" }</code> is a
 				2D saturation/value picker painted over a base hue,
 				with pointer and arrow-key handle movement. The
-				host reflects <code>value</code> (hex); set
-				<code>hue</code> to fix the base hue, or omit it
-				and the kit derives one from <code>value</code>.
-				The simplest usage is a single
-				<code>{ `value="#rrggbb"` }</code>.
+				host reflects @AnchorCode("#attributes-value", "value")
+				(hex); set @AnchorCode("#attributes-hue", "hue")
+				to fix the base hue, or omit it
+				and the kit derives one from @AnchorCode("#attributes-value", "value")&period;
+				The simplest usage is a single @AnchorCode("#attributes-value", `value="#rrggbb"`)&period;
 			</p>
 			@Playground(PlaygroundOpts{
 				ID:     "color-field-playground",
@@ -38,8 +38,8 @@ templ PageColorField(morpheusVersion string) {
 				Derived hue
 			}
 			<p class="demo-note">
-				The simplest form. Pass a
-				<code>value</code> hex and the host derives the
+				The simplest form. Pass a @AnchorCode("#attributes-value", "value")
+				hex and the host derives the
 				base hue from it on connect. A freshly mounted
 				picker shows the handle on the matching point of
 				the saturation/value plane.
@@ -55,7 +55,8 @@ templ PageColorField(morpheusVersion string) {
 				Explicit hue
 			}
 			<p class="demo-note">
-				Set <code>hue</code> in degrees
+				Set @AnchorCode("#attributes-hue", "hue")
+				in degrees
 				to override the derived value. Useful when the
 				selected colour is desaturated (so the derived
 				hue would be ambiguous) or when you want the
@@ -89,13 +90,10 @@ templ PageColorField(morpheusVersion string) {
 				Custom size
 			}
 			<p class="demo-note">
-				The field reads its dimensions
-				from the
-				<code>{ "--neo-color-field-width" }</code> and
-				<code>{ "--neo-color-field-height" }</code>
-				custom properties. Any inline
-				<code>style</code> or scoped CSS rule resizes
-				the picker without changing markup.
+				A <code>width</code> and <code>height</code> on the host
+				size the field. It keeps a <code>min-height</code> of
+				<code>6rem</code> and a <code>max-width</code> of
+				<code>100%</code>.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -114,9 +112,8 @@ templ PageColorField(morpheusVersion string) {
 				Morphing during interaction
 			}
 			<p class="demo-note">
-				A Datastar fat-morph can change
-				<code>value</code>, <code>hue</code>, or
-				<code>disabled</code> mid-interaction.
+				A Datastar fat-morph can change @AnchorCode("#attributes-value", "value")&comma; @AnchorCode("#attributes-hue", "hue")&comma; or @AnchorCode("#attributes-disabled", "disabled")
+				mid-interaction.
 			</p>
 			<ul class="demo-note">
 				<li>
@@ -128,7 +125,7 @@ templ PageColorField(morpheusVersion string) {
 				<li>
 					The <code>cf_morph_value</code> signal mirrors
 					the live color (seeded by each morph, updated
-					on <code>neo-color-field-input</code>) and
+					on @AnchorCode("#events-neo-color-field-input", "neo-color-field-input")&rpar; and
 					updates the hex readout below the field.
 				</li>
 			</ul>
@@ -144,7 +141,7 @@ templ PageColorField(morpheusVersion string) {
 var colorFieldDoc = ComponentDoc{
 	Attributes: []DocAttribute{
 		{Name: "value", Type: "string", Default: "#2563eb", Reflected: true, Observed: true,
-			Description: templ.Raw("Selected color as <code>#rrggbb</code>.")},
+			Description: templ.Raw("Selected color as <code>#rrggbb</code>. Removing the attribute keeps the color, as in a morph without <code>value</code>.")},
 		{Name: "hue", Type: "number", Observed: true,
 			Description: templ.Raw("Base hue in degrees. If omitted, the hue is derived from <code>value</code>.")},
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
@@ -159,19 +156,11 @@ var colorFieldDoc = ComponentDoc{
 			Description: templ.Raw("Fires when a drag or keyboard move commits.")},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-color-field-width", Default: "14rem",
-			Description: templ.Raw("Field width.")},
-		{Name: "--neo-color-field-height", Default: "9rem",
-			Description: templ.Raw("Field height.")},
 		{Name: "--neo-color-field-radius", Default: "var(--page-radius, 0.5rem)",
 			Description: templ.Raw("Corner radius.")},
 		{Name: "--neo-color-field-handle-size", Default: "1rem",
 			Description: templ.Raw("Handle diameter.")},
 		{Name: "--neo-color-field-border-width", Default: "1px",
 			Description: templ.Raw("Border width.")},
-		{Name: "--neo-color-field-border-color", Default: "color-mix(in srgb, var(--page-fg) 16%, transparent)",
-			Description: templ.Raw("Border color.")},
-		{Name: "--neo-color-field-focus-ring", Default: "var(--accent, currentColor)",
-			Description: templ.Raw("Focus-visible outline color.")},
 	},
 }

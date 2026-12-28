@@ -3,12 +3,31 @@
 // slid in with a transform. Light DOM throughout.
 
 import { boolAttr, openCommand } from "../command";
-import { retryWhileParsing, stillParsing } from "../document-parsing";
+import { awaitChildren } from "../document-parsing";
 import { setState } from "../internal-state";
-import { DialogBackdropClickTracker, lockBodyScroll, unlockBodyScroll } from "../native-dialog";
+import {
+	DialogAria,
+	DialogBackdropClickTracker,
+	lockBodyScroll,
+	ModalKeeper,
+	returnFocus,
+	takeEscape,
+	unlockBodyScroll,
+} from "../native-dialog";
+import { ownPart } from "../own-part";
 import { resolveTouchDismiss } from "../touch-dismiss";
 
-let nextId = 0;
+// Only 1 touch drag runs at a time, because a 2nd finger cancels it. That lets
+// 1 document sheet keyed on :state(dragging) hold the dragged drawer's offset,
+// with no write on its server-rendered <dialog>.
+const dragSheet = new CSSStyleSheet();
+
+function setDragTranslate(translate: string | null): void {
+	if (!document.adoptedStyleSheets.includes(dragSheet)) {
+		document.adoptedStyleSheets = [...document.adoptedStyleSheets, dragSheet];
+	}
+	dragSheet.replaceSync(translate === null ? "" : `neo-drawer:state(dragging) > dialog { translate: ${translate}; }`);
+}
 
 export class NeoDrawer extends HTMLElement {
 	static readonly observedAttributes = ["open", "side"];
@@ -23,6 +42,12 @@ export class NeoDrawer extends HTMLElement {
 	#trigger: HTMLElement | null = null;
 	#dialog: HTMLDialogElement | null = null;
 	#childObserver: MutationObserver | null = null;
+	#aria = new DialogAria("[data-neo-drawer-title]", "[data-neo-drawer-description]", () => this.#openIntent);
+	#keeper = new ModalKeeper(
+		this,
+		() => this.#openIntent,
+		() => this.#openModal(),
+	);
 	#previousFocus: Element | null = null;
 	#ready = false;
 	#holdsScrollLock = false;
@@ -31,11 +56,6 @@ export class NeoDrawer extends HTMLElement {
 	#openIntent = false;
 	// Guards reflective attribute writes so they aren't read as commands.
 	#reflecting = false;
-	// Coalesces post-morph showModal() recovery rAFs.
-	#recoverScheduled = false;
-	// Id of the drawer-body descendant that held focus, to reseat after
-	// recovery (showModal otherwise lands on the first focusable).
-	#focusedDescendantId = "";
 	#backdropClick = new DialogBackdropClickTracker();
 
 	// Async placeholder slot: same lifecycle as <neo-dialog>'s. Capture
@@ -62,17 +82,22 @@ export class NeoDrawer extends HTMLElement {
 
 	connectedCallback() {
 		if (!this.#bindChildren()) {
-			retryWhileParsing(this, () => {
+			const connect = () => {
 				if (!this.#ready) this.connectedCallback();
-			});
+			};
+			awaitChildren(this, connect, "a <dialog> child");
 			return;
 		}
 		this.#captureAsyncSlot();
 		this.addEventListener("click", this.#onContentClick);
-		this.addEventListener("focusin", this.#onHostFocusIn);
-		this.addEventListener("focusout", this.#onHostFocusOut);
-		this.#childObserver = new MutationObserver(this.#onChildMutation);
-		this.#childObserver.observe(this, { childList: true });
+		this.#childObserver = new MutationObserver(() => this.#bindChildren());
+		// The drawer binds without its optional trigger, which can arrive later
+		// and inside a wrapper.
+		this.#childObserver.observe(this, {
+			childList: true,
+			subtree: true,
+			attributeFilter: ["data-neo-drawer-trigger"],
+		});
 		// On connect, an explicit open/close command is obeyed; an absent
 		// one keeps prior intent (persists across reconnect/morph).
 		const cmd = openCommand(this);
@@ -86,14 +111,6 @@ export class NeoDrawer extends HTMLElement {
 		this.#sync();
 	}
 
-	#onChildMutation = () => {
-		if (!this.#bindChildren()) return;
-		// A fat morph can strip the inner <dialog> from the top layer or
-		// replace it; if still meant open, re-run showModal() once layout
-		// settles. bindChildren already repointed this.dialog.
-		if (this.#openIntent) this.#scheduleRecover();
-	};
-
 	disconnectedCallback() {
 		this.#ready = false;
 		this.#trigger?.removeEventListener("click", this.#onTriggerClick);
@@ -102,24 +119,24 @@ export class NeoDrawer extends HTMLElement {
 		this.#dialog?.removeEventListener("close", this.#onDialogClose);
 		this.#dialog?.removeEventListener("cancel", this.#onDialogCancel);
 		this.#dialog?.removeEventListener("keydown", this.#onDialogKeydown, true);
+		this.#dialog?.removeEventListener("keydown", this.#onDialogEscape);
 		this.#dialog?.removeEventListener("touchstart", this.#onTouchStart);
 		this.#dialog?.removeEventListener("touchmove", this.#onTouchMove);
 		this.#dialog?.removeEventListener("touchend", this.#onTouchEnd);
 		this.#dialog?.removeEventListener("touchcancel", this.#onTouchCancel);
 		this.removeEventListener("click", this.#onContentClick);
-		this.removeEventListener("focusin", this.#onHostFocusIn);
-		this.removeEventListener("focusout", this.#onHostFocusOut);
 		if (this.#touchDrag?.decided) this.#clearDragStyles();
 		this.#touchDrag = null;
 		this.#childObserver?.disconnect();
 		this.#childObserver = null;
+		this.#aria.disconnect();
+		this.#keeper.disconnect();
+		// #bindChildren adds the listeners again on reconnect.
+		this.#trigger = null;
+		this.#dialog = null;
 		if (this.#holdsScrollLock) {
 			unlockBodyScroll();
 			this.#holdsScrollLock = false;
-		}
-		if (this.#asyncRestoreTimer !== null) {
-			window.clearTimeout(this.#asyncRestoreTimer);
-			this.#asyncRestoreTimer = null;
 		}
 		this.#backdropClick.reset();
 	}
@@ -129,12 +146,8 @@ export class NeoDrawer extends HTMLElement {
 		if (name !== "open" || !this.#ready || this.#reflecting) return;
 		const cmd = openCommand(this);
 		if (cmd === null) {
-			// Absent: keep state; re-assert, then re-establish the modal.
-			// The morph can drop the <dialog> from the top layer.
-			if (this.#openIntent) {
-				this.#reflectOpen();
-				this.#scheduleRecover();
-			}
+			// Absent: keep state and re-assert.
+			if (this.#openIntent) this.#reflectOpen();
 			return;
 		}
 		if (cmd === "open") {
@@ -170,63 +183,22 @@ export class NeoDrawer extends HTMLElement {
 	}
 
 	// showModal() + scroll lock, idempotent and event-free, shared by
-	// sync()'s open transition and silent morph recovery.
+	// sync()'s open transition and [ModalKeeper].
 	#openModal(): void {
-		if (!this.#dialog || this.#dialog.open) return;
+		if (!this.#dialog) return;
 		// Re-open within the close-transition window keeps freshly-loading
 		// content; cancel the pending skeleton restore.
 		if (this.#asyncRestoreTimer !== null) {
 			window.clearTimeout(this.#asyncRestoreTimer);
 			this.#asyncRestoreTimer = null;
 		}
-		this.#dialog.showModal();
+		// showModal() throws on a <dialog> that is open but not modal.
+		if (!this.#dialog.matches(":modal")) this.#dialog.removeAttribute("open");
+		if (!this.#dialog.open) this.#dialog.showModal();
 		if (!this.#holdsScrollLock) {
 			lockBodyScroll();
 			this.#holdsScrollLock = true;
 		}
-	}
-
-	// After a morph settles (post-layout), re-enter the top layer if the
-	// <dialog> was dropped from it. Silent (no neo-drawer-open re-fire).
-	#scheduleRecover(): void {
-		if (this.#recoverScheduled) return;
-		this.#recoverScheduled = true;
-		requestAnimationFrame(() => {
-			this.#recoverScheduled = false;
-			if (this.#openIntent && this.#dialog && !this.#dialog.open && this.isConnected) {
-				this.#openModal();
-				this.#restoreFocusedDescendant();
-			}
-		});
-	}
-
-	// Track / reseat the body control the user was on. showModal lands on
-	// the first focusable; if a specific descendant (by id) had focus,
-	// restore it after recovery.
-	#onHostFocusIn = (e: FocusEvent) => {
-		const t = e.target as Element | null;
-		if (t instanceof HTMLElement && this.#dialog?.contains(t)) {
-			this.#focusedDescendantId = t.id || "";
-		}
-	};
-
-	#onHostFocusOut = (e: FocusEvent) => {
-		const next = e.relatedTarget as Node | null;
-		if (next && this.contains(next)) return;
-		if (next) {
-			this.#focusedDescendantId = "";
-			return;
-		}
-		queueMicrotask(() => {
-			if (this.contains(document.activeElement)) return;
-			this.#focusedDescendantId = "";
-		});
-	};
-
-	#restoreFocusedDescendant(): void {
-		if (!this.#focusedDescendantId || !this.#dialog) return;
-		const el = this.#dialog.querySelector<HTMLElement>(`#${CSS.escape(this.#focusedDescendantId)}`);
-		el?.focus();
 	}
 
 	show(): void {
@@ -253,16 +225,11 @@ export class NeoDrawer extends HTMLElement {
 	}
 
 	#bindChildren(): boolean {
-		const newTrigger = this.querySelector<HTMLElement>("[data-neo-drawer-trigger]");
-		const newDialog = this.querySelector<HTMLDialogElement>("dialog");
-		if (!newDialog) {
-			// Trigger is optional; drawers can be opened purely via
-			// [open]/.show(). Only the dialog is required.
-			if (!this.#dialog && !stillParsing()) {
-				console.warn("<neo-drawer> requires a <dialog> child.");
-			}
-			return false;
-		}
+		const newTrigger = ownPart(this, "[data-neo-drawer-trigger]");
+		const newDialog = ownPart<HTMLDialogElement>(this, "dialog");
+		// Trigger is optional; drawers can be opened purely via
+		// [open]/.show(). Only the dialog is required.
+		if (!newDialog) return false;
 
 		if (newTrigger !== this.#trigger) {
 			this.#trigger?.removeEventListener("click", this.#onTriggerClick);
@@ -284,10 +251,11 @@ export class NeoDrawer extends HTMLElement {
 			this.#dialog.addEventListener("click", this.#onDialogClick);
 			this.#dialog.addEventListener("close", this.#onDialogClose);
 			this.#dialog.addEventListener("cancel", this.#onDialogCancel);
-			// Capture-phase Esc swallow, a second guard next to the cancel
-			// handler. Stops descendant Esc handlers (popover etc.) from
+			// Capture-phase Esc swallow, a second guard next to the cancel handler.
+			// Stops descendant Esc handlers (popover etc.) from
 			// acting when the drawer is locked open.
 			this.#dialog.addEventListener("keydown", this.#onDialogKeydown, true);
+			this.#dialog.addEventListener("keydown", this.#onDialogEscape);
 			// Listen on the dialog (the panel), not the host (`display:
 			// contents`). touchmove is non-passive so we can preventDefault
 			// page scroll once the drag commits.
@@ -301,43 +269,21 @@ export class NeoDrawer extends HTMLElement {
 			this.#dialog.addEventListener("touchcancel", this.#onTouchCancel);
 		}
 
-		if (!this.#dialog.id) this.#dialog.id = `neo-drawer-${++nextId}`;
-		this.#trigger?.setAttribute("aria-haspopup", "dialog");
-		this.#trigger?.setAttribute("aria-controls", this.#dialog.id);
-		if (!this.#dialog.hasAttribute("role")) {
-			this.#dialog.setAttribute("role", "dialog");
-		}
-		this.#dialog.setAttribute("aria-modal", "true");
-
-		const title = this.#dialog.querySelector<HTMLElement>("[data-neo-drawer-title]");
-		if (title) {
-			if (!title.id) title.id = `${this.#dialog.id}-title`;
-			this.#dialog.setAttribute("aria-labelledby", title.id);
-		} else {
-			this.#dialog.removeAttribute("aria-labelledby");
-		}
-		const desc = this.#dialog.querySelector<HTMLElement>("[data-neo-drawer-description]");
-		if (desc) {
-			if (!desc.id) desc.id = `${this.#dialog.id}-desc`;
-			this.#dialog.setAttribute("aria-describedby", desc.id);
-		} else {
-			this.#dialog.removeAttribute("aria-describedby");
-		}
-
-		this.#trigger?.setAttribute("aria-expanded", String(this.#openIntent));
+		this.#aria.bind(this.#trigger, this.#dialog);
+		this.#keeper.bind(this.#dialog);
 		return true;
 	}
 
 	#sync() {
 		if (!this.#dialog) return;
 		const want = this.#openIntent;
-		const have = this.#dialog.open;
-		this.#trigger?.setAttribute("aria-expanded", String(want));
+		const have = this.#dialog.matches(":modal");
+		this.#aria.sync();
 		if (want && !have) {
 			if (!this.#previousFocus) this.#previousFocus = document.activeElement;
 			this.#openModal();
 			this.dispatchEvent(new CustomEvent("neo-drawer-open", { bubbles: true }));
-		} else if (!want && have) {
+		} else if (!want) {
 			this.#dialog.close();
 		}
 	}
@@ -358,8 +304,7 @@ export class NeoDrawer extends HTMLElement {
 
 	// Native <dialog> sets `e.target === dialog` for both backdrop clicks
 	// and clicks on the dialog box itself. Require the press and release to
-	// both be outside so selection drags out of the panel do not dismiss
-	// the drawer.
+	// both be outside so selection drags out of the panel do not dismiss the drawer.
 	#onDialogClick = (e: MouseEvent) => {
 		if (!this.#dialog) return;
 		const backdropDismiss = this.#backdropClick.shouldDismiss(this.#dialog, e);
@@ -367,8 +312,7 @@ export class NeoDrawer extends HTMLElement {
 		if (backdropDismiss) this.hide();
 	};
 
-	// Esc fires `cancel`; preventDefault keeps it open when
-	// non-dismissible.
+	// Esc fires `cancel`; preventDefault keeps it open when non-dismissible.
 	#onDialogCancel = (e: Event) => {
 		if (!this.#isDismissible()) {
 			e.preventDefault();
@@ -386,19 +330,23 @@ export class NeoDrawer extends HTMLElement {
 		e.stopImmediatePropagation();
 	};
 
-	// The authoritative "actually closed" signal (Esc, backdrop,
-	// [data-neo-drawer-close], programmatic close()). Clear intent so a
-	// later silent fat-morph recovery won't re-open it.
+	#onDialogEscape = (e: KeyboardEvent) => {
+		if (takeEscape(e)) this.hide();
+	};
+
+	// The authoritative "actually closed" signal
+	// (Esc, backdrop, [data-neo-drawer-close], programmatic close()).
+	// Clear intent so a later silent fat-morph recovery won't re-open it.
 	#onDialogClose = () => {
+		// The event is queued, and show() can reopen the dialog before it arrives.
+		if (this.#dialog?.open) return;
 		this.#openIntent = false;
 		this.#reflectClose();
 		if (this.#holdsScrollLock) {
 			unlockBodyScroll();
 			this.#holdsScrollLock = false;
 		}
-		if (this.#previousFocus instanceof HTMLElement) {
-			this.#previousFocus.focus();
-		}
+		returnFocus(this.#previousFocus, this.#trigger);
 		this.#previousFocus = null;
 		this.dispatchEvent(new CustomEvent("neo-drawer-close", { bubbles: true }));
 		// Defer placeholder restore until after slide-out so the skeleton
@@ -426,8 +374,8 @@ export class NeoDrawer extends HTMLElement {
 		}, ms);
 	}
 
-	// Snapshot the placeholder's parent (the slot) and its initial
-	// innerHTML. Captured once; re-captures are skipped so a morph
+	// Snapshot the placeholder's parent (the slot) and its initial innerHTML.
+	// Captured once; re-captures are skipped so a morph
 	// before close doesn't replace the saved skeleton.
 	#captureAsyncSlot() {
 		if (this.#asyncSlotInitialHTML !== null) return;
@@ -442,9 +390,8 @@ export class NeoDrawer extends HTMLElement {
 
 	#restoreAsyncSlot() {
 		if (!this.#asyncSlot || this.#asyncSlotInitialHTML === null) return;
-		// Slot wrapper got patched away; invalidate so future closes
-		// don't keep retrying.
-		if (!document.contains(this.#asyncSlot)) {
+		// Slot wrapper got patched away; invalidate so future closes don't keep retrying.
+		if (!this.contains(this.#asyncSlot)) {
 			this.#asyncSlot = null;
 			this.#asyncSlotInitialHTML = null;
 			return;
@@ -455,8 +402,8 @@ export class NeoDrawer extends HTMLElement {
 			this.#asyncSlotInitialHTML = null;
 			return;
 		}
-		// Drawer opened and closed before the patch landed. The placeholder
-		// is still live; skip the redundant innerHTML reset.
+		// Drawer opened and closed before the patch landed.
+		// The placeholder is still live; skip the redundant innerHTML reset.
 		if (this.#asyncSlot.querySelector("[data-neo-async-placeholder]")) {
 			return;
 		}
@@ -479,16 +426,16 @@ export class NeoDrawer extends HTMLElement {
 		return { axis: "x", closeDir: 1 };
 	}
 
-	// Threshold in px, or null when explicitly disabled. Missing/bare
-	// -> half the panel's relevant dimension. Probe in the dialog for
-	// the panel's own font/layout context.
+	// Threshold in px, or null when explicitly disabled.
+	// Missing/bare -> half the panel's relevant dimension.
+	// Probe in the dialog for the panel's own font/layout context.
 	#getTouchDismissThreshold(size: number): number | null {
 		if (!this.#dialog) return Math.max(40, size / 2);
 		return resolveTouchDismiss(this.getAttribute("touch-dismiss"), size, Math.max(40, size / 2), this.#dialog);
 	}
 
-	// Walk target -> host, bailing on any element that owns a same-axis
-	// gesture. Cross-axis scrollers are left alone; that contest is
+	// Walk target -> host, bailing on any element that owns a same-axis gesture.
+	// Cross-axis scrollers are left alone; that contest is
 	// resolved in onTouchMove by comparing dx vs dy.
 	#touchStartIneligible(target: EventTarget | null, axis: "x" | "y"): boolean {
 		let el: Element | null = target instanceof Element ? target : null;
@@ -572,15 +519,10 @@ export class NeoDrawer extends HTMLElement {
 			}
 			d.decided = true;
 			setState(this.#internals, "dragging", true);
-			// Disable transition so the panel tracks the finger 1:1
-			// instead of chasing the easing curve.
-			if (this.#dialog) this.#dialog.style.transition = "none";
 		}
 		e.preventDefault();
 		const offset = Math.max(0, Math.min(alongClose, d.size)) * d.closeDir;
-		if (this.#dialog) {
-			this.#dialog.style.transform = d.axis === "x" ? `translateX(${offset}px)` : `translateY(${offset}px)`;
-		}
+		setDragTranslate(d.axis === "x" ? `${offset}px 0` : `0 ${offset}px`);
 	};
 
 	#onTouchEnd = (e: TouchEvent) => {
@@ -613,15 +555,12 @@ export class NeoDrawer extends HTMLElement {
 		if (d.decided) this.#clearDragStyles();
 	}
 
-	// Drop inline overrides so the cascade resumes; the transition
-	// then animates from the current rendered transform to either
-	// translate(0,0) (snap-back) or the closed transform (after hide).
+	// Clearing the offset with the dragging state lets the `translate`
+	// transition run from the finger position back to 0, alongside the
+	// transform slide to the closed position after hide().
 	#clearDragStyles() {
 		setState(this.#internals, "dragging", false);
-		if (this.#dialog) {
-			this.#dialog.style.transform = "";
-			this.#dialog.style.transition = "";
-		}
+		setDragTranslate(null);
 	}
 }
 

@@ -1,6 +1,8 @@
 import "../neo-button";
 import "../neo-icon";
 import { boolAttr } from "../command";
+import { labelAttr } from "../label-name";
+import { observeManagedAttrs } from "../neo-morph-resilient";
 import { clampInt } from "../num";
 
 const ATTR_PAGE = "page";
@@ -8,40 +10,52 @@ const ATTR_PAGES = "pages";
 const ATTR_SIBLING_COUNT = "sibling-count";
 const ATTR_BOUNDARY_COUNT = "boundary-count";
 const ATTR_DISABLED = "disabled";
+const ATTR_PREVIOUS_LABEL = "previous-label";
+const ATTR_NEXT_LABEL = "next-label";
+const ATTR_PAGE_LABEL = "page-label";
 
 const DEFAULT_PREV_HTML = `<neo-icon name="chevron-left"></neo-icon>`;
 const DEFAULT_NEXT_HTML = `<neo-icon name="chevron-right"></neo-icon>`;
 
 export class NeoPagination extends HTMLElement {
-	static readonly observedAttributes = [ATTR_PAGE, ATTR_PAGES, ATTR_SIBLING_COUNT, ATTR_BOUNDARY_COUNT, ATTR_DISABLED];
+	static readonly observedAttributes = [
+		ATTR_PAGE,
+		ATTR_PAGES,
+		ATTR_SIBLING_COUNT,
+		ATTR_BOUNDARY_COUNT,
+		ATTR_DISABLED,
+		ATTR_PREVIOUS_LABEL,
+		ATTR_NEXT_LABEL,
+		ATTR_PAGE_LABEL,
+	];
 
 	#resizeObserver: ResizeObserver | null = null;
 	#hostObserver: MutationObserver | null = null;
+	#ariaObserver: MutationObserver | null = null;
 	// Current page; `page` reflects it (see command). Survives a morph that
 	// strips the attribute so a fat morph omitting `page` can't reset to 1.
 	#pageValue = 1;
 	// setPage()/reflect write `page` via setAttribute, which would otherwise
 	// re-enter render() through attributeChangedCallback.
 	#suppressAttrRender = false;
-	// An upgrade calls attributeChangedCallback before connectedCallback.
-	// Rendering then would replace the slot templates before #captureSlots reads them.
+	// Set on connect. Attributes and the page can change before that, and rendering
+	// then would replace the slot templates before #captureSlots reads them.
 	#ready = false;
-	#prevSlotHTML = DEFAULT_PREV_HTML;
-	#nextSlotHTML = DEFAULT_NEXT_HTML;
+	// null until #captureSlots reads them.
+	#prevSlotHTML: string | null = null;
+	#nextSlotHTML: string | null = null;
 	// Cached fit. Re-used across page / disabled changes so chip count
 	// (and host width) stay constant during navigation; cleared by
 	// resize or attribute changes that affect layout shape.
 	#appliedSibling: number | null = null;
 	#appliedBoundary: number | null = null;
-	// Identity of the chip that last held focus ("prev" | "next" |
-	// "page:N"), so a rebuild (innerHTML) / morph can reseat it.
+	// Identity of the chip that last held focus ("prev" | "next" | "page:N"),
+	// so a rebuild (innerHTML) / morph can reseat it.
 	#focusedKey: string | null = null;
 
 	connectedCallback() {
-		if (!this.hasAttribute("role")) this.setAttribute("role", "navigation");
-		if (!this.hasAttribute("aria-label")) {
-			this.setAttribute("aria-label", "Pagination");
-		}
+		this.#syncHostAria();
+		this.#ariaObserver = observeManagedAttrs(this, ["role", "aria-label"], this.#syncHostAria);
 		// Explicit page commands the value; absent keeps the prior value.
 		const raw = this.getAttribute(ATTR_PAGE);
 		if (raw !== null) {
@@ -58,9 +72,8 @@ export class NeoPagination extends HTMLElement {
 		this.#render();
 
 		// Self catches shrink, container catches grow. A collapsed host
-		// tracks content width, not parent slack. Skip `display:contents`
-		// ancestors, because they generate no box and ResizeObserver never
-		// fires for them.
+		// tracks content width, not parent slack. Skip `display:contents` ancestors,
+		// because they generate no box and ResizeObserver never fires for them.
 		this.#resizeObserver = new ResizeObserver(() => {
 			this.#appliedSibling = null;
 			this.#appliedBoundary = null;
@@ -71,8 +84,8 @@ export class NeoPagination extends HTMLElement {
 		if (container) this.#resizeObserver.observe(container);
 
 		// Morph can rewrite our markup with the host still connected
-		// (no reconnect lifecycle). Recapture and re-render; our own
-		// writes drain via takeRecords() in renderWith.
+		// (no reconnect lifecycle). Recapture and re-render;
+		// our own writes drain via takeRecords() in renderWith.
 		this.#hostObserver = new MutationObserver(this.#onChildrenChanged);
 		this.#hostObserver.observe(this, { childList: true });
 	}
@@ -86,12 +99,18 @@ export class NeoPagination extends HTMLElement {
 		this.#resizeObserver = null;
 		this.#hostObserver?.disconnect();
 		this.#hostObserver = null;
+		this.#ariaObserver?.disconnect();
+		this.#ariaObserver = null;
 	}
 
-	// Reseat focus on the chip that had it (rebuild via innerHTML, or a
-	// morph, blurs it to <body>). preventScroll so the refocus can't
-	// perturb the adapt() fit measurement. Drops the target if the chip
-	// vanished or is now disabled.
+	#syncHostAria = () => {
+		if (!this.hasAttribute("role")) this.setAttribute("role", "navigation");
+		if (!this.hasAttribute("aria-label")) this.setAttribute("aria-label", "Pagination");
+	};
+
+	// Reseat focus on the chip that had it (rebuild via innerHTML, or a morph,
+	// blurs it to <body>). preventScroll so the refocus can't perturb the adapt()
+	// fit measurement. Drops the target if the chip vanished or is now disabled.
 	#restoreFocusIfLost() {
 		if (this.#focusedKey === null) return;
 		if (this.contains(document.activeElement)) return;
@@ -167,7 +186,10 @@ export class NeoPagination extends HTMLElement {
 		return Math.min(this.pages, Math.max(1, this.#pageValue));
 	}
 	set page(v: number) {
-		this.#pageValue = Math.max(1, Math.floor(v));
+		const n = Math.floor(v);
+		// No command, like an unparsable `page` attribute.
+		if (Number.isNaN(n)) return;
+		this.#pageValue = Math.max(1, n);
 		this.#reflectPage();
 		this.#render();
 	}
@@ -176,7 +198,8 @@ export class NeoPagination extends HTMLElement {
 	#reflectPage() {
 		this.#suppressAttrRender = true;
 		try {
-			this.setAttribute(ATTR_PAGE, String(this.page));
+			// `pages` can still follow before connect. Clamping to its default of 1 would lose the page.
+			this.setAttribute(ATTR_PAGE, String(this.#ready ? this.page : this.#pageValue));
 		} finally {
 			this.#suppressAttrRender = false;
 		}
@@ -195,15 +218,24 @@ export class NeoPagination extends HTMLElement {
 	}
 
 	#captureSlots() {
-		const prev = this.querySelector<HTMLTemplateElement>(":scope > template[data-neo-pagination-prev]");
-		const next = this.querySelector<HTMLTemplateElement>(":scope > template[data-neo-pagination-next]");
-		this.#prevSlotHTML = prev?.innerHTML ?? DEFAULT_PREV_HTML;
-		this.#nextSlotHTML = next?.innerHTML ?? DEFAULT_NEXT_HTML;
+		this.#prevSlotHTML = this.#slotHTML("prev", this.#prevSlotHTML, DEFAULT_PREV_HTML);
+		this.#nextSlotHTML = this.#slotHTML("next", this.#nextSlotHTML, DEFAULT_NEXT_HTML);
+	}
+
+	// Rendering removes the templates. While the rendered row is in place, as after
+	// a move, a missing template keeps its content instead of meaning the default.
+	// A cloneNode() copy starts with the row alone and reads the content off its buttons.
+	#slotHTML(part: "prev" | "next", current: string | null, fallback: string): string {
+		const mark = `[data-neo-pagination-${part}]`;
+		const template = this.querySelector<HTMLTemplateElement>(`:scope > template${mark}`);
+		if (template) return template.innerHTML;
+		if (!this.querySelector(":scope > [data-neo-pagination-page]")) return fallback;
+		return current ?? this.querySelector(`:scope > neo-button${mark}`)?.innerHTML ?? "";
 	}
 
 	setPage(p: number) {
 		const next = Math.min(this.pages, Math.max(1, Math.floor(p)));
-		if (next === this.page) return;
+		if (Number.isNaN(next) || next === this.page) return;
 		this.#pageValue = next;
 		this.#reflectPage();
 		this.#render();
@@ -286,12 +318,13 @@ export class NeoPagination extends HTMLElement {
 		const slots = this.#slots(siblingCount, boundaryCount);
 		const { page, pages, disabled } = this;
 		const html: string[] = [];
+		const label = (name: string, dflt: string, n?: number) => escapeAttr(labelAttr(this, name, dflt, n));
 
-		if (this.#prevSlotHTML !== "") {
+		if (this.#prevSlotHTML) {
 			const prevDisabled = disabled || page <= 1;
 			html.push(`<neo-button variant="ghost" data-neo-pagination-prev`);
 			if (prevDisabled) html.push(` disabled`);
-			html.push(` aria-label="Previous page">`);
+			html.push(` aria-label="${label(ATTR_PREVIOUS_LABEL, "Previous page")}">`);
 			html.push(this.#prevSlotHTML);
 			html.push(`</neo-button>`);
 		}
@@ -302,17 +335,19 @@ export class NeoPagination extends HTMLElement {
 				continue;
 			}
 			const active = s === page;
-			html.push(`<neo-button variant="ghost" data-neo-pagination-page="${s}" aria-label="Page ${s}"`);
+			html.push(
+				`<neo-button variant="ghost" data-neo-pagination-page="${s}" aria-label="${label(ATTR_PAGE_LABEL, "Page {n}", s)}"`,
+			);
 			if (disabled) html.push(` disabled`);
 			if (active) html.push(` aria-current="page"`);
 			html.push(`>${s}</neo-button>`);
 		}
 
-		if (this.#nextSlotHTML !== "") {
+		if (this.#nextSlotHTML) {
 			const nextDisabled = disabled || page >= pages;
 			html.push(`<neo-button variant="ghost" data-neo-pagination-next`);
 			if (nextDisabled) html.push(` disabled`);
-			html.push(` aria-label="Next page">`);
+			html.push(` aria-label="${label(ATTR_NEXT_LABEL, "Next page")}">`);
 			html.push(this.#nextSlotHTML);
 			html.push(`</neo-button>`);
 		}
@@ -327,6 +362,7 @@ export class NeoPagination extends HTMLElement {
 	}
 
 	#render() {
+		if (!this.#ready) return;
 		if (this.#appliedSibling !== null && this.#appliedBoundary !== null) {
 			this.#renderWith(this.#appliedSibling, this.#appliedBoundary);
 			return;
@@ -374,6 +410,11 @@ function effectiveContainer(el: Element): Element | null {
 		p = p.parentElement;
 	}
 	return null;
+}
+
+// Escapes text for a double-quoted attribute in the innerHTML string.
+function escapeAttr(s: string): string {
+	return s.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 }
 
 if (!customElements.get("neo-pagination")) {

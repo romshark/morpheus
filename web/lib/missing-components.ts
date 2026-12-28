@@ -11,10 +11,11 @@
 //   stylesheets have loaded; an absent sentinel means trimmed styles.
 //   The native <a data-neo-link> carries `--neo-loaded: neo-link` the same way.
 //
-// Keep both sets in sync with the customElements.define calls and the CSS-only
+// Keep both sets in sync with the registered elements and the CSS-only
 // stylesheets; a missing entry weakens the warning but doesn't break anything.
 const BEHAVIORAL_TAGS = new Set<string>([
 	"neo-aura",
+	"neo-autohide",
 	"neo-avatars",
 	"neo-breadcrumb",
 	"neo-button",
@@ -24,8 +25,10 @@ const BEHAVIORAL_TAGS = new Set<string>([
 	"neo-carousel-track",
 	"neo-checkbox",
 	"neo-clipcopy",
+	"neo-collapsible",
 	"neo-color-field",
 	"neo-combobox",
+	"neo-compare",
 	"neo-contextmenu",
 	"neo-datalist",
 	"neo-dialog",
@@ -41,8 +44,10 @@ const BEHAVIORAL_TAGS = new Set<string>([
 	"neo-menu",
 	"neo-menuitem",
 	"neo-navgroup",
+	"neo-odometer",
 	"neo-optgroup",
 	"neo-option",
+	"neo-otp",
 	"neo-pagination",
 	"neo-persist",
 	"neo-popover",
@@ -52,6 +57,7 @@ const BEHAVIORAL_TAGS = new Set<string>([
 	"neo-rating",
 	"neo-resizable",
 	"neo-revealable",
+	"neo-scroller",
 	"neo-select",
 	"neo-sidebar",
 	"neo-slider",

@@ -8,15 +8,30 @@ import (
 templ PageSwitch(morpheusVersion string) {
 	@PageDoc(href.PageSwitch(), "Switch", morpheusVersion) {
 		<section class="demo">
-			@anchoredH2("overview") {
+			@overviewH2(href.PageSwitch()) {
 				Switch
 			}
 			<p class="intro">
 				Component <code>{ "<neo-switch>" }</code> is a
-				2-state on/off control rendered as a sliding pill.
+				2-state on/off control.
 				Participates in a wrapping
 				<code>{ `<label>` }</code> like a native checkbox.
 			</p>
+			<p class="demo-note">
+				Use a switch for a setting that stays on until someone turns it
+				off, like a light switch. Otherwise, use:
+			</p>
+			<ul class="demo-note">
+				<li>
+					@ComponentLink("neo-checkbox", href.PageCheckbox())&nbsp;for form
+					fields that start out unchecked, such as accepting the terms.
+				</li>
+				<li>
+					@ComponentLink("neo-toggle", href.PageToggle())&nbsp;for a button
+					that changes with the current context, like a Bold button that is
+					pressed whenever the selected text is bold.
+				</li>
+			</ul>
 			@Playground(PlaygroundOpts{
 				ID:     "switch-playground",
 				States: switchPlaygroundStates(),
@@ -51,7 +66,8 @@ templ PageSwitch(morpheusVersion string) {
 				Small size
 			}
 			<p class="demo-note">
-				The <code>{ `size="sm"` }</code> variant has a
+				The @AnchorCode("#attributes-size", `size="sm"`)
+				variant has a
 				1.5rem x 0.875rem track and 0.75rem thumb, for
 				dense rows where the default 2rem pill would
 				dominate.
@@ -67,7 +83,8 @@ templ PageSwitch(morpheusVersion string) {
 				Disabled
 			}
 			<p class="demo-note">
-				<code>disabled</code> blocks pointer events, drops
+				@AnchorCode("#attributes-disabled", "disabled")
+				blocks pointer events, drops
 				the host from the tab order, and fades it to 50%
 				opacity. Both states stay distinct so the value
 				is still readable.
@@ -143,16 +160,8 @@ var switchDoc = ComponentDoc{
 			Description: templ.Raw("Thumb diameter. Drops to <code>0.75rem</code> at <code>size=\"sm\"</code>.")},
 		{Name: "--neo-switch-track-radius", Default: "999px",
 			Description: templ.Raw("Track corner radius. Defaults to a pill.")},
-		{Name: "--neo-switch-thumb-radius", Default: "50%",
-			Description: templ.Raw("Thumb corner radius. Defaults to a circle.")},
 		{Name: "--neo-switch-border-width", Default: "1px",
 			Description: templ.Raw("Border width. Surfaced so the checked travel stays symmetric.")},
-		{Name: "--neo-switch-track-off", Default: "var(--btn-border)",
-			Description: templ.Raw("Track color when unchecked.")},
-		{Name: "--neo-switch-track-on", Default: "var(--accent)",
-			Description: templ.Raw("Track color when checked.")},
-		{Name: "--neo-switch-thumb", Default: "var(--btn-bg)",
-			Description: templ.Raw("Thumb color.")},
 		{Name: "--neo-switch-transition-duration", Default: "calc(150ms * var(--neo-duration-scale, 1))",
 			Description: templ.Raw("Duration of the track and thumb transitions.")},
 	},

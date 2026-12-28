@@ -15,46 +15,10 @@ Kanban demo (2026-08-07):
 - Cards are whole-item drag grips, so the kit puts `touch-action: none` on the whole card. Touch-scrolling a column has to start on a gap between cards. A handle avoids this; the trade was made deliberately.
 - The board is a fixed-height frame (`--kb-board-height`, default 34rem) and only a column's card list scrolls. neo-elastic is on the cards alone; a column wrapped in one animated its height on load and could not coexist with a scrolling list, which has nothing to animate.
 
-CSS-only motion: `neo-sortable` converted (2026-08-09), `neo-carousel` and `neo-tabs` still on the `easing` attribute:
-- The attribute was a JS mini-language (`"220ms ease-in-out"` split by regex) written to an inline `style`, which beats any media query. Verified: before the change, `prefers-reduced-motion: reduce` left the sortable reorder glide running at full duration. `neo-sortable.css` had no reduced-motion rule and could not have had a working one.
-- Sortable now marks a moving item with `[data-neo-sortable-moving]` (+ `[data-neo-sortable-docking]`) and the stylesheet owns the transition, keyed on `--neo-easing`, `--neo-sortable-move-duration`, `--neo-sortable-dock-duration`. Reduced motion works.
+Motion set by CSS variables: `neo-sortable` converted, `neo-carousel` and `neo-tabs` still on the `easing` attribute, which no media query reaches:
 - `neo-carousel` cannot use CSS transitions at all: it animates `scrollLeft` on a rAF loop. Equivalent fix is to drop the attribute and read `--neo-easing` plus a duration property via `getComputedStyle`, which its `#resolveEasing` half does already.
 - `neo-tabs` uses `[easing]` as a **presence gate** in six selectors (`neo-tabs[easing] > neo-tabpanel`, the slide variants), not only as a timing value. Removing it needs a replacement opt-in for "animate panels" before the timing can move to properties. Decide that first.
-- `--neo-duration-scale` has no global default or global reduced-motion rule in `web/lib`; only `theme-matrix` sets it to 0. Every component composing `calc(x * var(--neo-duration-scale, 1))` therefore ignores reduced motion outside that theme.
 
-templ parses a text node that begins with `for` / `if` / `switch` as a Go control statement, so prose after a closing tag cannot start with one. Cost an hour on `page_sortable.templ`; worth a note in the templ skill.
-
-`data-attr:checked` uses the bare-boolean form in `internal/site/site.templ:1006` (`simToggle`):
-- The doc-page skill and `web/lib/neo-*` require `$sig ? 'true' : 'false'` plus a write-back; a bare `$sig` makes Datastar remove the attribute on false, which the command contract reads as "keep current state". Every settings-panel toggle goes through this helper. Verify whether the write-back masks it, and align the helper either way.
-
-- Unsure: landing: different color from background (fixed, but there's still these weird trails from the glow effect of the matrix rain - ghosting)
-- Focus of links is not accent color
-Carousel doc page:
-  - live example and simple example "No touch": buttons are not vertically centered.
-  - example "Card deck": broken incorrect styles.
-  - examples "Autoplay + loop", "Custom navigation styling", "100 slides" and "Custom easing" - preview resizable are too short in height by default.
-
-Server simulator:
-
-- Unsure: non-OK response ignores handler delay (INVESTIGATION: in that case network latency should be used)
-
-Slider:
-
-- (+ range slider) tooltip kind of broken?
-
-Carousel:
-
-- Active status set on carousel and on slides, e.g. check landing page example.
-
-Styles that never apply (fixing changes rendering or API):
-
-- Unsure: `sidebar_resizable.css`, `sidebar_mixed_breakpoints.css`, `sidebar_touch_dismiss.css` collapse the `neo-resizable` wrapper on a closed/overlay sidebar but don't hide its `[data-neo-resizable-handle]`. The handle may stay visible at the edge.
-- `landing.css:2276-2277` sets `--neo-button-padding-inline/-block`; neo-button reads only `--neo-button-padding`. Tree action buttons get default padding.
-- `--neo-card-horizontal-collapse` (`neo-card.css:17`) has no effect, the `@container` at `:219` is literal 28rem. `page_card.templ:128,199` documents it as tunable.
-- `--neo-alert-title-line-size` (`neo-alert.css:37`) is never read; documented at `page_alert.templ:153`.
-- `--page-max-width` (`_base.css:38`) ships in `morpheus.css`, only site `style.css` reads it.
-- `--page-font-family`: no kit rule reads it, only site `style.css`. `_base.css:40-42` claims it swaps the kit font.
-- `--neo-size-panel`, `--neo-size-content` (`_layout.css:20-21`) undocumented; layout page has no CSS var table.
 
 # Nice to have
 

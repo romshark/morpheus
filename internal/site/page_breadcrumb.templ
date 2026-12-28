@@ -8,7 +8,7 @@ import (
 templ PageBreadcrumb(morpheusVersion string) {
 	@PageDoc(href.PageBreadcrumb(), "Breadcrumb", morpheusVersion) {
 		<section class="demo">
-			@anchoredH2("overview") {
+			@overviewH2(href.PageBreadcrumb()) {
 				Breadcrumb
 			}
 			<p class="intro">
@@ -157,6 +157,8 @@ var breadcrumbDoc = ComponentDoc{
 			Description: templ.Raw(`Forwarded to the overflow <a href="` + href.PagePopover() + `"><code>&lt;neo-popover&gt;</code></a>; close when the bounded vertical slot is too small to be useful. Use <code>0</code> to disable.`)},
 		{Name: "min-open-width", Type: "CSS length", Default: "2rem", Observed: true,
 			Description: templ.Raw(`Forwarded to the overflow <a href="` + href.PagePopover() + `"><code>&lt;neo-popover&gt;</code></a>; same as <code>min-open-height</code> but for horizontal space. Use <code>0</code> to disable.`)},
+		{Name: "more-label", Type: "string", Default: `"Show hidden breadcrumbs"`, Observed: true,
+			Description: templ.Raw("Accessible name of the overflow trigger.")},
 	},
 	Slots: []DocSlot{
 		{Name: "default",
@@ -175,13 +177,9 @@ var breadcrumbDoc = ComponentDoc{
 			)},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-breadcrumb-gap", Default: "calc(var(--page-spacing, 0.25rem) * 2)",
-			Description: templ.Raw("Gap between trail items and separators.")},
 		{Name: "--neo-breadcrumb-color", Default: "var(--muted, currentColor)",
 			Description: templ.Raw("Color of non-current links and separators.")},
 		{Name: "--neo-breadcrumb-current-color", Default: "var(--page-fg, currentColor)",
 			Description: templ.Raw("Color of the current page and hovered links.")},
-		{Name: "--neo-breadcrumb-separator-size", Default: "0.85em",
-			Description: templ.Raw("Separator font size.")},
 	},
 }

@@ -20,6 +20,9 @@
 	pointer-events: auto;
 }
 
+/* Drop the dots row the carousel reserves before it upgrades. */
+.cx-grid:not(:defined)::after { display: none; }
+
 .cx-grid > .cx-nav {
 	align-self: center;
 	z-index: 1;

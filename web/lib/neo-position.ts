@@ -2,7 +2,8 @@
 // They anchor a fixed-position panel to a trigger and clamp it to the viewport.
 
 import { boolAttr } from "./command";
-import { boundaryRect, scopingBoundary } from "./shadow-utils";
+import { isRTL } from "./direction";
+import { boundaryRect, flatParent, scopingBoundary } from "./shadow-utils";
 
 export type Placement =
 	| "bottom-start"
@@ -69,14 +70,24 @@ function fixedFrameOffset(): { x: number; y: number } {
 	return rectFrameIsVisual ? { x: ox, y: oy } : { x: 0, y: 0 };
 }
 
+// The visible area in getBoundingClientRect coords. In the layout frame
+// (Chrome) a pinch-zoom moves it to the visual viewport offset; in the
+// visual frame it starts at 0,0.
+export function visibleViewportRect(): DOMRect {
+	const vv = window.visualViewport;
+	const ffo = fixedFrameOffset();
+	return new DOMRect(
+		(vv?.offsetLeft ?? 0) - ffo.x,
+		(vv?.offsetTop ?? 0) - ffo.y,
+		vv?.width ?? document.documentElement.clientWidth,
+		vv?.height ?? document.documentElement.clientHeight,
+	);
+}
+
 interface PositionOptions {
-	/** Re-anchor inside the viewport instead of strict placement; inline
-	 *  max-* cleared, auto-flip skipped. Default false. */
+	/** Re-anchor inside the viewport instead of strict placement;
+	 *  inline max-* cleared, auto-flip skipped. Default false. */
 	clamp?: boolean;
-	/** Element used to find the nearest <neo-boundary>. Defaults to anchor.
-	 *  Useful for point-anchored overlays whose synthetic anchor lives in
-	 *  document.body while the overlay host is inside a boundary. */
-	boundaryContext?: Element;
 	/** Ignore a positioning-scoped <neo-boundary> and size against the viewport. */
 	ignorePositioningBoundary?: boolean;
 	/** Keep the configured primary side even when the opposite side has more room. */
@@ -86,14 +97,42 @@ interface PositionOptions {
 	minFitHeight?: MinFitValue;
 	/** Same as minFitHeight for the width axis. */
 	minFitWidth?: MinFitValue;
-	/** Caps (px) applied to the inline max-* in strict placement. Without
-	 *  these the slot-sized inline overrides the CSS rule's
+	/** Caps (px) applied to the inline max-* in strict placement.
+	 *  Without these the slot-sized inline overrides the CSS rule's
 	 *  `min(var(--...-max-width), ...)` so a host-set cap has no effect. */
 	maxWidth?: number;
 	maxHeight?: number;
 	/** Minimum usable slot before callers should close instead. */
 	minOpenHeight?: number;
 	minOpenWidth?: number;
+}
+
+// A modal <dialog> with a transform or backdrop-filter is the containing block
+// of a fixed panel and clips it. In the top layer nothing does.
+function raiseInDialog(panel: HTMLElement): void {
+	if (panel.matches(":popover-open") || !isClippedByDialog(panel)) return;
+	panel.popover = "manual";
+	// The browser centers a [popover] with these.
+	panel.style.margin = "0";
+	panel.style.inset = "0 auto auto 0";
+	panel.showPopover();
+	// The top layer stacks in the order of showPopover() and showModal(). Leaving
+	// it once the exit transition ends puts the panel on top again on the next open.
+	const observer = new ResizeObserver(() => {
+		if (panel.offsetHeight > 0) return;
+		observer.disconnect();
+		panel.popover = null;
+	});
+	observer.observe(panel);
+}
+
+// A panel nested in a raised one, such as a submenu, is out of the dialog already.
+function isClippedByDialog(panel: HTMLElement): boolean {
+	for (let el = flatParent(panel); el; el = flatParent(el)) {
+		if (el.matches(":popover-open")) return false;
+		if (el.matches("dialog:modal")) return true;
+	}
+	return false;
 }
 
 /**
@@ -109,7 +148,7 @@ interface PositionOptions {
  * Clamp: re-anchor inside the viewport, inline max-* cleared, auto-flip skipped.
  */
 export function positionPanel(
-	anchor: HTMLElement,
+	anchor: HTMLElement | DOMRect,
 	panel: HTMLElement,
 	placement: Placement,
 	edgeOffset: number,
@@ -120,18 +159,24 @@ export function positionPanel(
 }
 
 export function positionPanelResult(
-	anchor: HTMLElement,
+	anchor: HTMLElement | DOMRect,
 	panel: HTMLElement,
 	placement: Placement,
 	edgeOffset: number,
 	triggerGap: number,
 	opts: PositionOptions = {},
 ): PositionResult {
+	raiseInDialog(panel);
+	// A rect, such as the pointer position, has no direction or boundary of its own.
+	const context = anchor instanceof DOMRect ? panel : anchor;
+	const rtl = isRTL(context);
+	if (rtl) placement = mirrorInline(placement);
 	const clamp = !!opts.clamp;
 	const minOpenHeight = Math.max(0, opts.minOpenHeight ?? 0);
 	const minOpenWidth = Math.max(0, opts.minOpenWidth ?? 0);
 
-	const tRaw = anchor.getBoundingClientRect();
+	// getBoundingClientRect coords, converted to fixed coords once, at the end.
+	const t = anchor instanceof DOMRect ? anchor : anchor.getBoundingClientRect();
 	panel.style.maxWidth = "";
 	panel.style.maxHeight = "";
 	const c = panel.getBoundingClientRect();
@@ -140,40 +185,33 @@ export function positionPanelResult(
 	const minFitHeight = resolveMinFit(opts.minFitHeight, contentSize?.height);
 	const minFitWidth = resolveMinFit(opts.minFitWidth, contentSize?.width);
 
-	// vw/vh come from the visual viewport because iOS shrinks it for the keyboard
-	// without resizing the layout viewport. The panel then sizes to fit clear of
-	// the keyboard.
-	const visualViewport = window.visualViewport;
-	const vw = visualViewport?.width ?? document.documentElement.clientWidth;
-	const vh = visualViewport?.height ?? document.documentElement.clientHeight;
+	// The visual viewport, not the layout one, because iOS shrinks it for the
+	// keyboard and a pinch-zoom shrinks and offsets it.
+	// The panel then stays in the visible area.
+	const view = visibleViewportRect();
 
-	// Keep getBoundingClientRect coords; convert to fixed coords once, at the end.
-	const t = tRaw;
-
-	// Containment window in visual-viewport coords. Defaults to the whole
-	// viewport; a <neo-boundary> ancestor of the anchor that scopes
-	// positioning shrinks it to the intersection of the viewport and the
+	// Containment window in getBoundingClientRect coords. Defaults to the
+	// visible area; a <neo-boundary> ancestor of the anchor that scopes
+	// positioning shrinks it to the intersection of that area and the
 	// boundary's rect. The flip, clamp and max-size math then keeps the panel
 	// inside the region instead of inside the viewport.
-	let wL = 0;
-	let wT = 0;
-	let wR = vw;
-	let wB = vh;
-	const positioningBoundary = opts.ignorePositioningBoundary
-		? null
-		: scopingBoundary(opts.boundaryContext ?? anchor, "positioning");
+	let wL = view.left;
+	let wT = view.top;
+	let wR = view.right;
+	let wB = view.bottom;
+	const positioningBoundary = opts.ignorePositioningBoundary ? null : scopingBoundary(context, "positioning");
 	const bRect = positioningBoundary ? boundaryRect(positioningBoundary) : null;
 	if (bRect) {
-		wL = Math.max(0, bRect.left);
-		wT = Math.max(0, bRect.top);
-		wR = Math.min(vw, bRect.right);
-		wB = Math.min(vh, bRect.bottom);
+		wL = Math.max(view.left, bRect.left);
+		wT = Math.max(view.top, bRect.top);
+		wR = Math.min(view.right, bRect.right);
+		wB = Math.min(view.bottom, bRect.bottom);
 		// Ignore an off-screen or inverted boundary and keep the viewport.
 		if (wR <= wL || wB <= wT) {
-			wL = 0;
-			wT = 0;
-			wR = vw;
-			wB = vh;
+			wL = view.left;
+			wT = view.top;
+			wR = view.right;
+			wB = view.bottom;
 		}
 	}
 
@@ -199,10 +237,7 @@ export function positionPanelResult(
 	let availableHeight: number;
 
 	if (clamp) {
-		// Reset any inline caps left over from a previous strict pass and
-		// re-anchor the position to keep the rendered box inside the viewport.
-		panel.style.maxWidth = "";
-		panel.style.maxHeight = "";
+		// Re-anchor the position to keep the rendered box inside the window.
 		availableWidth = Math.max(0, wR - wL - edgeOffset * 2);
 		availableHeight = Math.max(0, wB - wT - edgeOffset * 2);
 		left = clampToWindow(left, c.width, edgeOffset, wL, wR);
@@ -245,7 +280,8 @@ export function positionPanelResult(
 	panel.style.left = `${left}px`;
 	const isVertical = placement.startsWith("bottom") || placement.startsWith("top");
 	return {
-		placement,
+		// Reported in the author's logical names; mirrorInline is its own inverse.
+		placement: rtl ? mirrorInline(placement) : placement,
 		fitsFitSize: isVertical
 			? minFitHeight === 0 || availableHeight >= minFitHeight
 			: minFitWidth === 0 || availableWidth >= minFitWidth,
@@ -265,9 +301,8 @@ function clampToWindow(value: number, size: number, edgeOffset: number, wMin: nu
 	return Math.max(min, Math.min(value, max));
 }
 
-/** Compute the inline top/left for a given placement using the
- *  trigger and panel boxes. Pure function without clamping or max-*
- *  side effects. */
+/** Compute the inline top/left for a given placement using the trigger and panel boxes.
+ *  Pure function without clamping or max-* side effects. */
 function placementCoords(
 	t: DOMRect,
 	c: DOMRect,
@@ -327,6 +362,24 @@ function placementCoords(
 			break;
 	}
 	return { top, left };
+}
+
+// `start` and `end` on the top and bottom sides follow the direction, which
+// puts `start` at the right edge right to left. `left` and `right` stay
+// physical.
+function mirrorInline(p: Placement): Placement {
+	switch (p) {
+		case "bottom-start":
+			return "bottom-end";
+		case "bottom-end":
+			return "bottom-start";
+		case "top-start":
+			return "top-end";
+		case "top-end":
+			return "top-start";
+		default:
+			return p;
+	}
 }
 
 /** Flip the primary axis of a placement (bottom<->top, left<->right),
@@ -397,8 +450,8 @@ export interface CssLengthSpec {
 
 /** Resolves CSS custom properties on `host` (or inherited) to pixels via
  *  throwaway probes. Uses 1 probe subtree and 1 forced layout for the whole
- *  list instead of an append/measure/remove reflow per property. Accepts
- *  any CSS length (rem, vh, calc(), etc.). */
+ *  list instead of an append/measure/remove reflow per property.
+ *  Accepts any CSS length (rem, vh, calc(), etc.). */
 export function resolveCssLengthsPx(host: HTMLElement, specs: CssLengthSpec[]): (number | "content")[] {
 	let styles: CSSStyleDeclaration | null = null;
 	const box = document.createElement("div");
@@ -433,9 +486,9 @@ export function resolveOptionalCssLengthPx(host: HTMLElement, varName: string, f
 	return resolveCssLengthPx(host, varName, fallback);
 }
 
-// Popover-placement attributes <neo-select>, <neo-combobox>, and
-// <neo-textinput> suggestions forward to anchorPopover. Each observes
-// them so a change re-anchors an open panel.
+// Popover-placement attributes <neo-select>, <neo-combobox>,
+// and <neo-textinput> suggestions forward to anchorPopoverResult.
+// Each observes them so a change re-anchors an open panel.
 export const POPOVER_ATTRS = [
 	"placement",
 	"screen-offset",
@@ -449,14 +502,10 @@ export const POPOVER_ATTRS = [
 
 // Single source of popover anchoring. Places fixed-position `panel`
 // against `anchor`, reading the shared placement / --neo-popover-* /
-// clamp / min-fit inputs every popover-bearing kit element honors. Sizes
-// the panel to the anchor width and returns the effective placement.
+// clamp / min-fit inputs every popover-bearing kit element honors.
+// Sizes the panel to the anchor width and returns the effective placement.
 // <neo-select>, <neo-combobox> and <neo-textinput> all anchor through it,
 // which keeps them pixel-identical.
-export function anchorPopover(host: HTMLElement, anchor: HTMLElement, panel: HTMLElement): Placement {
-	return anchorPopoverResult(host, anchor, panel).placement;
-}
-
 export function anchorPopoverResult(
 	host: HTMLElement,
 	anchor: HTMLElement,
@@ -500,7 +549,6 @@ export function anchorPopoverResult(
 		minFitWidth,
 		minOpenHeight,
 		minOpenWidth,
-		maxWidth: undefined,
 		ignorePositioningBoundary: opts.ignorePositioningBoundary,
 		noFlip: !boolAttr(host, "flip", true),
 	});
@@ -518,12 +566,12 @@ function panelContentSize(panel: HTMLElement): { width: number; height: number }
 	let width = panel.scrollWidth;
 	let height = panel.scrollHeight;
 
-	// <neo-elastic> inside a closed popover starts at wrapper height 0
-	// and animates open. Measure its target content; otherwise placement
-	// chosen from the in-flight wrapper size flips 1 frame later when
-	// ResizeObserver catches up.
+	// <neo-elastic> inside a closed popover starts at height 0 and animates
+	// open. Measure its target content, the wrapper in its shadow root;
+	// otherwise placement chosen from the in-flight host size flips 1 frame
+	// later when ResizeObserver catches up.
 	for (const elastic of panel.querySelectorAll<HTMLElement>("neo-elastic")) {
-		const inner = elastic.querySelector<HTMLElement>(":scope > [data-neo-elastic-content]");
+		const inner = elastic.shadowRoot?.querySelector<HTMLElement>("[data-neo-elastic-content]");
 		if (!inner) continue;
 		const rendered = elastic.getBoundingClientRect();
 		const naturalWidth = inner.scrollWidth;

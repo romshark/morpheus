@@ -26,6 +26,15 @@ function autoplayDelay(): number {
 	const ms = Number((window as { morpheusPlaygroundAutoplayMs?: number }).morpheusPlaygroundAutoplayMs);
 	return Number.isFinite(ms) && ms > 0 ? ms : DEFAULT_AUTOPLAY_DELAY;
 }
+// numberStep is the step of a number signal's field: 1 for an integer, else
+// 1 unit of its last decimal place, which makes 1.5 scrub to 1.6, not 2.
+function numberStep(n: number): string {
+	const s = String(n);
+	if (s.includes("e")) return "any";
+	const dot = s.indexOf(".");
+	return dot < 0 ? "1" : `0.${"0".repeat(s.length - dot - 2)}1`;
+}
+
 const SIGNAL_REF = /^\$([A-Za-z_][A-Za-z0-9_]*)$/;
 const BOOL_COMMAND_REF = /^\$([A-Za-z_][A-Za-z0-9_]*)\s*\?\s*['"]true['"]\s*:\s*['"]false['"]$/;
 const signalRef = (expr: string): string | null => {
@@ -38,11 +47,12 @@ const signalRef = (expr: string): string | null => {
 // back-channel reads the value from these (signal <- DOM direction), since
 // it fires synchronously before Datastar's MutationObserver re-asserts the
 // stale signal value onto the DOM; a mutation observer here always loses
-// that race. Only `*-change` (never `*-input`), which fires on commit, not
-// every tick.
+// that race. Only commit events (`*-change`, and `*-toggle` for a
+// disclosure), never `*-input`, which fires on every tick.
 const PREVIEW_CHANGE_EVENTS = [
 	"neo-switch-change",
 	"neo-checkbox-change",
+	"neo-collapsible-toggle",
 	"neo-toggle-change",
 	"neo-toggle-group-change",
 	"neo-buttongroup-change",
@@ -64,6 +74,11 @@ const PREVIEW_CHANGE_EVENTS = [
 // markup itself. Mirror the current attribute into the Signals pane on
 // every tick, but don't send another server patch while the pointer moves.
 const PREVIEW_INPUT_EVENTS = ["neo-slider-input", "neo-slider-range-input"];
+
+// Datastar fires this on document with the changed signals as detail,
+// including writes from expressions such as data-on:click="$x = 1", which
+// no kit change event reports.
+const SIGNAL_PATCH_EVENT = "datastar-signal-patch";
 
 class SitePlayground extends HTMLElement {
 	#states: PlaygroundState[] = [];
@@ -92,6 +107,7 @@ class SitePlayground extends HTMLElement {
 		this.addEventListener("neo-sortable-end", this.#onSortEnd);
 		this.addEventListener("site-codemirror-input", this.#onCodeInput);
 		this.addEventListener("neo-textinput-change", this.#onSignalInput);
+		this.addEventListener("neo-textinput-input", this.#onSignalScrub);
 		this.addEventListener("neo-switch-change", this.#onSwitchChange);
 		this.addEventListener("input", this.#onStateNameInput);
 		this.addEventListener("keydown", this.#onStateNameKeyDown, true);
@@ -100,14 +116,13 @@ class SitePlayground extends HTMLElement {
 		for (const type of PREVIEW_CHANGE_EVENTS) this.addEventListener(type, this.#onPreviewChange);
 		for (const type of PREVIEW_INPUT_EVENTS) this.addEventListener(type, this.#onPreviewInput);
 		document.addEventListener(PLAYGROUND_CONFIG_EVENT, this.#onConfigChange);
+		document.addEventListener(SIGNAL_PATCH_EVENT, this.#onSignalPatch);
 		if (this.#states.length > 0) this.#select(this.#states[0].id, false);
 		// Autoplay off by default; opt in via the `autoplay` attribute. A
 		// single state has nothing to cycle. #visibilityObserver starts it
 		// once the playground is in view.
-		if (this.hasAttribute("autoplay") && this.#states.length > 1) {
-			this.#autoplayWanted = true;
-			this.querySelector(".component-playground-play")?.setAttribute("pressed", "");
-		}
+		this.#autoplayWanted = this.hasAttribute("autoplay") && this.#states.length > 1;
+		this.#syncPlayControls();
 		this.#visibilityObserver = new IntersectionObserver(this.#onVisibilityChange);
 		this.#visibilityObserver.observe(this);
 	}
@@ -120,6 +135,7 @@ class SitePlayground extends HTMLElement {
 		this.removeEventListener("neo-sortable-end", this.#onSortEnd);
 		this.removeEventListener("site-codemirror-input", this.#onCodeInput);
 		this.removeEventListener("neo-textinput-change", this.#onSignalInput);
+		this.removeEventListener("neo-textinput-input", this.#onSignalScrub);
 		this.removeEventListener("neo-switch-change", this.#onSwitchChange);
 		this.removeEventListener("input", this.#onStateNameInput);
 		this.removeEventListener("contextmenu", this.#onContextMenu, true);
@@ -129,6 +145,7 @@ class SitePlayground extends HTMLElement {
 		for (const type of PREVIEW_CHANGE_EVENTS) this.removeEventListener(type, this.#onPreviewChange);
 		for (const type of PREVIEW_INPUT_EVENTS) this.removeEventListener(type, this.#onPreviewInput);
 		document.removeEventListener(PLAYGROUND_CONFIG_EVENT, this.#onConfigChange);
+		document.removeEventListener(SIGNAL_PATCH_EVENT, this.#onSignalPatch);
 		this.#visibilityObserver?.disconnect();
 		this.#visibilityObserver = null;
 		window.clearTimeout(this.#codeTimer);
@@ -176,7 +193,8 @@ class SitePlayground extends HTMLElement {
 		this.#editor.setAttribute("value", state.code);
 		this.#cssEditor.setAttribute("value", state.css);
 		for (const item of this.querySelectorAll<HTMLElement>(".component-playground-state")) {
-			item.toggleAttribute("data-active", item.id === id);
+			if (item.id === id) item.setAttribute("aria-current", "true");
+			else item.removeAttribute("aria-current");
 		}
 		if (patch) this.#requestElementsPatch(state);
 		else this.#updateSignalControls(state.code);
@@ -310,11 +328,19 @@ class SitePlayground extends HTMLElement {
 				input.setAttribute("size", "sm");
 				input.setAttribute("aria-label", name);
 				input.dataset.signal = name;
+				input.dataset.signalType = typeof value;
 				input.setAttribute("checked", value ? "true" : "false");
 				label.appendChild(input);
 			} else {
 				const input = document.createElement("neo-textinput");
 				input.setAttribute("aria-label", name);
+				if (typeof value === "number") {
+					input.setAttribute("type", "number");
+					input.setAttribute("step", numberStep(value));
+					input.setAttribute("scrub", "");
+					input.setAttribute("scrub-sensitivity", "0.35");
+					input.setAttribute("stepper", "");
+				}
 				input.setAttribute("value", value == null ? "" : String(value));
 				input.dataset.signal = name;
 				input.dataset.signalType = typeof value;
@@ -334,8 +360,9 @@ class SitePlayground extends HTMLElement {
 
 	// Update the value shown in each existing signal row without recreating
 	// it. Returns false (caller rebuilds) when the row set no longer matches
-	// the signals by name and kind, e.g. a state change adds or drops a signal
-	// or flips a signal between boolean (neo-switch) and text (neo-textinput).
+	// the signals by name and type, e.g. a state change adds or drops a signal
+	// or flips a signal between boolean (neo-switch), number (scrubbable
+	// neo-textinput) and text (neo-textinput).
 	#updateSignalsInPlace(list: HTMLElement): boolean {
 		const rows = list.querySelectorAll<HTMLElement>(":scope > label.component-playground-signal");
 		if (rows.length !== this.#signalValues.size) return false;
@@ -348,7 +375,7 @@ class SitePlayground extends HTMLElement {
 		for (const [name, value] of this.#signalValues) {
 			const input = byName.get(name);
 			if (!input) return false;
-			if ((typeof value === "boolean") !== (input.tagName === "NEO-SWITCH")) return false;
+			if (input.dataset.signalType !== typeof value) return false;
 		}
 		for (const [name, value] of this.#signalValues) {
 			const input = byName.get(name);
@@ -423,6 +450,7 @@ class SitePlayground extends HTMLElement {
 
 	#createStateItem(state: PlaygroundState): HTMLElement {
 		const item = document.createElement("div");
+		// biome-ignore lint/plugin/no-id-write: generated item
 		item.id = state.id;
 		item.className = "neo-sortable-item component-playground-state";
 		item.setAttribute("title", `Select ${state.label}`);
@@ -466,10 +494,17 @@ class SitePlayground extends HTMLElement {
 
 	#toggleAutoplay(): void {
 		this.#autoplayWanted = !this.#autoplayWanted;
-		this.querySelector(".component-playground-play")?.toggleAttribute("pressed", this.#autoplayWanted);
+		this.#syncPlayControls();
 		// Switching on arms a fresh full-duration interval; don't jump to
 		// the next state right away.
 		this.#syncAutoplay();
+	}
+
+	// The overflow menu's play row picks its label by the host's `autoplay`.
+	// <neo-toggle> keeps its state when `pressed` is absent, hence the explicit "false".
+	#syncPlayControls(): void {
+		this.toggleAttribute("autoplay", this.#autoplayWanted);
+		this.querySelector(".component-playground-play")?.setAttribute("pressed", String(this.#autoplayWanted));
 	}
 
 	// Reconcile the running timer with intent + visibility. Start always
@@ -765,6 +800,15 @@ class SitePlayground extends HTMLElement {
 		if (this.#isChecked(this.#signalSync)) this.#requestSignalsPatch();
 	};
 
+	// A scrub drag commits on release. Apply its steps as they come, which
+	// makes the preview follow the drag. Typing stays on the commit path
+	// because a half-typed number such as "-" would flash the preview.
+	#onSignalScrub = (event: Event): void => {
+		const input = event.target as HTMLElement;
+		if (!input.dataset?.signal || !input.matches(":state(scrubbing)")) return;
+		this.#onSignalInput(event);
+	};
+
 	#onSwitchChange = (event: Event): void => {
 		const input = event.target as HTMLElement;
 		const name = input.dataset.signal;
@@ -799,6 +843,23 @@ class SitePlayground extends HTMLElement {
 		if (!(target instanceof Element)) return;
 		if (!target.closest(".component-playground-preview")) return;
 		this.#mirrorPreviewBindings(target, false);
+	};
+
+	// The signal already holds the new value in the browser, which means
+	// only the pane needs updating, not a server patch.
+	#onSignalPatch = (event: Event): void => {
+		if (!this.#isChecked(this.#signalSync)) return;
+		const detail = (event as CustomEvent<Record<string, unknown>>).detail;
+		if (!detail || typeof detail !== "object") return;
+		let changed = false;
+		for (const [name, value] of Object.entries(detail)) {
+			if (!this.#signalValues.has(name)) continue;
+			const current = this.#signalValues.get(name);
+			if (typeof value !== typeof current || value === current) continue;
+			this.#signalValues.set(name, value as SignalValue);
+			changed = true;
+		}
+		if (changed) this.#renderSignals();
 	};
 
 	// Read an element's `data-attr:*`-bound attributes and write any changed

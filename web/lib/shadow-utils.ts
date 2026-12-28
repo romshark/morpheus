@@ -2,6 +2,15 @@
 // shadow-DOM-aware event/focus checks and a small CSS scope-rewriter
 // so each component file doesn't reinvent them.
 
+// The flat-tree parent, which layout and scrolling follow: a slotted
+// element's slot, a shadow root child's host.
+export function flatParent(el: Element): Element | null {
+	if (el.assignedSlot) return el.assignedSlot;
+	if (el.parentElement) return el.parentElement;
+	const root = el.parentNode;
+	return root instanceof ShadowRoot ? root.host : null;
+}
+
 // Set an element's text without orphaning its text node. Mutates the single
 // existing Text child in place (`.data`) instead of `textContent =`, which
 // detaches the old text node and allocates a new one. Callers that rewrite
@@ -123,6 +132,30 @@ export function deepActiveElement(): Element | null {
 	return el;
 }
 
+// The Tab stops under root in flat-tree order, which takes in the open shadow
+// roots of slotted components, such as the trigger of a <neo-select>.
+export function tabStops(root: Element): HTMLElement[] {
+	const out: HTMLElement[] = [];
+	const walk = (el: Element): void => {
+		if (el instanceof HTMLElement && isTabStop(el)) out.push(el);
+		const kids =
+			el.shadowRoot?.children ?? (el instanceof HTMLSlotElement ? el.assignedElements({ flatten: true }) : el.children);
+		for (const k of Array.from(kids)) walk(k);
+	};
+	walk(root);
+	return out;
+}
+
+// A disabled-looking control is skipped, which keeps the first stop on a
+// control that acts.
+function isTabStop(el: HTMLElement): boolean {
+	if (el.tabIndex < 0 || (el as HTMLButtonElement).disabled) return false;
+	// tabIndex is 0 for an <a> without href, which takes no focus.
+	if (el instanceof HTMLAnchorElement && !el.hasAttribute("href") && !el.hasAttribute("tabindex")) return false;
+	if (el.getAttribute("aria-disabled") === "true" || el.closest("[inert]")) return false;
+	return el.checkVisibility({ visibilityProperty: true });
+}
+
 // Rewrite a CSS module's `tagName` selectors to `:host` so the same
 // rules apply inside a shadow root whose host is that tag. Mechanical
 // regex pass that handles bare tag, tag[attr], tag:pseudo, tag.class,
@@ -145,17 +178,4 @@ export function scopeCssToHost(css: string, hostTag: string): string {
 	// `compound` suffixes).
 	const bare = new RegExp(`(^|[\\s,>~+({}])${escaped}(?![\\w\\-\\[:.])`, "g");
 	return css.replace(compound, "$1:host($2)").replace(bare, "$1:host");
-}
-
-// On every connect (or after a morph re-emits new children) make sure
-// the children we care about carry the `slot` attribute so the shadow
-// projects them into the right slot. Marker selectors map to slot names;
-// the first match per selector gets the slot.
-export function assignSlotsToLightChildren(host: Element, map: Record<string, string>) {
-	for (const [selector, slotName] of Object.entries(map)) {
-		const el = host.querySelector(selector);
-		if (!el) continue;
-		if (el.getAttribute("slot") === slotName) continue;
-		el.setAttribute("slot", slotName);
-	}
 }

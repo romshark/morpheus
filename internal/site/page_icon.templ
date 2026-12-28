@@ -8,7 +8,7 @@ import (
 templ PageIcon(morpheusVersion string) {
 	@PageDoc(href.PageIcon(), "Icon", morpheusVersion) {
 		<section class="demo">
-			@anchoredH2("overview") {
+			@overviewH2(href.PageIcon()) {
 				Icon
 			}
 			<p class="intro">
@@ -17,7 +17,8 @@ templ PageIcon(morpheusVersion string) {
 				SVG body in so
 				<code>{ `stroke="currentColor"` }</code> resolves
 				against the parent's CSS <code>color</code>. Size
-				from <code>{ `--neo-icon-size` }</code> or
+				from @AnchorCode("#css-variables-neo-icon-size", "--neo-icon-size")
+				or
 				<code>width</code> / <code>height</code> on the host.
 				A <code>neo-theme-change</code> event re-fetches the
 				glyph so a themed user sees the theme's own SVG, not
@@ -56,8 +57,8 @@ templ PageIcon(morpheusVersion string) {
 				Sizes
 			}
 			<p class="demo-note">
-				The host reads
-				<code>{ `--neo-icon-size` }</code> as its width
+				The host reads @AnchorCode("#css-variables-neo-icon-size", "--neo-icon-size")
+				as its width
 				and height. Set the var inline (or on an
 				ancestor) to scale the glyph without touching
 				the SVG.
@@ -133,5 +134,15 @@ var iconDoc = ComponentDoc{
 			Description: templ.Raw("Icon filename stem in the configured icon set (e.g. <code>heart</code> resolves to <code>/static/icons/heart.svg</code>).")},
 		{Name: "base", Type: "string", Observed: true,
 			Description: templ.Raw("Override the icon directory; defaults to the <code>--neo-icon-base</code> CSS custom property (which itself defaults to <code>/static/icons</code>).")},
+	},
+	CSSProps: []DocCSSProp{
+		{Name: "--neo-icon-base", Default: `"/static/icons"`,
+			Description: templ.Raw("Icon directory, as a quoted string. The <code>base</code> attribute overrides it per icon.")},
+		{Name: "--neo-icon-size", Default: "1em",
+			Description: templ.Raw("Glyph width and height.")},
+	},
+	States: []DocState{
+		{Name: "loading",
+			Description: templ.Raw("Set while the SVG loads and the host has none to show. The host shows a pulsing skeleton after <code>--neo-placeholder-delay</code>, as it does before the upgrade when the server inlined no SVG. Restyle it with <code>neo-icon:state(loading)::before</code>.")},
 	},
 }

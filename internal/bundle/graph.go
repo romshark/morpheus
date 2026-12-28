@@ -27,7 +27,7 @@ var deps = []dep{
 		"neo-icon", "neo-spinner", "neo-datalist", "neo-option", "neo-optgroup",
 	}},
 	{"neo-datalist", []string{"neo-option", "neo-optgroup"}},
-	{"neo-textinput", []string{"neo-datalist", "neo-option", "neo-optgroup"}},
+	{"neo-textinput", []string{"neo-datalist", "neo-icon", "neo-option", "neo-optgroup"}},
 	{"neo-breadcrumb", []string{
 		"neo-popover", "neo-button", "neo-icon", "neo-navgroup",
 	}},
@@ -47,16 +47,18 @@ var deps = []dep{
 	}},
 	{"neo-resizable", []string{"neo-icon"}},
 	{"neo-rating", []string{"neo-icon"}},
+	{"neo-scroller", []string{"neo-icon"}},
 	{"neo-avatars", []string{"neo-avatar"}},
 }
 
 // standalone lists the components no dep mentions. neo-link has no files
 // because neo-button.css holds its rules ([sheetUsers]).
 var standalone = []string{
-	"neo-alert", "neo-aura", "neo-badge", "neo-boundary", "neo-card", "neo-checkbox",
-	"neo-clipcopy", "neo-color-field", "neo-dialog", "neo-drawer", "neo-elastic",
-	"neo-if-network", "neo-if-platform", "neo-kbd", "neo-keys", "neo-layout",
-	"neo-lightbox", "neo-link", "neo-persist", "neo-progress", "neo-revealable",
+	"neo-alert", "neo-aura", "neo-autohide", "neo-badge", "neo-boundary", "neo-card",
+	"neo-checkbox", "neo-clipcopy", "neo-collapsible", "neo-color-field", "neo-compare",
+	"neo-dialog", "neo-drawer", "neo-elastic", "neo-if-network", "neo-if-platform",
+	"neo-kbd", "neo-keys", "neo-layout", "neo-lightbox", "neo-link", "neo-odometer",
+	"neo-otp", "neo-persist", "neo-progress", "neo-revealable",
 	"neo-sidebar", "neo-skeleton", "neo-slider", "neo-slider-range", "neo-sortable",
 	"neo-switch", "neo-textarea", "neo-tooltip",
 }

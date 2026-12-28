@@ -10,7 +10,7 @@
  *   - the manual `:root[data-pref-contrast-more]` hook.
  *
  * First paint needs nothing here. Before upgrade the host matches
- * `neo-slider:not(:defined)` (a skeleton placeholder in style.css); after
+ * `neo-slider:not(:defined)` (a size reservation in _placeholders.css); after
  * upgrade the adopted `:host` rules take over. */
 
 :root {
@@ -51,7 +51,7 @@
 	--neo-slider-label-color: var(--page-fg);
 	--neo-slider-value-color: var(--page-fg);
 	--neo-slider-unit-color: var(--muted);
-	--neo-slider-focus-ring: color-mix(in srgb, var(--accent) 50%, transparent);
+	--neo-slider-focus-ring: var(--neo-focus-ring);
 }
 
 /* Manual contrast toggle. The slider's anchors/track live in the shadow,

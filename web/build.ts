@@ -4,10 +4,10 @@
 // TypeScript (the kit -> ../min/bundle.js, the bundle builder ->
 // ../min/bundlebuilder.min.js and ../min/brotli_worker.js, the landing-page
 // graph -> ../min/bundle_graph.js, the landing-page bundle ->
-// ../min/landing.js, the docs UI bundle -> ../min/site_docs.js, the
-// CodeMirror loader -> ../min/site_codemirror_loader.js and the editor
-// bundle -> ../min/site_codemirror.js), then minifies every top-level CSS
-// entry in ../internal/site/static/ into ../min/. Local @imports
+// ../min/landing.js and ../min/matrix_rain_worker.js, the docs UI bundle ->
+// ../min/site_docs.js, the CodeMirror loader -> ../min/site_codemirror_loader.js
+// and the editor bundle -> ../min/site_codemirror.js), then minifies every
+// top-level CSS entry in ../internal/site/static/ into ../min/. Local @imports
 // (including morpheus/*.css modules) are bundled into their top-level entry.
 //
 // /min/ at the repo root is the tracked deliverable directory. Every
@@ -19,7 +19,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import esbuild, { type Plugin } from "esbuild";
+import esbuild, { type PartialMessage, type Plugin } from "esbuild";
 
 const STATIC_DIR = "../internal/site/static";
 const MIN_DIR = "../min";
@@ -63,20 +63,42 @@ const minifyCssText: Plugin = {
 // Minify the CSS inside inline <style>...</style> shadow-template strings.
 // esbuild minifies JS but treats template-literal contents as opaque.
 // Without this, a component's inlined shadow CSS would ship with its source
-// indentation in bundle.js. These blocks are static (no interpolation or escapes),
-// which makes a source-level CSS minify of each block safe.
+// indentation in bundle.js. A source-level CSS minify is safe only for a block
+// without interpolation or escapes, and any other block fails the build.
 const minifyInlineStyles: Plugin = {
 	name: "minify-inline-styles",
 	setup(build) {
 		build.onLoad({ filter: /\.ts$/ }, (file) => {
 			const src = fs.readFileSync(file.path, "utf8");
 			if (!src.includes("<style>")) return { contents: src, loader: "ts" };
-			const out = src.replace(/<style>([\s\S]*?)<\/style>/g, (m, css: string) =>
-				/[`\\]|\$\{/.test(css)
-					? m
-					: `<style>${esbuild.transformSync(css, { loader: "css", minify: true }).code.trim()}</style>`,
-			);
-			return { contents: out, loader: "ts" };
+			const errors: PartialMessage[] = [];
+			const out = src.replace(/<style>([\s\S]*?)<\/style>/g, (m, css: string, offset: number) => {
+				if (/[`\\]|\$\{/.test(css)) {
+					errors.push({
+						text: "<style> block holds ${, a backtick or a backslash, which a source-level CSS minify would break",
+						location: { file: path.relative(process.cwd(), file.path), line: src.slice(0, offset).split("\n").length },
+					});
+					return m;
+				}
+				return `<style>${esbuild.transformSync(css, { loader: "css", minify: true }).code.trim()}</style>`;
+			});
+			return errors.length > 0 ? { errors } : { contents: out, loader: "ts" };
+		});
+	},
+};
+
+// Resolve lib/index.ts's "./neo-X" to neo-X/neo-X.ts, past the folder's
+// re-exporting index.ts, as the Go bundler (internal/bundle) does. esbuild
+// picks minified names by the character frequency of all source text, and the
+// extra files would make bundle.js differ from the Go build in its names.
+const skipFolderIndex: Plugin = {
+	name: "skip-folder-index",
+	setup(build) {
+		const entry = path.resolve("lib/index.ts");
+		build.onResolve({ filter: /^\.\/neo-[a-z0-9-]+$/ }, (args) => {
+			if (args.importer !== entry) return null;
+			const name = args.path.slice(2);
+			return { path: path.resolve("lib", name, `${name}.ts`) };
 		});
 	},
 };
@@ -99,7 +121,7 @@ async function buildJS() {
 		...commonBuildOptions,
 		entryPoints: ["lib/index.ts"],
 		loader: { ".css": "text" },
-		plugins: [minifyCssText, minifyInlineStyles],
+		plugins: [skipFolderIndex, minifyCssText, minifyInlineStyles],
 		outfile: path.join(MIN_DIR, "bundle.js"),
 	});
 
@@ -137,6 +159,13 @@ async function buildJS() {
 		entryPoints: ["site/landing.ts"],
 		outfile: path.join(MIN_DIR, "landing.js"),
 		external: ["/static/datasim.js"],
+	});
+
+	// The worker of <matrix-rain>, which loads it from next to landing.js.
+	esbuild.buildSync({
+		...commonBuildOptions,
+		entryPoints: ["site/matrix-rain-worker.ts"],
+		outfile: path.join(MIN_DIR, "matrix_rain_worker.js"),
 	});
 
 	// Docs UI shell: playground and command palette. The CodeMirror graph

@@ -128,9 +128,8 @@ func (o DemoFrameOpts) stageAttributes() templ.Attributes {
 	return a
 }
 
-// stageAttrs emits width/height as both attributes (recognised by the JS host
-// as drag bounds) and inline styles (so first-paint matches the post-upgrade size
-// and the stage doesn't visibly shrink as the bundle runs).
+// stageAttrs returns the stage's <neo-resizable> attributes. [neo.ResizableAttrs]
+// sizes the stage from them before upgrade.
 func stageAttrs(
 	extraClass,
 	minHeight, maxHeight, minWidth, maxWidth,
@@ -168,119 +167,160 @@ func stageAttrs(
 	if height != "" {
 		a["height"] = height
 	}
-	var style string
-	if width != "" {
-		style += "width: " + width + ";"
-	}
-	if height != "" {
-		style += "height: " + height + ";"
-	}
-	if style != "" {
-		a["style"] = style
-	}
 	return a
 }
 
+// NavLink is a page in the sidebar, on the components index and in the Mod+K
+// palette. Icon names a file in static/icons and in static/icons-matrix.
 type NavLink struct {
 	Path  string
 	Label string
+	Icon  string
 }
 
-var SectionLinks = []NavLink{
-	{href.PageGettingStarted(), "Getting started"},
-	{href.PageFrameworks(), "Frameworks"},
-	{href.PageTheming(), "Theming"},
-	{href.PageBundleBuilder(), "Bundle builder"},
-	{href.PageServerDriven(), "Server-driven architecture"},
-	{href.PageProjectStatus(), "Status & Contribution"},
+// DocLinks are the guide pages under the sidebar's Documentation heading.
+var DocLinks = []NavLink{
+	{href.PageGettingStarted(), "Getting started", "rocket"},
+	{href.PageFrameworks(), "Frameworks", "code"},
+	{href.PageTheming(), "Theming", "sparkles"},
+	{href.PageServerDriven(), "Server-driven architecture", "arrow-left-right"},
+	{href.PageProjectStatus(), "Status & Contribution", "sprout"},
 }
 
-// DemoLinks lists the full application demos: pages that use the kit to
-// build something, rather than documenting one component.
+// DemoLinks are the application demos under the sidebar's Demos heading,
+// pages that use the kit to build something instead of documenting it.
 var DemoLinks = []NavLink{
-	{href.PageDemoKanban(), "Kanban Board"},
+	{href.PageDemoKanban(), "Kanban board", "play"},
 }
 
-var UtilityLinks = []NavLink{
-	{href.PageBoundary(), "Boundary"},
-	{href.PageIfNetwork(), "If network"},
-	{href.PageIfPlatform(), "If platform"},
-	{href.PageKeys(), "Keys"},
-	{href.PagePersist(), "Persist"},
+// ToolLinks are the pages under the sidebar's Tools heading.
+var ToolLinks = []NavLink{
+	{href.PageBundleBuilder(), "Bundle builder", "download"},
 }
 
-// DataLinks lists the data components, elements that only carry option data
-// for a control to read. They render nothing and have no behavior of their own,
-// which sets them apart from the headless-but-functional UtilityLinks.
-var DataLinks = []NavLink{
-	{href.PageOption(), "Option"},
-	{href.PageOptgroup(), "Optgroup"},
-	{href.PageDatalist(), "Datalist"},
+// NavGroup is a titled list of pages in the sidebar, on the components index
+// and in the Mod+K palette. Icon is the sidebar heading's icon and names a file
+// in static/icons and in static/icons-matrix.
+type NavGroup struct {
+	Name  string // singular, as in "Input"
+	Links []NavLink
 }
 
-// ComponentLinks lists all per-component pages in the order they
-// appear in the sidebar. Adding a <neo-X> page takes 2 steps:
+// Heading is the group's title in the sidebar and on the components index.
+func (g NavGroup) Heading() string { return g.Name + " Components" }
+
+// ComponentGroups lists every component page by the task it serves, in sidebar
+// order. Each page is in exactly 1 group, and each group is alphabetical.
+// Adding a <neo-X> page takes 2 steps:
 //  1. Create page_X.go + page_X.templ that follow the existing pattern
 //     (`Page<Name>` struct + `pageX()` template wrapped in
 //     `@appLayout("/x")`).
-//  2. Append the entry here so the sidebar surfaces it.
-var ComponentLinks = []NavLink{
-	{href.PageAlert(), "Alert"},
-	{href.PageAura(), "Aura"},
-	{href.PageAvatar(), "Avatar"},
-	{href.PageAvatars(), "Avatars"},
-	{href.PageBadge(), "Badge"},
-	{href.PageBreadcrumb(), "Breadcrumb"},
-	{href.PageButton(), "Button"},
-	{href.PageButtonGroup(), "Button group"},
-	{href.PageCard(), "Card"},
-	{href.PageCarousel(), "Carousel"},
-	{href.PageCheckbox(), "Checkbox"},
-	{href.PageClipcopy(), "Clipcopy"},
-	{href.PageCombobox(), "Combobox"},
-	{href.PageContextMenu(), "Context menu"},
-	{href.PageColorField(), "Color field"},
-	{href.PageDialog(), "Dialog"},
-	{href.PageDrawer(), "Drawer"},
-	{href.PageElastic(), "Elastic"},
-	{href.PageIcon(), "Icon"},
-	{href.PageInputGroup(), "Input group"},
-	{href.PageKbd(), "Kbd"},
-	{href.PageLayout(), "Layout"},
-	{href.PageLightbox(), "Lightbox"},
-	{href.PageLink(), "Link"},
-	{href.PageMenu(), "Menu"},
-	{href.PageNavgroup(), "Navgroup"},
-	{href.PagePagination(), "Pagination"},
-	{href.PagePopover(), "Popover"},
-	{href.PageProgress(), "Progress"},
-	{href.PageRadioGroup(), "Radio group"},
-	{href.PageRating(), "Rating"},
-	{href.PageResizable(), "Resizable"},
-	{href.PageRevealable(), "Revealable"},
-	{href.PageSelect(), "Select"},
-	{href.PageSidebar(), "Sidebar"},
-	{href.PageSkeleton(), "Skeleton"},
-	{href.PageSlider(), "Slider"},
-	{href.PageSliderRange(), "Slider range"},
-	{href.PageSortable(), "Sortable"},
-	{href.PageSpinner(), "Spinner"},
-	{href.PageSwitch(), "Switch"},
-	{href.PageTabs(), "Tabs"},
-	{href.PageTextInput(), "Text input"},
-	{href.PageTextarea(), "Textarea"},
-	{href.PageToaster(), "Toaster"},
-	{href.PageToggle(), "Toggle"},
-	{href.PageToggleGroup(), "Toggle group"},
-	{href.PageTooltip(), "Tooltip"},
-	{href.PageTree(), "Tree"},
+//  2. Add the entry to its group here so the sidebar surfaces it, and draw
+//     its icon as static/icons/component-x.svg (36x24, stroke 1.5) and
+//     static/icons-matrix/component-x.svg (18x12 pixel grid). The part the
+//     component adds is full color. Its frame, context and content are at
+//     opacity .4. Put frames on the keylines the other icons share, e.g.
+//     the wide field 2.25-33.75 x 5.25-18.75 of component-select.svg.
+var ComponentGroups = []NavGroup{
+	{"Action", []NavLink{
+		{href.PageButton(), "Button", "component-button"},
+		{href.PageButtonGroup(), "Button group", "component-button-group"},
+		{href.PageClipcopy(), "Clipcopy", "component-clipcopy"},
+		{href.PageContextMenu(), "Context menu", "component-context-menu"},
+		{href.PageLink(), "Link", "component-link"},
+		{href.PageMenu(), "Menu", "component-menu"},
+	}},
+	{"Input", []NavLink{
+		{href.PageCheckbox(), "Checkbox", "component-checkbox"},
+		{href.PageColorField(), "Color field", "component-color-field"},
+		{href.PageCombobox(), "Combobox", "component-combobox"},
+		{href.PageInputGroup(), "Input group", "component-input-group"},
+		{href.PageOTP(), "OTP", "component-otp"},
+		{href.PageRadioGroup(), "Radio group", "component-radio-group"},
+		{href.PageRating(), "Rating", "component-rating"},
+		{href.PageSelect(), "Select", "component-select"},
+		{href.PageSlider(), "Slider", "component-slider"},
+		{href.PageSliderRange(), "Slider range", "component-slider-range"},
+		{href.PageSwitch(), "Switch", "component-switch"},
+		{href.PageTextInput(), "Text input", "component-text-input"},
+		{href.PageTextarea(), "Textarea", "component-textarea"},
+		{href.PageToggle(), "Toggle", "component-toggle"},
+		{href.PageToggleGroup(), "Toggle group", "component-toggle-group"},
+	}},
+	{"Data", []NavLink{
+		{href.PageDatalist(), "Datalist", "component-datalist"},
+		{href.PageOptgroup(), "Optgroup", "component-optgroup"},
+		{href.PageOption(), "Option", "component-option"},
+	}},
+	{"Navigation", []NavLink{
+		{href.PageBreadcrumb(), "Breadcrumb", "component-breadcrumb"},
+		{href.PageCarousel(), "Carousel", "component-carousel"},
+		{href.PagePagination(), "Pagination", "component-pagination"},
+		{href.PageScroller(), "Scroller", "component-scroller"},
+		{href.PageSidebar(), "Sidebar", "component-sidebar"},
+		{href.PageTabs(), "Tabs", "component-tabs"},
+		{href.PageTree(), "Tree", "component-tree"},
+	}},
+	{"Overlay", []NavLink{
+		{href.PageDialog(), "Dialog", "component-dialog"},
+		{href.PageDrawer(), "Drawer", "component-drawer"},
+		{href.PageLightbox(), "Lightbox", "component-lightbox"},
+		{href.PagePopover(), "Popover", "component-popover"},
+		{href.PageTooltip(), "Tooltip", "component-tooltip"},
+	}},
+	{"Feedback", []NavLink{
+		{href.PageAlert(), "Alert", "component-alert"},
+		{href.PageProgress(), "Progress", "component-progress"},
+		{href.PageSkeleton(), "Skeleton", "component-skeleton"},
+		{href.PageSpinner(), "Spinner", "component-spinner"},
+		{href.PageToaster(), "Toaster", "component-toaster"},
+	}},
+	{"Display", []NavLink{
+		{href.PageAura(), "Aura", "component-aura"},
+		{href.PageAvatar(), "Avatar", "component-avatar"},
+		{href.PageAvatars(), "Avatars", "component-avatars"},
+		{href.PageBadge(), "Badge", "component-badge"},
+		{href.PageCompare(), "Compare", "component-compare"},
+		{href.PageIcon(), "Icon", "component-icon"},
+		{href.PageKbd(), "Kbd", "component-kbd"},
+		{href.PageOdometer(), "Odometer", "component-odometer"},
+		{href.PageRevealable(), "Revealable", "component-revealable"},
+	}},
+	{"Layout", []NavLink{
+		{href.PageAutohide(), "Autohide", "component-autohide"},
+		{href.PageCard(), "Card", "component-card"},
+		{href.PageCollapsible(), "Collapsible", "component-collapsible"},
+		{href.PageElastic(), "Elastic", "component-elastic"},
+		{href.PageLayout(), "Layout", "component-layout"},
+		{href.PageResizable(), "Resizable", "component-resizable"},
+		{href.PageSortable(), "Sortable", "component-sortable"},
+	}},
+	{"Utility", []NavLink{
+		{href.PageBoundary(), "Boundary", "component-boundary"},
+		{href.PageIfNetwork(), "If network", "component-if-network"},
+		{href.PageIfPlatform(), "If platform", "component-if-platform"},
+		{href.PageKeys(), "Keys", "component-keys"},
+		{href.PageNavgroup(), "Navgroup", "component-navgroup"},
+		{href.PagePersist(), "Persist", "component-persist"},
+	}},
+}
+
+// componentIcon returns the icon of the [ComponentGroups] link to path.
+func componentIcon(path string) string {
+	for _, g := range ComponentGroups {
+		for _, l := range g.Links {
+			if l.Path == path {
+				return l.Icon
+			}
+		}
+	}
+	return ""
 }
 
 // cmdkRow is one baked entry in the Mod+K command palette, a site page
 // plus the section it lives under (shown as a muted tag).
 type cmdkRow struct {
-	Path  string
-	Label string
+	NavLink
 	Group string
 }
 
@@ -289,19 +329,19 @@ type cmdkRow struct {
 // DOM at render time; the browser-side <site-command-palette> only
 // filters and ranks.
 func commandPaletteRows() []cmdkRow {
-	groups := []struct {
-		name  string
-		links []NavLink
-	}{
-		{"Section", SectionLinks},
-		{"Component", ComponentLinks},
-		{"Utility Component", UtilityLinks},
-		{"Data Component", DataLinks},
-	}
 	var rows []cmdkRow
-	for _, g := range groups {
-		for _, l := range g.links {
-			rows = append(rows, cmdkRow{Path: l.Path, Label: l.Label, Group: g.name})
+	for _, l := range DocLinks {
+		rows = append(rows, cmdkRow{NavLink: l, Group: "Documentation"})
+	}
+	for _, l := range DemoLinks {
+		rows = append(rows, cmdkRow{NavLink: l, Group: "Demo"})
+	}
+	for _, l := range ToolLinks {
+		rows = append(rows, cmdkRow{NavLink: l, Group: "Tool"})
+	}
+	for _, g := range ComponentGroups {
+		for _, l := range g.Links {
+			rows = append(rows, cmdkRow{NavLink: l, Group: g.Name + " Component"})
 		}
 	}
 	return rows
@@ -311,9 +351,8 @@ func commandPaletteRows() []cmdkRow {
 //
 //	index               -> Morpheus
 //	/components/        -> Morpheus > Components
-//	ComponentLinks      -> Morpheus > Components > <title>
-//	UtilityLinks        -> Morpheus > Components > <title>
-//	SectionLinks / etc  -> Morpheus > <title>
+//	ComponentGroups     -> Morpheus > Components > <title>
+//	DocLinks / etc      -> Morpheus > <title>
 func pageBreadcrumb(currentPath, title string) []neo.BreadcrumbItem {
 	if currentPath == href.PageIndex() {
 		return []neo.BreadcrumbItem{{Label: "Morpheus"}}
@@ -324,7 +363,7 @@ func pageBreadcrumb(currentPath, title string) []neo.BreadcrumbItem {
 			{Label: "Components"},
 		}
 	}
-	if isInLinks(currentPath, ComponentLinks) || isInLinks(currentPath, UtilityLinks) || isInLinks(currentPath, DataLinks) {
+	if isComponentPage(currentPath) {
 		return []neo.BreadcrumbItem{
 			{Label: "Morpheus", Href: href.PageIndex()},
 			{Label: "Components", Href: href.PageComponents()},
@@ -337,10 +376,12 @@ func pageBreadcrumb(currentPath, title string) []neo.BreadcrumbItem {
 	}
 }
 
-func isInLinks(path string, links []NavLink) bool {
-	for _, l := range links {
-		if l.Path == path {
-			return true
+func isComponentPage(path string) bool {
+	for _, g := range ComponentGroups {
+		for _, l := range g.Links {
+			if l.Path == path {
+				return true
+			}
 		}
 	}
 	return false

@@ -1,42 +1,34 @@
-.lightbox-content-panel {
-	box-sizing: border-box;
-	width: min(90vw, 28rem);
-	background: var(--page-bg, #fff);
-	color: var(--page-fg, #111);
+.lightbox-content::part(surface) {
+	width: 26rem;
+	padding: 1rem 1.5rem 1.5rem;
+	border: 1px solid var(--btn-border);
 	border-radius: 0.75rem;
-	padding: 1.5rem;
-	box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+	background: var(--page-bg);
+	color: var(--page-fg);
+	box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.35);
 }
 
 .lightbox-content-header {
 	display: flex;
-	align-items: start;
+	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
 	margin-bottom: 1rem;
 }
 
-.lightbox-content-title {
+.lightbox-content-header > h2 {
 	margin: 0;
 	font-size: 1.125rem;
 }
 
-.lightbox-content-close {
-	border: 0;
-	background: none;
-	font-size: 1.4rem;
-	line-height: 1;
-	cursor: pointer;
-	color: inherit;
-}
-
-.lightbox-content-list {
+.lightbox-content-keys {
 	display: grid;
-	grid-template-columns: auto 1fr;
-	gap: 0.5rem 1rem;
+	grid-template-columns: max-content 1fr;
+	gap: 0.75rem 1.5rem;
+	align-items: center;
 	margin: 0;
 }
 
-.lightbox-content-dd {
+.lightbox-content-keys > dd {
 	margin: 0;
 }

@@ -110,6 +110,7 @@ templ PageTheming(morpheusVersion string) {
 					@themingSwatch("--danger-bg", "var(--danger-bg)")
 					@themingSwatch("--danger-fg", "var(--danger-fg)")
 					@themingSwatch("--danger-hover-bg", "var(--danger-hover-bg)")
+					@themingSwatch("--neo-focus-border", "var(--neo-focus-border)")
 				</div>
 			}
 			@anchoredH3("default-theme") {
@@ -121,9 +122,7 @@ templ PageTheming(morpheusVersion string) {
 				custom theme can override:
 			</p>
 			<div class="theming-source">
-				<site-codemirror language="css" readonly>
-					<template>{ themeDefaultCSS }</template>
-				</site-codemirror>
+				@sourceCodeEditor("css", themeDefaultCSS)
 			</div>
 			@anchoredH3("how-it-works") {
 				How it works
@@ -155,6 +154,14 @@ templ PageTheming(morpheusVersion string) {
 				<code>morpheus.css</code>; themes only redeclare what
 				they change.
 			</p>
+			<p>
+				The kit doesn't style <code>&lt;body&gt;</code>.
+				Components inherit its font and text color. Apply the
+				page tokens in your own CSS to follow the theme:
+			</p>
+			<div class="theming-source">
+				@sourceCodeEditor("css", themingBodyCSS)
+			</div>
 			@anchoredH3("switching-at-runtime") {
 				Switching at runtime
 			}
@@ -211,8 +218,45 @@ templ PageTheming(morpheusVersion string) {
 					and scrollbars match.
 				</li>
 			</ul>
+			@anchoredH3("kit-variables") {
+				Kit-wide variables
+			}
+			<p>
+				These apply across components. Set them on
+				<code>:root</code> or on any ancestor.
+			</p>
+			@docCSSProps("kit-variables", themingCSSProps)
 		</section>
 	}
+}
+
+var themingCSSProps = []DocCSSProp{
+	{Name: "--page-radius", Default: "0.625rem",
+		Description: templ.Raw("Base corner radius. Component radius tokens default to it.")},
+	{Name: "--page-spacing", Default: "0.25rem",
+		Description: templ.Raw("Base spacing unit. Component paddings and gaps are multiples of it.")},
+	{Name: "--neo-control-height", Default: "calc(1em + 2 * round(calc(var(--page-spacing, 0.25rem) * 2), 1px) + 2px)",
+		Description: templ.Raw("Height of single-line controls, which keeps a button, input and select lined up in a row. The <code>size</code> attribute changes it.")},
+	{Name: "--neo-duration-scale", Default: "1",
+		Description: templ.Raw("Multiplier on every kit animation and transition duration. <code>prefers-reduced-motion: reduce</code> sets it to <code>0</code>.")},
+	{Name: "--neo-easing", Default: "unset",
+		Description: templ.Raw("Easing of kit transitions. Unset, each rule uses its own curve, mostly <code>ease</code> or <code>ease-out</code>.")},
+	{Name: "--neo-duration-hover", Default: "calc(120ms * var(--neo-duration-scale, 1))",
+		Description: templ.Raw("Duration of hover color and border transitions.")},
+	{Name: "--neo-disabled-overlay", Default: "none",
+		Description: templ.Raw("Background image painted over disabled controls, such as a hatch pattern.")},
+	{Name: "--neo-disabled-overlay-mask", Default: "none",
+		Description: templ.Raw("Mask over the disabled overlay of tabs, such as a gradient that fades it out at the edges.")},
+	{Name: "--neo-focus-border", Default: "var(--accent, currentColor)",
+		Description: templ.Raw("Border color of a focused control and base color of <code>--neo-focus-ring</code>. <code>theme-default.css</code> sets a mid grey, which a theme with its own <code>--accent</code> overrides.")},
+	{Name: "--neo-focus-ring", Default: "color-mix(in srgb, var(--neo-focus-border) 50%, transparent)",
+		Description: templ.Raw("Color of the focus outline. <code>prefers-contrast: more</code> sets it and <code>--neo-focus-border</code> to <code>--page-fg</code>.")},
+	{Name: "--neo-focus-ring-width", Default: "3px",
+		Description: templ.Raw("Width of the focus outline, drawn flush outside a control or inside a list item.")},
+	{Name: "--neo-placeholder-delay", Default: "200ms",
+		Description: templ.Raw("Delay before a component that hasn't upgraded yet shows its placeholder. A component that upgrades within it shows none.")},
+	{Name: "--neo-placeholder-fade", Default: "240ms",
+		Description: templ.Raw("Fade-in duration of that placeholder.")},
 }
 
 // themingSwatch renders a token-name + colour-chip cell for the

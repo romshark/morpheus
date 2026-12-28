@@ -1,0 +1,14 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="36"
+  height="24"
+  viewBox="0 0 36 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g opacity=".4"><path d="M2.25 7.125v11.625a3 3 0 0 0 3 3h25.5a3 3 0 0 0 3-3v-11.625" stroke-dasharray="1.5723 4.7169"/><path d="M6.75 7.125h22.5"/><path d="M6.75 12h22.5"/><path d="M6.75 16.875h15"/></g>
+  <path d="M2.25 2.25h31.5"/>
+</svg>

@@ -1,20 +1,13 @@
 :root {
 	--neo-card-bg: var(--btn-bg, transparent);
-	--neo-card-color: var(--page-fg, currentColor);
-	--neo-card-border-color: var(--btn-border, currentColor);
 	--neo-card-border-width: 1px;
 	--neo-card-radius: var(--page-radius, 0.5rem);
 	--neo-card-padding: calc(var(--page-spacing, 0.25rem) * 5);
 	--neo-card-gap: calc(var(--page-spacing, 0.25rem) * 4);
 	--neo-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.08);
-	--neo-card-title-size: 1.05rem;
-	--neo-card-title-weight: 600;
-	--neo-card-description-color: color-mix(in srgb, var(--page-fg) 65%, transparent);
 	--neo-card-horizontal-media-width: 12rem;
 	--neo-card-horizontal-body-min-width: 12rem;
 	--neo-card-media-default-height: 8rem;
-	/* Keep mirrored with the literal @container condition. */
-	--neo-card-horizontal-collapse: 28rem;
 }
 
 neo-card {
@@ -23,8 +16,8 @@ neo-card {
 	/* Host owns paint; inner owns @container-reactive layout. */
 	display: block;
 	background: var(--neo-card-bg);
-	color: var(--neo-card-color);
-	border: var(--neo-card-border-width) solid var(--neo-card-border-color);
+	color: var(--page-fg, currentColor);
+	border: var(--neo-card-border-width) solid var(--btn-border, currentColor);
 	border-radius: var(--neo-card-radius);
 }
 
@@ -113,14 +106,14 @@ neo-card [data-neo-card-actions] {
 
 neo-card [data-neo-card-title] {
 	margin: 0;
-	font-size: var(--neo-card-title-size);
-	font-weight: var(--neo-card-title-weight);
+	font-size: 1.05rem;
+	font-weight: 600;
 	line-height: 1.3;
 }
 
 neo-card [data-neo-card-description] {
 	margin: 0;
-	color: var(--neo-card-description-color);
+	color: color-mix(in srgb, var(--page-fg) 65%, transparent);
 	line-height: 1.5;
 }
 
@@ -196,7 +189,7 @@ neo-card[orientation="horizontal"]:not(:has(> [data-neo-card-inner] > [data-neo-
 
 neo-card[orientation="horizontal"]:not(:has(> [data-neo-card-inner] > [data-neo-card-media]))
 	> [data-neo-card-inner]
-	> * {
+	> :where([data-neo-card-header], [data-neo-card-body], [data-neo-card-footer]) {
 	grid-column: 1;
 }
 
@@ -215,7 +208,7 @@ neo-card[orientation="horizontal"]:not(:has(> [data-neo-card-inner] > [data-neo-
 	padding-top: var(--neo-card-padding);
 }
 
-/* Container queries can only restyle descendants. */
+/* Container queries can only restyle descendants and can't read custom properties. */
 @container (max-width: 28rem) {
 	neo-card[orientation="horizontal"] > [data-neo-card-inner] {
 		grid-template-columns: minmax(0, 1fr);

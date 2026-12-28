@@ -15,29 +15,40 @@ neo-toggle-group > neo-toggle {
 }
 
 neo-toggle-group > * + * {
-	margin-left: -1px;
+	margin-inline-start: -1px;
 }
 
 neo-toggle-group > neo-toggle:first-child {
-	border-top-left-radius: var(--neo-button-radius);
-	border-bottom-left-radius: var(--neo-button-radius);
+	border-start-start-radius: var(--neo-button-radius);
+	border-end-start-radius: var(--neo-button-radius);
 }
 
 neo-toggle-group > neo-toggle:last-child {
-	border-top-right-radius: var(--neo-button-radius);
-	border-bottom-right-radius: var(--neo-button-radius);
+	border-start-end-radius: var(--neo-button-radius);
+	border-end-end-radius: var(--neo-button-radius);
+}
+
+/* While a hover shadow fades, z-index steps 3, 2, 1, 0 out and 0, 1, 2, 3 in.
+ * The shadow stays on top of the neighbors until it is gone. Between 2 toggles,
+ * the stronger one is on top, and 30% is where `ease` is halfway. */
+neo-toggle-group > neo-toggle:not(:focus-visible) {
+	z-index: 0;
+	transition-property: background-color, border-color, box-shadow, transform, z-index;
+	transition-timing-function:
+		var(--neo-easing, ease), var(--neo-easing, ease), var(--neo-easing, ease), var(--neo-easing, ease),
+		linear(0.33 0% 30%, 0.67 30% 100%);
 }
 
 neo-toggle-group > neo-toggle:hover,
 neo-toggle-group > neo-toggle:focus-visible {
-	z-index: 1;
+	z-index: 3;
 }
 
 neo-toggle-group > neo-toggle[pressed]:not([pressed="false" i]),
 neo-toggle-group > neo-toggle[aria-pressed="true"] {
 	border-color: var(--neo-button-border-color);
 	box-shadow: none;
-	z-index: 2;
+	z-index: 4;
 }
 
 /* Variant pressed states set their own transparent border on standalone
@@ -53,7 +64,7 @@ neo-toggle-group[orientation="vertical"] {
 }
 
 neo-toggle-group[orientation="vertical"] > * + * {
-	margin-left: 0;
+	margin-inline-start: 0;
 	margin-top: -1px;
 }
 
@@ -69,6 +80,10 @@ neo-toggle-group[orientation="vertical"] > neo-toggle:not(:first-child):not(:las
 	border-radius: 0;
 }
 
+neo-toggle-group[orientation="vertical"] > neo-toggle:only-child {
+	border-radius: var(--neo-button-radius);
+}
+
 /* High contrast thickens to a 2px edge with box-shadow, never a wider
  * border or a wider overlap, both of which reflow on toggle. An outset ring on
  * the host doubles the outer frame; an inset shadow on each non-last
@@ -80,6 +95,9 @@ neo-toggle-group[orientation="vertical"] > neo-toggle:not(:first-child):not(:las
 	}
 	neo-toggle-group > neo-toggle:not(:last-child) {
 		box-shadow: inset -1px 0 0 var(--neo-button-color);
+	}
+	neo-toggle-group:dir(rtl) > neo-toggle:not(:last-child) {
+		box-shadow: inset 1px 0 0 var(--neo-button-color);
 	}
 	neo-toggle-group[orientation="vertical"] > neo-toggle:not(:last-child) {
 		box-shadow: inset 0 -1px 0 var(--neo-button-color);
@@ -93,6 +111,10 @@ neo-toggle-group[orientation="vertical"] > neo-toggle:not(:first-child):not(:las
 
 :root[data-pref-contrast-more] neo-toggle-group > neo-toggle:not(:last-child) {
 	box-shadow: inset -1px 0 0 var(--neo-button-color);
+}
+
+:root[data-pref-contrast-more] neo-toggle-group:dir(rtl) > neo-toggle:not(:last-child) {
+	box-shadow: inset 1px 0 0 var(--neo-button-color);
 }
 
 :root[data-pref-contrast-more] neo-toggle-group[orientation="vertical"] > neo-toggle:not(:last-child) {

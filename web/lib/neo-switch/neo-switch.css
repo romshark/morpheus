@@ -10,19 +10,14 @@
 	--neo-switch-width: 2rem;
 	--neo-switch-height: 1.15rem;
 	--neo-switch-thumb-size: 1rem;
-	/* Track is a pill and thumb is a circle by default;
-	 * themes can override these to follow a sharp-cornered aesthetic
-	 * (setting both to 0). Defaulting to `var(--page-radius)` wouldn't work.
+	/* Track is a pill by default; themes can set 0 to follow a
+	 * sharp-cornered aesthetic. Defaulting to `var(--page-radius)` wouldn't work.
 	 * At the kit's 0.625rem default you'd get a half-rounded rectangle,
 	 * which is neither a pill nor a box. */
 	--neo-switch-track-radius: 999px;
-	--neo-switch-thumb-radius: 50%;
 	/* Surfaces the border thickness so the [checked] translate formula
 	 * stays symmetric when high-contrast bumps the border to 2px. */
 	--neo-switch-border-width: 1px;
-	--neo-switch-track-off: var(--btn-border);
-	--neo-switch-track-on: var(--accent);
-	--neo-switch-thumb: var(--btn-bg);
 	--neo-switch-transition-duration: calc(150ms * var(--neo-duration-scale, 1));
 }
 
@@ -35,7 +30,7 @@ neo-switch {
 	height: var(--neo-switch-height);
 	border-radius: var(--neo-switch-track-radius);
 	border: var(--neo-switch-border-width) solid transparent;
-	background: var(--neo-switch-track-off);
+	background: var(--btn-border);
 	cursor: pointer;
 	user-select: none;
 	-webkit-user-select: none;
@@ -58,8 +53,8 @@ neo-switch::before {
 	flex-shrink: 0;
 	width: var(--neo-switch-thumb-size);
 	height: var(--neo-switch-thumb-size);
-	border-radius: var(--neo-switch-thumb-radius);
-	background: var(--neo-switch-thumb);
+	border-radius: 50%;
+	background: var(--btn-bg);
 	/* Keep both animation endpoints on the same transform path.
 	 * Starting from the implicit `none` can make the browser promote the thumb to
 	 * a composited layer on the first moving frame, which occasionally
@@ -69,22 +64,31 @@ neo-switch::before {
 }
 
 neo-switch[checked]:where(:not([checked="false"])) {
-	background: var(--neo-switch-track-on);
+	background: var(--accent);
 }
 
-/* Place the thumb so the right-edge gap on `[checked]` matches the
- * left-edge gap when unchecked (= the border width). Inner travel is
+/* Place the thumb so the end-edge gap on `[checked]` matches the
+ * start-edge gap when unchecked (= the border width). Inner travel is
  * (outer-width - 2*border-width - thumb-width). 100% here is the thumb's own width. */
 neo-switch[checked]:where(:not([checked="false"]))::before {
 	transform: translateX(calc(var(--neo-switch-width) - 2 * var(--neo-switch-border-width) - 100%));
 }
 
+/* Right to left, the thumb starts at the right edge and travels left. */
+neo-switch:dir(rtl)[checked]:where(:not([checked="false"]))::before {
+	transform: translateX(calc(100% + 2 * var(--neo-switch-border-width) - var(--neo-switch-width)));
+}
+
 neo-switch:focus-visible {
 	outline: none;
-	border-color: var(--accent);
 	box-shadow:
 		0 1px 2px rgba(0, 0, 0, 0.05),
-		0 0 0 3px color-mix(in srgb, var(--accent) 50%, transparent);
+		0 0 0 var(--neo-focus-ring-width) var(--neo-focus-ring);
+}
+
+/* A checked track keeps its transparent border, which shows the accent fill. */
+neo-switch:focus-visible:where(:not([checked]:not([checked="false"]))) {
+	border-color: var(--neo-focus-border);
 }
 
 neo-switch[disabled]:not([disabled="false"]),
@@ -146,11 +150,14 @@ neo-switch[size="sm"] {
 		--neo-switch-thumb-size: var(--neo-switch-height);
 	}
 	neo-switch::before {
-		margin-left: calc(-1 * var(--neo-switch-border-width));
+		margin-inline-start: calc(-1 * var(--neo-switch-border-width));
 		box-shadow: inset 0 0 0 2px currentColor;
 	}
 	neo-switch[checked]:where(:not([checked="false"]))::before {
 		transform: translateX(calc(var(--neo-switch-width) - 100%));
+	}
+	neo-switch:dir(rtl)[checked]:where(:not([checked="false"]))::before {
+		transform: translateX(calc(100% - var(--neo-switch-width)));
 	}
 	neo-switch[checked]:where(:not([checked="false"])) {
 		border-color: var(--accent);
@@ -165,18 +172,21 @@ neo-switch[size="sm"] {
 	 * border, reading as a single continuous outline. */
 	--neo-switch-thumb-size: var(--neo-switch-height);
 }
-/* Thumb extends into the border region on the left (and right when checked)
+/* Thumb extends into the border region at the inline start (and end when checked)
  * so it touches the switch's outer boundary, not the inner track edge.
- * Negative margin-left shifts the natural position by 1 border-width;
+ * Negative margin-inline-start shifts the natural position by 1 border-width;
  * the [checked] translate restores the full outer-width travel.
  * inset box-shadow (not outline) keeps the 2px thumb border following the circle
  * and coinciding cleanly with the switch's outer 2px border at the extremes. */
 :root[data-pref-contrast-more] neo-switch::before {
-	margin-left: calc(-1 * var(--neo-switch-border-width));
+	margin-inline-start: calc(-1 * var(--neo-switch-border-width));
 	box-shadow: inset 0 0 0 2px currentColor;
 }
 :root[data-pref-contrast-more] neo-switch[checked]:where(:not([checked="false"]))::before {
 	transform: translateX(calc(var(--neo-switch-width) - 100%));
+}
+:root[data-pref-contrast-more] neo-switch:dir(rtl)[checked]:where(:not([checked="false"]))::before {
+	transform: translateX(calc(100% - var(--neo-switch-width)));
 }
 :root[data-pref-contrast-more] neo-switch[checked]:where(:not([checked="false"])) {
 	border-color: var(--accent);

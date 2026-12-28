@@ -16,7 +16,9 @@
 
 	/* Base corner radius. Component radii in morpheus.css scale from this
 	 * via calc(var(--page-radius) * <multiplier>). Themes that want
-	 * sharp corners only need to set this to 0. Default 10px. */
+	 * sharp corners only need to set this to 0px. A unitless 0 is a number,
+	 * which invalidates every calc() that adds or subtracts a length.
+	 * Default 10px. */
 	--page-radius: 0.625rem;
 
 	/* Base spacing unit. Component paddings and gaps in morpheus.css scale
@@ -32,14 +34,9 @@
 	 * triggers so they never sit shorter than a plain control. */
 	--neo-control-height: calc(1em + 2 * round(calc(var(--page-spacing, 0.25rem) * 2), 1px) + 2px);
 
-	/* Maximum content width of the centered main column (and the app
-	 * bar's inner row, which keeps frame and content vertically aligned).
-	 * Below this, .wrap fills the available width with edge padding. */
-	--page-max-width: 64rem;
-
-	/* Base font stack. Components inherit `font: inherit` from the
-	 * body. Themes can swap the look of the entire kit by overriding
-	 * this single var (e.g. substituting a serif stack). */
+	/* Base font stack. The kit sets no page font and components inherit theirs.
+	 * A page follows the theme's font with
+	 * `body { font-family: var(--page-font-family) }`. */
 	--page-font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
 	/* Kit-wide disabled-state overlay. Painted as a `background-image`
@@ -51,7 +48,31 @@
 	 * this single var. The component's regular background-color stays underneath,
 	 * and the overlay reads as a tint on top. */
 	--neo-disabled-overlay: none;
+
+	/* Focus indicator. A focused control draws --neo-focus-ring as an
+	 * outline --neo-focus-ring-width wide, flush with its edge, and a
+	 * bordered control also takes --neo-focus-border as its border color.
+	 * A theme sets --neo-focus-border; the ring follows it at 50% alpha. */
+	--neo-focus-border: var(--accent, currentColor);
+	--neo-focus-ring: color-mix(in srgb, var(--neo-focus-border) 50%, transparent);
+	--neo-focus-ring-width: 3px;
 }
+
+/* biome-ignore-start lint/complexity/noImportantStyles: more contrast swaps
+ * the translucent ring for a solid one in the text color. A theme sheet loads
+ * later and sets --neo-focus-border on :root.dark, which outranks :root. */
+@media (prefers-contrast: more) {
+	:root {
+		--neo-focus-border: var(--page-fg, CanvasText) !important;
+		--neo-focus-ring: var(--page-fg, CanvasText) !important;
+	}
+}
+
+:root[data-pref-contrast-more] {
+	--neo-focus-border: var(--page-fg, CanvasText) !important;
+	--neo-focus-ring: var(--page-fg, CanvasText) !important;
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: see above */
 
 /* Control size scale. The single-line and text controls share the same box
  * geometry (font-size plus the --neo-button-padding / --neo-textarea-padding
@@ -63,7 +84,7 @@
  * Scope: the text/box row controls. The small fixed-glyph controls
  * (checkbox, radio, switch, rating, kbd) carry their own size steps;
  * <neo-color-field> is a 2D picker sized by its own width/height tokens. */
-:is(neo-button, neo-toggle, neo-textinput, neo-textarea, neo-select, neo-combobox)[size="sm"] {
+:is(neo-button, neo-toggle, neo-textinput, neo-otp, neo-textarea, neo-select, neo-combobox)[size="sm"] {
 	font-size: 0.85em;
 	--neo-button-padding: round(calc(var(--page-spacing, 0.25rem) * 1.25), 1px)
 		round(calc(var(--page-spacing, 0.25rem) * 2.5), 1px);
@@ -71,7 +92,7 @@
 	--neo-control-height: calc(1em + 2 * round(calc(var(--page-spacing, 0.25rem) * 1.25), 1px) + 2px);
 }
 
-:is(neo-button, neo-toggle, neo-textinput, neo-textarea, neo-select, neo-combobox)[size="lg"] {
+:is(neo-button, neo-toggle, neo-textinput, neo-otp, neo-textarea, neo-select, neo-combobox)[size="lg"] {
 	font-size: 1.15em;
 	--neo-button-padding: round(calc(var(--page-spacing, 0.25rem) * 2.75), 1px)
 		round(calc(var(--page-spacing, 0.25rem) * 4.5), 1px);
@@ -91,6 +112,12 @@
 /* Kit-wide focus-ring baseline. `:where()` is specificity 0 so any
  * per-component :focus-visible rule takes precedence. */
 :where(button, a[href], [tabindex="0"]):focus-visible {
-	outline: 2px solid var(--accent, currentColor);
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+	outline-offset: 0;
+}
+
+/* Tab and arrow keys scroll the next item flush to a scroll container's edge, which
+ * clips a ring drawn outside the item. */
+:where(:focus-visible) {
+	scroll-margin: var(--neo-focus-ring-width);
 }

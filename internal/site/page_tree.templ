@@ -11,7 +11,7 @@ templ PageTree(morpheusVersion string) {
 	@PageDoc(href.PageTree(), "Tree", morpheusVersion) {
 		@treeSimulator()
 		<section class="demo">
-			@anchoredH2("overview") {
+			@overviewH2(href.PageTree()) {
 				Tree
 			}
 			<p class="intro">
@@ -96,11 +96,13 @@ templ PageTree(morpheusVersion string) {
 					doesn't infer it.
 				</li>
 				<li>
-					<code>[data-neo-tree-text]</code> marks the row
+					@AnchorCode("#slots-data-neo-tree-text", "[data-neo-tree-text]")
+					marks the row
 					text so it consumes the available width.
 				</li>
 				<li>
-					<code>[data-neo-tree-actions]</code> pins trailing
+					@AnchorCode("#slots-data-neo-tree-actions", "[data-neo-tree-actions]")
+					pins trailing
 					controls (here an inert eye button) to the tree's
 					right edge.
 				</li>
@@ -128,8 +130,8 @@ templ PageTree(morpheusVersion string) {
 			</p>
 			<ul class="demo-note">
 				<li>
-					Opening a branch bubbles
-					<code>neo-tree-item-toggle</code> to the root
+					Opening a branch bubbles @AnchorCode("#events-neo-tree-item-toggle", "neo-tree-item-toggle")
+					to the root
 					<code>{ "<neo-tree>" }</code>, whose action posts
 					the opened item's id.
 				</li>
@@ -202,16 +204,8 @@ var treeDoc = ComponentDoc{
 			Description: templ.Raw("Wrapper around a branch's nested items, animated open and closed.")},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-tree-row-padding", Default: "calc(var(--page-spacing, 0.25rem) * 1.25) calc(var(--page-spacing, 0.25rem) * 2)",
-			Description: templ.Raw("Padding inside each row.")},
 		{Name: "--neo-tree-row-gap", Default: "calc(var(--page-spacing, 0.25rem) * 2)",
 			Description: templ.Raw("Gap between the chevron, label, and actions in a row.")},
-		{Name: "--neo-tree-indent", Default: "calc(var(--page-spacing, 0.25rem) * 5)",
-			Description: templ.Raw("Indentation added per nesting level.")},
-		{Name: "--neo-tree-row-radius", Default: "var(--page-radius, 0.25rem)",
-			Description: templ.Raw("Corner radius of a row's hover and focus background.")},
-		{Name: "--neo-tree-row-hover-bg", Default: "rgba(127, 127, 127, 0.12)",
-			Description: templ.Raw("Row background on hover.")},
 		{Name: "--neo-tree-chevron-size", Default: "0.85rem",
 			Description: templ.Raw("Chevron icon size.")},
 		{Name: "--neo-tree-duration", Default: "calc(200ms * var(--neo-duration-scale, 1))",

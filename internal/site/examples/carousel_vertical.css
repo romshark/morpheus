@@ -10,6 +10,9 @@
 	z-index: 1;
 }
 
+/* Drop the dots row the carousel reserves before it upgrades. */
+.cx-vert:not(:defined)::after { display: none; }
+
 .cx-slide {
 	display: flex;
 	align-items: center;

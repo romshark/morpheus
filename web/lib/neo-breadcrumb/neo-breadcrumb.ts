@@ -1,12 +1,20 @@
 // Author writes the full trail in light DOM; the component redistributes
 // those nodes at runtime, collapsing middle items into an overflow popover
-// at narrow widths. Menu items are clones with aria-current stripped so the
-// active-page styling stays on the still-visible item.
+// at narrow widths. A collapsed item is left out of the host's slot, which
+// writes nothing a morph could strip. Menu items are clones with
+// aria-current stripped so the active-page styling stays on the
+// still-visible item.
 
 import "../neo-button";
 import "../neo-icon";
 import "../neo-navgroup";
 import "../neo-popover";
+import { labelAttr } from "../label-name";
+import { observeManagedAttrs } from "../neo-morph-resilient";
+import type { NeoPopover } from "../neo-popover";
+import { assignChildren, attachSlotRoot, slottables } from "../slot-root";
+
+const ATTR_MORE_LABEL = "more-label";
 
 const POPOVER_ATTRS = [
 	"placement",
@@ -24,8 +32,11 @@ type PopoverAttr = (typeof POPOVER_ATTRS)[number];
 const BOOLEAN_POPOVER_ATTRS = new Set<PopoverAttr>(["clamp-placement"]);
 
 export class NeoBreadcrumb extends HTMLElement {
-	static readonly observedAttributes = [...POPOVER_ATTRS];
+	static readonly observedAttributes = [...POPOVER_ATTRS, ATTR_MORE_LABEL];
 
+	#slot: HTMLSlotElement;
+	#hidden = new Set<Node>();
+	#hostAttrObserver: MutationObserver | null = null;
 	// All authored children in source order; the adapter hides/shows them.
 	#trailNodes: HTMLElement[] = [];
 	// Items only, used for menu cloning and the index math deciding
@@ -34,12 +45,11 @@ export class NeoBreadcrumb extends HTMLElement {
 	#resizeObserver: ResizeObserver | null = null;
 	#hostObserver: MutationObserver | null = null;
 	#rebuilding = false;
-	#overflowPopover: HTMLElement | null = null;
+	#overflowPopover: NeoPopover | null = null;
 	// Cached navgroup inside overflowPopover.
 	#overflowNavgroup: HTMLElement | null = null;
-	// Signature of currently-rendered hidden items. Lets us reuse the
-	// popover across adapt() / morph cycles when the set is unchanged;
-	// otherwise open/focus/scroll state is lost on every cycle.
+	// The items the rows were cloned from, in row order, and their markup.
+	#overflowItems: HTMLElement[] = [];
 	#overflowItemsKey: string | null = null;
 	// Cloned boundary separators inserted around the overflow popover.
 	#overflowSeparators: HTMLElement[] = [];
@@ -52,16 +62,19 @@ export class NeoBreadcrumb extends HTMLElement {
 	#overflowSepClones = new Map<HTMLElement, HTMLElement>();
 	#renderedSnapshot: Node[] = [];
 	#lastPartition: string | null = null;
-	// True while the generated overflow trigger holds focus. A fat morph
-	// strips the popover (no SSR counterpart), blurring it to <body>;
-	// checkForReset re-inserts the cached instance and hands focus back.
-	#overflowHadFocus = false;
+	// The focused element in the overflow popover. A morph and adapt() take the
+	// popover out of the page, which blurs it, and adapt() hands focus back.
+	#overflowFocus: HTMLElement | null = null;
+	#adapting = false;
+
+	constructor() {
+		super();
+		this.#slot = attachSlotRoot(this);
+	}
 
 	connectedCallback() {
-		if (!this.hasAttribute("role")) this.setAttribute("role", "navigation");
-		if (!this.hasAttribute("aria-label")) {
-			this.setAttribute("aria-label", "Breadcrumb");
-		}
+		this.#syncHostAttrs();
+		this.#hostAttrObserver = observeManagedAttrs(this, ["role", "aria-label"], this.#syncHostAttrs);
 
 		this.#captureChildren();
 		this.#adapt();
@@ -78,8 +91,13 @@ export class NeoBreadcrumb extends HTMLElement {
 			this.#resizeObserver.observe(growthAncestor);
 		}
 
-		// Detect a Datastar fat-morph reinstating authored items fresh.
-		this.#hostObserver = new MutationObserver(() => this.#checkForReset());
+		// Detect a Datastar fat-morph reinstating authored items fresh. New
+		// children render at once, before the next paint; the adapt then
+		// collapses the ones that don't fit.
+		this.#hostObserver = new MutationObserver(() => {
+			assignChildren(this, this.#slot, this.#hidden);
+			this.#checkForReset();
+		});
 		this.#hostObserver.observe(this, { childList: true });
 
 		this.addEventListener("focusin", this.#onOverflowFocusIn);
@@ -91,13 +109,29 @@ export class NeoBreadcrumb extends HTMLElement {
 		this.#resizeObserver = null;
 		this.#hostObserver?.disconnect();
 		this.#hostObserver = null;
+		this.#hostAttrObserver?.disconnect();
+		this.#hostAttrObserver = null;
 		this.removeEventListener("focusin", this.#onOverflowFocusIn);
 		this.removeEventListener("focusout", this.#onOverflowFocusOut);
+		this.#overflowFocus = null;
 	}
 
-	attributeChangedCallback(name: PopoverAttr) {
+	attributeChangedCallback(name: PopoverAttr | typeof ATTR_MORE_LABEL) {
+		if (name === ATTR_MORE_LABEL) {
+			this.#syncMoreLabel();
+			return;
+		}
 		if (!this.#overflowPopover) return;
 		this.#syncOverflowPopoverAttr(this.#overflowPopover, name);
+	}
+
+	#syncHostAttrs = () => {
+		if (!this.hasAttribute("role")) this.setAttribute("role", "navigation");
+		if (!this.hasAttribute("aria-label")) this.setAttribute("aria-label", "Breadcrumb");
+	};
+
+	#syncMoreLabel() {
+		this.#overflowTrigger()?.setAttribute("aria-label", labelAttr(this, ATTR_MORE_LABEL, "Show hidden breadcrumbs"));
 	}
 
 	// Nearest ancestor that generates a layout box. `display:contents`
@@ -118,7 +152,6 @@ export class NeoBreadcrumb extends HTMLElement {
 		try {
 			this.#captureChildren();
 			this.#adapt();
-			this.#restoreOverflowFocusIfLost();
 		} finally {
 			this.#rebuilding = false;
 		}
@@ -128,34 +161,36 @@ export class NeoBreadcrumb extends HTMLElement {
 		return this.#overflowPopover?.querySelector<HTMLElement>("[data-neo-popover-trigger]") ?? null;
 	}
 
-	// After adapt() re-inserts the overflow popover, hand focus back to the
-	// trigger if the morph blurred it to <body>. No-op when the trail no
-	// longer collapses (popover detached) or the user moved focus away.
-	#restoreOverflowFocusIfLost() {
-		if (!this.#overflowHadFocus) return;
-		const ae = document.activeElement;
-		if (ae && ae !== document.body) return;
-		const trigger = this.#overflowTrigger();
-		if (trigger && this.contains(trigger)) trigger.focus();
+	#restoreOverflowFocus() {
+		if (!this.#overflowFocus) return;
+		const popover = this.#overflowPopover;
+		const active = document.activeElement;
+		// An open popover focuses its first row when it returns.
+		if (active && active !== document.body && !popover?.contains(active)) return;
+		// WebKit keeps focus on a row of a closed popover.
+		const target = popover?.hasAttribute("open") ? this.#overflowFocus : this.#overflowTrigger();
+		if (target !== active) target?.focus({ preventScroll: true });
 	}
 
 	#onOverflowFocusIn = (e: FocusEvent) => {
-		this.#overflowHadFocus = this.#overflowPopover?.contains(e.target as Node | null) ?? false;
+		if (this.#adapting) return;
+		const target = e.target as HTMLElement;
+		this.#overflowFocus = this.#overflowPopover?.contains(target) ? target : null;
 	};
 
 	#onOverflowFocusOut = (e: FocusEvent) => {
+		if (this.#adapting) return;
 		const next = e.relatedTarget as Node | null;
 		if (next && this.#overflowPopover?.contains(next)) return;
 		if (next) {
-			this.#overflowHadFocus = false;
+			this.#overflowFocus = null;
 			return;
 		}
-		// A blur to nothing comes from a morph stripping the popover
-		// (checkForReset refocuses first, same microtask checkpoint) or a real
-		// click-away / Escape. If focus stays gone after that, it was the user.
+		// A blur to nothing is a click-away or Escape,
+		// unless a morph took the popover out of the page.
 		queueMicrotask(() => {
-			if (this.#overflowPopover?.contains(document.activeElement)) return;
-			this.#overflowHadFocus = false;
+			const popover = this.#overflowPopover;
+			if (popover?.isConnected && !popover.contains(document.activeElement)) this.#overflowFocus = null;
 		});
 	};
 
@@ -179,19 +214,22 @@ export class NeoBreadcrumb extends HTMLElement {
 			return !el.hasAttribute("data-neo-breadcrumb-menu") && !el.hasAttribute("data-neo-breadcrumb-generated-sep");
 		}) as HTMLElement[];
 		this.#itemNodes = this.#trailNodes.filter((el) => !el.hasAttribute("data-neo-breadcrumb-sep"));
+		for (const node of this.#hidden) {
+			if (node.parentNode !== this) this.#hidden.delete(node);
+		}
 	}
 
 	#setHidden(node: HTMLElement, hidden: boolean) {
-		if (hidden) node.setAttribute("data-neo-breadcrumb-hidden", "");
-		else node.removeAttribute("data-neo-breadcrumb-hidden");
+		if (hidden) this.#hidden.add(node);
+		else this.#hidden.delete(node);
 	}
 
 	// Idempotent. Builds once and is reused across adapt / morph cycles so
 	// open/focus/scroll state survives. syncOverflowItems replaces the menu
 	// rows in place.
-	#ensureOverflowMenu(): HTMLElement {
+	#ensureOverflowMenu(): NeoPopover {
 		if (this.#overflowPopover) return this.#overflowPopover;
-		const popover = document.createElement("neo-popover");
+		const popover = document.createElement("neo-popover") as NeoPopover;
 		popover.setAttribute("data-neo-breadcrumb-menu", "");
 		for (const attr of POPOVER_ATTRS) {
 			this.#syncOverflowPopoverAttr(popover, attr);
@@ -199,7 +237,6 @@ export class NeoBreadcrumb extends HTMLElement {
 
 		const trigger = document.createElement("neo-button");
 		trigger.setAttribute("data-neo-popover-trigger", "");
-		trigger.setAttribute("aria-label", "Show hidden breadcrumbs");
 		const icon = document.createElement("neo-icon");
 		icon.setAttribute("name", "more-horizontal");
 		trigger.appendChild(icon);
@@ -218,22 +255,36 @@ export class NeoBreadcrumb extends HTMLElement {
 
 		this.#overflowPopover = popover;
 		this.#overflowNavgroup = navgroup;
+		this.#syncMoreLabel();
 		return popover;
 	}
 
-	// Skips the rebuild when the hidden set is unchanged (key match)
-	// so the existing menu DOM and its focus survive.
-	#syncOverflowItems(items: readonly HTMLElement[], key: string) {
-		if (this.#overflowItemsKey === key && this.#overflowNavgroup) return;
-		if (!this.#overflowNavgroup) return;
-		this.#overflowItemsKey = key;
+	// Keeps the rows and their state when the hidden items are unchanged.
+	// Otherwise focus moves to the new row of the same item, or to the row in
+	// its place when the item is no longer hidden.
+	#syncOverflowItems() {
 		const navgroup = this.#overflowNavgroup;
+		if (!navgroup) return;
+		const items = this.#itemNodes.filter((item) => this.#hidden.has(item));
+		const key = items.map((item) => item.outerHTML).join("");
+		const oldItems = this.#overflowItems;
+		this.#overflowItems = items;
+		if (key === this.#overflowItemsKey) return;
+		this.#overflowItemsKey = key;
+		const focus = this.#overflowFocus;
+		const oldRow = focus ? Array.from(navgroup.children).findIndex((row) => row.contains(focus)) : -1;
 		navgroup.replaceChildren();
 		for (const item of items) {
 			const clone = item.cloneNode(true) as HTMLElement;
 			clone.setAttribute("data-neo-navgroup-item", "");
+			clone.setAttribute("role", "menuitem");
 			clone.removeAttribute("aria-current");
 			navgroup.appendChild(clone);
+		}
+		if (oldRow >= 0) {
+			const newRow = items.indexOf(oldItems[oldRow]);
+			const row = navgroup.children[newRow >= 0 ? newRow : Math.min(oldRow, items.length - 1)];
+			this.#overflowFocus = row as HTMLElement;
 		}
 	}
 
@@ -256,6 +307,7 @@ export class NeoBreadcrumb extends HTMLElement {
 		for (const sep of this.#overflowSeparators) sep.remove();
 		this.#overflowSeparators = [];
 		for (const node of this.#trailNodes) this.#setHidden(node, false);
+		assignChildren(this, this.#slot, this.#hidden);
 	}
 
 	#separatorBeforeItem(itemIndex: number): HTMLElement | null {
@@ -283,7 +335,6 @@ export class NeoBreadcrumb extends HTMLElement {
 		let clone = this.#overflowSepClones.get(source);
 		if (!clone) {
 			clone = source.cloneNode(true) as HTMLElement;
-			clone.removeAttribute("data-neo-breadcrumb-hidden");
 			clone.setAttribute("data-neo-breadcrumb-generated-sep", "");
 			this.#overflowSepClones.set(source, clone);
 		}
@@ -317,31 +368,44 @@ export class NeoBreadcrumb extends HTMLElement {
 			}
 		}
 
-		const hiddenItems = items.slice(hiddenStart, hiddenEnd);
-		const newKey = hiddenItems.map((it) => breadcrumbId(it) ?? it.outerHTML).join("");
 		for (const sep of this.#overflowSeparators) sep.remove();
 		this.#overflowSeparators = [];
 
 		// A single popover for the host's lifetime; may be detached
-		// (renderFull ran, or a morph stripped it), and insertBefore
-		// re-attaches it.
+		// (renderFull ran, or a morph stripped it) and is attached again
+		// below.
 		const popover = this.#ensureOverflowMenu();
-		this.#syncOverflowItems(hiddenItems, newKey);
 		if (this.contains(popover)) popover.remove();
 		const before = this.#cloneSeparator(hiddenStart > 0 ? this.#separatorAfterItem(hiddenStart - 1) : null);
 		const after = this.#cloneSeparator(hiddenEnd < n ? this.#separatorBeforeItem(hiddenEnd) : null);
 		this.#overflowSeparators = [before, after].filter((sep): sep is HTMLElement => sep !== null);
 
 		const anchor = items[hiddenStart];
+		const spot = new Text();
 		if (before) this.insertBefore(before, anchor);
-		if (this.#overflowPopover) this.insertBefore(this.#overflowPopover, anchor);
+		this.insertBefore(spot, anchor);
 		if (after) this.insertBefore(after, anchor);
+		// Assigned before it is inserted, the popover renders as it connects.
+		// An open one measures its trigger and restores its focus right then.
+		this.#slot.assign(...slottables(this, this.#hidden).map((node) => (node === spot ? popover : node)));
+		spot.replaceWith(popover);
 	}
 
 	#adapt() {
+		this.#adapting = true;
 		try {
 			this.#adaptInternal();
+			if (this.#overflowPopover?.isConnected) {
+				// After the last pass, because each one hides another set of items.
+				this.#syncOverflowItems();
+				this.#restoreOverflowFocus();
+			} else {
+				// Left open, it would open again and take focus when the trail collapses later.
+				this.#overflowPopover?.hide();
+				this.#overflowFocus = null;
+			}
 		} finally {
+			this.#adapting = false;
 			this.#renderedSnapshot = Array.from(this.children);
 		}
 		this.#emitChange();
@@ -355,7 +419,7 @@ export class NeoBreadcrumb extends HTMLElement {
 		for (const item of this.#itemNodes) {
 			const id = breadcrumbId(item);
 			if (id === null) continue;
-			const collapsed = item.hasAttribute("data-neo-breadcrumb-hidden");
+			const collapsed = this.#hidden.has(item);
 			(collapsed ? hidden : shown).push(id);
 		}
 		const signature = JSON.stringify([shown, hidden]);

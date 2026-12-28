@@ -1,13 +1,21 @@
 // On hydration the children are wrapped in a [data-neo-revealable-content]
 // div and a [data-neo-revealable-canvas] overlay sibling is appended.
 // While concealed the content wrapper is inert plus aria-hidden so the
-// secret never leaks to AT, and it re-conceals on patch so a morph can't
-// flash it.
+// secret never leaks to AT, and it re-conceals when a patch changes the content,
+// which keeps a morph from flashing a new secret.
 
 import { boolCommand } from "../command";
+import { setState } from "../internal-state";
+import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 
 const CANVAS_ATTR = "data-neo-revealable-canvas";
 const CONTENT_ATTR = "data-neo-revealable-content";
+const HOST_ARIA = ["role", "tabindex", "aria-expanded", "aria-label"];
+const HIDDEN_LABEL = "Spoiler, hidden content";
+
+// Attributes that components write on their own markup. A morph strips them, and
+// they come back without a change of the content.
+const MANAGED_ATTR = /^(?:aria-|data-neo-|(?:role|tabindex|open)$)/;
 
 interface Particle {
 	x: number;
@@ -16,6 +24,17 @@ interface Particle {
 	alpha: number;
 	phase: number;
 	speed: number;
+}
+
+// Differs when a patch changes what the content shows. An unknown attribute
+// counts, because a needless conceal is safer than a flashed secret.
+function fingerprint(content: Element): string {
+	const parts = [content.textContent?.replace(/\s+/g, " ").trim()];
+	for (const el of content.querySelectorAll("*")) {
+		const attrs = Array.from(el.attributes, (a) => [a.name, a.value]).filter(([name]) => !MANAGED_ATTR.test(name));
+		parts.push(JSON.stringify([el.localName, attrs.sort(([a], [b]) => (a < b ? -1 : 1))]));
+	}
+	return parts.join("\n");
 }
 
 function prefersReducedMotion(): boolean {
@@ -36,13 +55,13 @@ export class NeoRevealable extends HTMLElement {
 	#rehideTimer: ReturnType<typeof setTimeout> | null = null;
 	#resizeObserver: ResizeObserver | null = null;
 	#mutationObserver: MutationObserver | null = null;
+	#ariaObserver: MutationObserver | null = null;
 	// Set while the component edits its own light DOM so that the content
 	// MutationObserver doesn't treat the canvas/wrapper it injects as an
 	// external content patch.
 	#internalMutation = false;
 	// Gates for the rehide-after timer. Either being true pauses it
-	// (clears any pending callback); the timer (re)starts only when both
-	// fall false.
+	// (clears any pending callback); the timer (re)starts only when both fall false.
 	#hovered = false;
 	#focused = false;
 	#width = 0;
@@ -52,19 +71,24 @@ export class NeoRevealable extends HTMLElement {
 	// strips the attribute so a fat morph omitting `open` can't re-conceal a
 	// reveal the user just made.
 	#openIntent = false;
+	// The fingerprint of the revealed content.
+	#shown = "";
 	#reflectingOpen = false;
+	// The revealed host left the tab order and returns to it when concealed.
+	#untabbed = false;
+	#internals = this.attachInternals();
+	// The variant measured on first connect, used while `variant` is absent.
+	#inferredVariant: "inline" | "media" | null = null;
 
 	connectedCallback() {
-		if (!this.hasAttribute("variant")) {
-			this.setAttribute("variant", this.#inferVariant());
-		}
-		if (!this.hasAttribute("tabindex")) this.tabIndex = 0;
-		this.setAttribute("role", "button");
+		this.#inferredVariant ??= this.#inferVariant();
+		this.#syncVariantState();
 
 		// Explicit open / open="false" commands intent; absent keeps it.
 		const cmd = boolCommand(this, "open");
 		if (cmd !== null) this.#openIntent = cmd;
 		this.#sync();
+		this.#shown = this.open ? fingerprint(this.#content!) : "";
 		this.#reflectOpen();
 		this.#syncAria();
 
@@ -83,6 +107,7 @@ export class NeoRevealable extends HTMLElement {
 				characterData: true,
 				subtree: true,
 			});
+			this.#ariaObserver = observeManagedAttrs(this, HOST_ARIA, () => this.#syncAria());
 			this.#ready = true;
 		}
 
@@ -107,8 +132,10 @@ export class NeoRevealable extends HTMLElement {
 		this.#clearRehideTimer();
 		this.#resizeObserver?.disconnect();
 		this.#mutationObserver?.disconnect();
+		this.#ariaObserver?.disconnect();
 		this.#resizeObserver = null;
 		this.#mutationObserver = null;
+		this.#ariaObserver = null;
 		this.#content = null;
 		this.#canvas = null;
 		this.#ctx = null;
@@ -130,6 +157,7 @@ export class NeoRevealable extends HTMLElement {
 			return;
 		}
 		this.#syncAria();
+		if (name === "variant") this.#syncVariantState();
 		if (name === "density" || name === "variant") {
 			this.#resetParticles();
 		}
@@ -152,6 +180,7 @@ export class NeoRevealable extends HTMLElement {
 		this.#syncAria();
 		if (!this.#ready || !changed) return;
 		if (next) {
+			this.#shown = fingerprint(this.#content!);
 			this.#stopAnimation();
 			this.#maybeStartRehideTimer();
 		} else {
@@ -208,8 +237,8 @@ export class NeoRevealable extends HTMLElement {
 	}
 
 	#onClick = (e: MouseEvent) => {
-		// Content is live once revealed; let clicks pass through (text
-		// selection, links). The hover/focus gate keeps the timer paused.
+		// Content is live once revealed; let clicks pass through
+		// (text selection, links). The hover/focus gate keeps the timer paused.
 		if (this.open) return;
 		e.preventDefault();
 		window.getSelection()?.removeAllRanges();
@@ -217,8 +246,8 @@ export class NeoRevealable extends HTMLElement {
 	};
 
 	#onKeyDown = (e: KeyboardEvent) => {
-		// Like click, never re-conceal from a keystroke; let it through to
-		// whatever has focus inside the content.
+		// Like click, never re-conceal from a keystroke;
+		// let it through to whatever has focus inside the content.
 		if (this.open) return;
 		if (e.key !== "Enter" && e.key !== " ") return;
 		e.preventDefault();
@@ -226,10 +255,10 @@ export class NeoRevealable extends HTMLElement {
 		this.reveal();
 	};
 
-	// Hover and focus gate the rehide-after timer. Either one live pauses
-	// it; both gone restarts it. mouseenter/mouseleave fire on
-	// the host (crossing into / out of its bounding box, ignoring
-	// children); focusin/focusout bubble from descendants.
+	// Hover and focus gate the rehide-after timer. Either one live pauses it;
+	// both gone restarts it. mouseenter/mouseleave fire on
+	// the host (crossing into / out of its bounding box, ignoring children);
+	// focusin/focusout bubble from descendants.
 	#onMouseEnter = () => {
 		this.#hovered = true;
 		this.#clearRehideTimer();
@@ -254,6 +283,13 @@ export class NeoRevealable extends HTMLElement {
 		this.#focused = false;
 		this.#maybeStartRehideTimer();
 	};
+
+	// Firefox and WebKit fire no focusout when a morph removes the focused element.
+	#recheckFocus(): void {
+		if (!this.#focused || this.contains(document.activeElement)) return;
+		this.#focused = false;
+		this.#maybeStartRehideTimer();
+	}
 
 	#maybeStartRehideTimer(): void {
 		if (!this.open || this.#hovered || this.#focused) return;
@@ -319,23 +355,32 @@ export class NeoRevealable extends HTMLElement {
 			return true;
 		});
 		if (!external) return;
-		// Content was patched (e.g. a server morph swapped the secret).
-		// Re-hide so it can't flash, then rebuild the veil.
 		this.#sync();
 		this.#syncAria();
 		if (this.open) {
-			this.conceal();
+			// A morph with unchanged markup also gets here, because it removes the wrapper.
+			if (fingerprint(this.#content!) !== this.#shown) this.conceal();
+			else this.#recheckFocus();
 		} else {
 			this.#resetParticles();
 			this.#startAnimation();
 		}
 	}
 
+	// The host is a button only while concealed. Revealed, it has no action, and
+	// the role and name would hide the content from a screen reader.
 	#syncAria(): void {
-		this.setAttribute("aria-expanded", String(this.open));
-		if (!this.hasAttribute("aria-label") && !this.hasAttribute("aria-labelledby")) {
-			this.setAttribute("aria-label", "Spoiler, hidden content");
+		if (this.open) {
+			if (this.getAttribute("aria-label") === HIDDEN_LABEL) this.removeAttribute("aria-label");
+			this.removeAttribute("aria-expanded");
+			// An author's name needs a role that allows one.
+			this.#setRole(this.#named() ? "group" : null);
+		} else {
+			if (!this.#named()) this.setAttribute("aria-label", HIDDEN_LABEL);
+			setAttrIfChanged(this, "aria-expanded", "false");
+			this.#setRole("button");
 		}
+		this.#syncTabindex();
 		if (!this.#content) return;
 		// Keep the secret out of the a11y tree (and focus order) until
 		// revealed. A transparent colour alone still reads aloud.
@@ -345,6 +390,31 @@ export class NeoRevealable extends HTMLElement {
 		} else {
 			this.#content.setAttribute("inert", "");
 			this.#content.setAttribute("aria-hidden", "true");
+		}
+	}
+
+	#named(): boolean {
+		return this.hasAttribute("aria-label") || this.hasAttribute("aria-labelledby");
+	}
+
+	#setRole(role: "button" | "group" | null): void {
+		const cur = this.getAttribute("role");
+		if (cur !== null && cur !== "button" && cur !== "group") return;
+		if (role === null) this.removeAttribute("role");
+		else setAttrIfChanged(this, "role", role);
+	}
+
+	// -1 instead of no tabindex, because removing it blurs the host that was
+	// just activated by key.
+	#syncTabindex(): void {
+		const cur = this.getAttribute("tabindex");
+		if (this.open) {
+			if (cur !== null && cur !== "0") return;
+			this.#untabbed = true;
+			this.setAttribute("tabindex", "-1");
+		} else {
+			if (cur === null || (this.#untabbed && cur === "-1")) this.setAttribute("tabindex", "0");
+			this.#untabbed = false;
 		}
 	}
 
@@ -406,10 +476,10 @@ export class NeoRevealable extends HTMLElement {
 		const media = this.#variant() === "media";
 		const area = rect.width * rect.height;
 		const maxCount = media ? 3500 : 420;
-		// Clamp the area-derived baseline to the ceiling before applying
-		// density, then density scales it within [24, maxCount]. Applying
-		// density first lets a large area absorb a low density. A 400x50px
-		// inline run at density 0.5 gives 500, still clamped to 420.
+		// Clamp the area-derived baseline to the ceiling before applying density,
+		// then density scales it within [24, maxCount].
+		// Applying density first lets a large area absorb a low density.
+		// A 400x50px inline run at density 0.5 gives 500, still clamped to 420.
 		const base = Math.min(area * (media ? 0.007 : 0.05), maxCount);
 		const count = Math.max(24, Math.min(Math.round(base * this.#density), maxCount));
 
@@ -429,7 +499,15 @@ export class NeoRevealable extends HTMLElement {
 	}
 
 	#variant(): string {
-		return this.getAttribute("variant") || "inline";
+		return this.getAttribute("variant") || (this.#inferredVariant ?? "inline");
+	}
+
+	// CSS keys on :state(inline) and :state(media), which hold the inferred
+	// variant while the server renders no `variant`.
+	#syncVariantState(): void {
+		const media = this.#variant() === "media";
+		setState(this.#internals, "media", media);
+		setState(this.#internals, "inline", !media);
 	}
 
 	#draw(time: number): void {

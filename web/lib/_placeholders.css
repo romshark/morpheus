@@ -21,9 +21,8 @@
  * For dialog the modal is closed pre-upgrade and the trigger is just a
  * styled <neo-button>; there is nothing visible to placeholder.
  *
- * `neo-select:not(:defined)` lives in neo-select.css because its
- * placeholder needs the trigger-button styling verbatim and renders the
- * placeholder text via `attr(placeholder)`. */
+ * The neo-select, neo-combobox, neo-textinput and neo-collapsible
+ * placeholders live in their own sheets, next to the styling they copy. */
 
 /* The skeleton pulse, shared with <neo-skeleton>. It lives here because
  * this sheet ships in every bundle and neo-skeleton.css only with the component.
@@ -70,12 +69,19 @@
 /* Sized leaf controls: reserve the host's intrinsic box, shimmer. */
 neo-spinner:not(:defined) {
 	display: inline-block;
-	width: 1em;
-	height: 1em;
+	width: var(--neo-spinner-size, 1em);
+	height: var(--neo-spinner-size, 1em);
 	background: var(--neo-skeleton-bg);
 	border-radius: 50%;
 	animation: var(--neo-placeholder-animation);
-	vertical-align: middle;
+	vertical-align: -0.125em;
+}
+
+/* WebKit keeps a :not(:defined) animation running on a host whose upgrade
+ * attaches a shadow root. An explicit `animation` on the defined host cancels it.
+ * Repeat this for every shadow host a placeholder animates. */
+neo-spinner:defined {
+	animation: none;
 }
 
 /* Layer host and sub-elements lifted/managed on upgrade, hidden until
@@ -84,7 +90,8 @@ neo-spinner:not(:defined) {
 neo-toaster:not(:defined),
 neo-option:not(:defined),
 neo-optgroup:not(:defined) {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display meant for the list. */
+	display: none !important;
 }
 
 /* Concealed cover veil. The same ::after renders before and after the
@@ -122,4 +129,318 @@ neo-revealable:not(:defined):not([open]:where(:not([open="false"]))):not(
 neo-revealable:not(:defined):not([open]:where(:not([open="false"])))[blur-content]:where(:not([blur-content="false"])) {
 	filter: blur(var(--neo-revealable-blur));
 	opacity: 0.6;
+}
+
+/* Sliders and progress bars: transparent boxes reserve the upgraded layout,
+ * so the element doesn't grow on upgrade. ::before stands for the header
+ * text, a 0.85em bar centered in the header line (line-height 1.2), and
+ * ::after for the rail. A page can paint both as a skeleton. */
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined) {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	width: 100%;
+}
+
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)::before {
+	content: "";
+	height: 0.85em;
+	margin-block: calc((1.2em - 0.85em) / 2);
+	width: 6em;
+}
+
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)::after {
+	content: "";
+	height: var(--neo-slider-track-height, 0.375rem);
+}
+
+/* The slider rail is inset by half a thumb; the progress rail has no thumb. */
+:is(neo-slider, neo-slider-range):not(:defined)::after {
+	margin-inline: calc(var(--neo-slider-thumb-size, 1rem) / 2);
+}
+
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined) > * {
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
+}
+
+/* No label and hide-value: the upgraded element collapses its header row. */
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined):is(:not([label]), [label=""])[hide-value]:not(
+	[hide-value="false"]
+)::before {
+	display: none;
+}
+
+/* A mark with a label adds the marks row below the rail: the gap, its
+ * margin and 1 line of the mark font at line-height 1.2. */
+:is(neo-slider, neo-slider-range):not(:defined):not([vertical]:not([vertical="false"])):has(
+	> [data-neo-slider-mark]:not(:empty)
+)::after,
+neo-progress:not(:defined):not([vertical]:not([vertical="false"])):has(> [data-neo-progress-mark]:not(:empty))::after {
+	margin-bottom: calc(
+		0.5rem +
+		var(--neo-slider-marks-margin-top, 0.4rem) +
+		1.2 *
+		var(--neo-slider-mark-label-font-size, 0.75rem)
+	);
+}
+
+/* A vertical host is as wide as its header, which is the label and value in
+ * ::before plus the smaller unit in ::after. The max-content width of a
+ * wrapping row is the sum of both. The percentage bases, which don't count
+ * for that width, then put the rail on its own line. */
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical]:not([vertical="false"]) {
+	--_neo-placeholder-value: "0";
+	--_neo-placeholder-value-space: 0.4rem;
+	--_neo-placeholder-label-gap: 0rem;
+	--_neo-placeholder-unit-gap: 0rem;
+	--_neo-placeholder-marks: 0rem;
+	flex-flow: row wrap;
+	align-content: start;
+	gap: 0.5rem var(--_neo-placeholder-unit-gap);
+	width: max-content;
+	/* The rail, the column gap of the upgraded grid and the marks. */
+	min-width: calc(var(--neo-slider-track-height, 0.375rem) + 0.75rem + var(--_neo-placeholder-marks));
+	max-width: 100%;
+}
+
+:is(neo-slider, neo-progress):not(:defined)[vertical][min] {
+	--_neo-placeholder-value: attr(min);
+}
+
+:is(neo-slider, neo-progress):not(:defined)[vertical][value] {
+	--_neo-placeholder-value: attr(value);
+}
+
+neo-progress:not(:defined)[vertical]:not([vertical="false"]) {
+	--_neo-placeholder-value-space: 0rem;
+}
+
+/* An indeterminate bar keeps the 1ch minimum of its empty value. */
+neo-progress:not(:defined)[vertical][indeterminate]:not([indeterminate="false"]) {
+	--_neo-placeholder-value: "0";
+}
+
+/* 2 padded values and the gaps around the separator. */
+neo-slider-range:not(:defined)[vertical]:not([vertical="false"]) {
+	--_neo-placeholder-min: "0";
+	--_neo-placeholder-max: "100";
+	--_neo-placeholder-value: var(--_neo-placeholder-min) "-" var(--_neo-placeholder-max);
+	--_neo-placeholder-value-space: 1.3rem;
+}
+
+neo-slider-range:not(:defined)[vertical][min] {
+	--_neo-placeholder-min: attr(min);
+}
+
+neo-slider-range:not(:defined)[vertical][max] {
+	--_neo-placeholder-max: attr(max);
+}
+
+neo-slider-range:not(:defined)[vertical][value-min] {
+	--_neo-placeholder-min: attr(value-min);
+}
+
+neo-slider-range:not(:defined)[vertical][value-max] {
+	--_neo-placeholder-max: attr(value-max);
+}
+
+/* CSS can't format a value to the decimals of `step`. neo.Slider and
+ * neo.SliderRange render the formatted text. */
+:is(neo-slider, neo-slider-range):not(:defined)[vertical][data-neo-slider-value-text] {
+	--_neo-placeholder-value: attr(data-neo-slider-value-text);
+}
+
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical][label]:not([label=""]) {
+	--_neo-placeholder-label-gap: 0.5rem;
+}
+
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical][unit]:not([unit=""]) {
+	--_neo-placeholder-unit-gap: 0.25rem;
+}
+
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical][hide-value]:not([hide-value="false"]) {
+	--_neo-placeholder-value: "";
+	--_neo-placeholder-value-space: 0rem;
+	--_neo-placeholder-label-gap: 0rem;
+	--_neo-placeholder-unit-gap: 0rem;
+}
+
+/* The zero-width space prevents kerning between label and value. The empty
+ * alternative text hides the content from screen readers. */
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical]:not([vertical="false"])::before {
+	content: attr(label) "\200b" var(--_neo-placeholder-value) / "";
+	box-sizing: border-box;
+	flex: 0 0 100%;
+	width: auto;
+	padding-inline-end: calc(var(--_neo-placeholder-label-gap) + var(--_neo-placeholder-value-space));
+	overflow: clip;
+	color: transparent;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical]:not([vertical="false"])::after {
+	content: attr(unit) / "";
+	box-sizing: border-box;
+	flex: 0 0 calc(0% + var(--neo-slider-track-height, 0.375rem));
+	min-width: 0;
+	height: var(--neo-slider-vertical-track-length, 12rem);
+	min-height: 6rem;
+	margin-inline: 0;
+	overflow: clip;
+	color: transparent;
+	font-size: 0.85em;
+	white-space: nowrap;
+}
+
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical][hide-value]:not([hide-value="false"])::after {
+	content: "";
+}
+
+:is(neo-slider, neo-slider-range):not(:defined)[vertical]:not([vertical="false"])::after {
+	margin-block: calc(var(--neo-slider-thumb-size, 1rem) / 2);
+}
+
+/* A mark with a label adds the marks column after the gap, 1 line of the
+ * mark font wide. The labels overflow it. */
+:is(neo-slider, neo-slider-range):not(:defined)[vertical]:has(> [data-neo-slider-mark]:not(:empty)) {
+	--_neo-placeholder-marks: calc(1.2 * var(--neo-slider-mark-label-font-size, 0.75rem));
+}
+
+/* 0.4rem is the inline margin of the marks column. */
+neo-progress:not(:defined)[vertical]:has(> [data-neo-progress-mark]:not(:empty)) {
+	--_neo-placeholder-marks: calc(0.4rem + 1.2 * var(--neo-slider-mark-label-font-size, 0.75rem));
+}
+
+/* A collapsed header still leaves its empty grid row and row gap above the
+ * vertical rail; keep ::before as a 0-height line to match. */
+:is(neo-slider, neo-slider-range, neo-progress):not(:defined)[vertical]:not([vertical="false"]):is(
+	:not([label]),
+	[label=""]
+)[hide-value]:not([hide-value="false"])::before {
+	display: block;
+	height: 0;
+	margin-block: 0;
+}
+
+/* Controls whose script builds the visible box: reserve its height.
+ * --neo-control-height is the button box and follows `size`. */
+neo-pagination:not(:defined) {
+	min-height: var(--neo-control-height);
+}
+
+neo-otp:not(:defined) {
+	display: inline-block;
+	height: var(--neo-control-height);
+	vertical-align: middle;
+}
+
+/* The default mask's 6 boxes. CSS can't count the slots of a mask attribute. */
+neo-otp:not(:defined):is(:not([mask]), [mask=""]) {
+	width: calc(6 * var(--neo-control-height) + 5 * var(--neo-otp-gap, calc(var(--page-spacing, 0.25rem) * 2)));
+}
+
+/* CSS can't count the slots of a mask attribute. neo.OTP renders 1
+ * [data-neo-otp-preview] child per mask character instead: an empty value for
+ * a box, else the separator. */
+neo-otp:not(:defined):has(> [data-neo-otp-preview]) {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--neo-otp-gap, calc(var(--page-spacing, 0.25rem) * 2));
+}
+
+neo-otp:not(:defined) > [data-neo-otp-preview] {
+	color: var(--muted);
+}
+
+neo-otp:not(:defined) > [data-neo-otp-preview]::before {
+	content: attr(data-neo-otp-preview);
+}
+
+neo-otp:not(:defined) > [data-neo-otp-preview=""] {
+	box-sizing: border-box;
+	width: var(--neo-control-height);
+	height: var(--neo-control-height);
+	background: var(--neo-textarea-bg);
+	border: var(--neo-textarea-border-width, 1px) solid var(--neo-textarea-border-color);
+	border-radius: var(--neo-textarea-radius);
+}
+
+/* The textarea is at least `rows` lines (2 without the attribute, as a native
+ * one) plus padding and border. ::before carries the padding token, which is a
+ * shorthand calc() can't split. CSS can't read `rows` as a number, which
+ * is why each value from 1 to 10 has a rule. */
+neo-textarea:not(:defined) {
+	display: inline-flex;
+	box-sizing: border-box;
+	min-width: var(--neo-textarea-min-width, 16rem);
+	min-height: var(--neo-textarea-min-height, 4rem);
+	border: var(--neo-textarea-border-width, 1px) solid transparent;
+}
+
+neo-textarea:not(:defined)[rows] {
+	min-height: 0;
+}
+
+neo-textarea:not(:defined)::before {
+	content: "\200b";
+	box-sizing: content-box;
+	min-height: 2lh;
+	padding: var(--neo-textarea-padding);
+}
+
+/* Auto-resize grows the field to its value. The value as transparent text,
+ * wrapped as the field wraps it, sizes ::before the same way. Inline-size
+ * containment keeps the text from widening the host. */
+neo-textarea:not(:defined)[auto-resize-height]:not([auto-resize-height="false"])::before {
+	content: attr(value) "\200b";
+	flex: 1 1 0;
+	min-width: 0;
+	contain: inline-size;
+	color: transparent;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+/* The field's scrollWidth, which sets the width, leaves out its inline-end
+ * padding in Chrome and WebKit. */
+neo-textarea:not(:defined)[auto-resize-width]:not([auto-resize-width="false"])::before {
+	content: attr(value) "\200b";
+	flex: none;
+	contain: none;
+	padding-inline-end: 0;
+	color: transparent;
+	white-space: pre;
+}
+
+neo-textarea:not(:defined)[rows="1"]::before {
+	min-height: 1lh;
+}
+neo-textarea:not(:defined)[rows="2"]::before {
+	min-height: 2lh;
+}
+neo-textarea:not(:defined)[rows="3"]::before {
+	min-height: 3lh;
+}
+neo-textarea:not(:defined)[rows="4"]::before {
+	min-height: 4lh;
+}
+neo-textarea:not(:defined)[rows="5"]::before {
+	min-height: 5lh;
+}
+neo-textarea:not(:defined)[rows="6"]::before {
+	min-height: 6lh;
+}
+neo-textarea:not(:defined)[rows="7"]::before {
+	min-height: 7lh;
+}
+neo-textarea:not(:defined)[rows="8"]::before {
+	min-height: 8lh;
+}
+neo-textarea:not(:defined)[rows="9"]::before {
+	min-height: 9lh;
+}
+neo-textarea:not(:defined)[rows="10"]::before {
+	min-height: 10lh;
 }

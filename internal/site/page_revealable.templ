@@ -8,7 +8,7 @@ import (
 templ PageRevealable(morpheusVersion string) {
 	@PageDoc(href.PageRevealable(), "Revealable", morpheusVersion) {
 		<section class="demo">
-			@anchoredH2("overview") {
+			@overviewH2(href.PageRevealable()) {
 				Revealable
 			}
 			<p class="intro">
@@ -16,12 +16,13 @@ templ PageRevealable(morpheusVersion string) {
 				spoiler that obscures children behind an animated
 				grain veil until the user activates it (click,
 				<neo-kbd>Enter</neo-kbd>, or <neo-kbd>Space</neo-kbd>). Re-conceals
-				after <code>rehide-after</code> ms and whenever the
-				content is patched, important for server-driven UIs
-				so a morph that swaps the secret never flashes it.
+				after @AnchorCode("#attributes-rehide-after", "rehide-after")
+				ms and whenever a patch changes the content, which keeps
+				a morph from flashing a new secret.
 				While concealed the content is <code>inert</code>
 				and <code>aria-hidden</code>. The secret never
 				leaks to assistive tech and focus can't enter it.
+				Once revealed, the element is no longer a button or a tab stop.
 				Honours <code>{ `prefers-reduced-motion` }</code>.
 			</p>
 			@Playground(PlaygroundOpts{
@@ -43,8 +44,8 @@ templ PageRevealable(morpheusVersion string) {
 			<p class="demo-note">
 				The default (inline) variant draws fine grain in the
 				element's own text colour, sized to the run. Once
-				revealed it stays revealed; set
-				<code>rehide-after</code> to auto-conceal.
+				revealed it stays revealed; set @AnchorCode("#attributes-rehide-after", "rehide-after")
+				to auto-conceal.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -57,9 +58,10 @@ templ PageRevealable(morpheusVersion string) {
 				Image spoiler
 			}
 			<p class="demo-note">
-				<code>{ `variant="media"` }</code> lays a veil plus
-				sparser particles over a block. Here
-				<code>{ `rehide-after="4000"` }</code> re-covers it 4s
+				@AnchorCode("#attributes-variant", `variant="media"`)
+				lays a veil plus
+				sparser particles over a block. Here @AnchorCode("#attributes-rehide-after", `rehide-after="4000"`)
+				re-covers it 4s
 				after reveal and after all interactions and focus are gone.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
@@ -74,7 +76,8 @@ templ PageRevealable(morpheusVersion string) {
 				Blurred image spoiler
 			}
 			<p class="demo-note">
-				<code>blur-content</code> keeps the image visible
+				@AnchorCode("#attributes-blur-content", "blur-content")
+				keeps the image visible
 				but heavily blurred. The composition teases
 				without giving the subject away, a softer mode than
 				the fully-veiled image above.
@@ -91,7 +94,8 @@ templ PageRevealable(morpheusVersion string) {
 				Section spoiler
 			}
 			<p class="demo-note">
-				Any subtree works. <code>blur-content</code> also
+				Any subtree works. @AnchorCode("#attributes-blur-content", "blur-content")
+				also
 				blurs the hidden block. The shape teases without
 				giving the text away.
 			</p>
@@ -108,10 +112,10 @@ templ PageRevealable(morpheusVersion string) {
 			}
 			<p class="demo-note">
 				Cover and grain are CSS custom properties, not
-				attributes. Override
-				<code>--neo-revealable-veil</code> (panel
-				background) and
-				<code>--neo-revealable-particle-color</code> (grain)
+				attributes. Override @AnchorCode("#css-variables-neo-revealable-veil", "--neo-revealable-veil")
+				(panel
+				background) and @AnchorCode("#css-variables-neo-revealable-particle-color", "--neo-revealable-particle-color")
+				(grain)
 				per instance via inline style, or theme-wide.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
@@ -133,11 +137,17 @@ var revealableDoc = ComponentDoc{
 		{Name: "rehide-after", Type: "number", Default: "0", Observed: true,
 			Description: templ.Raw("Milliseconds before auto re-conceal after a reveal. <code>0</code> or absent keeps it revealed until re-activated.")},
 		{Name: "variant", Type: `"inline" | "media"`, Observed: true,
-			Description: templ.Raw("Obscure treatment. Inferred from the host's height when absent (media when tall, inline when short).")},
+			Description: templ.Raw("Obscure treatment. Inferred from the host's height when absent (media when tall, inline when short). The applied value is <a href=\"#states-inline\"><code>:state(inline)</code></a> or <a href=\"#states-media\"><code>:state(media)</code></a>.")},
 		{Name: "density", Type: "number", Default: "1", Observed: true,
 			Description: templ.Raw("Particle-count multiplier, clamped to 0.3-3.")},
 		{Name: "blur-content", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Media variant only: tease the shape with a heavy blur instead of hiding it outright. No effect on text (already hidden, and blurring it would waste a composite).")},
+	},
+	States: []DocState{
+		{Name: "inline",
+			Description: templ.Raw("Set while the inline treatment applies, from <code>variant</code> or inferred.")},
+		{Name: "media",
+			Description: templ.Raw("Set while the media treatment applies, from <code>variant</code> or inferred.")},
 	},
 	Slots: []DocSlot{
 		{Name: "default",
@@ -148,14 +158,10 @@ var revealableDoc = ComponentDoc{
 			Description: templ.Raw("Fires when the content is revealed or concealed; <code>detail.open</code> is the new state. Conceal also fires from the <code>rehide-after</code> timer and the content-patch auto-hide.")},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-revealable-radius", Default: "var(--page-radius, 0.375rem)",
-			Description: templ.Raw("Corner radius of the host and cover.")},
 		{Name: "--neo-revealable-blur", Default: "14px",
 			Description: templ.Raw("Blur radius applied to media content while concealed.")},
 		{Name: "--neo-revealable-veil", Default: "color-mix(in srgb, var(--page-fg) 26%, var(--page-bg))",
 			Description: templ.Raw("Frosted cover color.")},
-		{Name: "--neo-revealable-focus-ring", Default: "color-mix(in srgb, var(--accent) 45%, transparent)",
-			Description: templ.Raw("Focus outline color.")},
 		{Name: "--neo-revealable-particle-color", Default: "currentColor",
 			Description: templ.Raw("Grain color painted onto the cover canvas.")},
 	},

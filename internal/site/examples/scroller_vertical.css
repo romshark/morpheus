@@ -1,0 +1,16 @@
+.scroller-vertical a {
+	padding: 0.375rem 0.75rem;
+	border-radius: max(0px, calc(var(--page-radius, 0.5rem) - 0.25rem));
+	color: var(--muted);
+	text-decoration: none;
+}
+
+.scroller-vertical a:hover {
+	color: var(--page-fg);
+}
+
+.scroller-vertical a[aria-current="page"] {
+	background: color-mix(in srgb, var(--accent) 14%, transparent);
+	color: var(--page-fg);
+	font-weight: 500;
+}

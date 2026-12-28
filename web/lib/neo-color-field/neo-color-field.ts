@@ -1,4 +1,7 @@
 import { boolAttr } from "../command";
+import { attachHostStyle, type HostStyle } from "../host-style";
+import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
+import { assignChildren, attachSlotRoot } from "../slot-root";
 
 interface HSV {
 	h: number;
@@ -8,9 +11,22 @@ interface HSV {
 
 interface ActiveDrag {
 	pointerId: number;
+	startX: number;
+	startY: number;
 }
 
 const DEFAULT_VALUE = "#2563eb";
+
+const MANAGED_ATTRS = [
+	"role",
+	"tabindex",
+	"aria-label",
+	"aria-valuemin",
+	"aria-valuemax",
+	"aria-valuenow",
+	"aria-valuetext",
+	"aria-disabled",
+];
 
 function clamp(n: number, min = 0, max = 100) {
 	return Math.min(max, Math.max(min, n));
@@ -99,12 +115,23 @@ export class NeoColorField extends HTMLElement {
 
 	#surface: HTMLElement | null = null;
 	#active: ActiveDrag | null = null;
+	#slot: HTMLSlotElement;
+	// Holds the hue and handle position, which the surface and handle read.
+	// Important, because the kit CSS sets their defaults on the host.
+	#hostStyle: HostStyle;
 	#childObserver: MutationObserver | null = null;
+	#attrObserver: MutationObserver | null = null;
 	#ready = false;
 	#syncingValue = false;
 	#hueValue = 221;
 	#xValue = 85;
 	#yValue = 8;
+
+	constructor() {
+		super();
+		this.#slot = attachSlotRoot(this);
+		this.#hostStyle = attachHostStyle(this.shadowRoot!);
+	}
 
 	connectedCallback() {
 		if (this.#ready) return;
@@ -115,6 +142,7 @@ export class NeoColorField extends HTMLElement {
 		this.addEventListener("lostpointercapture", this.#onLostPointerCapture);
 		this.#childObserver = new MutationObserver(this.#onChildrenChanged);
 		this.#childObserver.observe(this, { childList: true, subtree: true });
+		this.#attrObserver = observeManagedAttrs(this, MANAGED_ATTRS, () => this.#syncAria());
 		const hsv = parseValue(this.getAttribute("value") || DEFAULT_VALUE);
 		const hueAttr = Number(this.getAttribute("hue"));
 		this.#hueValue = this.hasAttribute("hue") ? clampHue(hueAttr) : hsv.h;
@@ -130,6 +158,8 @@ export class NeoColorField extends HTMLElement {
 		this.removeEventListener("lostpointercapture", this.#onLostPointerCapture);
 		this.#childObserver?.disconnect();
 		this.#childObserver = null;
+		this.#attrObserver?.disconnect();
+		this.#attrObserver = null;
 		this.#ready = false;
 	}
 
@@ -142,18 +172,19 @@ export class NeoColorField extends HTMLElement {
 	}
 
 	set value(v: string | null) {
-		if (v == null) this.removeAttribute("value");
-		else this.setAttribute("value", v);
+		this.setAttribute("value", v ?? DEFAULT_VALUE);
 	}
 
 	attributeChangedCallback(name: string) {
 		if (!this.#ready || this.#syncingValue) return;
 		const currentColor = hsvToHex(this.#hueValue, this.#xValue, 100 - this.#yValue);
+		// A morph whose markup lacks `value` or `hue` keeps the user's color.
+		const stripped = !this.hasAttribute(name) && name !== "disabled";
 		// During a drag, the host reflects `value` and consumers may echo it
 		// straight back through data bindings. Near the bottom edge many x
 		// positions collapse to the same black hex value. Reparsing that
 		// echoed value would erase saturation and jump the handle left.
-		if (this.#active && name === "value") return;
+		if (this.#active && name === "value" && !stripped) return;
 		if (name === "value" && this.getAttribute("value") === currentColor) {
 			return;
 		}
@@ -162,21 +193,21 @@ export class NeoColorField extends HTMLElement {
 		// focused host even though `sync` re-adds it. Capture focus now and
 		// restore it once the morph settles so keyboard control survives.
 		const hadFocus = this === this.ownerDocument.activeElement;
-		if (name === "value") {
+		if (name === "value" && !stripped) {
 			const hsv = parseValue(this.getAttribute("value") || DEFAULT_VALUE);
 			if (!this.hasAttribute("hue")) this.#hueValue = hsv.h;
 			this.#xValue = hsv.s;
 			this.#yValue = 100 - hsv.v;
-		} else if (name === "hue") {
+		} else if (name === "hue" && !stripped) {
 			this.#hueValue = clampHue(Number(this.getAttribute("hue")));
 		}
-		this.#sync(false);
+		this.#sync(stripped && name === "value");
 		if (hadFocus) this.#restoreFocusAfterMorph();
 	}
 
 	// Re-assert focus after a morph strips `tabindex` and blurs the host.
-	// Deferred to a microtask so it runs after the morph's attribute-removal
-	// pass; a no-op when focus never moved or the host is now disabled.
+	// Deferred to a microtask so it runs after the morph's attribute-removal pass;
+	// a no-op when focus never moved or the host is now disabled.
 	#restoreFocusAfterMorph() {
 		queueMicrotask(() => {
 			if (boolAttr(this, "disabled", false)) return;
@@ -187,19 +218,13 @@ export class NeoColorField extends HTMLElement {
 	}
 
 	#ensureStructure() {
-		if (!this.hasAttribute("role")) this.setAttribute("role", "slider");
-		if (!this.hasAttribute("tabindex")) this.setAttribute("tabindex", "0");
-		if (!this.hasAttribute("aria-label")) {
-			this.setAttribute("aria-label", "Color field");
-		}
-
 		// Reconcile against the DOM, never a cached pointer, because a morph
 		// can re-emit the surface markup, leaving duplicate
 		// [data-neo-color-field-surface] siblings. Keep 1 surface + 1 handle
-		// as the host's only child; drop extras and strays. The reconciling
-		// mutations only fire when the DOM isn't already canonical, which
-		// makes a re-entrant observer call post-reconcile a no-op. That
-		// fixpoint breaks the childObserver loop.
+		// as the host's only child; drop extras and strays.
+		// The reconciling mutations only fire when the DOM isn't already canonical,
+		// which makes a re-entrant observer call post-reconcile a no-op.
+		// That fixpoint breaks the childObserver loop.
 		const surfaces = this.querySelectorAll<HTMLElement>(":scope > [data-neo-color-field-surface]");
 		let surface = surfaces[0] ?? null;
 		if (!surface) {
@@ -223,6 +248,7 @@ export class NeoColorField extends HTMLElement {
 		if (surface.parentElement !== this) this.appendChild(surface);
 
 		this.#surface = surface;
+		assignChildren(this, this.#slot);
 	}
 
 	#onChildrenChanged = () => {
@@ -233,23 +259,29 @@ export class NeoColorField extends HTMLElement {
 
 	#sync(reflect: boolean) {
 		const color = hsvToHex(this.#hueValue, this.#xValue, 100 - this.#yValue);
-		this.style.setProperty("--neo-color-field-hue", String(this.#hueValue));
-		this.style.setProperty("--neo-color-field-x", `${this.#xValue}%`);
-		this.style.setProperty("--neo-color-field-y", `${this.#yValue}%`);
-		this.setAttribute("aria-valuemin", "0");
-		this.setAttribute("aria-valuemax", "100");
-		this.setAttribute("aria-valuenow", String(Math.round(this.#xValue)));
-		this.setAttribute("aria-valuetext", color);
-		const disabled = boolAttr(this, "disabled", false);
-		this.toggleAttribute("aria-disabled", disabled);
-		if (disabled) this.setAttribute("tabindex", "-1");
-		else this.setAttribute("tabindex", "0");
+		this.#hostStyle.setProperty("--neo-color-field-hue", String(this.#hueValue), "important");
+		this.#hostStyle.setProperty("--neo-color-field-x", `${this.#xValue}%`, "important");
+		this.#hostStyle.setProperty("--neo-color-field-y", `${this.#yValue}%`, "important");
+		this.#syncAria();
 
 		if (reflect) {
 			this.#syncingValue = true;
 			this.setAttribute("value", color);
 			this.#syncingValue = false;
 		}
+	}
+
+	#syncAria() {
+		if (!this.hasAttribute("role")) this.setAttribute("role", "slider");
+		if (!this.hasAttribute("aria-label")) this.setAttribute("aria-label", "Color field");
+		setAttrIfChanged(this, "aria-valuemin", "0");
+		setAttrIfChanged(this, "aria-valuemax", "100");
+		setAttrIfChanged(this, "aria-valuenow", String(Math.round(this.#xValue)));
+		setAttrIfChanged(this, "aria-valuetext", hsvToHex(this.#hueValue, this.#xValue, 100 - this.#yValue));
+		const disabled = boolAttr(this, "disabled", false);
+		if (disabled) setAttrIfChanged(this, "aria-disabled", "true");
+		else this.removeAttribute("aria-disabled");
+		setAttrIfChanged(this, "tabindex", disabled ? "-1" : "0");
 	}
 
 	#detail() {
@@ -270,14 +302,22 @@ export class NeoColorField extends HTMLElement {
 		);
 	}
 
-	#setFromEvent(e: PointerEvent, commit: boolean) {
+	#setFromEvent(e: PointerEvent) {
 		if (!this.#surface) return;
 		const rect = this.#surface.getBoundingClientRect();
-		this.#xValue = clamp(((e.clientX - rect.left) / rect.width) * 100);
-		this.#yValue = clamp(((e.clientY - rect.top) / rect.height) * 100);
+		const x = clamp(((e.clientX - rect.left) / rect.width) * 100);
+		const y = clamp(((e.clientY - rect.top) / rect.height) * 100);
+		this.#move(x, y);
+	}
+
+	// Fires `input` and reports true only when the position moved.
+	#move(x: number, y: number): boolean {
+		if (x === this.#xValue && y === this.#yValue) return false;
+		this.#xValue = x;
+		this.#yValue = y;
 		this.#sync(true);
 		this.#emit("neo-color-field-input");
-		if (commit) this.#emit("neo-color-field-change");
+		return true;
 	}
 
 	#onPointerDown = (e: PointerEvent) => {
@@ -285,12 +325,12 @@ export class NeoColorField extends HTMLElement {
 		if (e.button !== 0) return;
 		e.preventDefault();
 		this.focus();
-		this.#active = { pointerId: e.pointerId };
+		this.#active = { pointerId: e.pointerId, startX: this.#xValue, startY: this.#yValue };
 		this.setPointerCapture(e.pointerId);
 		this.addEventListener("pointermove", this.#onPointerMove);
 		this.addEventListener("pointerup", this.#onPointerUp);
 		this.addEventListener("pointercancel", this.#onPointerCancel);
-		this.#setFromEvent(e, false);
+		this.#setFromEvent(e);
 	};
 
 	#onPointerMove = (e: PointerEvent) => {
@@ -299,12 +339,12 @@ export class NeoColorField extends HTMLElement {
 			this.#endDrag();
 			return;
 		}
-		this.#setFromEvent(e, false);
+		this.#setFromEvent(e);
 	};
 
 	#onPointerUp = (e: PointerEvent) => {
 		if (!this.#active || e.pointerId !== this.#active.pointerId) return;
-		this.#setFromEvent(e, true);
+		this.#setFromEvent(e);
 		this.#endDrag();
 	};
 
@@ -318,11 +358,14 @@ export class NeoColorField extends HTMLElement {
 		this.#endDrag();
 	};
 
+	// Commits on pointerup, pointercancel and lost capture alike. A click on the handle
+	// or a drag back to the start fires no `change`, as on a native range input.
 	#endDrag() {
-		if (!this.#active) return;
+		const d = this.#active;
+		if (!d) return;
 		try {
-			if (this.hasPointerCapture(this.#active.pointerId)) {
-				this.releasePointerCapture(this.#active.pointerId);
+			if (this.hasPointerCapture(d.pointerId)) {
+				this.releasePointerCapture(d.pointerId);
 			}
 		} catch {
 			// Pointer capture may already be gone after cancellation.
@@ -331,6 +374,7 @@ export class NeoColorField extends HTMLElement {
 		this.removeEventListener("pointerup", this.#onPointerUp);
 		this.removeEventListener("pointercancel", this.#onPointerCancel);
 		this.#active = null;
+		if (this.#xValue !== d.startX || this.#yValue !== d.startY) this.#emit("neo-color-field-change");
 	}
 
 	#onKeyDown = (e: KeyboardEvent) => {
@@ -351,11 +395,7 @@ export class NeoColorField extends HTMLElement {
 		} else return;
 
 		e.preventDefault();
-		this.#xValue = clamp(this.#xValue + dx);
-		this.#yValue = clamp(this.#yValue + dy);
-		this.#sync(true);
-		this.#emit("neo-color-field-input");
-		this.#emit("neo-color-field-change");
+		if (this.#move(clamp(this.#xValue + dx), clamp(this.#yValue + dy))) this.#emit("neo-color-field-change");
 	};
 }
 

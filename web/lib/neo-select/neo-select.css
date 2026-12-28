@@ -2,10 +2,9 @@
 	--neo-select-min-width: 12rem;
 }
 
-/* No fixed height. The trigger sizes to its intrinsic button box
- * (--neo-control-height), which makes a plain select match a button/input
- * in a row. The trigger's `height: 100%` resolves to that against the
- * shrink-wrapped host. */
+/* No fixed height. The trigger sizes to its intrinsic button box (--neo-control-height),
+ * which makes a plain select match a button/input in a row.
+ * The trigger's `height: 100%` resolves to that against the shrink-wrapped host. */
 neo-select {
 	display: inline-block;
 }
@@ -13,7 +12,7 @@ neo-select {
 /* A rich trigger holds a multi-line card; the host already follows it
  * (auto height) and its focus ring wraps the card. Floor it so a
  * near-empty card isn't shorter than a plain control. */
-neo-select[data-neo-trigger-rich] {
+neo-select:state(trigger-rich) {
 	min-height: var(--neo-control-height);
 }
 
@@ -21,14 +20,13 @@ neo-select[data-neo-trigger-rich] {
  * placeholder for async selects) would render as a visible stack before
  * the bundle moves them. Hide them and stand in with a trigger-shaped
  * shell that matches the hydrated button exactly (same bg, border,
- * padding, radius, placeholder text, caret) so there's no flash on
- * upgrade. CSS `attr()` lets us render the placeholder text without JS. */
+ * padding, radius, placeholder text, caret) so there's no flash on upgrade.
+ * CSS `attr()` lets us render the placeholder text without JS. */
 neo-select:not(:defined) {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
 	min-width: var(--neo-select-min-width);
-	font: inherit;
 	/* Match the shadow trigger <button>'s line-height so the host
 	 * doesn't shrink/grow when the element upgrades and renders it. */
 	line-height: 1;
@@ -38,6 +36,9 @@ neo-select:not(:defined) {
 	background: var(--neo-button-bg);
 	color: var(--neo-button-color);
 	box-sizing: border-box;
+	/* The floor of a rich trigger face. */
+	min-height: var(--neo-control-height);
+	--_neo-select-font-size: 1em;
 }
 
 neo-select:not(:defined)::before {
@@ -50,21 +51,37 @@ neo-select:not(:defined)::before {
 	min-width: 0;
 }
 
+/* The trigger's text without a placeholder. */
+neo-select:not(:defined):is(:not([placeholder]), [placeholder=""])::before {
+	content: "Select\2026";
+}
+
+/* Takes the box of the shadow caret icon, 1 host em wide with a 0.5rem margin. */
 neo-select:not(:defined)::after {
 	content: "▾";
 	flex: 0 0 auto;
+	width: calc(1em / 0.75);
+	margin-left: 0.5rem;
+	text-align: center;
 	opacity: 0.6;
 	font-size: 0.75em;
 }
 
-neo-select:not(:defined) > * {
+neo-select:not(:defined)[caret=""]::after {
 	display: none;
+}
+
+/* biome-ignore-start lint/complexity/noImportantStyles: an inline display on an
+ * option or its content would show list parts in the trigger or change its
+ * layout before the upgrade, and show trigger parts in the list. */
+neo-select:not(:defined) > * {
+	display: none !important;
 }
 
 /* A disabled host fades its pre-hydration shell too, matching the hydrated
  * disabled trigger so it doesn't flash interactive on upgrade. */
 neo-select:not(:defined)[disabled]:not([disabled="false"]) {
-	opacity: 0.55;
+	opacity: var(--neo-disabled-opacity, 0.55);
 	cursor: not-allowed;
 }
 
@@ -81,14 +98,14 @@ neo-select > [data-neo-async-placeholder] {
  * trigger when its option is selected, never as part of the list row
  * (shared marker with neo-combobox). */
 neo-select [data-neo-option-trigger] {
-	display: none;
+	display: none !important;
 }
 
 /* Empty-state trigger face. A plain element (not a real
  * <neo-option value="">) is cloned into the trigger only; hide it from
  * the list. An option-form empty marker stays a selectable row. */
 neo-select [data-neo-select-empty]:not(neo-option) {
-	display: none;
+	display: none !important;
 }
 
 /* The kit-managed clone of the current selection, slotted into the
@@ -101,17 +118,114 @@ neo-select > [data-neo-select-trigger-view] {
 	overflow: hidden;
 }
 
-/* Trigger / label / caret / list markup live in the select's shadow
- * stylesheet (see neo-select.ts). Descendant selectors here can't
- * pierce the shadow boundary; compose via --neo-button-* /
- * --neo-select-* tokens instead. */
+/* The selected option stands in for the trigger face, laid out as the
+ * trigger shows it. neo.Select marks it with aria-selected="true", as the
+ * element does after upgrade. With none, an empty-state face stands in. */
+neo-select:not(:defined):is(
+	:has(neo-option[aria-selected="true"]),
+	:has(> [data-neo-select-empty]:not(neo-option, template))
+)::before {
+	display: none;
+}
 
-/* Loading content is cloned into a light-DOM slot projected into the
- * shadow listbox. The placeholder owns its padding; a
- * skeleton placeholder drops it and each row supplies its own margin
- * to match the option rhythm so the panel height doesn't jump when
- * options morph in. Author inline styles (e.g. flex-direction:row for
- * a spinner+label) still override these defaults. */
+/* An inline <neo-datalist> or <neo-optgroup> lets the option through,
+ * without the group's ::before header. */
+neo-select:not(:defined) > :not(neo-option, [data-neo-async-placeholder]):has(neo-option[aria-selected="true"]),
+neo-select:not(:defined) > * > neo-optgroup:has(> neo-option[aria-selected="true"]) {
+	display: contents !important;
+
+	&::before,
+	&::after {
+		display: none;
+	}
+}
+
+/* Registered, which computes the host's 1em to a length that survives the
+ * font-size: 0 that hides the text nodes of an option. */
+@property --_neo-select-font-size {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
+neo-select:not(:defined) neo-option[aria-selected="true"],
+neo-select:not(:defined):not(:has(neo-option[aria-selected="true"]))
+	> [data-neo-select-empty]:not(neo-option, template) {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 0;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+	overflow: hidden;
+
+	/* Plain text, as in the shadow label. */
+	&:not([label], :has(> *)) {
+		display: block !important;
+		line-height: 1.3;
+		margin-block: -0.15em;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		text-align: left;
+	}
+
+	/* The label in place of the content. */
+	&[label]:not(:has(> [data-neo-option-trigger])) {
+		display: block !important;
+		font-size: 0;
+
+		&::before {
+			content: attr(label);
+			display: block;
+			font-size: var(--_neo-select-font-size);
+			line-height: 1.3;
+			margin-block: -0.15em;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			text-align: left;
+		}
+	}
+
+	/* The trigger face, or else the content, as in the trigger view. */
+	&:has(> [data-neo-option-trigger]),
+	&:not([label]):has(> *) {
+		display: flex !important;
+		align-items: center;
+		gap: var(--neo-select-option-gap, 0.5rem);
+	}
+
+	&:has(> [data-neo-option-trigger]) {
+		font-size: 0;
+
+		& > [data-neo-option-trigger] {
+			display: contents !important;
+			font-size: var(--_neo-select-font-size);
+		}
+	}
+}
+
+/* A label hides the content, and a trigger face hides its siblings.
+ * `:has(> [data-neo-option-trigger]) > *` would let Chrome restyle the whole
+ * page on an insert. */
+neo-select:not(:defined) :is(neo-option[aria-selected="true"], [data-neo-select-empty]) {
+	&[label] > :not([data-neo-option-trigger]),
+	& > [data-neo-option-trigger] ~ :not([data-neo-option-trigger]),
+	& > :not([data-neo-option-trigger]):has(~ [data-neo-option-trigger]) {
+		display: none !important;
+	}
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: end pre-upgrade display rules */
+
+/* Trigger / label / caret / list markup live in the select's shadow
+ * stylesheet (see neo-select.ts). Descendant selectors here can't pierce the shadow
+ * boundary; compose via --neo-button-* / --neo-select-* tokens instead. */
+
+/* Loading content is cloned into a light-DOM slot projected into the shadow listbox.
+ * The placeholder owns its padding; a skeleton placeholder drops it and each row
+ * supplies its own margin to match the option rhythm so the panel height doesn't jump
+ * when options morph in. Author inline styles
+ * (e.g. flex-direction:row for a spinner+label) still override these defaults. */
 neo-select > [data-neo-select-loading-content] [data-neo-async-placeholder] {
 	display: flex;
 	flex-direction: column;

@@ -1,3 +1,44 @@
-.lightbox-default-trigger {
+.lightbox-default-thumb {
+	display: block;
+	padding: 0;
+	border: 0;
+	border-radius: 0.5rem;
+	background: none;
 	cursor: zoom-in;
+}
+
+.lightbox-default-thumb > img {
+	display: block;
+	border-radius: inherit;
+}
+
+.lightbox-default-figure {
+	position: relative;
+	margin: 0;
+	border-radius: 0.5rem;
+	overflow: hidden;
+}
+
+/* Fits the image to the screen, inside the gap the overlay keeps. */
+.lightbox-default-figure > img {
+	display: block;
+	width: auto;
+	height: auto;
+	max-width: 100%;
+	max-height: calc(100dvh - 2 * var(--neo-lightbox-screen-offset));
+}
+
+.lightbox-default-figure > figcaption {
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	padding: 2.5rem 1rem 0.75rem;
+	background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+	font-size: 0.875rem;
+}
+
+.lightbox-default-close {
+	position: absolute;
+	top: 0.5rem;
+	inset-inline-end: 0.5rem;
 }

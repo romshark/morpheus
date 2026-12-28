@@ -1,11 +1,5 @@
 /* <bundle-graph>'s shadow styles. Theme custom properties inherit into the
  * shadow tree. */
-:host {
-	display: block;
-	width: 100%;
-	max-width: 56rem;
-	margin: 0 auto;
-}
 /* touch-action: none makes the whole ring take touch input. */
 .bundle-svg {
 	width: 100%;

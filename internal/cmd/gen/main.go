@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/a-h/templ"
@@ -101,6 +102,12 @@ func run(dst, base string) error {
 	}
 
 	staticDir := filepath.Join(dst, "static")
+	if err := writeSearchIndex(
+		filepath.Join(staticDir, "search-index.json"), pages, base,
+	); err != nil {
+		return fmt.Errorf("writing search index: %w", err)
+	}
+
 	minDatasimJS, err := minifyJS([]byte(datasimJS), "datasim.js")
 	if err != nil {
 		return fmt.Errorf("minifying datasim.js: %w", err)
@@ -156,6 +163,7 @@ func buildPages(
 		},
 		{href.PageAlert(), site.PageAlert(morpheusVersion)},
 		{href.PageAura(), site.PageAura(morpheusVersion)},
+		{href.PageAutohide(), site.PageAutohide(morpheusVersion)},
 		{href.PageAvatar(), site.PageAvatar(morpheusVersion)},
 		{href.PageAvatars(), site.PageAvatars(morpheusVersion)},
 		{href.PageBadge(), site.PageBadge(morpheusVersion)},
@@ -167,7 +175,9 @@ func buildPages(
 		{href.PageCarousel(), site.PageCarousel(morpheusVersion)},
 		{href.PageCheckbox(), site.PageCheckbox(morpheusVersion)},
 		{href.PageClipcopy(), site.PageClipcopy(morpheusVersion)},
+		{href.PageCollapsible(), site.PageCollapsible(morpheusVersion)},
 		{href.PageCombobox(), site.PageCombobox(morpheusVersion)},
+		{href.PageCompare(), site.PageCompare(morpheusVersion)},
 		{href.PageContextMenu(), site.PageContextMenu(morpheusVersion)},
 		{href.PageColorField(), site.PageColorField(morpheusVersion)},
 		{href.PageDatalist(), site.PageDatalist(morpheusVersion)},
@@ -185,8 +195,10 @@ func buildPages(
 		{href.PageLink(), site.PageLink(morpheusVersion)},
 		{href.PageMenu(), site.PageMenu(morpheusVersion)},
 		{href.PageNavgroup(), site.PageNavgroup(morpheusVersion)},
+		{href.PageOdometer(), site.PageOdometer(morpheusVersion)},
 		{href.PageOption(), site.PageOption(morpheusVersion)},
 		{href.PageOptgroup(), site.PageOptgroup(morpheusVersion)},
+		{href.PageOTP(), site.PageOTP(morpheusVersion)},
 		{href.PagePagination(), site.PagePagination(morpheusVersion)},
 		{href.PagePersist(), site.PagePersist(morpheusVersion)},
 		{href.PagePopover(), site.PagePopover(morpheusVersion)},
@@ -195,6 +207,7 @@ func buildPages(
 		{href.PageRating(), site.PageRating(morpheusVersion)},
 		{href.PageResizable(), site.PageResizable(morpheusVersion)},
 		{href.PageRevealable(), site.PageRevealable(morpheusVersion)},
+		{href.PageScroller(), site.PageScroller(morpheusVersion)},
 		{href.PageSelect(), site.PageSelect(morpheusVersion)},
 		{href.PageSidebar(), site.PageSidebar(morpheusVersion)},
 		{href.PageSkeleton(), site.PageSkeleton(morpheusVersion)},
@@ -244,6 +257,11 @@ func normalizeBase(base string) string {
 //     literal text in a doc example untouched.
 //   - The site's own page links, whose exact paths are pagePaths.
 //
+// A playground state is markup kept as escaped text in a
+// <template data-playground-state>, which the client injects into the preview.
+// Its quotes are &#34;, so the same rules run inside it with that quote.
+// Source tabs stay untouched.
+//
 // Datastar demo action paths (e.g. /tree/loadnode/) are intercepted by
 // the client-side simulator on their literal value and are not in pagePaths.
 // They stay unprefixed by design. base=="" is a no-op.
@@ -251,23 +269,35 @@ func rewriteHTMLBase(b []byte, base string, pagePaths []string) []byte {
 	if base == "" {
 		return b
 	}
-	s := string(b)
+	s := rewriteURLs(string(b), base, pagePaths, `"`)
+	s = rePlaygroundState.ReplaceAllStringFunc(s, func(t string) string {
+		return rewriteURLs(t, base, pagePaths, "&#34;")
+	})
+	return []byte(s)
+}
+
+var rePlaygroundState = regexp.MustCompile(
+	`(?s)<template data-playground-state[^>]*>.*?</template>`,
+)
+
+// rewriteURLs applies the rules of [rewriteHTMLBase] to URLs quoted by q.
+func rewriteURLs(s, base string, pagePaths []string, q string) string {
 	// Assets go first. This turns page-named asset dirs (e.g. /static/avatar/)
 	// into /base/static/... before the page loop runs, which keeps the page
 	// anchors from matching inside an asset path.
-	s = strings.ReplaceAll(s, `"/static/`, `"`+base+`/static/`)
+	s = strings.ReplaceAll(s, q+"/static/", q+base+"/static/")
 	for _, p := range pagePaths {
 		if p == "/" {
 			// Index path is a prefix of every URL; match it exactly.
-			s = strings.ReplaceAll(s, `"/"`, `"`+base+`/"`)
+			s = strings.ReplaceAll(s, q+"/"+q, q+base+"/"+q)
 			continue
 		}
 		// Anchor on the opening `="` and the full path
 		// (kept trailing slash rules out cross-page prefix hits);
 		// catches the plain link plus its #fragment, ?query and sub-path forms.
-		s = strings.ReplaceAll(s, `="`+p, `="`+base+p)
+		s = strings.ReplaceAll(s, "="+q+p, "="+q+base+p)
 	}
-	return []byte(s)
+	return s
 }
 
 // rewriteStaticAssetsBase prefixes base onto the "/static/" root-absolute
@@ -332,10 +362,15 @@ func pageOutPath(dst, urlPath string) string {
 // the tracked /min/ artifacts onto {dst}/static/min/. Bulk copy + prune
 // delegates to rsync (mtime+size incremental, --delete handles removed sources).
 // *.js sources under internal/site/static are excluded from the first rsync
-// and handled by [minifyJSFiles] (sim/ demo snippets);
+// and minified by [minifyJSFiles];
 // top-level *.css sources and the component CSS source modules aren't shipped
 // (pages reference the minified outputs in /min/,
 // and bundle assets are emitted explicitly).
+// static/bundle/ is excluded, which keeps --delete off it. [writeBundleVersion]
+// rewrites it in place. Deleting and recreating its directories on every run made
+// `templ generate --watch` fail to watch a directory the next run had removed.
+// Its stale files are harmless because the bundle builder fetches only the files
+// its manifest names.
 // Assumes internal/cmd/gen runs from the repo root, as Make and templier invoke it.
 func copyStatic(dst string) error {
 	const src = "internal/site/static"
@@ -347,6 +382,7 @@ func copyStatic(dst string) error {
 		"-a", "--delete",
 		"--exclude=/*.css",
 		"--exclude=/morpheus/",
+		"--exclude=/bundle/",
 		"--exclude=*.js",
 		src+"/", dstStatic+"/",
 	)

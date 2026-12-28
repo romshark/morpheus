@@ -4,6 +4,7 @@ import (
 	"github.com/romshark/morpheus/internal/href"
 	"github.com/romshark/morpheus/neo"
 	"strconv"
+	"strings"
 )
 
 // pageHead is shared between Page (sidebar frame) and LandingPage
@@ -14,6 +15,7 @@ templ pageHead(description string) {
 		<meta charset="UTF-8"/>
 		@themeBootstrap()
 		@a11yBootstrap()
+		{ children... }
 		<script type="module" src={ href.Asset("datastar.js") }></script>
 		<title>Morpheus: Web Components UI Kit</title>
 		<meta name="description" content={ description }/>
@@ -147,11 +149,13 @@ templ narrowOverlay() {
 templ Page(currentPath, title, morpheusVersion string) {
 	<!DOCTYPE html>
 	<html lang="en">
-		@pageHead("Documentation and live examples for the Morpheus " + title + " web component.")
+		@pageHead("Documentation and live examples for the Morpheus " + title + " web component.") {
+			@settingsPanelBootstrap()
+		}
 		<body>
 			<a class="skip-link" href="#app-main">Skip to main content</a>
 			@narrowOverlay()
-			<div class="app-shell" data-signals="{_settings_open: false}">
+			<div class="app-shell" data-signals="{_settings_open: document.getElementById('app-settings-panel').hasAttribute('open')}">
 				<neo-sidebar id="app-sidebar">
 					<header data-neo-sidebar-header>
 						<neo-layout class="app-brand-row" align-items="baseline">
@@ -161,181 +165,12 @@ templ Page(currentPath, title, morpheusVersion string) {
 					</header>
 					<nav id="app-sidebar-nav" data-neo-sidebar-content aria-label="Site">
 						@siteCommandPalette()
-						<h3 class="app-nav-section">
-							<neo-icon name="book-open"></neo-icon>
-							Sections
-						</h3>
-						<neo-navgroup
-							orientation="vertical"
-							wrap
-							typeahead
-							class="app-nav-group"
-						>
-							for _, link := range SectionLinks {
-								if link.Path == currentPath {
-									@neo.LinkAttrs(neo.LinkOpts{
-										Href:    neo.Set(href.External(link.Path)),
-										Variant: neo.Set(neo.LinkVariantButtonGhost),
-									}, templ.Attributes{
-										"data-neo-navgroup-item": "",
-										"class":                  "app-nav-link app-nav-link-current",
-										"aria-current":           "page",
-									}) {
-										{ link.Label }
-									}
-								} else {
-									@neo.LinkAttrs(neo.LinkOpts{
-										Href:    neo.Set(href.External(link.Path)),
-										Variant: neo.Set(neo.LinkVariantButtonGhost),
-									}, templ.Attributes{
-										"data-neo-navgroup-item": "",
-										"class":                  "app-nav-link",
-									}) {
-										{ link.Label }
-									}
-								}
-							}
-						</neo-navgroup>
-						<h3 class="app-nav-section">
-							<neo-icon name="play"></neo-icon>
-							Demos
-						</h3>
-						<neo-navgroup
-							orientation="vertical"
-							wrap
-							typeahead
-							class="app-nav-group"
-						>
-							for _, link := range DemoLinks {
-								if link.Path == currentPath {
-									@neo.LinkAttrs(neo.LinkOpts{
-										Href:    neo.Set(href.External(link.Path)),
-										Variant: neo.Set(neo.LinkVariantButtonGhost),
-									}, templ.Attributes{
-										"data-neo-navgroup-item": "",
-										"class":                  "app-nav-link app-nav-link-current",
-										"aria-current":           "page",
-									}) {
-										{ link.Label }
-									}
-								} else {
-									@neo.LinkAttrs(neo.LinkOpts{
-										Href:    neo.Set(href.External(link.Path)),
-										Variant: neo.Set(neo.LinkVariantButtonGhost),
-									}, templ.Attributes{
-										"data-neo-navgroup-item": "",
-										"class":                  "app-nav-link",
-									}) {
-										{ link.Label }
-									}
-								}
-							}
-						</neo-navgroup>
-						<h3 class="app-nav-section">
-							<neo-icon name="component"></neo-icon>
-							Components
-						</h3>
-						<neo-navgroup
-							orientation="vertical"
-							wrap
-							typeahead
-							class="app-nav-group"
-						>
-							for _, link := range ComponentLinks {
-								if link.Path == currentPath {
-									@neo.LinkAttrs(neo.LinkOpts{
-										Href:    neo.Set(href.External(link.Path)),
-										Variant: neo.Set(neo.LinkVariantButtonGhost),
-									}, templ.Attributes{
-										"data-neo-navgroup-item": "",
-										"class":                  "app-nav-link app-nav-link-current",
-										"aria-current":           "page",
-									}) {
-										{ link.Label }
-									}
-								} else {
-									@neo.LinkAttrs(neo.LinkOpts{
-										Href:    neo.Set(href.External(link.Path)),
-										Variant: neo.Set(neo.LinkVariantButtonGhost),
-									}, templ.Attributes{
-										"data-neo-navgroup-item": "",
-										"class":                  "app-nav-link",
-									}) {
-										{ link.Label }
-									}
-								}
-							}
-						</neo-navgroup>
-						<h3 class="app-nav-section">
-							<neo-icon name="square-function"></neo-icon>
-							Utility Components
-						</h3>
-						<neo-navgroup
-							orientation="vertical"
-							wrap
-							typeahead
-							class="app-nav-group"
-						>
-							for _, link := range UtilityLinks {
-								if link.Path == currentPath {
-									@neo.LinkAttrs(neo.LinkOpts{
-										Href:    neo.Set(href.External(link.Path)),
-										Variant: neo.Set(neo.LinkVariantButtonGhost),
-									}, templ.Attributes{
-										"data-neo-navgroup-item": "",
-										"class":                  "app-nav-link app-nav-link-current",
-										"aria-current":           "page",
-									}) {
-										{ link.Label }
-									}
-								} else {
-									@neo.LinkAttrs(neo.LinkOpts{
-										Href:    neo.Set(href.External(link.Path)),
-										Variant: neo.Set(neo.LinkVariantButtonGhost),
-									}, templ.Attributes{
-										"data-neo-navgroup-item": "",
-										"class":                  "app-nav-link",
-									}) {
-										{ link.Label }
-									}
-								}
-							}
-						</neo-navgroup>
-						<h3 class="app-nav-section">
-							<neo-icon name="braces"></neo-icon>
-							Data Components
-						</h3>
-						<neo-navgroup
-							orientation="vertical"
-							wrap
-							typeahead
-							class="app-nav-group"
-						>
-							for _, link := range DataLinks {
-								if link.Path == currentPath {
-									@neo.LinkAttrs(neo.LinkOpts{
-										Href:    neo.Set(href.External(link.Path)),
-										Variant: neo.Set(neo.LinkVariantButtonGhost),
-									}, templ.Attributes{
-										"data-neo-navgroup-item": "",
-										"class":                  "app-nav-link app-nav-link-current",
-										"aria-current":           "page",
-									}) {
-										{ link.Label }
-									}
-								} else {
-									@neo.LinkAttrs(neo.LinkOpts{
-										Href:    neo.Set(href.External(link.Path)),
-										Variant: neo.Set(neo.LinkVariantButtonGhost),
-									}, templ.Attributes{
-										"data-neo-navgroup-item": "",
-										"class":                  "app-nav-link",
-									}) {
-										{ link.Label }
-									}
-								}
-							}
-						</neo-navgroup>
+						@navSection("Documentation", DocLinks, currentPath)
+						@navSection("Demos", DemoLinks, currentPath)
+						@navSection("Tools", ToolLinks, currentPath)
+						for _, g := range ComponentGroups {
+							@navSection(g.Heading(), g.Links, currentPath)
+						}
 					</nav>
 					<neo-persist
 						for="app-sidebar-nav"
@@ -376,9 +211,9 @@ templ Page(currentPath, title, morpheusVersion string) {
 							<neo-button
 								aria-label="Toggle settings"
 								aria-controls="app-settings-panel"
-								data-attr:aria-expanded="$_settings_open"
+								data-attr:aria-expanded="$_settings_open ? 'true' : 'false'"
 								data-attr:class="($_sim_unreachable || $_sim_server_error || $_sim_latency_max > 0 || $_sim_delay > 0) ? 'app-settings-warning' : ''"
-								data-on:click="document.getElementById('app-settings-panel').toggle()"
+								data-on:click="window.neoSettingsPanel.toggle()"
 							>
 								@neo.IconAttrs("settings", templ.Attributes{
 									"data-attr:name": "($_sim_unreachable || $_sim_server_error || $_sim_latency_max > 0 || $_sim_delay > 0) ? 'triangle-alert' : 'settings'",
@@ -467,16 +302,55 @@ templ Page(currentPath, title, morpheusVersion string) {
 }
 
 // siteCommandPalette is the site-wide Mod+K page jumper, mounted once in
-// the sidebar above the Sections heading. The full-width trigger is the
+// the sidebar above the Documentation heading. The full-width trigger is the
 // search button; it shows only while the sidebar is in-flow (desktop /
 // large tablets) and never appears in the app bar or on phones. The
 // dialog lives in the sidebar too, which works because it only opens
 // while the sidebar is visible; Mod+K is guarded for the collapsed case.
-// Rows are baked from the nav link lists at render time; the controller
-// adds fuzzy filtering, ranking, and keyboard navigation. <neo-dialog> supplies
-// the modal lifecycle (top layer, focus trap, scroll lock, Escape-to-close).
+// Page rows are baked from the nav link lists at render time. Section rows
+// come from the index JSON that internal/cmd/gen writes, fetched on first
+// open. The controller adds matching, ranking, and keyboard navigation.
+// <neo-dialog> supplies the modal lifecycle (top layer, focus trap, scroll
+// lock, Escape-to-close).
+templ navSection(title string, links []NavLink, currentPath string) {
+	<h3 class="app-nav-section">{ title }</h3>
+	<neo-navgroup
+		orientation="vertical"
+		wrap
+		typeahead
+		class="app-nav-group"
+	>
+		for _, link := range links {
+			if link.Path == currentPath {
+				@neo.LinkAttrs(neo.LinkOpts{
+					Href:    neo.Set(href.External(link.Path)),
+					Variant: neo.Set(neo.LinkVariantButtonGhost),
+				}, templ.Attributes{
+					"data-neo-navgroup-item": "",
+					"class":                  "app-nav-link app-nav-link-current",
+					"aria-current":           "page",
+				}) {
+					@neo.Icon(link.Icon)
+					{ link.Label }
+				}
+			} else {
+				@neo.LinkAttrs(neo.LinkOpts{
+					Href:    neo.Set(href.External(link.Path)),
+					Variant: neo.Set(neo.LinkVariantButtonGhost),
+				}, templ.Attributes{
+					"data-neo-navgroup-item": "",
+					"class":                  "app-nav-link",
+				}) {
+					@neo.Icon(link.Icon)
+					{ link.Label }
+				}
+			}
+		}
+	</neo-navgroup>
+}
+
 templ siteCommandPalette() {
-	<site-command-palette>
+	<site-command-palette index={ href.Asset("search-index.json") }>
 		<neo-dialog aria-label="Search pages">
 			<neo-button
 				data-neo-dialog-trigger
@@ -494,7 +368,7 @@ templ siteCommandPalette() {
 					<input
 						type="text"
 						class="site-cmdk-input"
-						placeholder="Search pages…"
+						placeholder="Search pages and sections…"
 						aria-label="Search pages"
 						role="combobox"
 						aria-expanded="true"
@@ -515,16 +389,33 @@ templ siteCommandPalette() {
 						id="site-cmdk-list"
 						class="site-cmdk-list"
 						role="listbox"
-						aria-label="Pages"
+						aria-label="Results"
 						data-site-cmdk-list
 						tabindex="-1"
 					>
 						for i, row := range commandPaletteRows() {
 							@siteCommandPaletteRow(i, row)
 						}
-						<p class="site-cmdk-empty" data-site-cmdk-empty hidden>No pages match your search.</p>
+						<p class="site-cmdk-empty" data-site-cmdk-empty hidden>Nothing matches your search.</p>
 					</div>
 				</neo-elastic>
+				<neo-layout class="site-cmdk-footer" align-items="center" gap="lg">
+					<neo-layout inline align-items="center" gap="xs">
+						@neo.KbdGroup() {
+							@neo.Kbd(neo.KbdOpts{Key: neo.Set("arrowup")})
+							@neo.Kbd(neo.KbdOpts{Key: neo.Set("arrowdown")})
+						}
+						navigate
+					</neo-layout>
+					<neo-layout inline align-items="center" gap="xs">
+						@neo.Kbd(neo.KbdOpts{Key: neo.Set("enter")})
+						open
+					</neo-layout>
+					<neo-layout inline align-items="center" gap="xs">
+						@neo.Kbd(neo.KbdOpts{Key: neo.Set("escape")})
+						close
+					</neo-layout>
+				</neo-layout>
 			</dialog>
 		</neo-dialog>
 	</site-command-palette>
@@ -544,7 +435,8 @@ templ siteCommandPaletteTriggerContent() {
 
 // siteCommandPaletteRow is one baked result, a real navigation anchor
 // (works without JS) carrying the searchable label in data-label and a
-// muted section tag. The id feeds aria-activedescendant.
+// muted section tag. The id feeds aria-activedescendant. The controller
+// clones it as the template for section rows.
 templ siteCommandPaletteRow(i int, row cmdkRow) {
 	<a
 		id={ "site-cmdk-row-" + strconv.Itoa(i) }
@@ -556,8 +448,11 @@ templ siteCommandPaletteRow(i int, row cmdkRow) {
 		data-site-cmdk-row
 		data-label={ row.Label }
 	>
-		<span class="site-cmdk-row-label" data-site-cmdk-label neo-truncate>{ row.Label }</span>
-		<span class="site-cmdk-row-group" neo-flex-shrink="0">{ row.Group }</span>
+		<span class="site-cmdk-row-icon" data-site-cmdk-icon>
+			@neo.Icon(row.Icon)
+		</span>
+		<span class="site-cmdk-row-label" data-site-cmdk-label neo-truncate neo-flex-grow="1">{ row.Label }</span>
+		<span class="site-cmdk-row-group" data-site-cmdk-group neo-flex-shrink="0">{ row.Group }</span>
 	</a>
 }
 
@@ -598,6 +493,15 @@ templ anchoredH2(id string) {
 			aria-label="Permalink to this section"
 		>#</a>
 	</h2>
+}
+
+// overviewH2 is the title heading of the component page at path, led by
+// the page's icon from [ComponentGroups].
+templ overviewH2(path string) {
+	@anchoredH2("overview") {
+		@neo.Icon(componentIcon(path))
+		{ children... }
+	}
 }
 
 // anchoredH3 is the h3 sibling of anchoredH2, same hover-revealed deep link,
@@ -699,6 +603,53 @@ templ a11yBootstrap() {
 	</script>
 }
 
+// settingsPanelBootstrap keeps the settings panel closed on the next page load
+// once the user closes it. It saves only what happens above the panel's
+// overlay-breakpoint of 70rem. Below that, the panel is an overlay that starts
+// closed. <neo-persist> can't do this, because it restores after the first paint.
+templ settingsPanelBootstrap() {
+	<script>
+		(function () {
+			var key = "morpheus-settings-closed";
+			var column = window.matchMedia("(width > 70rem)");
+
+			function closed() {
+				try {
+					return localStorage.getItem(key) === "1";
+				} catch (_) {
+					return false;
+				}
+			}
+
+			function save(closed) {
+				try {
+					localStorage.setItem(key, closed ? "1" : "0");
+				} catch (_) {}
+			}
+
+			// style.css reads it until the panel upgrades.
+			document.documentElement.toggleAttribute("data-settings-closed", closed());
+
+			// The panel opens by itself when it upgrades and when the window
+			// gets wide enough. toggle saves before it opens the panel.
+			document.addEventListener("neo-sidebar-open", function (e) {
+				if (e.target.id === "app-settings-panel" && column.matches && closed()) e.target.hide();
+			});
+			document.addEventListener("neo-sidebar-close", function (e) {
+				if (e.target.id === "app-settings-panel" && column.matches) save(true);
+			});
+
+			window.neoSettingsPanel = {
+				toggle: function () {
+					var panel = document.getElementById("app-settings-panel");
+					if (column.matches && !panel.hasAttribute("open")) save(false);
+					panel.toggle();
+				},
+			};
+		})();
+	</script>
+}
+
 // siteTheme is the doc site's theme picker. The pre-paint script handles OS-driven
 // changes via matchMedia; this data-effect handles user-driven ones; both funnel
 // through `window.neoTheme.apply` so the `neo-theme-change` event
@@ -772,14 +723,14 @@ templ siteA11yPrefs() {
 	>
 		<label class="site-a11y-row">
 			@neo.SwitchAttrs(neo.SwitchOpts{Size: neo.Set("sm"), AriaLabel: neo.Set("Reduced motion")}, templ.Attributes{
-				"data-attr:checked":         "$_a11y_motion",
+				"data-attr:checked":         "$_a11y_motion ? 'true' : 'false'",
 				"data-on:neo-switch-change": "$_a11y_motion = evt.detail.checked",
 			})
 			<span>Reduced motion</span>
 		</label>
 		<label class="site-a11y-row">
 			@neo.SwitchAttrs(neo.SwitchOpts{Size: neo.Set("sm"), AriaLabel: neo.Set("High contrast")}, templ.Attributes{
-				"data-attr:checked":         "$_a11y_contrast",
+				"data-attr:checked":         "$_a11y_contrast ? 'true' : 'false'",
 				"data-on:neo-switch-change": "$_a11y_contrast = evt.detail.checked",
 			})
 			<span>High contrast</span>
@@ -1244,7 +1195,11 @@ templ demoTabsFooter(opts DemoFrameOpts) {
 	</div>
 }
 
+// sourceCodeEditor renders a read-only editor with a <pre> fallback until it mounts.
+// A trailing newline would add an empty editor line the <pre> doesn't render,
+// which makes the 2 differ in height.
 templ sourceCodeEditor(language, source string) {
+	{{ source = strings.TrimRight(source, "\n") }}
 	<site-codemirror language={ language } readonly lazy>
 		<template>{ source }</template>
 		<pre class="site-codemirror-fallback" aria-hidden="true">{ source }</pre>

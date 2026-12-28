@@ -10,7 +10,7 @@ templ PageToaster(morpheusVersion string) {
 	@PageDoc(href.PageToaster(), "Toaster", morpheusVersion) {
 		@toasterSimulator()
 		<section class="demo">
-			@anchoredH2("overview") {
+			@overviewH2(href.PageToaster()) {
 				Toaster
 			}
 			<p class="intro">
@@ -19,7 +19,8 @@ templ PageToaster(morpheusVersion string) {
 				typically lives in the app shell; show toasts
 				programmatically via the window-attached
 				<code>NeoToast</code> API, or server-side by
-				morph-patching <code>{ `<neo-toast>` }</code> children into
+				morph-patching @AnchorCode("#slots-neo-toast", "<neo-toast>")
+				children into
 				the toaster. Hover or click a toast to pause its
 				auto-dismiss; <neo-kbd>×</neo-kbd> dismisses immediately.
 			</p>
@@ -67,8 +68,8 @@ templ PageToaster(morpheusVersion string) {
 				Examples: Datastar
 			}
 			<p class="intro">
-				The toaster also works declaratively. Drop
-				<code>{ `<neo-toast>` }</code> children
+				The toaster also works declaratively. Drop @AnchorCode("#slots-neo-toast", "<neo-toast>")
+				children
 				into the host (server-side renders or patched in
 				by Datastar SSE
 				<code>datastar-patch-elements</code> events) and a
@@ -82,13 +83,13 @@ templ PageToaster(morpheusVersion string) {
 				.
 			</p>
 			<p class="demo-note">
-				Touch dismissal is on by default. Set
-				<code>touch-dismiss="off"</code> to opt out or a
-				CSS length like <code>touch-dismiss="8ch"</code>
+				Touch dismissal is on by default. Set @AnchorCode("#attributes-touch-dismiss", `touch-dismiss="off"`)
+				to opt out or a
+				CSS length like @AnchorCode("#attributes-touch-dismiss", `touch-dismiss="8ch"`)
 				to override the threshold. Individual toasts with
 				<code>dismissible="false"</code> skip the
-				close button and the swipe gesture.
-				<code>contained</code> anchors the
+				close button and the swipe gesture. @AnchorCode("#attributes-contained", "contained")
+				anchors the
 				toaster to its parent. Previewed toasts paint
 				inside the demo frame.
 			</p>
@@ -98,8 +99,8 @@ templ PageToaster(morpheusVersion string) {
 			}
 			<p class="demo-note">
 				An SSE patch-elements event with
-				<code>{ `mode: "append"` }</code> drops a new
-				<code>{ `<neo-toast>` }</code> into the
+				<code>{ `mode: "append"` }</code> drops a new @AnchorCode("#slots-neo-toast", "<neo-toast>")
+				into the
 				toaster's stack. The new card is the freshest in
 				the stack and auto-dismisses after its
 				<code>duration</code> (3 s here).
@@ -138,8 +139,8 @@ templ PageToaster(morpheusVersion string) {
 				Patch: update 1 toast
 			}
 			<p class="demo-note">
-				The toaster is SSR'd with 1 pinned toast and
-				<code>stack="1"</code> (single visible toast).
+				The toaster is SSR'd with 1 pinned toast and @AnchorCode("#attributes-stack", `stack="1"`)
+				(single visible toast).
 				Clicking <em>Update title</em> streams an SSE
 				patch-elements event keyed by the title node's
 				id (<code>{ "#patch-update-toast-title" }</code>).
@@ -262,10 +263,16 @@ var toasterDoc = ComponentDoc{
 			Description: templ.Raw("Auto-dismiss delay in milliseconds for a declarative toast child. Positive values arm the timer; missing, 0, or negative values stay pinned.")},
 		{Name: "<neo-toast> dismissible", Type: `"false"`,
 			Description: templ.Raw("Set to <code>false</code> on a declarative toast child to omit the close button and disable touch swipe dismissal for that toast.")},
+		{Name: "<neo-toast> dismiss-label", Type: "string", Default: `"Dismiss notification"`, Observed: true,
+			Description: templ.Raw("Accessible name of the close button. <code>NeoToast.show()</code> takes it as <code>dismissLabel</code>.")},
 	},
 	States: []DocState{
 		{Name: "expanded",
 			Description: templ.Raw("Set while the stack is unfolded (hover, focus, or click). Dismiss timers are paused for as long as it holds.")},
+		{Name: "<neo-toast> leaving",
+			Description: templ.Raw("Set on a toast while it animates out, before its removal.")},
+		{Name: "<neo-toast> dragging",
+			Description: templ.Raw("Set on a toast while a touch-dismiss drag is in flight.")},
 	},
 	Slots: []DocSlot{
 		{Name: "<neo-toast>",
@@ -276,8 +283,6 @@ var toasterDoc = ComponentDoc{
 			Description: templ.Raw("Fires on a <code>&lt;neo-toast&gt;</code> when it starts to close. <code>reason</code> is <code>\"close\"</code> (close button), <code>\"action\"</code> (action button of <code>NeoToast.show()</code>), <code>\"timeout\"</code> (<code>duration</code> elapsed), <code>\"swipe\"</code> (touch swipe), <code>\"dismiss\"</code> (<code>NeoToast.dismiss()</code>) or <code>\"remove\"</code> (the element was removed, for example by a morph).")},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-toaster-z-index", Default: "1200",
-			Description: templ.Raw("Stacking order of the fixed toaster relative to the rest of the page.")},
 		{Name: "--neo-toaster-padding", Default: "1rem",
 			Description: templ.Raw("Inset between the toaster stack and the viewport edge.")},
 		{Name: "--neo-toaster-max-width", Default: "22rem",
@@ -290,8 +295,6 @@ var toasterDoc = ComponentDoc{
 			Description: templ.Raw("Scale reduction applied per peek card behind the freshest toast.")},
 		{Name: "--neo-toaster-transition", Default: "calc(400ms * var(--neo-duration-scale, 1)) var(--neo-easing, cubic-bezier(0.32, 0.72, 0, 1))",
 			Description: templ.Raw("Transition timing for toast transform and opacity.")},
-		{Name: "--neo-toaster-max-height", Default: "calc(100dvh - var(--neo-toaster-padding) - var(--neo-toaster-padding) + var(--neo-toast-shadow-bleed) + var(--neo-toast-shadow-bleed))",
-			Description: templ.Raw("Maximum height of the expanded scrollable stack.")},
 		{Name: "--neo-toast-bg", Default: "var(--btn-bg)",
 			Description: templ.Raw("Toast card background.")},
 		{Name: "--neo-toast-fg", Default: "var(--page-fg)",

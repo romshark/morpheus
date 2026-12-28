@@ -3,30 +3,22 @@ package examples
 import "github.com/romshark/morpheus/neo"
 
 templ LightboxHover() {
-	@neo.LightboxAttrs(neo.LightboxOpts{
-		Contained:       neo.Set(true),
-		Transition:      neo.Set(neo.LightboxTransitionFade),
-		Hover:           neo.Set(true),
-		HoverOpenDelay:  neo.Set(120),
-		HoverCloseDelay: neo.Set(200),
-	}, templ.Attributes{
-		"class":      "lb-hover-preview",
-		"aria-label": "Photo preview",
-	}) {
-		<div class="lb-hover-frame">
-			@neo.ButtonAttrs(neo.ButtonOpts{}, neo.LightboxTrigger()) {
-				Hover to preview
+	@neo.Layout(neo.LayoutOpts{Gap: neo.Set(neo.GapSm)}) {
+		for _, v := range []struct{ Img, Title string }{
+			{"/static/jar_1.webp", "Terracotta lekythos (oil flask)"},
+			{"/static/jar_2.webp", "Lekythos (oil flask)"},
+			{"/static/jar_5.webp", "Terracotta amphora (jar)"},
+		} {
+			@neo.Lightbox(neo.LightboxOpts{
+				Hover:          neo.Set(true),
+				HoverOpenDelay: neo.Set(300),
+				AriaLabel:      neo.Set(v.Title),
+			}) {
+				<button { neo.LightboxTrigger()... } class="lightbox-hover-thumb">
+					<img src={ v.Img } alt={ v.Title }/>
+				</button>
+				<img { neo.LightboxContent()... } src={ v.Img } alt={ v.Title } class="lightbox-hover-full"/>
 			}
-		</div>
-		<div
-			class="lb-hover-content"
-			{ neo.LightboxContent()... }
-		>
-			<img
-				src="/static/jar_5.webp"
-				alt="A glass jar"
-				class="lb-hover-img"
-			/>
-		</div>
+		}
 	}
 }

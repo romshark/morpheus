@@ -8,7 +8,7 @@ import (
 templ PageCarousel(morpheusVersion string) {
 	@PageDoc(href.PageCarousel(), "Carousel", morpheusVersion) {
 		<section class="demo">
-			@anchoredH2("overview") {
+			@overviewH2(href.PageCarousel()) {
 				Carousel
 			}
 			<p class="intro">
@@ -22,8 +22,8 @@ templ PageCarousel(morpheusVersion string) {
 				tracking. Add
 				<code>{ `<neo-button data-neo-carousel-prev>` }</code>
 				/ <code>{ `<neo-button data-neo-carousel-next>` }</code>
-				to opt into arrow controls and the boolean
-				<code>dots</code> attribute to opt into the dot
+				to opt into arrow controls and the boolean @AnchorCode("#attributes-dots", "dots")
+				attribute to opt into the dot
 				pagination (rendered in the host's shadow root).
 			</p>
 			@Playground(PlaygroundOpts{
@@ -46,9 +46,9 @@ templ PageCarousel(morpheusVersion string) {
 				Multiple slides per view
 			}
 			<p class="demo-note">
-				Show more than one slide with
-				<code>{ `per-view="N"` }</code>. Use
-				<code>spacing</code> to set the gap.
+				Show more than one slide with @AnchorCode("#attributes-per-view", `per-view="N"`)&period;
+				Use @AnchorCode("#attributes-spacing", "spacing")
+				to set the gap.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				Width:          "100%",
@@ -64,7 +64,8 @@ templ PageCarousel(morpheusVersion string) {
 				Intrinsic widths
 			}
 			<p class="demo-note">
-				Use <code>{ `per-view="auto"` }</code> when slides
+				Use @AnchorCode("#attributes-per-view", `per-view="auto"`)
+				when slides
 				should keep their own widths.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
@@ -98,22 +99,25 @@ templ PageCarousel(morpheusVersion string) {
 			}
 			<p class="demo-note">
 				Dots live in the host's shadow root. Reach them from
-				the page via <code>::part(dots)</code> (the tablist
-				container) and <code>::part(dot)</code> (each button);
+				the page via @AnchorCode("#parts-dots", "::part(dots)")
+				(the tablist
+				container) and @AnchorCode("#parts-dot", "::part(dot)")
+				(each button);
 				the kit also mirrors state into named parts
-				(<code>{ `::part(dot-partial)` }</code>,
-				<code>{ `::part(dot-full)` }</code>,
-				<code>{ `::part(dot-current)` }</code>) so you can
+				(
+				@AnchorCode("#parts-dot-partial", "::part(dot-partial)")&comma; @AnchorCode("#parts-dot-full", "::part(dot-full)")&comma; @AnchorCode("#parts-dot-current", "::part(dot-current)")&rpar;
+				so you can
 				style the 3 visibility states and the active dot.
 				Here a scoped <code>{ "<style>" }</code> block turns the
 				buttons into bars.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
-				Width:       "100%",
-				Height:      "14rem",
-				HTMLSource:  carouselCustomDotsHTML,
-				TemplSource: carouselCustomDotsTempl,
-				CSSSource:   carouselCustomDotsCSS,
+				Width:          "100%",
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselCustomDotsHTML,
+				TemplSource:    carouselCustomDotsTempl,
+				CSSSource:      carouselCustomDotsCSS,
 			}) {
 				@examples.CarouselCustomDots()
 			}
@@ -121,15 +125,18 @@ templ PageCarousel(morpheusVersion string) {
 				Autoplay + loop
 			}
 			<p class="demo-note">
-				Set <code>{ `autoplay="3000"` }</code> to advance on
-				a timer. Add <code>loop</code> and an optional pause
+				Set @AnchorCode("#attributes-autoplay", `autoplay="3000"`)
+				to advance on
+				a timer. Add @AnchorCode("#attributes-loop", "loop")
+				and an optional pause
 				button.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
-				Height:      "14rem",
-				HTMLSource:  carouselAutoplayHTML,
-				TemplSource: carouselAutoplayTempl,
-				CSSSource:   carouselAutoplayCSS,
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselAutoplayHTML,
+				TemplSource:    carouselAutoplayTempl,
+				CSSSource:      carouselAutoplayCSS,
 			}) {
 				@examples.CarouselAutoplay()
 			}
@@ -137,15 +144,17 @@ templ PageCarousel(morpheusVersion string) {
 				Custom easing
 			}
 			<p class="demo-note">
-				Use <code>easing</code> to customize programmatic
+				Use @AnchorCode("#attributes-easing", "easing")
+				to customize programmatic
 				scrolls. Durations can also reuse the theme easing.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
-				Width:       "100%",
-				Height:      "14rem",
-				HTMLSource:  carouselEasingHTML,
-				TemplSource: carouselEasingTempl,
-				CSSSource:   carouselEasingCSS,
+				Width:          "100%",
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselEasingHTML,
+				TemplSource:    carouselEasingTempl,
+				CSSSource:      carouselEasingCSS,
 			}) {
 				@examples.CarouselEasing()
 			}
@@ -153,7 +162,8 @@ templ PageCarousel(morpheusVersion string) {
 				Vertical
 			}
 			<p class="demo-note">
-				Set <code>{ `orientation="vertical"` }</code> to get a
+				Set @AnchorCode("#attributes-orientation", `orientation="vertical"`)
+				to get a
 				y-axis carousel. Give the host a height.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
@@ -169,7 +179,8 @@ templ PageCarousel(morpheusVersion string) {
 				No touch
 			}
 			<p class="demo-note">
-				Use <code>{ `touch="false"` }</code> when gestures should belong
+				Use @AnchorCode("#attributes-touch", `touch="false"`)
+				when gestures should belong
 				to slide content. Buttons and keyboard still work.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
@@ -189,11 +200,12 @@ templ PageCarousel(morpheusVersion string) {
 				wheel, or touch navigation.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
-				Width:       "100%",
-				Height:      "14rem",
-				HTMLSource:  carouselManySlidesHTML,
-				TemplSource: carouselManySlidesTempl,
-				CSSSource:   carouselManySlidesCSS,
+				Width:          "100%",
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselManySlidesHTML,
+				TemplSource:    carouselManySlidesTempl,
+				CSSSource:      carouselManySlidesCSS,
 			}) {
 				@examples.CarouselManySlides()
 			}
@@ -281,9 +293,7 @@ var carouselDoc = ComponentDoc{
 				"Opt-in visibility styling. Off-screen slides dim " +
 					"to " +
 					"<code>--neo-carousel-slide-inactive-opacity</code> " +
-					"and visible slides remain opaque. The kit also " +
-					"writes <code>data-neo-carousel-slide-visibility</code> " +
-					"for custom styling.",
+					"and visible slides remain opaque.",
 			)},
 		{Name: "click-nav", Type: "boolean", Default: "false",
 			Description: templ.Raw(
@@ -310,6 +320,8 @@ var carouselDoc = ComponentDoc{
 					"markup with <code>&lt;template " +
 					"data-neo-carousel-dot&gt;</code>.",
 			)},
+		{Name: "slide-label", Type: "string", Default: `"Go to slide {n}"`, Observed: true,
+			Description: templ.Raw("Accessible name of each dot. <code>{n}</code> stands for the slide number.")},
 		{Name: "step", Type: "number",
 			Description: templ.Raw(
 				"Slides advanced per prev / next / arrow press. " +
@@ -317,6 +329,12 @@ var carouselDoc = ComponentDoc{
 					"exposes a whole new visible group; set to 1 (or " +
 					"any N) for finer stepping.",
 			)},
+	},
+	States: []DocState{
+		{Name: "full",
+			Description: templ.Raw("Set on a <code>&lt;neo-carousel-slide&gt;</code> that is fully visible.")},
+		{Name: "partial",
+			Description: templ.Raw("Set on a <code>&lt;neo-carousel-slide&gt;</code> that is partially visible.")},
 	},
 	Slots: []DocSlot{
 		{Name: "default",
@@ -392,23 +410,15 @@ var carouselDoc = ComponentDoc{
 	CSSProps: []DocCSSProp{
 		{Name: "--neo-carousel-spacing", Default: "1rem",
 			Description: templ.Raw("Gap between slides.")},
-		{Name: "--neo-carousel-track-radius", Default: "var(--page-radius, 0)",
-			Description: templ.Raw("Track corner radius.")},
-		{Name: "--neo-carousel-focus-ring", Default: "var(--accent, currentColor)",
+		{Name: "--neo-carousel-focus-ring", Default: "var(--neo-focus-ring)",
 			Description: templ.Raw("Track focus-visible outline color.")},
 		{Name: "--neo-carousel-dot-size", Default: "0.55rem",
 			Description: templ.Raw("Dot diameter.")},
-		{Name: "--neo-carousel-dot-gap", Default: "0.4rem",
-			Description: templ.Raw("Gap between dots.")},
 		{Name: "--neo-carousel-dot-bg", Default: "color-mix(in srgb, var(--page-fg) 25%, transparent)",
 			Description: templ.Raw("Inactive dot color.")},
 		{Name: "--neo-carousel-dot-active-bg", Default: "var(--accent, currentColor)",
 			Description: templ.Raw("Active dot color.")},
-		{Name: "--neo-carousel-dot-radius", Default: "999px",
-			Description: templ.Raw("Dot corner radius.")},
 		{Name: "--neo-carousel-slide-inactive-opacity", Default: "0.55",
 			Description: templ.Raw("Off-screen slide opacity under <code>highlight-active</code>. Set to 1 to disable dimming.")},
-		{Name: "--neo-carousel-slide-transition", Default: "200ms var(--neo-easing, ease-out)",
-			Description: templ.Raw("Slide opacity transition under <code>highlight-active</code>.")},
 	},
 }

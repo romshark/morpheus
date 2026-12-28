@@ -7,6 +7,7 @@
  *   border        -> --btn-border
  *   secondary     -> --btn-hover-bg
  *   destructive   -> --danger-bg
+ *   ring          -> --neo-focus-border
  *
  * The default palette has no theme- class; it lives on the bare
  * `:root` selector so a page with no JS (or before the app's theme
@@ -25,7 +26,8 @@
 
 	--page-fg: oklch(0.145 0 0);
 	--page-bg: oklch(1 0 0);
-	--muted: oklch(0.556 0 0);
+	/* At least 4.5:1 on tinted backgrounds down to oklch(0.93 0 0). */
+	--muted: oklch(0.51 0 0);
 
 	/* Baseline font. Other themes override --page-font-family; without
 	 * a default here, body's var() would fall back to the UA serif. */
@@ -52,6 +54,10 @@
 	--danger-bg: oklch(0.577 0.245 27.325);
 	--danger-fg: oklch(0.985 0 0);
 	--danger-hover-bg: oklch(0.577 0.245 27.325 / 0.9);
+
+	/* Mid grey. A focus ring in the near-black primary (near-white in
+	 * dark mode) draws more attention than the text it surrounds. */
+	--neo-focus-border: oklch(0.708 0 0);
 
 	--neo-tooltip-bg: oklch(0.205 0 0);
 	--neo-tooltip-color: oklch(0.985 0 0);
@@ -86,13 +92,19 @@
 	--danger-fg: oklch(0.985 0 0);
 	--danger-hover-bg: oklch(0.704 0.191 22.216 / 0.9);
 
+	--neo-focus-border: oklch(0.556 0 0);
+
 	--neo-tooltip-bg: oklch(0.985 0 0);
 	--neo-tooltip-color: oklch(0.145 0 0);
+}
 
-	/* Card fill is lighter than the page bg in dark mode.
-	 * The translucent-white --btn-border that works on page-bg disappears
-	 * on a card. Use an opaque, slightly lighter hairline. */
-	--neo-card-border-color: #2e2e2e;
+/* Card fill is lighter than the page bg in dark mode.
+ * The translucent-white --btn-border that works on page-bg disappears
+ * on a card. Use an opaque, slightly lighter hairline. :where() keeps
+ * element specificity, which lets the elevated variant's transparent
+ * border win. */
+:where(:root.dark) neo-card {
+	border-color: #2e2e2e;
 }
 
 /* No-JS dark-mode fallback: if <html> has no component-applied mode
@@ -115,9 +127,13 @@
 		--btn-border: oklch(1 0 0 / 0.1);
 		--btn-hover-bg: oklch(0.269 0 0);
 
+		--neo-focus-border: oklch(0.556 0 0);
+
 		--neo-tooltip-bg: oklch(0.985 0 0);
 		--neo-tooltip-color: oklch(0.145 0 0);
+	}
 
-		--neo-card-border-color: #2e2e2e;
+	:where(:root:not(.light):not(.dark)) neo-card {
+		border-color: #2e2e2e;
 	}
 }

@@ -1,0 +1,38 @@
+.resizable-sidebar {
+	width: 100%;
+	height: 12rem;
+	border: 1px solid var(--btn-border);
+	/* Contains the overlay sidebar, which is position: fixed. */
+	contain: paint;
+}
+
+.resizable-sidebar > neo-resizable {
+	flex-shrink: 0;
+	width: 14rem;
+	min-width: 10rem;
+	max-width: 60%;
+}
+
+.resizable-sidebar > neo-resizable:has(> neo-sidebar:state(overlay)) {
+	min-width: 0;
+	max-width: 0;
+}
+
+.resizable-sidebar > neo-resizable:has(> neo-sidebar:state(overlay)) > [data-neo-resizable-handle] {
+	display: none;
+}
+
+.resizable-sidebar:has(neo-sidebar:state(overlay)) > .resizable-sidebar-docked,
+.resizable-sidebar:not(:has(neo-sidebar:state(overlay))) > .resizable-sidebar-collapsed {
+	display: none;
+}
+
+.resizable-sidebar neo-sidebar {
+	--neo-sidebar-width: 100%;
+}
+
+/* As a fixed overlay, 100% is the frame. Keep the wrapper's clamped width
+ * for the slide-out. */
+.resizable-sidebar neo-sidebar:state(overlay) {
+	--neo-sidebar-width: min(var(--neo-resizable-width, 14rem), 60%);
+}

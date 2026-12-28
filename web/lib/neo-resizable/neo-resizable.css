@@ -9,11 +9,6 @@
  */
 
 :root {
-	--neo-resizable-handle-color: var(--muted, currentColor);
-	--neo-resizable-handle-hover-color: var(--page-fg, currentColor);
-	--neo-resizable-handle-opacity: 0.55;
-	--neo-resizable-handle-hover-opacity: 1;
-	--neo-resizable-handle-hover-bg: color-mix(in srgb, var(--page-fg) 5%, transparent);
 	--neo-resizable-edge-thickness: 0.5rem;
 	--neo-resizable-corner-size: 1rem;
 	--neo-resizable-icon-size: 0.85rem;
@@ -23,6 +18,35 @@ neo-resizable {
 	position: relative;
 	display: block;
 	box-sizing: border-box;
+}
+
+/* Until upgrade, size the host from the custom properties the Templ wrapper
+ * mirrors from the size attributes, as the :host rule does after upgrade.
+ * :where() keeps page CSS ahead of them, as it is ahead of :host. */
+:where(neo-resizable:not(:defined)[width]) {
+	width: var(--_neo-resizable-width);
+	--neo-resizable-width: var(--_neo-resizable-width);
+}
+
+:where(neo-resizable:not(:defined)[height]) {
+	height: var(--_neo-resizable-height);
+	--neo-resizable-height: var(--_neo-resizable-height);
+}
+
+:where(neo-resizable:not(:defined)[min-width]) {
+	min-width: var(--_neo-resizable-min-width);
+}
+
+:where(neo-resizable:not(:defined)[max-width]) {
+	max-width: var(--_neo-resizable-max-width);
+}
+
+:where(neo-resizable:not(:defined)[min-height]) {
+	min-height: var(--_neo-resizable-min-height);
+}
+
+:where(neo-resizable:not(:defined)[max-height]) {
+	max-height: var(--_neo-resizable-max-height);
 }
 
 /* Disable selection in the host subtree during a drag so quick mouse
@@ -56,48 +80,16 @@ neo-resizable > [data-neo-resizable-handle] > * {
 	pointer-events: none;
 }
 
-:root[data-neo-resizable-cursor="ns-resize"],
-:root[data-neo-resizable-cursor="ns-resize"] *,
-:root:has(neo-resizable > [data-neo-resizable-handle="top"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="top"]:hover) *,
-:root:has(neo-resizable > [data-neo-resizable-handle="bottom"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="bottom"]:hover) * {
-	/* biome-ignore lint/complexity/noImportantStyles: keep hover/drag resize cursors stable over nested interactive content. */
-	cursor: ns-resize !important;
-}
-
-:root[data-neo-resizable-cursor="ew-resize"],
-:root[data-neo-resizable-cursor="ew-resize"] *,
-:root:has(neo-resizable > [data-neo-resizable-handle="left"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="left"]:hover) *,
-:root:has(neo-resizable > [data-neo-resizable-handle="right"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="right"]:hover) * {
-	/* biome-ignore lint/complexity/noImportantStyles: keep hover/drag resize cursors stable over nested interactive content. */
-	cursor: ew-resize !important;
-}
-
-:root[data-neo-resizable-cursor="nwse-resize"],
-:root[data-neo-resizable-cursor="nwse-resize"] *,
-:root:has(neo-resizable > [data-neo-resizable-handle="top-left"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="top-left"]:hover) *,
-:root:has(neo-resizable > [data-neo-resizable-handle="bottom-right"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="bottom-right"]:hover) * {
-	/* biome-ignore lint/complexity/noImportantStyles: keep hover/drag resize cursors stable over nested interactive content. */
-	cursor: nwse-resize !important;
-}
-
-:root[data-neo-resizable-cursor="nesw-resize"],
-:root[data-neo-resizable-cursor="nesw-resize"] *,
-:root:has(neo-resizable > [data-neo-resizable-handle="top-right"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="top-right"]:hover) *,
-:root:has(neo-resizable > [data-neo-resizable-handle="bottom-left"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="bottom-left"]:hover) * {
-	/* biome-ignore lint/complexity/noImportantStyles: keep hover/drag resize cursors stable over nested interactive content. */
-	cursor: nesw-resize !important;
+/* `:root:has(...:hover) *` would make Chrome restyle the whole page
+ * on almost every insert. */
+neo-resizable > [data-neo-resizable-handle]:hover * {
+	/* biome-ignore lint/complexity/noImportantStyles: keep the resize cursor over content that page CSS makes hoverable. */
+	cursor: inherit !important;
 }
 
 neo-resizable:state(resizing) > neo-sidebar {
-	/* biome-ignore lint/complexity/noImportantStyles: disable the sidebar's open/close transition while actively resizing. */
+	/* biome-ignore lint/complexity/noImportantStyles: disable the sidebar's
+	 * open/close transition while actively resizing. */
 	transition: none !important;
 }
 
@@ -106,8 +98,8 @@ neo-resizable > [data-neo-resizable-handle] {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	color: var(--neo-resizable-handle-color);
-	opacity: var(--neo-resizable-handle-opacity);
+	color: var(--muted, currentColor);
+	opacity: 0.55;
 	font-size: var(--neo-resizable-icon-size);
 	box-sizing: border-box;
 	user-select: none;
@@ -120,9 +112,9 @@ neo-resizable > [data-neo-resizable-handle] {
 
 neo-resizable > [data-neo-resizable-handle]:hover,
 neo-resizable:state(resizing) > [data-neo-resizable-handle] {
-	color: var(--neo-resizable-handle-hover-color);
-	opacity: var(--neo-resizable-handle-hover-opacity);
-	background: var(--neo-resizable-handle-hover-bg);
+	color: var(--page-fg, currentColor);
+	opacity: 1;
+	background: color-mix(in srgb, var(--page-fg) 5%, transparent);
 }
 
 neo-resizable > [data-neo-resizable-handle="top"],
@@ -197,12 +189,13 @@ neo-resizable > [data-neo-resizable-handle] > neo-icon {
 	--neo-icon-size: var(--neo-resizable-icon-size);
 }
 
-/* Author-supplied [data-neo-resizable-icon] children are templates, which
- * the component lifts into a managed handle wrapper on upgrade. The
- * `> [data-neo-resizable-icon]` direct-child selector only matches the raw
- * pre-hydration markup (after the move, the icon is a grand-child). This
- * rule therefore suppresses the pre-paint flash without affecting the
+/* Author-supplied [data-neo-resizable-icon] children are templates,
+ * which the component lifts into a managed handle wrapper on upgrade.
+ * The `> [data-neo-resizable-icon]` direct-child selector only matches
+ * the raw pre-hydration markup (after the move, the icon is a grand-child).
+ * This rule therefore suppresses the pre-paint flash without affecting the
  * lifted icon. */
 neo-resizable > [data-neo-resizable-icon] {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 }

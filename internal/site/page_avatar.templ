@@ -3,23 +3,20 @@ package site
 import (
 	"github.com/romshark/morpheus/internal/href"
 	"github.com/romshark/morpheus/internal/site/examples"
-	"github.com/romshark/morpheus/neo"
 )
 
 templ PageAvatar(morpheusVersion string) {
 	@PageDoc(href.PageAvatar(), "Avatar", morpheusVersion) {
 		<section class="demo">
-			@anchoredH2("overview") {
+			@overviewH2(href.PageAvatar()) {
 				Avatar
 			}
 			<p class="intro">
 				Component <code>{ "<neo-avatar>" }</code> is a
 				style-only frame for one avatar image or fallback.
 				Shares shape tokens with{ " " }
-				@neo.Link(neo.LinkOpts{Href: neo.Set(href.PageAvatars())}) {
-					Avatars
-				}
-				{ " " }so a theme
+				@ComponentLink("neo-avatars", href.PageAvatars())
+				so a theme
 				renders standalone avatars and avatar groups round,
 				square, or hexagonal together.
 			</p>

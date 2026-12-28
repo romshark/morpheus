@@ -25,6 +25,7 @@ func PageProjectStatus() string  { return "/project-status/" }
 func PageBundleBuilder() string  { return "/bundle-builder/" }
 func PageAlert() string          { return "/alert/" }
 func PageAura() string           { return "/aura/" }
+func PageAutohide() string       { return "/autohide/" }
 func PageAvatar() string         { return "/avatar/" }
 func PageAvatars() string        { return "/avatars/" }
 func PageBadge() string          { return "/badge/" }
@@ -36,7 +37,9 @@ func PageCard() string           { return "/card/" }
 func PageCarousel() string       { return "/carousel/" }
 func PageCheckbox() string       { return "/checkbox/" }
 func PageClipcopy() string       { return "/clipcopy/" }
+func PageCollapsible() string    { return "/collapsible/" }
 func PageCombobox() string       { return "/combobox/" }
+func PageCompare() string        { return "/compare/" }
 func PageContextMenu() string    { return "/context-menu/" }
 func PageColorField() string     { return "/color-field/" }
 func PageDatalist() string       { return "/datalist/" }
@@ -53,8 +56,10 @@ func PageLightbox() string       { return "/lightbox/" }
 func PageLink() string           { return "/link/" }
 func PageMenu() string           { return "/menu/" }
 func PageNavgroup() string       { return "/navgroup/" }
+func PageOdometer() string       { return "/odometer/" }
 func PageOptgroup() string       { return "/optgroup/" }
 func PageOption() string         { return "/option/" }
+func PageOTP() string            { return "/otp/" }
 func PagePagination() string     { return "/pagination/" }
 func PagePersist() string        { return "/persist/" }
 func PagePopover() string        { return "/popover/" }
@@ -63,6 +68,7 @@ func PageRadioGroup() string     { return "/radio-group/" }
 func PageRating() string         { return "/rating/" }
 func PageResizable() string      { return "/resizable/" }
 func PageRevealable() string     { return "/revealable/" }
+func PageScroller() string       { return "/scroller/" }
 func PageSelect() string         { return "/select/" }
 func PageSidebar() string        { return "/sidebar/" }
 func PageSkeleton() string       { return "/skeleton/" }
