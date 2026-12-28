@@ -220,6 +220,21 @@ glitch-cycle-text {
 	}
 }
 
+/* Reserves the square of the ring, which bundle_graph.js draws late
+ * because it loads D3 from a CDN. */
+bundle-graph {
+	display: block;
+	width: 100%;
+	max-width: 56rem;
+	margin: 0 auto;
+	aspect-ratio: 1;
+
+	/* The children are data for the ring. */
+	& > span {
+		display: none;
+	}
+}
+
 .landing-how-live {
 	display: flex;
 	flex-direction: column;
@@ -764,6 +779,15 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 	flex-shrink: 0;
 	transform: none;
 	border-right: 1px solid var(--neo-sidebar-border-color);
+}
+
+/* The sidebar's overlay-breakpoint. In flow, it would squeeze the form
+ * until the upgrade. */
+@container neo-sidebar-shell (max-width: 36rem) {
+	neo-sidebar.landing-a11y-demo-nav:not(:defined) {
+		position: absolute;
+		inset: 0 auto 0 0;
+	}
 }
 
 .landing-a11y-demo-nav-active > [data-neo-tree-label] {
