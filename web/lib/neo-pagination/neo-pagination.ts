@@ -41,8 +41,9 @@ export class NeoPagination extends HTMLElement {
 	// Set on connect. Attributes and the page can change before that, and rendering
 	// then would replace the slot templates before #captureSlots reads them.
 	#ready = false;
-	#prevSlotHTML = DEFAULT_PREV_HTML;
-	#nextSlotHTML = DEFAULT_NEXT_HTML;
+	// null until #captureSlots reads them.
+	#prevSlotHTML: string | null = null;
+	#nextSlotHTML: string | null = null;
 	// Cached fit. Re-used across page / disabled changes so chip count
 	// (and host width) stay constant during navigation; cleared by
 	// resize or attribute changes that affect layout shape.
@@ -213,14 +214,20 @@ export class NeoPagination extends HTMLElement {
 		return boolAttr(this, ATTR_DISABLED, false);
 	}
 
+	#captureSlots() {
+		this.#prevSlotHTML = this.#slotHTML("prev", this.#prevSlotHTML, DEFAULT_PREV_HTML);
+		this.#nextSlotHTML = this.#slotHTML("next", this.#nextSlotHTML, DEFAULT_NEXT_HTML);
+	}
+
 	// Rendering removes the templates. While the rendered row is in place, as after
 	// a move, a missing template keeps its content instead of meaning the default.
-	#captureSlots() {
-		const prev = this.querySelector<HTMLTemplateElement>(":scope > template[data-neo-pagination-prev]");
-		const next = this.querySelector<HTMLTemplateElement>(":scope > template[data-neo-pagination-next]");
-		const rendered = this.querySelector(":scope > [data-neo-pagination-page]") !== null;
-		this.#prevSlotHTML = prev?.innerHTML ?? (rendered ? this.#prevSlotHTML : DEFAULT_PREV_HTML);
-		this.#nextSlotHTML = next?.innerHTML ?? (rendered ? this.#nextSlotHTML : DEFAULT_NEXT_HTML);
+	// A cloneNode() copy starts with the row alone and reads the content off its buttons.
+	#slotHTML(part: "prev" | "next", current: string | null, fallback: string): string {
+		const mark = `[data-neo-pagination-${part}]`;
+		const template = this.querySelector<HTMLTemplateElement>(`:scope > template${mark}`);
+		if (template) return template.innerHTML;
+		if (!this.querySelector(":scope > [data-neo-pagination-page]")) return fallback;
+		return current ?? this.querySelector(`:scope > neo-button${mark}`)?.innerHTML ?? "";
 	}
 
 	setPage(p: number) {
@@ -310,7 +317,7 @@ export class NeoPagination extends HTMLElement {
 		const html: string[] = [];
 		const label = (name: string, dflt: string, n?: number) => escapeAttr(labelAttr(this, name, dflt, n));
 
-		if (this.#prevSlotHTML !== "") {
+		if (this.#prevSlotHTML) {
 			const prevDisabled = disabled || page <= 1;
 			html.push(`<neo-button variant="ghost" data-neo-pagination-prev`);
 			if (prevDisabled) html.push(` disabled`);
@@ -333,7 +340,7 @@ export class NeoPagination extends HTMLElement {
 			html.push(`>${s}</neo-button>`);
 		}
 
-		if (this.#nextSlotHTML !== "") {
+		if (this.#nextSlotHTML) {
 			const nextDisabled = disabled || page >= pages;
 			html.push(`<neo-button variant="ghost" data-neo-pagination-next`);
 			if (nextDisabled) html.push(` disabled`);
