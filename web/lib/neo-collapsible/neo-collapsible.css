@@ -20,5 +20,6 @@
 
 :where(neo-collapsible:not(:defined):is(:not([open]), [open="false"]) > :not([slot="summary"])),
 :where(neo-collapsible:not(:defined)[open]:not([open="false"]):has(> [slot="summary-open"]) > [slot="summary"]) {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 }

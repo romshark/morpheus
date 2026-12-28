@@ -20,7 +20,8 @@
 }
 
 :where(neo-scroller:not(:defined) > [slot="prev"], neo-scroller:not(:defined) > [slot="next"]) {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 }
 
 :where(neo-scroller[orientation="vertical"]:not(:defined)) {

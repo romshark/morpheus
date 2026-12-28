@@ -71,8 +71,8 @@ neo-combobox:not(:defined)[caret=""]::after {
 }
 
 /* biome-ignore-start lint/complexity/noImportantStyles: an inline display on an
- * option or its content is meant for the list. Before the upgrade it would show
- * hidden parts in the trigger or change its layout. */
+ * option or its content would show list parts in the trigger or change its
+ * layout before the upgrade, and show trigger parts in the list. */
 neo-combobox:not(:defined) > * {
 	display: none !important;
 }
@@ -98,7 +98,7 @@ neo-combobox > [data-neo-empty-results] {
  * face distinct from its rich list row (shared with neo-select). */
 neo-combobox [data-neo-combobox-empty],
 neo-combobox [data-neo-option-trigger] {
-	display: none;
+	display: none !important;
 }
 
 /* The kit-managed clone of the current selection, slotted into the

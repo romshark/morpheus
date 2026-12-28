@@ -208,7 +208,8 @@ neo-carousel[orientation="vertical"] neo-carousel-slide {
 /* Pause/play swap slots, gated by the kit-mirrored aria-pressed. */
 [data-neo-carousel-pause][aria-pressed="true"] [data-neo-carousel-when-playing],
 [data-neo-carousel-pause]:not([aria-pressed="true"]) [data-neo-carousel-when-paused] {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 }
 
 /* `:not(:empty)` so single-child slots (icon- or label-only) are

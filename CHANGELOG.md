@@ -118,6 +118,8 @@ This file records the notable changes of each release in the format of [Keep a C
 - Print a page in Chrome when a page break cuts a `<neo-aura>` in it. Every sheet was blank. The light now prints unrotated.
 - Print the items of a `<neo-scroller>` without the arrows and the fade. Safari printed it empty, and Firefox printed both arrows over the items.
 - Hide list content with an inline `display` in the field of a `<neo-select>` and `<neo-combobox>` before upgrade. An icon or a whole row showed there, and the field changed height on upgrade.
+- Keep hidden content with an inline `display` hidden in `<neo-tabs>`, `<neo-clipcopy>`, `<neo-toggle>`, `<neo-carousel>`, `<neo-if-network>`, `<neo-sidebar>`, `<neo-select>` and `<neo-combobox>`. It always showed, such as all tab panels at once.
+- Keep closed content with an inline `display` hidden in `<neo-popover>`, `<neo-lightbox>`, `<neo-collapsible>` and `<neo-scroller>` before upgrade. A closed `<neo-collapsible>` also showed a `<neo-navgroup>` in it.
 - Set `aria-controls` on the trigger of a `<neo-select>` and `<neo-combobox>` without an `id`, or with one that a script or morph sets later. Screen readers got no link to the list.
 - Let a morph that removes a `<neo-sidebar>` finish. Elements added after the sidebar stayed on the page, and a new `<div>` in its place could be missing.
 - Keep a `<neo-sidebar>` closed when a morph adds it with `overlay`, `manual`, `open="false"` or a high `overlay-breakpoint`. It opened, with `overlay` as a modal over the page. This happened when the morph moved an element with an `id` into it.

@@ -161,18 +161,12 @@ neo-toggle[aria-disabled="true"] {
  * convention. Mark up both states inline and let the `pressed`
  * attribute swap which one paints. `display: contents` keeps the
  * button's flex gap uniform whichever side is active. */
-neo-toggle [data-neo-toggle-off] {
+neo-toggle :is([data-neo-toggle-on], [data-neo-toggle-off]) {
 	display: contents;
 }
 
-neo-toggle [data-neo-toggle-on] {
-	display: none;
-}
-
+neo-toggle:is(:not([pressed]), [pressed="false" i]) [data-neo-toggle-on],
 neo-toggle[pressed]:not([pressed="false" i]) [data-neo-toggle-off] {
-	display: none;
-}
-
-neo-toggle[pressed]:not([pressed="false" i]) [data-neo-toggle-on] {
-	display: contents;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 }

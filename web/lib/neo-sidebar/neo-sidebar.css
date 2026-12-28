@@ -107,17 +107,16 @@ neo-sidebar:defined:not([open]):not(:state(overlay)):has(> [data-neo-sidebar-min
 	border-color: var(--neo-sidebar-border-color);
 }
 
-neo-sidebar:not(:defined)[open="false"]:has(> [data-neo-sidebar-minimized]) > [data-neo-sidebar-minimized],
-neo-sidebar:defined:not([open]):not(:state(overlay)):has(> [data-neo-sidebar-minimized])
-	> [data-neo-sidebar-minimized] {
-	display: flex;
-}
-
+/* The rail shows only in a closed sidebar outside overlay mode, in place of the
+ * other parts. */
+neo-sidebar:not(:defined):not([open="false"]) > [data-neo-sidebar-minimized],
+neo-sidebar:defined:is([open], :state(overlay)) > [data-neo-sidebar-minimized],
 neo-sidebar:not(:defined)[open="false"]:has(> [data-neo-sidebar-minimized])
 	> :is([data-neo-sidebar-header], [data-neo-sidebar-content], [data-neo-sidebar-footer]),
 neo-sidebar:defined:not([open]):not(:state(overlay)):has(> [data-neo-sidebar-minimized])
 	> :is([data-neo-sidebar-header], [data-neo-sidebar-content], [data-neo-sidebar-footer]) {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 }
 
 neo-sidebar > [data-neo-sidebar-header],
@@ -161,9 +160,9 @@ neo-sidebar > [data-neo-sidebar-footer] {
 	gap: var(--neo-sidebar-gap);
 }
 
-/* biome-ignore lint/style/noDescendingSpecificity: base hides the minimized rail; the higher-specificity :not([open]):has(> minimized) rule overrides this display:none to display:flex when collapsed */
+/* biome-ignore lint/style/noDescendingSpecificity: the more specific rules only hide the rail. */
 neo-sidebar > [data-neo-sidebar-minimized] {
-	display: none;
+	display: flex;
 	flex: 1 1 auto;
 	flex-direction: column;
 	gap: var(--neo-sidebar-gap);

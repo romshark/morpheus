@@ -72,8 +72,8 @@ neo-select:not(:defined)[caret=""]::after {
 }
 
 /* biome-ignore-start lint/complexity/noImportantStyles: an inline display on an
- * option or its content is meant for the list. Before the upgrade it would show
- * hidden parts in the trigger or change its layout. */
+ * option or its content would show list parts in the trigger or change its
+ * layout before the upgrade, and show trigger parts in the list. */
 neo-select:not(:defined) > * {
 	display: none !important;
 }
@@ -98,14 +98,14 @@ neo-select > [data-neo-async-placeholder] {
  * trigger when its option is selected, never as part of the list row
  * (shared marker with neo-combobox). */
 neo-select [data-neo-option-trigger] {
-	display: none;
+	display: none !important;
 }
 
 /* Empty-state trigger face. A plain element (not a real
  * <neo-option value="">) is cloned into the trigger only; hide it from
  * the list. An option-form empty marker stays a selectable row. */
 neo-select [data-neo-select-empty]:not(neo-option) {
-	display: none;
+	display: none !important;
 }
 
 /* The kit-managed clone of the current selection, slotted into the

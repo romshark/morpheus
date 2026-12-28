@@ -298,9 +298,9 @@ neo-tabpanel {
 	padding: var(--neo-tabs-panel-padding);
 }
 
-/* biome-ignore lint/style/noDescendingSpecificity: hides the panel; the earlier higher-specificity easing:not([enter-animation]):not([exit-animation]) panel rule intentionally keeps display:block;opacity:0 for the crossfade; specific wins */
-neo-tabpanel[hidden] {
-	display: none;
+neo-tabpanel[hidden]:not(neo-tabs[easing]:not([enter-animation]):not([exit-animation]) > *) {
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. The crossfade keeps its panels in the grid. */
+	display: none !important;
 }
 
 neo-tabpanel:focus {
