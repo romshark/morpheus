@@ -19,6 +19,7 @@ import { setTextInPlace } from "./shadow-utils";
 
 const DEFAULT_OPEN_DELAY_MS = 350;
 const DEFAULT_CLOSE_DELAY_MS = 0;
+const GENERATED_ID_PREFIX = "neo-tooltip-";
 
 let nextId = 0;
 
@@ -105,10 +106,22 @@ export class TooltipController {
 		const wasReady = this.#ready;
 		let content = this.#host.querySelector<HTMLElement>("[data-neo-tooltip-content]");
 		const text = this.#host.getAttribute("text");
+		// The id tells the generated span from authored content, which `text` never changes.
+		if (content?.id.startsWith(GENERATED_ID_PREFIX)) {
+			if (text === null) {
+				// Without a bubble no pointerleave or blur is heard, and the open state
+				// would carry over to the next text.
+				this.hide();
+				content.remove();
+				content = null;
+			} else if (content.textContent !== text) {
+				content.textContent = text;
+			}
+		}
 		if (!content && text !== null) {
 			content = document.createElement("span");
 			// biome-ignore lint/plugin/no-id-write: generated content span
-			content.id = `neo-tooltip-${++nextId}`;
+			content.id = `${GENERATED_ID_PREFIX}${++nextId}`;
 			content.setAttribute("data-neo-tooltip-content", "");
 			content.textContent = text;
 			this.#host.appendChild(content);
@@ -202,13 +215,14 @@ export class TooltipController {
 
 	// Forwarded from the element's attributeChangedCallback; direct callers
 	// use setText() for the same content-text update without an attr round-trip.
-	attributeChanged(name: string, newValue: string | null): void {
+	attributeChanged(name: string): void {
 		if (name === "open") {
 			// Skip our own guarded reflection so it isn't read back as a command.
 			if (!this.#ready || this.#reflecting) return;
 			this.#syncOpen();
 		} else if (name === "text") {
-			if (this.#content && newValue !== null) this.#content.textContent = newValue;
+			// Also called before connect(), which binds on its own.
+			if (this.#connected) this.#bind();
 		} else if (name === "placement") {
 			if (this.#ready && this.#openIntent) this.#position();
 		}

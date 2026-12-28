@@ -59,8 +59,8 @@ export class NeoTooltip extends HTMLElement {
 		this.#childObserver = null;
 	}
 
-	attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null) {
-		this.#ctrl.attributeChanged(name, newValue);
+	attributeChangedCallback(name: string) {
+		this.#ctrl.attributeChanged(name);
 	}
 
 	show(): void {

@@ -50,6 +50,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Keep the popover of a custom `+N` in `<neo-avatars>` open, and its focus in place, through a morph, also in a `<neo-dialog>` and `<neo-drawer>`.
 - Stop the open popover of a custom `+N` in `<neo-avatars>` from fading in again through a morph or when the row changes its width. This affected Safari, and all browsers if the row is too narrow for its avatars.
 - Update the `aria-label` of the `+N` in `<neo-avatars>` when the count changes. Screen readers announced the first count.
+- Show the `text` of a `<neo-tooltip>` that a morph or script adds later, and drop the tooltip when `text` is removed. A changed `text` no longer overwrites `[data-neo-tooltip-content]`.
 - Name `<neo-textinput>`, `<neo-textarea>`, `<neo-select>`, `<neo-combobox>`, `<neo-slider>` and `<neo-slider-range>` from `aria-labelledby` and a `<label>`, and `<neo-rating>` from a wrapping `<label>`. Screen readers announced them without a name.
 - Describe `<neo-textinput>` and `<neo-textarea>` with the text of their `aria-describedby`, including a `<neo-tooltip>`. It was lost.
 - Announce the value of a named `<neo-select>` and `<neo-combobox>`. An `aria-label` replaced it.
