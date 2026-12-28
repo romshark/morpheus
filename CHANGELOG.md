@@ -43,6 +43,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Return focus to the trigger of a `<neo-dialog>` and `<neo-drawer>` when a morph replaced it while open. Focus was lost.
 - Block the page behind a `<neo-dialog>` and `<neo-drawer>` that has `open` in the markup on the inner `<dialog>` too.
 - Keep a `<neo-menu>` in a `<neo-dialog>` and `<neo-drawer>` open, and its focus in place, through a morph. It closed, and focus went to the first control of the dialog. This includes the menu of a `<neo-contextmenu>`.
+- Keep an open `<neo-submenu>` open and in place, and focus on the same row, through a morph. It closed, or jumped to the corner of the window if it had an `id`, and focus went to the first row of the menu. Rows without a `value` keep the focus too.
 - Show lists, popovers, menus and tooltips in full inside a `<neo-dialog>` and `<neo-drawer>`. They were cut off at its edge, and a `<neo-popover>` in a small dialog closed right after opening in Chrome.
 - Keep the custom `+N` content of a `<neo-avatars>` through a morph and when an avatar is added. It disappeared or went back to the default circle. A `<template data-neo-avatars-overflow>` as the first child no longer shifts the row before upgrade.
 - Keep the popover of a custom `+N` in `<neo-avatars>` open, and its focus in place, through a morph, also in a `<neo-dialog>` and `<neo-drawer>`.
