@@ -38,8 +38,8 @@ export class NeoPagination extends HTMLElement {
 	// setPage()/reflect write `page` via setAttribute, which would otherwise
 	// re-enter render() through attributeChangedCallback.
 	#suppressAttrRender = false;
-	// An upgrade calls attributeChangedCallback before connectedCallback.
-	// Rendering then would replace the slot templates before #captureSlots reads them.
+	// Set on connect. Attributes and the page can change before that, and rendering
+	// then would replace the slot templates before #captureSlots reads them.
 	#ready = false;
 	#prevSlotHTML = DEFAULT_PREV_HTML;
 	#nextSlotHTML = DEFAULT_NEXT_HTML;
@@ -194,7 +194,8 @@ export class NeoPagination extends HTMLElement {
 	#reflectPage() {
 		this.#suppressAttrRender = true;
 		try {
-			this.setAttribute(ATTR_PAGE, String(this.page));
+			// `pages` can still follow before connect. Clamping to its default of 1 would lose the page.
+			this.setAttribute(ATTR_PAGE, String(this.#ready ? this.page : this.#pageValue));
 		} finally {
 			this.#suppressAttrRender = false;
 		}
@@ -351,6 +352,7 @@ export class NeoPagination extends HTMLElement {
 	}
 
 	#render() {
+		if (!this.#ready) return;
 		if (this.#appliedSibling !== null && this.#appliedBoundary !== null) {
 			this.#renderWith(this.#appliedSibling, this.#appliedBoundary);
 			return;
