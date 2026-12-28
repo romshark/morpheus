@@ -67,5 +67,6 @@
 }
 
 :where(neo-compare:not(:defined) > [slot="handle"]) {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display and that of a kit element. */
+	display: none !important;
 }

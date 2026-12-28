@@ -160,7 +160,8 @@ neo-revealable:not(:defined):not([open]:where(:not([open="false"])))[blur-conten
 }
 
 :is(neo-slider, neo-slider-range, neo-progress):not(:defined) > * {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 }
 
 /* No label and hide-value: the upgraded element collapses its header row. */

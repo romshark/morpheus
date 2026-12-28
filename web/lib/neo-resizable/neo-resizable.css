@@ -196,5 +196,6 @@ neo-resizable > [data-neo-resizable-handle] > neo-icon {
  * This rule therefore suppresses the pre-paint flash without affecting the
  * lifted icon. */
 neo-resizable > [data-neo-resizable-icon] {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 }

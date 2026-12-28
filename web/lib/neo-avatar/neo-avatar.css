@@ -155,7 +155,8 @@ neo-avatars:not(:defined)[collapse-at="7"] > :nth-child(n + 9 of :not(template))
 neo-avatars:not(:defined)[collapse-at="8"] > :nth-child(n + 10 of :not(template)),
 neo-avatars:not(:defined)[collapse-at="9"] > :nth-child(n + 11 of :not(template)),
 neo-avatars:not(:defined)[collapse-at="10"] > :nth-child(n + 12 of :not(template)) {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 }
 
 neo-avatars:not(:defined)[collapse-at="1"] > :nth-child(2 of :not(template)),
@@ -168,7 +169,8 @@ neo-avatars:not(:defined)[collapse-at="7"] > :nth-child(8 of :not(template)),
 neo-avatars:not(:defined)[collapse-at="8"] > :nth-child(9 of :not(template)),
 neo-avatars:not(:defined)[collapse-at="9"] > :nth-child(10 of :not(template)),
 neo-avatars:not(:defined)[collapse-at="10"] > :nth-child(11 of :not(template)) {
-	display: var(--_neo-avatars-slot, block);
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: var(--_neo-avatars-slot, block) !important;
 	visibility: hidden;
 }
 
