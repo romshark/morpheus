@@ -114,6 +114,10 @@ export class NeoSidebar extends HTMLElement {
 	}
 
 	connectedCallback() {
+		// A morph can insert the host empty and set its attributes and children
+		// after that. Any other host starts at once, because a microtask is too
+		// late for elements that measure the page while it loads.
+		const empty = !this.hasAttributes() && !this.firstChild;
 		this.#syncManagedAttrs();
 		this.#morphObserver ??= observeManagedAttrs(this, RESILIENT_ATTRS, this.#syncManagedAttrs);
 		this.#syncSlots();
@@ -121,7 +125,13 @@ export class NeoSidebar extends HTMLElement {
 		this.#childObserver.observe(this, { childList: true });
 		this.#backdropObserver ??= new MutationObserver(this.#restoreBackdrop);
 		this.#backdropObserver.observe(this.#backdropHost, { childList: true });
+		if (empty) queueMicrotask(() => this.#start());
+		else this.#start();
+	}
 
+	// Derives the initial state from the attributes, 1 time per connect.
+	#start(): void {
+		if (!this.isConnected || this.#wideMode !== null) return;
 		const cmd = openCommand(this);
 		// `open` in the original markup, true or false, pins the state;
 		// absence means "auto". CSS handles the pre-upgrade initial state.
@@ -402,6 +412,7 @@ export class NeoSidebar extends HTMLElement {
 	}
 
 	show(): void {
+		this.#start();
 		// Only explicit opens in wide mode update the preference;
 		// narrow opens are transient overlay slides.
 		if (!this.#suspendUserOverride && this.#wideMode === true) {
@@ -411,6 +422,7 @@ export class NeoSidebar extends HTMLElement {
 	}
 
 	hide(): void {
+		this.#start();
 		// Symmetric; see show().
 		if (!this.#suspendUserOverride && this.#wideMode === true) {
 			this.#wideClosed = true;
@@ -419,6 +431,7 @@ export class NeoSidebar extends HTMLElement {
 	}
 
 	toggle(): void {
+		this.#start();
 		if (this.#openIntent) this.hide();
 		else this.show();
 	}
