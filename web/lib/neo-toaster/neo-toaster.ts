@@ -118,6 +118,45 @@ function isLeaving(el: Element): boolean {
 	return (el instanceof NeoToastElement && el.hasStackState("leaving")) || el.hasAttribute("data-neo-toast-leaving");
 }
 
+// The exit transitions of a closed toast with their start times. The browser cancels
+// them when the toast is removed or moved, and a toast put back renders its end style.
+interface Exit {
+	starts: Map<Animation, number>;
+	resumed: boolean;
+}
+
+const exits = new WeakMap<Element, Exit>();
+
+function recordExit(el: Element): void {
+	if (exits.has(el)) return;
+	// Not document.timeline.currentTime, which Firefox stops while the page is idle.
+	const now = performance.now();
+	const starts = new Map<Animation, number>();
+	for (const a of el.getAnimations()) {
+		if (a instanceof CSSTransition) starts.set(a, now - Number(a.currentTime));
+	}
+	exits.set(el, { starts, resumed: false });
+}
+
+// Plays the exit on from where it would be by now.
+function resumeExit(el: Element): void {
+	const exit = exits.get(el);
+	if (!exit) return;
+	exit.resumed = true;
+	const now = performance.now();
+	for (const [a, start] of exit.starts) {
+		a.play();
+		a.currentTime = now - start;
+	}
+}
+
+function dropExit(el: Element): void {
+	const exit = exits.get(el);
+	exits.delete(el);
+	// Once resumed, a transition no longer follows the style and would play to its end.
+	if (exit?.resumed) for (const a of exit.starts.keys()) a.cancel();
+}
+
 export class NeoToaster extends HTMLElement {
 	static instance: NeoToaster | null = null;
 	static observedAttributes = ["stack"];
@@ -236,6 +275,8 @@ export class NeoToaster extends HTMLElement {
 					const entry = this.#toasts.find((t) => t.el === el);
 					if (!entry) continue;
 					if (record.attributeName === "data-neo-toast-leaving") {
+						if (isLeaving(el)) recordExit(el);
+						else dropExit(el);
 						this.#updateLayout();
 					}
 					if (record.attributeName === "duration") {
@@ -277,8 +318,12 @@ export class NeoToaster extends HTMLElement {
 					const entry = this.#toasts.find((t) => t.el === n);
 					// A moved toast. Putting it back would be another move, without end.
 					if (entry && n.isConnected) {
-						if (n.parentNode === this) this.#updateLayout();
-						else this.#releaseToast(n);
+						if (n.parentNode === this) {
+							resumeExit(n);
+							this.#updateLayout();
+						} else {
+							this.#releaseToast(n);
+						}
 						return;
 					}
 					if (entry) {
@@ -286,6 +331,7 @@ export class NeoToaster extends HTMLElement {
 						// run the animated leave; `removeToast` pulls it out for
 						// real after `REMOVE_DELAY_MS`.
 						this.appendChild(n);
+						resumeExit(n);
 						this.#removeToast(entry, "remove");
 						return;
 					}
@@ -424,6 +470,7 @@ export class NeoToaster extends HTMLElement {
 		});
 
 		// Closed before it came here, as when the toaster moves in the page.
+		resumeExit(el);
 		if (el.hasStackState("leaving")) this.#finishRemoval(entry);
 		else this.#startTimer(entry);
 	}
@@ -810,6 +857,7 @@ export class NeoToaster extends HTMLElement {
 			void entry.el.offsetWidth;
 			entry.el.setStackState("leaving", true);
 			void entry.el.offsetWidth;
+			recordExit(entry.el);
 			this.#updateLayout();
 			this.#finishRemoval(entry);
 		} else {
@@ -840,6 +888,7 @@ export class NeoToaster extends HTMLElement {
 			window.clearTimeout(entry.removalTimer);
 			entry.removalTimer = null;
 		}
+		dropExit(entry.el);
 		entry.el.setStackState("leaving", false);
 		entry.el.setStackState("swipe-dismiss", false);
 		entry.el.setStackProperty("--toast-swipe-exit", null);
