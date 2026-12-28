@@ -133,6 +133,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Hide a closed `<neo-tooltip>` from screen readers when its content has an inline `display`.
 - Show the exact value of `<neo-slider>` and `<neo-slider-range>` at `max` and at a mark. With `max="5.5"` it showed 6, and 2.5 couldn't be typed for a mark there.
 - Keep the value of `<neo-slider>` and `<neo-slider-range>` when its number loses focus without an edit. A rounded number, or one older than a value set meanwhile, replaced it.
+- Take the number typed into `<neo-slider>` and `<neo-slider-range>` when it matches the one shown. With 33.3333, typing 33 kept 33.3333.
 - Keep the custom prev and next content of a `<neo-pagination>` when a script sets `page` before inserting it. It showed the default chevrons. A `page` set before `pages` went back to 1.
 - Ignore `NaN` in `page` and `setPage()` of `<neo-pagination>`, as `Number()` returns for a bad query string. No page was highlighted, and next did nothing.
 - Ignore `NaN` in the `value` property of `<neo-slider>`, `<neo-rating>`, `<neo-progress>` and `<neo-spinner>`, and in `valueMin` and `valueMax` of `<neo-slider-range>` and their attributes. It reset the sliders and the rating, and screen readers got `NaN` from the other 2.

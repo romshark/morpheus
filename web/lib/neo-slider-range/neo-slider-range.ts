@@ -94,8 +94,8 @@ export class NeoSliderRange extends HTMLElement {
 	#outputEl: HTMLElement | null = null;
 	#valueMinEl: HTMLElement | null = null;
 	#valueMaxEl: HTMLElement | null = null;
-	// The text last written to each value field. A blur with this text commits nothing.
-	#valueText: Record<Side, string> = { min: "", max: "" };
+	// Whether the user edited each value field. A blur without an edit commits nothing.
+	#valueEdited: Record<Side, boolean> = { min: false, max: false };
 	#unitEl: HTMLElement | null = null;
 	#trackEl: HTMLElement | null = null;
 	#fillEl: HTMLElement | null = null;
@@ -598,6 +598,9 @@ export class NeoSliderRange extends HTMLElement {
 		el.setAttribute("role", "spinbutton");
 		el.setAttribute("tabindex", "0");
 		el.addEventListener("beforeinput", (e: Event) => this.#onValueBeforeInput(e as InputEvent, side));
+		el.addEventListener("input", () => {
+			this.#valueEdited[side] = true;
+		});
 		el.addEventListener("keydown", (e: Event) => this.#onValueKeyDown(e as KeyboardEvent, side));
 		el.addEventListener("blur", () => this.#onValueBlur(side));
 		el.addEventListener("focus", () => this.#onValueFocus(side));
@@ -967,7 +970,7 @@ export class NeoSliderRange extends HTMLElement {
 	#writeValueText(side: Side, text = this.#formatValue(side)) {
 		const el = side === "min" ? this.#valueMinEl : this.#valueMaxEl;
 		if (!el) return;
-		this.#valueText[side] = text;
+		this.#valueEdited[side] = false;
 		// In-place text update avoids orphaning a text node every drag frame.
 		setTextInPlace(el, text);
 	}
@@ -1127,11 +1130,15 @@ export class NeoSliderRange extends HTMLElement {
 		const el = side === "min" ? this.#valueMinEl : this.#valueMaxEl;
 		const raw = (el?.textContent ?? "").trim();
 		const parsed = Number(raw);
+		const value = side === "min" ? this.valueMin : this.valueMax;
 		// An unedited text can be rounded, or older than a value set meanwhile.
-		if (raw === "" || raw === this.#valueText[side] || !Number.isFinite(parsed)) {
+		// Committing the exact value again could snap it, because a set value may be off the step.
+		if (!this.#valueEdited[side] || raw === "" || !Number.isFinite(parsed) || parsed === value) {
 			this.#writeValueText(side);
 			return;
 		}
+		// Switching windows blurs a field that stays the active element, which the sync doesn't rewrite.
+		this.#valueEdited[side] = false;
 		this.#commit(side, parsed, "change");
 	};
 

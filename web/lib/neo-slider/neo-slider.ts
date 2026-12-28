@@ -83,8 +83,8 @@ export class NeoSlider extends HTMLElement {
 	#labelEl: HTMLElement | null = null;
 	#outputEl: HTMLElement | null = null;
 	#valueEl: HTMLElement | null = null;
-	// The text last written to #valueEl. A blur with this text commits nothing.
-	#valueText = "";
+	// Whether the user edited #valueEl. A blur without an edit commits nothing.
+	#valueEdited = false;
 	#unitEl: HTMLElement | null = null;
 	#trackEl: HTMLElement | null = null;
 	#fillEl: HTMLElement | null = null;
@@ -396,6 +396,7 @@ export class NeoSlider extends HTMLElement {
 		this.#tooltipCtrl?.connect();
 
 		this.#valueEl.addEventListener("beforeinput", this.#onValueBeforeInput);
+		this.#valueEl.addEventListener("input", this.#onValueInput);
 		this.#valueEl.addEventListener("keydown", this.#onValueKeyDown);
 		this.#valueEl.addEventListener("blur", this.#onValueBlur);
 		this.#valueEl.addEventListener("focus", this.#onValueFocus);
@@ -783,7 +784,7 @@ export class NeoSlider extends HTMLElement {
 
 	#writeValueText(text = this.#formatValue()) {
 		if (!this.#valueEl) return;
-		this.#valueText = text;
+		this.#valueEdited = false;
 		setTextInPlace(this.#valueEl, text);
 	}
 
@@ -888,6 +889,10 @@ export class NeoSlider extends HTMLElement {
 		return re.test(s);
 	}
 
+	#onValueInput = () => {
+		this.#valueEdited = true;
+	};
+
 	#onValueKeyDown = (e: KeyboardEvent) => {
 		if (boolAttr(this, ATTR_DISABLED, false)) return;
 		if (e.key === "Enter") {
@@ -932,10 +937,13 @@ export class NeoSlider extends HTMLElement {
 		const raw = (this.#valueEl?.textContent ?? "").trim();
 		const parsed = Number(raw);
 		// An unedited text can be rounded, or older than a value set meanwhile.
-		if (raw === "" || raw === this.#valueText || !Number.isFinite(parsed)) {
+		// Committing the exact value again could snap it, because a set value may be off the step.
+		if (!this.#valueEdited || raw === "" || !Number.isFinite(parsed) || parsed === this.value) {
 			this.#writeValueText();
 			return;
 		}
+		// Switching windows blurs a field that stays the active element, which #syncValue doesn't rewrite.
+		this.#valueEdited = false;
 		this.#commitValue(parsed, "change");
 	};
 
