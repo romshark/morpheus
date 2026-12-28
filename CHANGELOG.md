@@ -153,6 +153,8 @@ This file records the notable changes of each release in the format of [Keep a C
 - Drag the pressed `<neo-sortable>` item when a morph comes between the press and the first move. The drag could take another item, float it away from the pointer or throw an error.
 - Keep the scroll position when a morph blurs a focused `<neo-sortable>` item in Chrome. The page scrolled back to the item.
 - Select the number of a `<neo-slider>` or `<neo-slider-range>` on focus in Safari. Typing 4 on 33 gave 433, and typing after an up or down key did nothing. In Chrome and Safari, accept a `-` or `.` typed in front of or inside the number. It was rejected even where the result was valid.
+- Raise the contrast of muted text in the light default theme and of the `<neo-alert>` title to at least 4.5:1. An inactive `<neo-tab>` had 4.2:1 and the title of a warning 3.7:1. `--muted` is now `oklch(0.51 0 0)`.
+- Leave `aria-expanded` off the trigger of a `<neo-contextmenu>`. It is invalid on an element without a role, and accessibility checkers reported it. To style the open state, use `neo-contextmenu[open]`.
 
 #### Templ wrappers
 

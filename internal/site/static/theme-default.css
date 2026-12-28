@@ -26,7 +26,8 @@
 
 	--page-fg: oklch(0.145 0 0);
 	--page-bg: oklch(1 0 0);
-	--muted: oklch(0.556 0 0);
+	/* At least 4.5:1 on tinted backgrounds down to oklch(0.93 0 0). */
+	--muted: oklch(0.51 0 0);
 
 	/* Baseline font. Other themes override --page-font-family; without
 	 * a default here, body's var() would fall back to the UA serif. */

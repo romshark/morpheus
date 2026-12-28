@@ -1054,7 +1054,7 @@ templ landingAccessibility() {
 										@neo.ButtonAttrs(neo.ButtonOpts{Variant: neo.Set(neo.ButtonVariantGhost)}, templ.Attributes{
 											"data-neo-popover-trigger": "",
 											"type":                     "button",
-											"aria-label":               "About these settings",
+											"aria-label":               "Show more details about these settings",
 										}) {
 											@neo.Icon("info")
 											<span>Show more details</span>
@@ -2270,8 +2270,9 @@ templ lfChat() {
 							Placement:   neo.Set(neo.PlacementBottomEnd),
 							MinFitWidth: neo.Set("content"),
 						}, nil) {
-							<button type="button" data-neo-popover-trigger aria-label="Show all chat participants">
+							<button type="button" data-neo-popover-trigger>
 								+<span data-neo-avatars-overflow-count></span>
+								<span class="lf-visually-hidden">more, show all chat participants</span>
 							</button>
 							<neo-layout data-neo-popover-content class="lf-chat-roster" column>
 								<strong class="lf-chat-roster-title">7 Participants</strong>
@@ -2470,8 +2471,8 @@ templ lfSearchPalette() {
 						id="lf-search-help-trigger"
 						class="lf-search-help-trigger"
 						data-neo-popover-trigger
-						aria-label="Keyword help"
 					>
+						<span class="lf-visually-hidden">Keyword help</span>
 						@neo.KbdGroup() {
 							@neo.Kbd(neo.KbdOpts{Key: neo.Set("mod")})
 							@neo.Kbd(neo.KbdOpts{Key: neo.Set("i")})
@@ -2508,10 +2509,10 @@ templ lfSearchPalette() {
 
 templ lfSearchResult(id, icon, label string, active bool) {
 	<div id={ id } class="lf-search-item">
+		<span data-neo-sortable-handle class="lf-search-grip" aria-label={ "Reorder " + label }>
+			@neo.Icon("grip-vertical")
+		</span>
 		<neo-button variant="ghost" class={ lfSearchRowClass(active) }>
-			<span data-neo-sortable-handle class="neo-sortable-handle lf-search-grip">
-				@neo.Icon("grip-vertical")
-			</span>
 			@neo.Icon(icon)
 			<span>{ label }</span>
 			if active {
@@ -3008,7 +3009,7 @@ templ lfSkeleton() {
 			Placement: neo.Set(neo.PlacementBottom),
 			Hover:     neo.Set(true),
 		}) {
-			<neo-layout class="lf-skel-body" column data-neo-popover-trigger>
+			<neo-layout class="lf-skel-body" column data-neo-popover-trigger aria-label="Loading details">
 				<neo-layout class="lf-skel-head" align-items="center">
 					@neo.SkeletonAttrs(
 						neo.SkeletonOpts{Variant: neo.Set(neo.SkeletonVariantCircle)},
