@@ -150,9 +150,15 @@ This file records the notable changes of each release in the format of [Keep a C
 - Keep focus in the popover of hidden links of a `<neo-breadcrumb>` through a morph or resize. It jumped to the first link, and a resize dropped it from the closed `...` button. Close the popover when all links fit. It opened again later and took focus from the page.
 - Let a morph of `<body>` finish when it removes a `<neo-sortable orientation="grid">` during a drag. Elements after the drag copy stayed on the page.
 - Keep a `<neo-sortable>` drag on the right item through a morph. The drag copy could disappear, items the morph moved to another list were lost, and without an `id` on the items the wrong one moved.
+- Keep a `<neo-sortable>` keyboard drag on the same item through a morph when the items have a `data-neo-sortable-id` but no `id`. It ended or went on with another item.
+- Keep the new place of a dragged `<neo-sortable>` item through a morph, with the keyboard and in a grid. It went back to its old place.
+- Support `<neo-sortable>` items with a `data-neo-sortable-id` but no `id` in `prepareReorderPatch()` and in the `id` of an aborted `neo-sortable-end`. They moved without an animation, and the event could name another item.
 - Keep focus on the same `<neo-sortable>` item when a morph turns its element into another item, as it does when the items have no `id`. The space bar picked up the wrong item.
 - Drag the pressed `<neo-sortable>` item when a morph comes between the press and the first move. The drag could take another item, float it away from the pointer or throw an error.
 - Keep the scroll position when a morph blurs a focused `<neo-sortable>` item in Chrome. The page scrolled back to the item.
+- End a `<neo-sortable>` keyboard drag as soon as a patch changes a text in the list. It ended at the next arrow key.
+- Keep the `<template data-neo-sortable-placeholder>` of a `<neo-sortable>` when a patch cancels a drag. The next drag showed the default placeholder.
+- Let a `<neo-sortable orientation="grid">` drag go on when its placeholder template has a text. It was cancelled at once.
 - Select the number of a `<neo-slider>` or `<neo-slider-range>` on focus in Safari. Typing 4 on 33 gave 433, and typing after an up or down key did nothing. In Chrome and Safari, accept a `-` or `.` typed in front of or inside the number. It was rejected even where the result was valid.
 - Raise the contrast of muted text in the light default theme and of the `<neo-alert>` title to at least 4.5:1. An inactive `<neo-tab>` had 4.2:1 and the title of a warning 3.7:1. `--muted` is now `oklch(0.51 0 0)`.
 - Leave `aria-expanded` off the trigger of a `<neo-contextmenu>`. It is invalid on an element without a role, and accessibility checkers reported it. To style the open state, use `neo-contextmenu[open]`.
