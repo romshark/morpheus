@@ -74,7 +74,7 @@ An `aria-label` derived from a wrapping `<label>` through `nameFromLabel` counts
 
 ## Children that arrive after connect
 
-A component that needs its children to bind retries with `retryWhileParsing` while the document is still parsing. It warns about a missing child only once `stillParsing()` is false.
+A component that can't work without its children waits for them with `awaitChildren`, which also warns when one is missing. A component that only reads its children on connect retries with `retryWhileParsing` while the document is still parsing.
 
 ## Code
 

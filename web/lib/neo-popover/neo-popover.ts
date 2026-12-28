@@ -1,6 +1,6 @@
 import { setAriaRef } from "../aria-ref";
 import { boolAttr, openCommand } from "../command";
-import { retryWhileParsing, stillParsing } from "../document-parsing";
+import { awaitChildren } from "../document-parsing";
 import { attachHostStyle, type HostStyle } from "../host-style";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 import {
@@ -197,14 +197,15 @@ export class NeoPopover extends HTMLElement {
 
 	connectedCallback() {
 		// Re-anchor on size change (slotted content grew / shrank).
-		this.#resizeObserver = new ResizeObserver(() => {
+		this.#resizeObserver ??= new ResizeObserver(() => {
 			if (this.hasAttribute("open")) this.#position();
 		});
 
 		if (!this.#bindChildren()) {
-			retryWhileParsing(this, () => {
+			const connect = () => {
 				if (!this.#ready) this.connectedCallback();
-			});
+			};
+			awaitChildren(this, connect, "a [data-neo-popover-trigger] and a [data-neo-popover-content] child");
 			return;
 		}
 
@@ -282,12 +283,7 @@ export class NeoPopover extends HTMLElement {
 	#bindChildren(): boolean {
 		const newTrigger = this.querySelector<HTMLElement>("[data-neo-popover-trigger]");
 		const newContent = this.querySelector<HTMLElement>("[data-neo-popover-content]");
-		if (!newTrigger || !newContent) {
-			if ((!this.#trigger || !this.#content) && !stillParsing()) {
-				console.warn("<neo-popover> requires a [data-neo-popover-trigger] and [data-neo-popover-content] child.");
-			}
-			return false;
-		}
+		if (!newTrigger || !newContent) return false;
 
 		if (newTrigger !== this.#trigger) {
 			this.#trigger?.removeEventListener("click", this.#onTriggerClick);

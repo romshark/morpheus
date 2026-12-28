@@ -1,6 +1,6 @@
 import { setAriaRef } from "../aria-ref";
 import { boolAttr, openCommand } from "../command";
-import { retryWhileParsing, stillParsing } from "../document-parsing";
+import { awaitChildren } from "../document-parsing";
 import { takeEscape } from "../native-dialog";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 import "../print-slots";
@@ -418,9 +418,10 @@ export class NeoLightbox extends HTMLElement {
 		else if (cmd === "close") this.#openIntent = false;
 		if (!this.#openIntent) this.#reflectClose();
 		if (!this.#bindChildren()) {
-			retryWhileParsing(this, () => {
+			const connect = () => {
 				if (!this.#ready) this.connectedCallback();
-			});
+			};
+			awaitChildren(this, connect, "at least one [data-neo-lightbox-trigger] and a [data-neo-lightbox-content] child");
 			return;
 		}
 		this.#applyScope();
@@ -552,14 +553,7 @@ export class NeoLightbox extends HTMLElement {
 	#bindChildren(): boolean {
 		const triggers = this.#own("[data-neo-lightbox-trigger]");
 		const content = this.#own("[data-neo-lightbox-content]")[0] ?? null;
-		if (triggers.length === 0 || !content) {
-			if ((this.#triggers.length === 0 || !this.#content) && !stillParsing()) {
-				console.warn(
-					"<neo-lightbox> requires at least one [data-neo-lightbox-trigger] and a [data-neo-lightbox-content] child.",
-				);
-			}
-			return false;
-		}
+		if (triggers.length === 0 || !content) return false;
 
 		if (!sameItems(triggers, this.#triggers)) {
 			this.#unbindTriggers();

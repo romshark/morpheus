@@ -3,7 +3,7 @@
 // portal the markup stays in light DOM and the kit's CSS can theme it directly.
 
 import { boolAttr, openCommand } from "../command";
-import { retryWhileParsing, stillParsing } from "../document-parsing";
+import { awaitChildren } from "../document-parsing";
 import {
 	DialogAria,
 	DialogBackdropClickTracker,
@@ -52,9 +52,10 @@ export class NeoDialog extends HTMLElement {
 
 	connectedCallback() {
 		if (!this.#bindChildren()) {
-			retryWhileParsing(this, () => {
+			const connect = () => {
 				if (!this.#ready) this.connectedCallback();
-			});
+			};
+			awaitChildren(this, connect, "a [data-neo-dialog-trigger] and a <dialog> child");
 			return;
 		}
 
@@ -189,12 +190,7 @@ export class NeoDialog extends HTMLElement {
 	#bindChildren(): boolean {
 		const newTrigger = this.querySelector<HTMLElement>("[data-neo-dialog-trigger]");
 		const newDialog = this.querySelector<HTMLDialogElement>("dialog");
-		if (!newTrigger || !newDialog) {
-			if ((!this.#trigger || !this.#dialog) && !stillParsing()) {
-				console.warn("<neo-dialog> requires a [data-neo-dialog-trigger] and a <dialog> child.");
-			}
-			return false;
-		}
+		if (!newTrigger || !newDialog) return false;
 
 		if (newTrigger !== this.#trigger) {
 			this.#trigger?.removeEventListener("click", this.#onTriggerClick);

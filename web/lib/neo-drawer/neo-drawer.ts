@@ -3,7 +3,7 @@
 // slid in with a transform. Light DOM throughout.
 
 import { boolAttr, openCommand } from "../command";
-import { retryWhileParsing, stillParsing } from "../document-parsing";
+import { awaitChildren } from "../document-parsing";
 import { setState } from "../internal-state";
 import {
 	DialogAria,
@@ -81,15 +81,22 @@ export class NeoDrawer extends HTMLElement {
 
 	connectedCallback() {
 		if (!this.#bindChildren()) {
-			retryWhileParsing(this, () => {
+			const connect = () => {
 				if (!this.#ready) this.connectedCallback();
-			});
+			};
+			awaitChildren(this, connect, "a <dialog> child");
 			return;
 		}
 		this.#captureAsyncSlot();
 		this.addEventListener("click", this.#onContentClick);
 		this.#childObserver = new MutationObserver(() => this.#bindChildren());
-		this.#childObserver.observe(this, { childList: true });
+		// The drawer binds without its optional trigger, which can arrive later
+		// and inside a wrapper.
+		this.#childObserver.observe(this, {
+			childList: true,
+			subtree: true,
+			attributeFilter: ["data-neo-drawer-trigger"],
+		});
 		// On connect, an explicit open/close command is obeyed; an absent
 		// one keeps prior intent (persists across reconnect/morph).
 		const cmd = openCommand(this);
@@ -219,14 +226,9 @@ export class NeoDrawer extends HTMLElement {
 	#bindChildren(): boolean {
 		const newTrigger = this.querySelector<HTMLElement>("[data-neo-drawer-trigger]");
 		const newDialog = this.querySelector<HTMLDialogElement>("dialog");
-		if (!newDialog) {
-			// Trigger is optional; drawers can be opened purely via
-			// [open]/.show(). Only the dialog is required.
-			if (!this.#dialog && !stillParsing()) {
-				console.warn("<neo-drawer> requires a <dialog> child.");
-			}
-			return false;
-		}
+		// Trigger is optional; drawers can be opened purely via
+		// [open]/.show(). Only the dialog is required.
+		if (!newDialog) return false;
 
 		if (newTrigger !== this.#trigger) {
 			this.#trigger?.removeEventListener("click", this.#onTriggerClick);

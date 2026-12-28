@@ -32,6 +32,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Keep the choice in a `<neo-select>`, `<neo-combobox>` and `<neo-color-field>` through a morph without `value`. It was lost. A script that removes `value` to clear the choice now sets `el.value = null` or `value=""` instead.
 - Keep the options of a `<neo-select>`, `<neo-combobox>` and `<neo-textinput>` with `list` through a morph. All of them were lost.
 - Keep a `<neo-revealable>` revealed through a morph that leaves its content unchanged. It hid the content again.
+- Open a `<neo-popover>`, `<neo-dialog>`, `<neo-drawer>`, `<neo-lightbox>` and `<neo-contextmenu>` whose children arrive after the element, as when a morph wraps an existing button in it. The button did nothing, or disappeared.
 - Keep focus, the text selection and the scroll position in an open `<neo-dialog>` and `<neo-drawer>` through a morph. Focus jumped to the first button while the user was typing.
 - Keep a `<neo-dialog>` and `<neo-drawer>` open through a morph when the server renders `open`. It disappeared.
 - Close a `<neo-dialog>` and `<neo-drawer>` when 1 server response patches the page and closes it. The page stayed blocked.

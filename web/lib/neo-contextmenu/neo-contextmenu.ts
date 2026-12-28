@@ -3,7 +3,7 @@
 
 import { setAriaRef } from "../aria-ref";
 import { openCommand } from "../command";
-import { retryWhileParsing, stillParsing } from "../document-parsing";
+import { awaitChildren } from "../document-parsing";
 import { keyMenuLengths } from "../menu-length-sheet";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 
@@ -42,7 +42,11 @@ export class NeoContextMenu extends HTMLElement {
 	connectedCallback() {
 		if (this.#ready) return;
 		if (!this.#bindStructure()) {
-			retryWhileParsing(this, () => this.connectedCallback());
+			awaitChildren(
+				this,
+				() => this.connectedCallback(),
+				"a [data-neo-contextmenu-trigger] descendant and a <neo-menu> child",
+			);
 			return;
 		}
 		this.#hostObserver = new MutationObserver(() => this.#checkForReset());
@@ -102,15 +106,9 @@ export class NeoContextMenu extends HTMLElement {
 
 	#bindStructure(): boolean {
 		const trigger = this.#findTrigger();
-		if (!trigger) {
-			if (!stillParsing()) console.warn("<neo-contextmenu> requires a [data-neo-contextmenu-trigger] descendant.");
-			return false;
-		}
+		if (!trigger) return false;
 		const menus = Array.from(this.querySelectorAll<NeoMenuLike>(":scope > neo-menu"));
-		if (menus.length === 0) {
-			if (!stillParsing()) console.warn("<neo-contextmenu> requires a <neo-menu> child.");
-			return false;
-		}
+		if (menus.length === 0) return false;
 		if (menus.length > 1) {
 			console.warn("<neo-contextmenu> expects exactly one <neo-menu> child; using the first.");
 		}
