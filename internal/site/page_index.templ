@@ -3050,16 +3050,24 @@ const lfLogEmptyExpr = "![[1,-52],[2,-34],[2,-22],[3,-11],[1,-4]].some(" +
 	"r => r[0] >= Number($_lf_logs_minlevel)" +
 	" && r[1] >= $_lf_logs_from && r[1] <= $_lf_logs_to)"
 
+// lfLogsFrom and lfLogsTo are the initial time window in minutes. [lfLogRow]
+// hides the rows outside of it on the server, because the list would shrink
+// and move the cards below once Datastar runs.
+const (
+	lfLogsFrom = -45
+	lfLogsTo   = -2
+)
+
+var lfLogsSignals = "{_lf_logs_minlevel: '1'" +
+	", _lf_logs_from: " + strconv.Itoa(lfLogsFrom) +
+	", _lf_logs_to: " + strconv.Itoa(lfLogsTo) +
+	", _lf_logs_tailing: true}"
+
 templ lfLogs() {
 	<neo-card
 		variant="elevated"
 		class="lf-card lf-logs"
-		data-signals="{
-			_lf_logs_minlevel: '1',
-			_lf_logs_from: -45,
-			_lf_logs_to: -2,
-			_lf_logs_tailing: true
-		}"
+		data-signals={ lfLogsSignals }
 	>
 		<div data-neo-card-inner>
 			<neo-layout class="lf-logs-head" align-items="center" justify-content="space-between" gap="sm">
@@ -3105,8 +3113,8 @@ templ lfLogs() {
 			@neo.SliderRangeAttrs(neo.SliderRangeOpts[float64]{
 				Min:       neo.Set(-60.0),
 				Max:       neo.Set(0.0),
-				ValueMin:  neo.Set(-45.0),
-				ValueMax:  neo.Set(-2.0),
+				ValueMin:  neo.Set[float64](lfLogsFrom),
+				ValueMax:  neo.Set[float64](lfLogsTo),
 				Label:     neo.Set("Range"),
 				Unit:      neo.Set("minutes"),
 				Easing:    neo.Set("240ms cubic-bezier(0.25, 1, 0.5, 1)"),
@@ -3118,12 +3126,12 @@ templ lfLogs() {
 			})
 			@neo.Elastic(neo.ElasticOpts{}) {
 				<ul class="lf-logs-list">
-					@lfLogRow("info", "1", "-52", "12:08", "auth: token refreshed for svc-sync")
-					@lfLogRow("warn", "2", "-34", "12:26", "http: slow upstream (820ms · /api/v2/jobs)")
-					@lfLogRow("warn", "2", "-22", "12:38", "cache: miss spike +42% on hot key")
-					@lfLogRow("error", "3", "-11", "12:49", "queue: saturated · 7 dropped")
-					@lfLogRow("info", "1", "-4", "12:56", "deploy: 3 instances ready")
-					<li class="lf-logs-empty" data-show={ lfLogEmptyExpr }>
+					@lfLogRow("info", "1", -52, "12:08", "auth: token refreshed for svc-sync")
+					@lfLogRow("warn", "2", -34, "12:26", "http: slow upstream (820ms · /api/v2/jobs)")
+					@lfLogRow("warn", "2", -22, "12:38", "cache: miss spike +42% on hot key")
+					@lfLogRow("error", "3", -11, "12:49", "queue: saturated · 7 dropped")
+					@lfLogRow("info", "1", -4, "12:56", "deploy: 3 instances ready")
+					<li class="lf-logs-empty" data-show={ lfLogEmptyExpr } style="display: none;">
 						No logs for this range
 					</li>
 				</ul>
@@ -3149,12 +3157,15 @@ templ lfLogs() {
 	</neo-card>
 }
 
-templ lfLogRow(severity, level, off, time, msg string) {
+templ lfLogRow(severity, level string, off int, time, msg string) {
 	<li
 		class={ "lf-logs-row lf-logs-" + severity }
 		data-level={ level }
-		data-off={ off }
+		data-off={ strconv.Itoa(off) }
 		data-show={ lfLogShowExpr }
+		if off < lfLogsFrom || off > lfLogsTo {
+			style="display: none;"
+		}
 	>
 		<span class="lf-logs-time">{ time }</span>
 		<span class={ "lf-logs-tag lf-logs-tag-" + severity }>{ severity }</span>
