@@ -257,8 +257,8 @@ export class NeoSortable extends HTMLElement {
 		this.#cancelPointer();
 		this.#keyboardCancel();
 		// A peer's item can be in this list, which takes it off the page.
-		if (this.#pointerHere) dragOwner?.#cancelPointer();
-		if (this.#keyboardHere) dragOwner?.#keyboardCancel();
+		if (dragOwner && this.#pointerHere) dragOwner.#cancelPointer();
+		if (dragOwner && this.#keyboardHere) dragOwner.#keyboardCancel();
 		this.#held.clear();
 		this.#clearFlip();
 		this.#syncDragSheet();
@@ -387,7 +387,8 @@ export class NeoSortable extends HTMLElement {
 
 	// Whether a drag in any host has the item with this id.
 	#isDragged(id: string): boolean {
-		const drag = dragOwner?.#pointer?.active ? dragOwner.#pointer : dragOwner?.#keyboard;
+		if (!dragOwner) return false;
+		const drag = dragOwner.#pointer?.active ? dragOwner.#pointer : dragOwner.#keyboard;
 		return !!drag && drag.startOrder[drag.startIndex] === id;
 	}
 
@@ -681,19 +682,27 @@ export class NeoSortable extends HTMLElement {
 	//
 	// Never releases a hold on markup that agrees: the drop's own DOM change
 	// agrees with itself and arrives here before the first patch.
+	//
+	// Works out the whole order first and touches the list only when it differs.
+	// A move lands here again, and a hold that can't have its index, as in a
+	// list the patch made shorter, would otherwise move its item forever.
 	#reassertHeld(): boolean {
 		let moved = false;
 		const members = this.#groupMembers();
 		for (const host of members) {
-			for (const [id, held] of host.#held) {
+			const held = new Map<HTMLElement, number>();
+			for (const [id, { index }] of [...host.#held].sort(([, a], [, b]) => a.index - b.index)) {
 				const item = this.#findInGroup(id);
-				if (!item || this.#isDragged(id)) continue;
-				const items = host.#items();
-				if (item.parentElement === host && items.indexOf(item) === held.index) continue;
-				const rest = items.filter((el) => el !== item);
-				host.insertBefore(item, rest[held.index] ?? null);
-				moved = true;
+				if (item && !this.#isDragged(id)) held.set(item, index);
 			}
+			const items = host.#items();
+			const want = items.filter((el) => !held.has(el));
+			for (const [item, index] of held) want.splice(index, 0, item);
+			if (want.length === items.length && want.every((el, i) => el === items[i])) continue;
+			for (let i = want.length - 1; i >= 0; i--) {
+				if (held.has(want[i])) host.insertBefore(want[i], want[i + 1] ?? null);
+			}
+			moved = true;
 		}
 		if (moved) for (const host of members) host.#syncItems();
 		return moved;
@@ -702,8 +711,18 @@ export class NeoSortable extends HTMLElement {
 	// Record a drop the server has not confirmed. Without an id nothing can
 	// be matched against a later patch.
 	#holdDrop(id: string, index: number, fromHost: NeoSortable, fromIndex: number): void {
-		if (!id || this.#commitMode !== "server") return;
-		this.#held.set(id, { index, fromHost, fromIndex });
+		if (!id) return;
+		for (const host of this.#groupHosts()) {
+			// 2 lists holding the same item would pull it back and forth.
+			host.#held.delete(id);
+			// The drop shifted the other held items of the lists it changed.
+			const order = host.order;
+			for (const [other, held] of host.#held) {
+				const at = order.indexOf(other);
+				if (at >= 0) held.index = at;
+			}
+		}
+		if (this.#commitMode === "server") this.#held.set(id, { index, fromHost, fromIndex });
 	}
 
 	// Whether the live list is within this host's morph-tolerance of the
@@ -1140,9 +1159,9 @@ export class NeoSortable extends HTMLElement {
 	#relocate(toHost: NeoSortable, item: HTMLElement, index: number): void {
 		const fromHost = item.parentElement instanceof NeoSortable ? item.parentElement : null;
 		const itemFrom = item.getBoundingClientRect();
-		fromHost?.#flips.get(item)?.cancel();
+		if (fromHost) fromHost.#flips.get(item)?.cancel();
 		const crossed = fromHost !== toHost ? fromHost : null;
-		const fromFirst = crossed?.#snapshotOf(crossed.#items().filter((el) => el !== item));
+		const fromFirst = crossed ? crossed.#snapshotOf(crossed.#items().filter((el) => el !== item)) : null;
 		toHost.#flipReorder(() => {
 			const rest = toHost.#items().filter((el) => el !== item);
 			toHost.insertBefore(item, rest[index] ?? null);
@@ -1964,11 +1983,11 @@ export class NeoSortable extends HTMLElement {
 			});
 		}
 		const owner = dragOwner;
-		if (owner !== this && !this.#keyboardHere) return;
+		if (!owner || (owner !== this && !this.#keyboardHere)) return;
 		queueMicrotask(() => {
 			// The item takes focus along into the list it moves to.
-			const k = owner?.#keyboard;
-			if (k && !k.host.contains(document.activeElement)) owner?.#keyboardDrop();
+			const k = owner.#keyboard;
+			if (k && !k.host.contains(document.activeElement)) owner.#keyboardDrop();
 		});
 	};
 }

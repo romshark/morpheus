@@ -188,6 +188,8 @@ TEMPLATE.innerHTML = `
 <div data-neo-scroller-next part="next" aria-hidden="true"><slot name="next"><neo-icon name="chevron-right" data-neo-scroller-icon></neo-icon></slot></div>
 `;
 
+const SORTABLE_EVENTS = ["neo-sortable-start", "neo-sortable-move", "neo-sortable-end"];
+
 // Honors the OS setting and the kit's :root[data-pref-reduced-motion].
 function reducedMotion(): boolean {
 	return (
@@ -234,9 +236,6 @@ export class NeoScroller extends HTMLElement {
 		for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
 			this.addEventListener(type, () => (this.#provisional = false), { capture: true, passive: true });
 		}
-		// <neo-sortable> sets :state(active) before it sends either event.
-		this.addEventListener("neo-sortable-start", () => this.#syncSorting());
-		this.addEventListener("neo-sortable-end", () => this.#syncSorting());
 	}
 
 	connectedCallback() {
@@ -249,6 +248,9 @@ export class NeoScroller extends HTMLElement {
 		// The viewport for its own size, the track for the content size.
 		this.#resizeObserver.observe(this.#viewport);
 		this.#resizeObserver.observe(this.#track);
+		// On the document, because an item dragged to another list sends its
+		// events from there. <neo-sortable> sets :state(active) before each.
+		for (const type of SORTABLE_EVENTS) document.addEventListener(type, this.#syncSorting, true);
 		warnBadAxis(this);
 		this.#sync();
 		// The 1st frame styles the arrows at their edge state, the 2nd arms
@@ -277,6 +279,7 @@ export class NeoScroller extends HTMLElement {
 	disconnectedCallback() {
 		this.#mutationObserver.disconnect();
 		this.#resizeObserver.disconnect();
+		for (const type of SORTABLE_EVENTS) document.removeEventListener(type, this.#syncSorting, true);
 		cancelAnimationFrame(this.#edgeFrame);
 		this.#edgeFrame = 0;
 		cancelAnimationFrame(this.#readyFrame);
@@ -298,10 +301,10 @@ export class NeoScroller extends HTMLElement {
 	// Not neo-scroller:has(neo-sortable:state(active)) in CSS. In Chrome,
 	// a :state() inside :has() makes every custom state change on the page
 	// recalc the style of the whole document.
-	#syncSorting() {
+	#syncSorting = () => {
 		this.#sorting = this.querySelector("neo-sortable:state(active)") !== null;
 		setState(this.#internals, "sorting", this.#sorting);
-	}
+	};
 
 	#onResize() {
 		if ((!this.#positioned || this.#provisional) && this.#current) this.#reveal(this.#current);

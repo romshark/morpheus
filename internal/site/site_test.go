@@ -12,7 +12,7 @@ import (
 // renders as an empty icon instead of failing.
 func TestNavIconsExist(t *testing.T) {
 	icons := map[string]string{}
-	for _, l := range slices.Concat(DocLinks, ToolLinks) {
+	for _, l := range slices.Concat(DocLinks, DemoLinks, ToolLinks) {
 		icons[l.Icon] = l.Label
 	}
 	for _, g := range ComponentGroups {

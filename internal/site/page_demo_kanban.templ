@@ -64,10 +64,10 @@ templ kanbanBoard() {
 	<div
 		id="kanban-board"
 		class="kanban-shell"
-		data-signals="{_kb_dragging: false, _kb_open: false, _kb_edit: '', _kb_revert: '', _kb_moves: '', _kb_acklabel: '', _kb_ackdone: false, _kb_cmds: 0, kb_card: '', kb_col: '', kb_to_list: '', kb_to_index: 0, kb_value: '', _kb_ack: '', kb_collab: false, _kb_errors: 0}"
+		data-signals="{_kb_dragging: false, _kb_held: '', _kb_open: false, _kb_edit: '', _kb_revert: '', _kb_moves: '', _kb_acklabel: '', _kb_ackdone: false, _kb_cmds: 0, kb_card: '', kb_col: '', kb_to_list: '', kb_to_index: 0, kb_value: '', _kb_ack: '', kb_collab: false, _kb_errors: 0}"
 		data-on:kanban-sim-ready={ kanbanOpenStream }
 		data-attr:data-ignore-morph="$_kb_dragging"
-		data-on:neo-sortable-start="$_kb_dragging = true"
+		data-on:neo-sortable-start="$_kb_dragging = true; $_kb_held = evt.detail.id"
 		data-on:neo-sortable-end={ kanbanOnDrop }
 		data-on:datastar-fetch={ kanbanOnFetch }
 	>
@@ -148,7 +148,7 @@ const kanbanAbortPrevious = "el._kbMove?.[evt.detail.id]?.abort(); "
 // _kb_revert remembers the list the card came from. It is the only way
 // back if the command never reaches the server: the board is repaired
 // by the projection, and an unreachable server has no projection.
-const kanbanOnDrop = "$_kb_dragging = false; " +
+const kanbanOnDrop = "$_kb_dragging = false; $_kb_held = ''; " +
 	"if (evt.detail.changed) { " +
 	"$kb_card = evt.detail.id; " +
 	"$kb_to_list = evt.detail.toList; " +
@@ -187,7 +187,7 @@ const kanbanOnFetch = "if (evt.detail.type === 'error') { $_kb_errors = $_kb_err
 	"if (!_e) continue; " +
 	"const _f = _e.split('>'), _c = document.getElementById(_f[0]), " +
 	"_t = document.getElementById(_f[1]), _want = Number(_f[2]); " +
-	"if (!_c || !_t || _c.hasAttribute('data-neo-sortable-dragging')) continue; " +
+	"if (!_c || !_t || _f[0] === $_kb_held) continue; " +
 	"const _items = [..._t.children].filter(_x => _x.hasAttribute('data-neo-sortable-item')); " +
 	"if (_c.parentElement === _t && _items.indexOf(_c) === _want) continue; " +
 	"const _others = _items.filter(_x => _x !== _c); " +
@@ -202,7 +202,7 @@ const kanbanOnFetch = "if (evt.detail.type === 'error') { $_kb_errors = $_kb_err
 	// not. Skipped while the card is held: the user's hand wins.
 	"const _p = $_kb_revert.split('|'), _c = document.getElementById(_p[0]), " +
 	"_l = document.getElementById(_p[1]); " +
-	"if (_c && _l && !_c.hasAttribute('data-neo-sortable-dragging')) _l.appendChild(_c); " +
+	"if (_c && _l && _p[0] !== $_kb_held) _l.appendChild(_c); " +
 	"$_kb_revert = ''; " +
 	"document.getElementById('app-toaster').show({" +
 	"variant: 'error', title: 'Command did not reach the server', " +
