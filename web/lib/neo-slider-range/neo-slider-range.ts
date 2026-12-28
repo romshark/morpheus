@@ -22,6 +22,7 @@ import tooltipCss from "../neo-tooltip/tooltip-pill.css";
 import { num } from "../num";
 import { scopeCssToHost, setTextInPlace } from "../shadow-utils";
 import { formatValue, hasDecimals, snapToGrid, stepOnGrid } from "../step-grid";
+import { caretToEnd, projectInsertion, selectText } from "../text-selection";
 import { TooltipController } from "../tooltip-controller";
 import sliderRangeCss from "./neo-slider-range.css";
 
@@ -1033,11 +1034,7 @@ export class NeoSliderRange extends HTMLElement {
 	#onValueFocus = (side: Side) => {
 		const el = side === "min" ? this.#valueMinEl : this.#valueMaxEl;
 		if (!el) return;
-		const r = document.createRange();
-		r.selectNodeContents(el);
-		const sel = window.getSelection();
-		sel?.removeAllRanges();
-		sel?.addRange(r);
+		selectText(el);
 	};
 
 	#onValueBeforeInput = (e: InputEvent, side: Side) => {
@@ -1054,7 +1051,7 @@ export class NeoSliderRange extends HTMLElement {
 		}
 		const el = side === "min" ? this.#valueMinEl : this.#valueMaxEl;
 		if (!el) return;
-		const next = projectInsertion(el, data);
+		const next = projectInsertion(el, e, data);
 		if (!this.#isPartialNumber(next)) e.preventDefault();
 	};
 
@@ -1116,12 +1113,7 @@ export class NeoSliderRange extends HTMLElement {
 		const el = side === "min" ? this.#valueMinEl : this.#valueMaxEl;
 		if (!el) return;
 		this.#writeValueText(side);
-		const r = document.createRange();
-		r.selectNodeContents(el);
-		r.collapse(false);
-		const sel = window.getSelection();
-		sel?.removeAllRanges();
-		sel?.addRange(r);
+		caretToEnd(el);
 	}
 
 	#onValueBlur = (side: Side) => {
@@ -1404,37 +1396,6 @@ function readMarkValue(el: Element): number | null {
 	if (raw === null) return null;
 	const v = Number(raw);
 	return Number.isFinite(v) ? v : null;
-}
-
-function projectInsertion(el: HTMLElement, insert: string): string {
-	const text = el.textContent ?? "";
-	const sel = window.getSelection();
-	if (!sel || sel.rangeCount === 0) return text + insert;
-	const r = sel.getRangeAt(0);
-	if (!el.contains(r.startContainer) && el !== r.startContainer) {
-		return text + insert;
-	}
-	const start = textOffset(el, r.startContainer, r.startOffset);
-	const end = textOffset(el, r.endContainer, r.endOffset);
-	return text.slice(0, start) + insert + text.slice(end);
-}
-
-function textOffset(root: HTMLElement, node: Node, offset: number): number {
-	if (node === root) {
-		let n = 0;
-		for (let i = 0; i < offset && i < root.childNodes.length; i++) {
-			n += root.childNodes[i].textContent?.length ?? 0;
-		}
-		return n;
-	}
-	let n = 0;
-	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-	while (walker.nextNode()) {
-		const t = walker.currentNode as Text;
-		if (t === node) return n + offset;
-		n += t.textContent?.length ?? 0;
-	}
-	return n;
 }
 
 if (!customElements.get("neo-slider-range")) {
