@@ -186,7 +186,10 @@ export class NeoPagination extends HTMLElement {
 		return Math.min(this.pages, Math.max(1, this.#pageValue));
 	}
 	set page(v: number) {
-		this.#pageValue = Math.max(1, Math.floor(v));
+		const n = Math.floor(v);
+		// No command, like an unparsable `page` attribute.
+		if (Number.isNaN(n)) return;
+		this.#pageValue = Math.max(1, n);
 		this.#reflectPage();
 		this.#render();
 	}
@@ -232,7 +235,7 @@ export class NeoPagination extends HTMLElement {
 
 	setPage(p: number) {
 		const next = Math.min(this.pages, Math.max(1, Math.floor(p)));
-		if (next === this.page) return;
+		if (Number.isNaN(next) || next === this.page) return;
 		this.#pageValue = next;
 		this.#reflectPage();
 		this.#render();
