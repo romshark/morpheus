@@ -140,6 +140,8 @@ This file records the notable changes of each release in the format of [Keep a C
 - Fade out a closed `<neo-toast>` to the end when a morph or script removes or moves it, or moves its `<neo-toaster>`, meanwhile. It disappeared at once.
 - Shrink the close icon of `<neo-toast>` to its intended size and center it on the title. It was too big, which left empty space below the title of a toast without a description.
 - Keep focus in the popover of hidden links of a `<neo-breadcrumb>` through a morph or resize. It jumped to the first link, and a resize dropped it from the closed `...` button. Close the popover when all links fit. It opened again later and took focus from the page.
+- Let a morph of `<body>` finish when it removes a `<neo-sortable orientation="grid">` during a drag. Elements after the drag copy stayed on the page.
+- Keep a `<neo-sortable>` drag on the right item through a morph. The drag copy could disappear, items the morph moved to another list were lost, and without an `id` on the items the wrong one moved.
 
 #### Templ wrappers
 

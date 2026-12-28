@@ -531,7 +531,8 @@ export class NeoSortable extends HTMLElement {
 	}
 
 	#reconcileDragAgainstMutation(drag: PointerDrag | KeyboardDrag, items: HTMLElement[]): void {
-		const dragId = this.#idOf(drag.item);
+		// Not the id of drag.item, which a morph can turn into another item.
+		const dragId = drag.startOrder[drag.startIndex];
 		// No stable id -> can't distinguish node-recreate from content-swap.
 		// Ignore; ids on every <neo-sortable-item> are the authoring contract.
 		if (!dragId) return;
@@ -558,6 +559,8 @@ export class NeoSortable extends HTMLElement {
 		if (ptr) {
 			// A node the morph put in d.item's place has no float animation.
 			if (!ptr.proxy) this.#placeFloat(ptr);
+			// A morph of <body> removed the copy or made it an element of the page.
+			else if (!ptr.proxy.isConnected || !ptr.proxy.hasAttribute("data-neo-sortable-ignore")) this.#insertProxy(ptr);
 			// The placeholder is light-DOM with no id in the morph source.
 			// Morph either strips it or position-pairs it into a real item.
 			// In the second case d.placeholder is still connected but masquerading;
@@ -621,7 +624,7 @@ export class NeoSortable extends HTMLElement {
 			this.#clearFlip();
 			this.#endFloat();
 			this.#syncDragSheet();
-			d.proxy?.remove();
+			this.#removeProxy(d);
 			// Morph can position-pair our unkey'd placeholder into a real item,
 			// and d.placeholder by identity may then be a live entry.
 			// Only strip nodes that still carry the marker.
@@ -926,8 +929,14 @@ export class NeoSortable extends HTMLElement {
 		return this.#items().indexOf(item) !== before;
 	}
 
-	#restore(els: HTMLElement[]) {
-		for (const el of els) this.appendChild(el);
+	// Finds the items by id, because a morph can turn one into another,
+	// and leaves out those it moved elsewhere.
+	#restore({ startOrder, startOrderEls }: PointerDrag | KeyboardDrag) {
+		const items = this.#items();
+		for (const [i, id] of startOrder.entries()) {
+			const el = id ? items.find((item) => this.#idOf(item) === id) : startOrderEls[i];
+			if (el?.parentNode === this) this.appendChild(el);
+		}
 	}
 
 	#emit(type: "neo-sortable-start" | "neo-sortable-move" | "neo-sortable-end", detail: Record<string, unknown>) {
@@ -1011,28 +1020,7 @@ export class NeoSortable extends HTMLElement {
 		}
 
 		if (this.#orientation === "grid") {
-			const proxy = d.item.cloneNode(true) as HTMLElement;
-			// biome-ignore lint/plugin/no-id-write: generated clone
-			proxy.removeAttribute("id");
-			for (const el of proxy.querySelectorAll<HTMLElement>("[id]")) {
-				// biome-ignore lint/plugin/no-id-write: generated clone
-				el.removeAttribute("id");
-			}
-			proxy.setAttribute("aria-hidden", "true");
-			proxy.setAttribute("inert", "");
-			proxy.setAttribute("data-neo-sortable-ignore", "");
-			proxy.style.position = "fixed";
-			proxy.style.margin = "0";
-			proxy.style.boxSizing = "border-box";
-			proxy.style.width = `${r.width}px`;
-			proxy.style.height = `${r.height}px`;
-			proxy.style.left = `${r.left}px`;
-			proxy.style.top = `${r.top}px`;
-			proxy.style.zIndex = "9999";
-			proxy.style.pointerEvents = "none";
-			proxy.style.transition = "none";
-			document.body.appendChild(proxy);
-			d.proxy = proxy;
+			this.#insertProxy(d);
 			ph.style.position = "absolute";
 			ph.style.inset = "0";
 			ph.style.margin = "0";
@@ -1058,6 +1046,41 @@ export class NeoSortable extends HTMLElement {
 		this.#emit("neo-sortable-start", {
 			id: this.#idOf(d.item),
 			index: d.startIndex,
+		});
+	}
+
+	// Adds the copy of the grid item that follows the pointer.
+	#insertProxy(d: PointerDrag) {
+		const proxy = d.item.cloneNode(true) as HTMLElement;
+		// biome-ignore lint/plugin/no-id-write: generated clone
+		proxy.removeAttribute("id");
+		for (const el of proxy.querySelectorAll<HTMLElement>("[id]")) {
+			// biome-ignore lint/plugin/no-id-write: generated clone
+			el.removeAttribute("id");
+		}
+		proxy.setAttribute("aria-hidden", "true");
+		proxy.setAttribute("inert", "");
+		proxy.setAttribute("data-neo-sortable-ignore", "");
+		proxy.style.position = "fixed";
+		proxy.style.margin = "0";
+		proxy.style.boxSizing = "border-box";
+		proxy.style.width = `${d.w}px`;
+		proxy.style.height = `${d.h}px`;
+		proxy.style.left = `${d.lastLeft}px`;
+		proxy.style.top = `${d.lastTop}px`;
+		proxy.style.zIndex = "9999";
+		proxy.style.pointerEvents = "none";
+		proxy.style.transition = "none";
+		document.body.appendChild(proxy);
+		d.proxy = proxy;
+	}
+
+	// Later, because a morph that removes the sortable may have picked the copy
+	// as its next node, and a detached node ends its loop. A morph can also
+	// turn the copy into an element of the page, which has to stay.
+	#removeProxy({ proxy }: PointerDrag) {
+		queueMicrotask(() => {
+			if (proxy?.hasAttribute("data-neo-sortable-ignore")) proxy.remove();
 		});
 	}
 
@@ -1277,13 +1300,13 @@ export class NeoSortable extends HTMLElement {
 		this.#clearFlip();
 		this.#endFloat();
 		this.#syncDragSheet();
-		d.proxy?.remove();
+		this.#removeProxy(d);
 		if (d.proxy) d.placeholder.remove();
 		this.#setDragState(null);
 
 		if (cancelled) {
 			if (!d.proxy) d.placeholder.remove();
-			this.#restore(d.startOrderEls);
+			this.#restore(d);
 		} else {
 			if (!d.proxy) d.placeholder.replaceWith(d.item);
 		}
@@ -1457,7 +1480,7 @@ export class NeoSortable extends HTMLElement {
 		if (!k) return;
 		this.#keyboard = null;
 		this.#clearFlip();
-		this.#restore(k.startOrderEls);
+		this.#restore(k);
 		k.item.removeAttribute("aria-grabbed");
 		this.#syncDragSheet();
 		this.#setDragState(null);
