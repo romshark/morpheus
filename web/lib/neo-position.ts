@@ -88,10 +88,6 @@ interface PositionOptions {
 	/** Re-anchor inside the viewport instead of strict placement;
 	 *  inline max-* cleared, auto-flip skipped. Default false. */
 	clamp?: boolean;
-	/** Element used to find the nearest <neo-boundary>. Defaults to anchor.
-	 *  Useful for point-anchored overlays whose synthetic anchor lives in
-	 *  document.body while the overlay host is inside a boundary. */
-	boundaryContext?: Element;
 	/** Ignore a positioning-scoped <neo-boundary> and size against the viewport. */
 	ignorePositioningBoundary?: boolean;
 	/** Keep the configured primary side even when the opposite side has more room. */
@@ -152,7 +148,7 @@ function isClippedByDialog(panel: HTMLElement): boolean {
  * Clamp: re-anchor inside the viewport, inline max-* cleared, auto-flip skipped.
  */
 export function positionPanel(
-	anchor: HTMLElement,
+	anchor: HTMLElement | DOMRect,
 	panel: HTMLElement,
 	placement: Placement,
 	edgeOffset: number,
@@ -163,7 +159,7 @@ export function positionPanel(
 }
 
 export function positionPanelResult(
-	anchor: HTMLElement,
+	anchor: HTMLElement | DOMRect,
 	panel: HTMLElement,
 	placement: Placement,
 	edgeOffset: number,
@@ -171,14 +167,16 @@ export function positionPanelResult(
 	opts: PositionOptions = {},
 ): PositionResult {
 	raiseInDialog(panel);
-	const rtl = isRTL(anchor);
+	// A rect, such as the pointer position, has no direction or boundary of its own.
+	const context = anchor instanceof DOMRect ? panel : anchor;
+	const rtl = isRTL(context);
 	if (rtl) placement = mirrorInline(placement);
 	const clamp = !!opts.clamp;
 	const minOpenHeight = Math.max(0, opts.minOpenHeight ?? 0);
 	const minOpenWidth = Math.max(0, opts.minOpenWidth ?? 0);
 
 	// getBoundingClientRect coords, converted to fixed coords once, at the end.
-	const t = anchor.getBoundingClientRect();
+	const t = anchor instanceof DOMRect ? anchor : anchor.getBoundingClientRect();
 	panel.style.maxWidth = "";
 	panel.style.maxHeight = "";
 	const c = panel.getBoundingClientRect();
@@ -201,9 +199,7 @@ export function positionPanelResult(
 	let wT = view.top;
 	let wR = view.right;
 	let wB = view.bottom;
-	const positioningBoundary = opts.ignorePositioningBoundary
-		? null
-		: scopingBoundary(opts.boundaryContext ?? anchor, "positioning");
+	const positioningBoundary = opts.ignorePositioningBoundary ? null : scopingBoundary(context, "positioning");
 	const bRect = positioningBoundary ? boundaryRect(positioningBoundary) : null;
 	if (bRect) {
 		wL = Math.max(view.left, bRect.left);

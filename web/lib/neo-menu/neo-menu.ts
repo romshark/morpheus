@@ -39,12 +39,12 @@ export class NeoMenu extends HTMLElement {
 	panel: HTMLElement | null = null;
 
 	// trigger: the parent <neo-button>, or null when context-menu-hosted.
-	// anchorEl: positionPanel's reference (the button, or pointAnchor).
 	trigger: HTMLElement | null = null;
 	returnFocusEl: HTMLElement | null = null;
 	#hostEl: HTMLElement | null = null;
-	#anchorEl: HTMLElement | null = null;
-	#pointAnchor: HTMLElement | null = null;
+	// Where a context menu opened. Not an element, because a morph of <body>
+	// would remove it, and removing it during a morph would end that morph.
+	#point: DOMRect | null = null;
 	#internals: ElementInternals;
 	#push = false;
 	// aria-haspopup on the trigger is this menu's only where the server rendered
@@ -190,7 +190,6 @@ export class NeoMenu extends HTMLElement {
 			// Button is the trigger + anchor.
 			this.trigger = host;
 			this.returnFocusEl = host;
-			this.#anchorEl = host;
 			if (host !== this.#haspopupTrigger) {
 				this.#haspopupTrigger = host;
 				this.#ownsHaspopup = !host.hasAttribute("aria-haspopup");
@@ -201,12 +200,7 @@ export class NeoMenu extends HTMLElement {
 			host.addEventListener("keydown", this.#onTriggerKeyDown);
 		}
 		// context-menu host: it calls openAtPoint() and sets returnFocusEl;
-		// no trigger listeners here. unbindStructure() cleared anchorEl;
-		// the point span survives rebinds. Restore it or a post-morph
-		// reposition snaps to 0,0.
-		if (!this.#anchorEl && this.#pointAnchor) {
-			this.#anchorEl = this.#pointAnchor;
-		}
+		// no trigger listeners here.
 
 		panel.addEventListener("keydown", this.#onPanelKeyDown);
 		panel.addEventListener("mouseover", this.#onPanelMouseOver);
@@ -233,7 +227,6 @@ export class NeoMenu extends HTMLElement {
 		this.#childObserver = null;
 		this.trigger = null;
 		this.#hostEl = null;
-		this.#anchorEl = null;
 		this.panel = null;
 	}
 
@@ -287,8 +280,6 @@ export class NeoMenu extends HTMLElement {
 		this.#hostObserver = null;
 		this.#pushMQL?.removeEventListener("change", this.#onPushMQChange);
 		this.#pushMQL = null;
-		this.#pointAnchor?.remove();
-		this.#pointAnchor = null;
 		this.#ready = false;
 	}
 
@@ -373,18 +364,8 @@ export class NeoMenu extends HTMLElement {
 	}
 
 	// Open anchored at a viewport point (the context-menu entry path).
-	// A fixed 1px element feeds the shared positionPanel unchanged.
 	openAtPoint(x: number, y: number): void {
-		if (!this.#pointAnchor) {
-			const a = document.createElement("span");
-			a.setAttribute("aria-hidden", "true");
-			a.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;";
-			document.body.appendChild(a);
-			this.#pointAnchor = a;
-		}
-		this.#pointAnchor.style.left = `${Math.round(x)}px`;
-		this.#pointAnchor.style.top = `${Math.round(y)}px`;
-		this.#anchorEl = this.#pointAnchor;
+		this.#point = new DOMRect(Math.round(x), Math.round(y), 1, 1);
 		// applyOpen repositions+refocuses whether or not it was already
 		// open (re-open at a new point), and only emits neo-menu-open on
 		// a real closed->open transition.
@@ -616,7 +597,7 @@ export class NeoMenu extends HTMLElement {
 		if (!this.hasAttribute("open")) return;
 		const target = e.target as Node | null;
 		if (target && this.contains(target)) return;
-		const ref = this.trigger ?? this.#hostEl ?? this.#anchorEl;
+		const ref = this.trigger ?? this.#hostEl;
 		const scroller =
 			target === document || target === document.documentElement
 				? document.documentElement
@@ -635,14 +616,14 @@ export class NeoMenu extends HTMLElement {
 	};
 
 	#position(): void {
-		if (!this.#anchorEl || !this.panel) return;
+		const anchor = this.trigger ?? this.#point;
+		if (!anchor || !this.panel) return;
 		const placement = (this.getAttribute("placement") as Placement | null) ?? "bottom-start";
 		const minFitHeight = resolveCssLengthPxOrContent(this, "--neo-menu-min-fit-height", "content");
 		const minFitWidth = resolveCssLengthPxOrContent(this, "--neo-menu-min-fit-width", "content");
 		const edgeOffset = resolveCssLengthPx(this, "--neo-menu-screen-offset");
-		positionPanel(this.#anchorEl, this.panel, placement, edgeOffset, 4, {
+		positionPanel(anchor, this.panel, placement, edgeOffset, 4, {
 			clamp: boolAttr(this.configSource("clamp-placement"), "clamp-placement", false),
-			boundaryContext: this,
 			minFitHeight,
 			minFitWidth,
 		});

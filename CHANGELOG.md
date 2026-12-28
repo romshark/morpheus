@@ -37,6 +37,9 @@ This file records the notable changes of each release in the format of [Keep a C
 - Stop a `<neo-popover>`, `<neo-dialog>` and `<neo-drawer>` without a trigger from taking the trigger of one nested in its content, which froze the page.
 - Open a `<neo-dialog>` and `<neo-contextmenu>` with a trigger in a wrapper that a morph replaces. It did nothing.
 - Keep the open popover of a `<neo-breadcrumb>` with 1 hidden link open through a morph and a resize of its container. It closed.
+- Keep a `<neo-contextmenu>` at the pointer after a morph of the whole page. It opened in the top left corner from then on.
+- Remove old content when a morph of the whole page removes a `<neo-contextmenu>` that was opened before. Elements added after the opening could stay.
+- Open a `<neo-contextmenu>` inside an element with `dir="rtl"` to the left of the pointer. Only `dir` on the page counted.
 - Keep focus, the text selection and the scroll position in an open `<neo-dialog>` and `<neo-drawer>` through a morph. Focus jumped to the first button while the user was typing.
 - Keep a `<neo-dialog>` and `<neo-drawer>` open through a morph when the server renders `open`. It disappeared.
 - Close a `<neo-dialog>` and `<neo-drawer>` when 1 server response patches the page and closes it. The page stayed blocked.
