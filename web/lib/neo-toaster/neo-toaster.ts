@@ -279,6 +279,13 @@ export class NeoToaster extends HTMLElement {
 						else dropExit(el);
 						this.#updateLayout();
 					}
+					if (
+						record.attributeName === "data-neo-toast-removed" &&
+						!el.hasAttribute("data-neo-toast-removed") &&
+						entry.removalTimer !== null
+					) {
+						this.#cancelToastRemoval(entry);
+					}
 					if (record.attributeName === "duration") {
 						this.#refreshToastDuration(entry);
 					}
@@ -331,6 +338,9 @@ export class NeoToaster extends HTMLElement {
 						// run the animated leave; `removeToast` pulls it out for
 						// real after `REMOVE_DELAY_MS`.
 						this.appendChild(n);
+						// No server renders this mark. A morph that sends the toast again strips it,
+						// which may be the only change to the toast.
+						n.setAttribute("data-neo-toast-removed", "");
 						resumeExit(n);
 						this.#removeToast(entry, "remove");
 						return;
@@ -354,7 +364,7 @@ export class NeoToaster extends HTMLElement {
 			childList: true,
 			subtree: true,
 			attributes: true,
-			attributeFilter: ["duration", "data-neo-toast-leaving"],
+			attributeFilter: ["duration", "data-neo-toast-leaving", "data-neo-toast-removed"],
 		});
 
 		for (const child of Array.from(this.children)) {
