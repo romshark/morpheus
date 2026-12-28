@@ -764,7 +764,7 @@ func PageInputGroup(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<p class=\"demo-note\">When the inner input goes disabled, the group mirrors that to its own <code>aria-disabled</code> and the whole assembly fades together.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<p class=\"demo-note\">When every input, select and combobox in the group is disabled, the group sets its own <code>aria-disabled</code> and the whole assembly fades together.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -819,8 +819,6 @@ var inputGroupDoc = ComponentDoc{
 			Description: templ.Raw("A direct passive text, unit, or shortcut addon.")},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-input-group-addon-padding", Default: "0 0.6rem",
-			Description: templ.Raw("Inline padding of text and button addons.")},
 		{Name: "--neo-input-group-addon-bg", Default: "color-mix(in srgb, var(--page-fg) 4%, transparent)",
 			Description: templ.Raw("Background fill distinguishing addons from the input surface.")},
 	},

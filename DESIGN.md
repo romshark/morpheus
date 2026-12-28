@@ -32,7 +32,7 @@ Each behavioral component assumes that, at any time:
 1. Light-DOM content can change (from a morph).
 2. The parent bounding box can resize dynamically.
 3. It is controlled declaratively from a template render being patched in, not through imperative JavaScript.
-4. Its children can arrive after it connects. When the bundle loads before the markup, the parser connects the element at its start tag.
+4. Its children can arrive after it connects. When the bundle loads before the markup, the parser connects the element at its start tag. A morph can also insert an element empty and fill it later.
 
 ## Attribute Contract
 
@@ -117,7 +117,8 @@ Because a morph can replace the host or its children at any time:
 ## Styling
 
 - Style hooks are `[data-neo-<component>-<part>]` attribute marks, not CSS classes. A mark survives a morph like any other attribute. A mark names a part of the markup (which element is the header, the trigger, the panel), never a runtime state; derived state is a custom state (see [Internal state](#internal-state)).
-- Theming uses CSS custom properties: `--neo-*` component tokens over `--page-*` page tokens. A theme overrides variables, not selectors.
+- Theming uses CSS custom properties, with `--neo-*` component tokens over `--page-*` page tokens.
+- A component adds a variable only where a selector falls short, as with a value shared by several declarations or elements, a value inside a compound one, or a token shared across components like `--neo-button-*`. Anything a part or mark can reach is styled through it, because every variable is public API.
 - The text and box row controls (button, toggle, text input, textarea, select, combobox) share one `size` scale, which keeps a small or large button, input, and select lined up in the same row. Each step derives from the page spacing unit, which carries a theme's density change through every size. Small fixed-glyph controls (checkbox, radio, switch, rating, kbd) and the 2D color field carry their own sizing.
 - CSS that keys on a boolean attribute treats the explicit false form as off, not just absence. This includes interactive state. Until the element upgrades and reflects its state, the attribute holds the value the template rendered, such as `checked="false"`.
 - Components respond to forced-colors, `prefers-reduced-motion`, text scaling, and target-size requirements, and do not encode meaning in color alone.
@@ -162,6 +163,7 @@ Required for every interactive component:
 - Do not rely on CSS state alone; assistive tech reads semantics, not classes.
 - Implement the full APG keyboard contract, not only `Enter`.
 - Logical focus order, visible `:focus-visible`, predictable focus movement.
+- A focus ring stays whole inside a clipping or scrolling ancestor. A standalone control draws it outside its box, and an item that fills its container (an option, a row, a tree item) draws it inside. Focus scrolling stops short of a scroll container's edge by the width of an outside ring.
 - No keyboard traps unless intentionally modal-like with a valid escape path.
 - Interactive host: `tabindex="0"`. Disabled host: `tabindex="-1"`.
 - On re-enable, restore the caller-supplied `tabindex`; do not hard-code `"0"`.

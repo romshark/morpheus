@@ -36,6 +36,7 @@ func PageCard() string           { return "/card/" }
 func PageCarousel() string       { return "/carousel/" }
 func PageCheckbox() string       { return "/checkbox/" }
 func PageClipcopy() string       { return "/clipcopy/" }
+func PageCollapsible() string    { return "/collapsible/" }
 func PageCombobox() string       { return "/combobox/" }
 func PageCompare() string        { return "/compare/" }
 func PageContextMenu() string    { return "/context-menu/" }
@@ -66,6 +67,7 @@ func PageRadioGroup() string     { return "/radio-group/" }
 func PageRating() string         { return "/rating/" }
 func PageResizable() string      { return "/resizable/" }
 func PageRevealable() string     { return "/revealable/" }
+func PageScroller() string       { return "/scroller/" }
 func PageSelect() string         { return "/select/" }
 func PageSidebar() string        { return "/sidebar/" }
 func PageSkeleton() string       { return "/skeleton/" }

@@ -177,13 +177,9 @@ var breadcrumbDoc = ComponentDoc{
 			)},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-breadcrumb-gap", Default: "calc(var(--page-spacing, 0.25rem) * 2)",
-			Description: templ.Raw("Gap between trail items and separators.")},
 		{Name: "--neo-breadcrumb-color", Default: "var(--muted, currentColor)",
 			Description: templ.Raw("Color of non-current links and separators.")},
 		{Name: "--neo-breadcrumb-current-color", Default: "var(--page-fg, currentColor)",
 			Description: templ.Raw("Color of the current page and hovered links.")},
-		{Name: "--neo-breadcrumb-separator-size", Default: "0.85em",
-			Description: templ.Raw("Separator font size.")},
 	},
 }

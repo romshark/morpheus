@@ -2,47 +2,59 @@ package examples
 
 import "github.com/romshark/morpheus/neo"
 
+var lightboxGalleryPhotos = []struct{ Value, Img, Title, Date string }{
+	{"1", "/static/jar_1.webp", "Terracotta lekythos (oil flask)", "ca. 550-530 BCE"},
+	{"2", "/static/jar_2.webp", "Lekythos (oil flask)", "ca. 460 BCE"},
+	{"3", "/static/jar_3.webp", "Terracotta amphora (jar)", "ca. 550 BCE"},
+	{"4", "/static/jar_4.webp", "Terracotta lekythos (oil flask)", "ca. 550-530 BCE"},
+	{"5", "/static/jar_5.webp", "Terracotta amphora (jar)", "ca. 490 BCE"},
+	{"6", "/static/jar_6.webp", "Terracotta olpe (jug)", "ca. 520 BCE"},
+}
+
 templ LightboxGallery() {
-	<div data-signals="{gallery_active: '1'}">
-		@neo.LightboxAttrs(neo.LightboxOpts{Transition: neo.Set(neo.LightboxTransitionFade)}, templ.Attributes{
-			"aria-label": "Jar gallery",
-		}) {
+	<div data-signals="{lightbox_photo: '1'}">
+		@neo.LightboxAttrs(neo.LightboxOpts{AriaLabel: neo.Set("Greek vases")}, templ.Attributes{"class": "lightbox-gallery"}) {
 			<ul class="lightbox-gallery-grid">
-				for _, n := range []string{"1", "2", "3", "4", "5", "6"} {
+				for _, v := range lightboxGalleryPhotos {
 					<li>
 						<button
 							{ neo.LightboxTrigger()... }
-							data-on:click={ "$gallery_active = '" + n + "'" }
+							data-on:click={ "$lightbox_photo = '" + v.Value + "'" }
 							class="lightbox-gallery-thumb"
 						>
-							<img src={ "/static/jar_" + n + ".webp" } alt={ "Jar " + n } class="lightbox-gallery-thumb-img"/>
+							<img src={ v.Img } alt={ v.Title }/>
 						</button>
 					</li>
 				}
 			</ul>
 			<div { neo.LightboxContent()... } class="lightbox-gallery-content">
-				@neo.CarouselAttrs(neo.CarouselOpts{Loop: neo.Set(true), Dots: neo.Set(true)}, templ.Attributes{
-					"data-attr:value":             "$gallery_active",
-					"data-on:neo-carousel-change": "$gallery_active = evt.detail.value",
+				@neo.CarouselAttrs(neo.CarouselOpts{
+					Loop:      neo.Set(true),
+					Dots:      neo.Set(true),
+					AriaLabel: neo.Set("Greek vases"),
+				}, templ.Attributes{
+					"data-attr:value":             "$lightbox_photo",
+					"data-on:neo-carousel-change": "$lightbox_photo = evt.detail.value",
 					"class":                       "lightbox-gallery-carousel",
 				}) {
 					@neo.CarouselTrack() {
-						for _, n := range []string{"1", "2", "3", "4", "5", "6"} {
-							@neo.CarouselSlideAttrs(n, templ.Attributes{
-								"class": "lightbox-gallery-slide",
-							}) {
-								<img src={ "/static/jar_" + n + ".webp" } alt={ "Jar " + n } class="lightbox-gallery-slide-img"/>
+						for _, v := range lightboxGalleryPhotos {
+							@neo.CarouselSlideAttrs(v.Value, templ.Attributes{"class": "lightbox-gallery-slide"}) {
+								<img src={ v.Img } alt={ v.Title }/>
+								<p>{ v.Title }, { v.Date }</p>
 							}
 						}
 					}
-					<button aria-label="Previous image" class="lightbox-gallery-nav lightbox-gallery-nav-prev" { neo.CarouselPrev()... }>&lsaquo;</button>
-					<button aria-label="Next image" class="lightbox-gallery-nav lightbox-gallery-nav-next" { neo.CarouselNext()... }>&rsaquo;</button>
+					<neo-button { neo.CarouselPrev()... } aria-label="Previous photo" class="lightbox-gallery-nav">
+						<neo-icon name="chevron-left"></neo-icon>
+					</neo-button>
+					<neo-button { neo.CarouselNext()... } aria-label="Next photo" class="lightbox-gallery-nav">
+						<neo-icon name="chevron-right"></neo-icon>
+					</neo-button>
 				}
-				<button
-					{ neo.LightboxClose()... }
-					aria-label="Close gallery"
-					class="lightbox-gallery-close"
-				>&times;</button>
+				<neo-button { neo.LightboxClose()... } aria-label="Close" class="lightbox-gallery-close">
+					<neo-icon name="x"></neo-icon>
+				</neo-button>
 			</div>
 		}
 	</div>

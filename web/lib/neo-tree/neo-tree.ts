@@ -1,10 +1,14 @@
 // The chevron and animation-wrapper markup lives in shadow so a fat morph
 // reaching the host can't strip it; manual slot assignment projects the
-// label and nested items, and slot= is never written to light DOM so a
-// morph can't reconcile it away either.
+// label and nested items without a slot= in light DOM, which a morph would
+// reconcile away.
 
 import { boolCommand } from "../command";
 import { logicalArrow } from "../direction";
+import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
+import "../print-slots";
+
+const ITEM_ARIA = ["role", "tabindex", "aria-expanded"];
 
 const TREE_TEMPLATE = document.createElement("template");
 TREE_TEMPLATE.innerHTML = `<slot></slot>`;
@@ -29,9 +33,9 @@ ITEM_TEMPLATE.innerHTML = `
     display: flex;
     align-items: center;
     gap: var(--neo-tree-row-gap, 0.5rem);
-    padding: var(--neo-tree-row-padding, 0.3rem 0.5rem);
+    padding: calc(var(--page-spacing, 0.25rem) * 1.25) calc(var(--page-spacing, 0.25rem) * 2);
     cursor: pointer;
-    border-radius: var(--neo-tree-row-radius, 0.25rem);
+    border-radius: var(--page-radius, 0.25rem);
     user-select: none;
     -webkit-user-select: none;
     color: var(--page-fg);
@@ -40,11 +44,11 @@ ITEM_TEMPLATE.innerHTML = `
       var(--neo-easing, ease);
   }
   [data-neo-tree-row]:hover {
-    background: var(--neo-tree-row-hover-bg, rgba(127, 127, 127, 0.12));
+    background: rgba(127, 127, 127, 0.12);
   }
   :host(:focus-visible) [data-neo-tree-row] {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
+    outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+    outline-offset: calc(-1 * var(--neo-focus-ring-width));
   }
   [data-neo-tree-chevron] {
     display: inline-flex;
@@ -76,7 +80,7 @@ ITEM_TEMPLATE.innerHTML = `
   [data-neo-tree-children] {
     display: grid;
     grid-template-rows: 0fr;
-    padding-left: var(--neo-tree-indent, 1.25rem);
+    padding-inline-start: calc(var(--page-spacing, 0.25rem) * 5);
     transition: grid-template-rows
       var(--neo-tree-duration, calc(200ms * var(--neo-duration-scale, 1)))
       var(--neo-easing, ease);
@@ -120,8 +124,9 @@ ITEM_TEMPLATE.innerHTML = `
 
 export class NeoTree extends HTMLElement {
 	#observer: MutationObserver | null = null;
-	// Id of the item that last held focus, for restoration after a morph.
-	#focusedItemId = "";
+	#roleObserver: MutationObserver | null = null;
+	// Item that last held focus, for restoration after a morph or a collapse.
+	#focusedItem: HTMLElement | null = null;
 
 	constructor() {
 		super();
@@ -130,16 +135,18 @@ export class NeoTree extends HTMLElement {
 	}
 
 	connectedCallback() {
-		if (!this.hasAttribute("role")) this.setAttribute("role", "tree");
+		this.#syncRole();
+		this.#roleObserver = observeManagedAttrs(this, ["role"], this.#syncRole);
 		this.addEventListener("keydown", this.#onKeyDown);
 		this.addEventListener("focusin", this.#onFocusIn);
 		this.addEventListener("focusout", this.#onFocusOut);
 		queueMicrotask(() => this.#ensureEntry());
 		// The roving tabindex is kit-set and absent from SSR. A fat morph
-		// strips it (leaving no tab stop) and blurs a focused item to
-		// <body>. connectedCallback runs once; re-establish a tab stop and
-		// reseat focus after every morph. The observer settles even though
-		// the callbacks write tabindex themselves because they are idempotent.
+		// strips it (leaving no tab stop) and blurs a focused item to <body>.
+		// connectedCallback runs once; re-establish a tab stop and reseat focus
+		// after every morph. A collapse can hide both, which `expanded` reports.
+		// The observer settles even though the callbacks write tabindex
+		// themselves because they are idempotent.
 		this.#observer = new MutationObserver(() => {
 			this.#ensureEntry();
 			this.#restoreFocusIfLost();
@@ -148,7 +155,7 @@ export class NeoTree extends HTMLElement {
 			childList: true,
 			subtree: true,
 			attributes: true,
-			attributeFilter: ["tabindex"],
+			attributeFilter: ["tabindex", "expanded"],
 		});
 	}
 
@@ -158,32 +165,59 @@ export class NeoTree extends HTMLElement {
 		this.removeEventListener("focusout", this.#onFocusOut);
 		this.#observer?.disconnect();
 		this.#observer = null;
+		this.#roleObserver?.disconnect();
+		this.#roleObserver = null;
 	}
 
-	// Make the first visible item the tab-stop unless one already is.
+	#syncRole = () => {
+		if (!this.hasAttribute("role")) this.setAttribute("role", "tree");
+	};
+
+	// Keep the tab stop on a visible item: the current one, the focused one if a
+	// morph stripped its tabindex, the collapsed item that hides it, or the first.
 	#ensureEntry() {
 		const items = this.#allItems();
 		if (items.length === 0) return;
-		if (items.some((it) => it.tabIndex === 0)) return;
-		const first = visibleItems(this)[0] ?? items[0];
-		first.tabIndex = 0;
+		const stop = items.find((it) => it.tabIndex === 0);
+		const last = stop ?? items.find((it) => it === this.#focusedItem);
+		const entry = last ? visibleEntry(last, this) : (visibleItems(this)[0] ?? items[0]);
+		if (entry === stop) return;
+		if (stop) stop.tabIndex = -1;
+		entry.tabIndex = 0;
 	}
 
-	// Reseat focus on the item whose id matches #focusedItemId if a morph
-	// stripped its tabindex (blurring it to <body>). Drops the target when
-	// the item is gone so a later patch re-adding the id can't grab focus.
+	// Reseat focus after a morph stripped the tabindex of #focusedItem or
+	// replaced it (found by id), blurring it to <body>, or after a collapse hid
+	// it. Drops the target when it can't take focus so a later patch can't grab it.
 	#restoreFocusIfLost() {
-		if (!this.#focusedItemId) return;
-		if (this.contains(document.activeElement)) return;
+		const last = this.#focusedItem;
+		if (!last) return;
 		const ae = document.activeElement;
-		if (ae && ae !== document.body) return;
-		const item = this.querySelector<HTMLElement>(`neo-tree-item[id="${CSS.escape(this.#focusedItemId)}"]`);
-		if (!item || !this.contains(item)) {
-			this.#focusedItemId = "";
+		const within = this.contains(ae);
+		if (!within && ae && ae !== document.body) return;
+		const item = this.contains(last) ? last : this.#itemById(last.id);
+		if (!item) {
+			this.#focusedItem = null;
 			return;
 		}
-		item.tabIndex = 0;
-		item.focus();
+		if (item !== last) {
+			// The parent slots the replacement in its own observer, which can run
+			// after this one, and an unslotted item can't take focus.
+			this.#focusedItem = item;
+			queueMicrotask(() => this.#restoreFocusIfLost());
+			return;
+		}
+		const entry = visibleEntry(item, this);
+		if (within && entry === item) return;
+		// Written only when missing. An unconditional write re-fires the observer
+		// forever if the entry can't take focus.
+		if (!entry.hasAttribute("tabindex")) entry.tabIndex = -1;
+		entry.focus();
+		if (document.activeElement !== entry) this.#focusedItem = null;
+	}
+
+	#itemById(id: string): HTMLElement | null {
+		return id ? this.querySelector<HTMLElement>(`neo-tree-item[id="${CSS.escape(id)}"]`) : null;
 	}
 
 	#allItems(): HTMLElement[] {
@@ -195,7 +229,7 @@ export class NeoTree extends HTMLElement {
 		if (!target) return;
 		const item = target.closest<HTMLElement>("neo-tree-item");
 		if (!item || !this.contains(item)) return;
-		this.#focusedItemId = item.id || "";
+		this.#focusedItem = item;
 		for (const it of this.#allItems()) {
 			it.tabIndex = it === item ? 0 : -1;
 		}
@@ -205,15 +239,17 @@ export class NeoTree extends HTMLElement {
 		const next = e.relatedTarget as Node | null;
 		if (next && this.contains(next)) return;
 		if (next) {
-			this.#focusedItemId = "";
+			this.#focusedItem = null;
 			return;
 		}
 		// A blur to nothing comes from a morph strip (the observer reseats
 		// focus first, same microtask checkpoint) or a real click-away. Drop
-		// the target only if focus is still gone after the observer ran.
+		// the target only if focus is still gone after the observer ran. A
+		// removed item is left to the observer, which runs later in that case.
 		queueMicrotask(() => {
 			if (this.contains(document.activeElement)) return;
-			this.#focusedItemId = "";
+			if (!this.contains(this.#focusedItem)) return;
+			this.#focusedItem = null;
 		});
 	};
 
@@ -280,6 +316,7 @@ export class NeoTreeItem extends HTMLElement {
 	#chevron: HTMLElement;
 	#row: HTMLElement;
 	#childObserver: MutationObserver | null = null;
+	#ariaObserver: MutationObserver | null = null;
 	#branch = false;
 	// Expanded intent; `expanded` reflects it (see command). Survives a morph
 	// that strips the attribute so a fat morph omitting `expanded` can't
@@ -300,24 +337,22 @@ export class NeoTreeItem extends HTMLElement {
 	}
 
 	connectedCallback() {
-		if (!this.hasAttribute("role")) this.setAttribute("role", "treeitem");
-		if (!this.hasAttribute("tabindex")) this.tabIndex = -1;
 		// Explicit expanded / expanded="false" commands intent; absent keeps it.
 		const cmd = boolCommand(this, "expanded");
 		if (cmd !== null) this.#expandedIntent = cmd;
 		this.#reflectExpanded();
 		if (!this.#childObserver) {
-			// Morph may replace direct children wholesale; re-run slot
-			// assignment on every childList change.
+			// Morph may replace direct children wholesale;
+			// re-run slot assignment on every childList change.
 			this.#childObserver = new MutationObserver(() => this.#assignSlots());
 			this.#childObserver.observe(this, { childList: true });
-			// Click delegation lives on the shadow row, not the host. A
-			// click on the chevron (in shadow) would be retargeted to the
+			this.#ariaObserver = observeManagedAttrs(this, ITEM_ARIA, () => this.#syncAria());
+			// Click delegation lives on the shadow row, not the host.
+			// A click on the chevron (in shadow) would be retargeted to the
 			// host at the shadow boundary, and a host-level listener can't
 			// tell it apart from a click outside the row; binding to the
 			// row makes the chevron + padding + slotted label a single click
-			// surface and lets us use composedPath() to gate on author
-			// controls.
+			// surface and lets us use composedPath() to gate on author controls.
 			this.#row.addEventListener("click", this.#onClick);
 			this.addEventListener("keydown", this.#onKeyDown);
 		}
@@ -327,6 +362,8 @@ export class NeoTreeItem extends HTMLElement {
 	disconnectedCallback() {
 		this.#childObserver?.disconnect();
 		this.#childObserver = null;
+		this.#ariaObserver?.disconnect();
+		this.#ariaObserver = null;
 		this.#row.removeEventListener("click", this.#onClick);
 		this.removeEventListener("keydown", this.#onKeyDown);
 	}
@@ -335,8 +372,8 @@ export class NeoTreeItem extends HTMLElement {
 		if (this.#reflectingExpanded) return;
 		const cmd = boolCommand(this, "expanded");
 		if (cmd !== null) this.#expandedIntent = cmd;
-		// Absent re-asserts intent for the [expanded] CSS; explicit normalizes
-		// the "true"/"false" form to bare / removed.
+		// Absent re-asserts intent for the [expanded] CSS;
+		// explicit normalizes the "true"/"false" form to bare / removed.
 		this.#reflectExpanded();
 	}
 
@@ -353,8 +390,8 @@ export class NeoTreeItem extends HTMLElement {
 		);
 	}
 
-	// State -> attribute, guarded so it isn't read back as a command. The bare
-	// `expanded` attribute stays in sync with intent, which lets the
+	// State -> attribute, guarded so it isn't read back as a command.
+	// The bare `expanded` attribute stays in sync with intent, which lets the
 	// keyboard-nav and visibility helpers keep reading hasAttribute("expanded").
 	#reflectExpanded() {
 		this.#reflectingExpanded = true;
@@ -407,15 +444,17 @@ export class NeoTreeItem extends HTMLElement {
 		// attribute is outranked by our `display:inline-flex` rule.
 		this.#chevron.style.display = this.#branch || hasUserIcon ? "" : "none";
 		this.#childrenWrapper.style.display = this.#branch ? "" : "none";
-		// Custom icon -> suppress the 90deg rotation on expand; the class
-		// gates the shadow CSS rule.
+		// Custom icon -> suppress the 90deg rotation on expand;
+		// the class gates the shadow CSS rule.
 		this.#chevron.classList.toggle("has-user-icon", hasUserIcon);
 		this.#syncAria();
 	}
 
 	#syncAria() {
+		if (!this.hasAttribute("role")) this.setAttribute("role", "treeitem");
+		if (!this.hasAttribute("tabindex")) this.tabIndex = -1;
 		if (this.#branch) {
-			this.setAttribute("aria-expanded", String(this.hasAttribute("expanded")));
+			setAttrIfChanged(this, "aria-expanded", String(this.hasAttribute("expanded")));
 		} else {
 			this.removeAttribute("aria-expanded");
 		}
@@ -427,8 +466,7 @@ export class NeoTreeItem extends HTMLElement {
 		// Walk composedPath from the click target up to the shadow row.
 		// Any author-supplied interactive control between them (buttons /
 		// links / form fields inside the slotted label) claims the click.
-		// Once we cross the row we stop; ancestors above the row aren't
-		// part of it.
+		// Once we cross the row we stop; ancestors above the row aren't part of it.
 		const path = e.composedPath();
 		for (const node of path) {
 			if (node === this.#row) break;
@@ -449,7 +487,7 @@ export class NeoTreeItem extends HTMLElement {
 		if (e.key === "Enter" || e.key === " ") {
 			if (!this.#branch) return;
 			e.preventDefault();
-			this.setExpanded(!this.hasAttribute("expanded"));
+			if (!e.repeat) this.setExpanded(!this.hasAttribute("expanded"));
 		}
 	};
 }
@@ -464,6 +502,15 @@ function visibleItems(root: HTMLElement): HTMLElement[] {
 	};
 	walk(root);
 	return result;
+}
+
+// The item itself, or the outermost collapsed ancestor that hides it.
+function visibleEntry(item: HTMLElement, root: HTMLElement): HTMLElement {
+	let entry = item;
+	for (let p = parentItem(item, root); p; p = parentItem(p, root)) {
+		if (!p.hasAttribute("expanded")) entry = p;
+	}
+	return entry;
 }
 
 function nextVisible(item: HTMLElement, root: HTMLElement): HTMLElement | null {

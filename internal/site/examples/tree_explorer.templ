@@ -61,7 +61,7 @@ templ treeExplorerRow(n treeExplorerNode) {
 
 templ TreeExplorer() {
 	<neo-layout class="sidebar-preview sidebar-preview--fill">
-		<neo-sidebar id="tree-sidebar" overlay-breakpoint="24rem">
+		@neo.SidebarAttrs(neo.SidebarOpts{OverlayBreakpoint: neo.Set("24rem")}, templ.Attributes{"id": "tree-sidebar"}) {
 			@neo.SidebarHeader() {
 				<span>Files</span>
 			}
@@ -72,7 +72,7 @@ templ TreeExplorer() {
 					}
 				}
 			</div>
-		</neo-sidebar>
+		}
 		<neo-layout class="sidebar-preview-main" column>
 			<header class="sidebar-preview-bar">
 				<neo-button

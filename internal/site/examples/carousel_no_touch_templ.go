@@ -14,7 +14,7 @@ import (
 	"strconv"
 )
 
-// No-touch edge prev/next floating over the track (top:50% + translate).
+// No-touch edge prev/next floating over the track.
 // The bg wash + shadow keep them legible on any tile.
 func CarouselNoTouch() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {

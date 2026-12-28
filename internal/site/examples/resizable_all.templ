@@ -12,16 +12,14 @@ templ ResizableAll() {
 			neo.ResizableTopRight |
 			neo.ResizableBottomLeft |
 			neo.ResizableBottomRight),
-		Width:     neo.Set("24rem"),
-		Height:    neo.Set("12rem"),
-		MinWidth:  neo.Set("14rem"),
-		MinHeight: neo.Set("7rem"),
 	}, templ.Attributes{
 		"class": "resizable-demo",
 	}) {
-		<neo-layout column align-items="center" justify-content="center" gap="xs">
+		<neo-layout column align-items="center" gap="xs">
 			<strong>Drag any edge or corner</strong>
-			<span>full handle set</span>
+			@neo.Badge(neo.BadgeOpts{}) {
+				full handle set
+			}
 		</neo-layout>
 	}
 }

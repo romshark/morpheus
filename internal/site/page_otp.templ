@@ -14,7 +14,8 @@ templ PageOTP(morpheusVersion string) {
 			<p class="intro">
 				Component <code>{ "<neo-otp>" }</code> is a code input with
 				1 box per character, for one-time codes, PINs and similar
-				keys. <code>mask</code> sets the boxes and what each one
+				keys. @AnchorCode("#attributes-mask", "mask")
+				sets the boxes and what each one
 				accepts. A single native input underneath handles paste,
 				autofill and screen readers.
 			</p>
@@ -52,7 +53,7 @@ templ PageOTP(morpheusVersion string) {
 				Groups
 			}
 			<p class="demo-note">
-				Non-slot characters in <code>mask</code>, such as
+				Non-slot characters in @AnchorCode("#attributes-mask", "mask")&comma; such as
 				<code>-</code>, split the boxes into groups and are drawn
 				between them. <code>\</code> makes a slot character a
 				separator, here <code>#</code>. A space splits without a
@@ -83,8 +84,8 @@ templ PageOTP(morpheusVersion string) {
 				Placeholder
 			}
 			<p class="demo-note">
-				A single character fills every empty box. A longer
-				<code>placeholder</code> sets 1 character per box.
+				A single character fills every empty box. A longer @AnchorCode("#attributes-placeholder", "placeholder")
+				sets 1 character per box.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -97,9 +98,9 @@ templ PageOTP(morpheusVersion string) {
 				PIN
 			}
 			<p class="demo-note">
-				<code>conceal</code> shows dots, or the glyph in
-				<code>--neo-otp-conceal-glyph</code>.
-				<code>{ `autocomplete="off"` }</code> stops the browser
+				@AnchorCode("#attributes-conceal", "conceal")
+				shows dots, or the glyph set on @AnchorCode("#parts-conceal", "::part(conceal)::before")&period; @AnchorCode("#attributes-autocomplete", `autocomplete="off"`)
+				stops the browser
 				from suggesting codes from text messages.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
@@ -114,8 +115,8 @@ templ PageOTP(morpheusVersion string) {
 			}
 			<p class="demo-note">
 				The boxes run left to right even in a right-to-left
-				page, as digits do in Arabic text. Set
-				<code>{ `dir="rtl"` }</code> on the element for a code in
+				page, as digits do in Arabic text. Set @AnchorCode("#attributes-dir", `dir="rtl"`)
+				on the element for a code in
 				a right-to-left script. The arrow keys follow the screen.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
@@ -147,7 +148,7 @@ templ PageOTP(morpheusVersion string) {
 				Sizes
 			}
 			<p class="demo-note">
-				Boxes are as tall as a button of the same <code>size</code>.
+				Boxes are as tall as a button of the same @AnchorCode("#attributes-size", "size")&period;
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -156,14 +157,15 @@ templ PageOTP(morpheusVersion string) {
 			}) {
 				@examples.OTPSizes()
 			}
-			@anchoredH3("custom-properties") {
-				Custom properties
+			@anchoredH3("size-and-glyph") {
+				Size and glyph
 			}
 			<p class="demo-note">
-				<code>--neo-otp-slot-width</code> and
-				<code>--neo-otp-gap</code> set the box width and spacing,
-				and <code>font-size</code> scales the height with the text.
-				<code>--neo-otp-conceal-glyph</code> swaps the PIN dot.
+				@AnchorCode("#parts-slot", "::part(slot)")
+				sets the box width, @AnchorCode("#css-variables-neo-otp-gap", "--neo-otp-gap")
+				the spacing,
+				and <code>font-size</code> scales the height with the text. @AnchorCode("#parts-conceal", "::part(conceal)::before")
+				swaps the PIN dot.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -209,7 +211,8 @@ templ PageOTP(morpheusVersion string) {
 				Client-side check
 			}
 			<p class="demo-note">
-				A signal set on <code>neo-otp-input</code> shows whether
+				A signal set on @AnchorCode("#events-neo-otp-input", "neo-otp-input")
+				shows whether
 				the code is right, with no server request. A wrapping
 				<code>{ "<label>" }</code> names the field. Type
 				<em>123456</em> or any other code.
@@ -226,7 +229,8 @@ templ PageOTP(morpheusVersion string) {
 				Show and hide
 			}
 			<p class="demo-note">
-				A toggle bound to <code>conceal</code> reveals the PIN.
+				A toggle bound to @AnchorCode("#attributes-conceal", "conceal")
+				reveals the PIN.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -242,7 +246,7 @@ templ PageOTP(morpheusVersion string) {
 var otpDoc = ComponentDoc{
 	Attributes: []DocAttribute{
 		{Name: "mask", Type: "string", Default: `"######"`, Observed: true,
-			Description: templ.Raw(`1 box per slot, in the <a href="` + href.PageTextInput() + `#reference"><code>&lt;neo-textinput&gt;</code> mask</a> grammar. Other characters become separators, and a space becomes a gap. <code>\</code> makes a slot character a separator, as in <code>##\###</code>.`)},
+			Description: templ.Raw(`1 box per slot, in the <a href="` + href.PageTextInput() + `#reference"><code>&lt;neo-textinput&gt;</code> mask</a> grammar. Other characters become separators, and a space becomes a gap. <code>\</code> makes a slot character a separator, as in <code>##\###</code>. Before upgrade, 1 child <code>&lt;span data-neo-otp-preview aria-hidden="true"&gt;</code> per mask character shows the boxes. Its value is empty for a box and the character for a separator.`)},
 		{Name: "value", Type: "string", Reflected: true, Observed: true,
 			Description: templ.Raw("Typed characters, without separators. Setting it fills or clears the field, even while focused.")},
 		{Name: "name", Type: "string",
@@ -250,15 +254,15 @@ var otpDoc = ComponentDoc{
 		{Name: "placeholder", Type: "string", Observed: true,
 			Description: templ.Raw("1 character per empty box, or 1 for all of them.")},
 		{Name: "conceal", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Shows <code>--neo-otp-conceal-glyph</code> in place of each character and exposes the field as a password.")},
+			Description: templ.Raw("Shows the <a href=\"#parts-conceal\"><code>conceal</code></a> glyph in place of each character and exposes the field as a password.")},
 		{Name: "autosubmit", Type: "boolean", Default: "false",
 			Description: templ.Raw("Submits the form once all boxes are filled.")},
 		{Name: "size", Type: `"sm" | "lg"`,
 			Description: templ.Raw("Control size. Omit for the default.")},
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Not interactive and left out of form data.")},
+			Description: templ.Raw("Not interactive and left out of form data. Any value disables it, as on a native field, <code>false</code> included.")},
 		{Name: "readonly", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Focusable and submitted, but not editable.")},
+			Description: templ.Raw("Focusable and submitted, but not editable. Any value turns off validation, <code>false</code> included.")},
 		{Name: "required", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Requires a value. A partly filled field is always invalid.")},
 		{Name: "dir", Type: `"ltr" | "rtl"`, Default: `"ltr"`, Observed: true,
@@ -274,7 +278,7 @@ var otpDoc = ComponentDoc{
 		{Name: "aria-describedby", Type: "string", Observed: true,
 			Description: templ.Raw("Description, such as an error message.")},
 		{Name: "aria-invalid", Type: `"true" | "false"`, Observed: true,
-			Description: templ.Raw("<code>true</code> draws the boxes in <code>--neo-otp-invalid-color</code>.")},
+			Description: templ.Raw("<code>true</code> draws the box borders in <code>--danger-bg</code>.")},
 	},
 	States: []DocState{
 		{Name: "complete",
@@ -304,18 +308,12 @@ var otpDoc = ComponentDoc{
 		{Name: "placeholder",
 			Description: templ.Raw("A placeholder character.")},
 		{Name: "conceal",
-			Description: templ.Raw("The glyph in a filled box with <code>conceal</code>.")},
+			Description: templ.Raw("The glyph in a filled box with <code>conceal</code>, drawn by <code>::before</code>. Its <code>content</code> defaults to a bullet, <code>\"\\2022\"</code>.")},
 		{Name: "caret",
 			Description: templ.Raw("The caret in an empty box.")},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-otp-slot-width", Default: "var(--neo-control-height)",
-			Description: templ.Raw("Box width.")},
 		{Name: "--neo-otp-gap", Default: "calc(var(--page-spacing) * 2)",
 			Description: templ.Raw("Space between boxes.")},
-		{Name: "--neo-otp-invalid-color", Default: "var(--danger-bg)",
-			Description: templ.Raw("Box border color when <code>aria-invalid=\"true\"</code>.")},
-		{Name: "--neo-otp-conceal-glyph", Default: `"\2022"`,
-			Description: templ.Raw("Glyph for each concealed character, as a <code>content</code> value such as <code>\"\\2217\"</code>, a centered asterisk. The default is a bullet.")},
 	},
 }

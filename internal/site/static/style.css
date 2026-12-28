@@ -131,15 +131,29 @@ code {
 	min-height: 100dvh;
 	align-items: flex-start;
 	--app-settings-width: clamp(18rem, 82vw, 24rem);
+	--app-settings-room: var(--app-settings-width);
+}
+
+/* settingsPanelBootstrap in site.templ sets it if the user left the panel closed. */
+[data-settings-closed] .app-shell {
+	--app-settings-room: 0px;
 }
 
 /* The settings panel ends the HTML, and a first load paints the page
- * before the parser reaches it. Hold the column the panel opens into,
- * or the main column narrows when it arrives. 70rem is the panel's
- * overlay-breakpoint, above which it starts open. */
-@media (width > 70rem) {
-	.app-shell:not(:has(> #app-settings-panel)) > .app-shell-main {
-		margin-inline-end: var(--app-settings-width);
+ * before the parser reaches it. The main column always leaves room for the
+ * panel, and the panel's negative margin takes that room back, which also
+ * lets the column grow when the panel closes. 70rem is the panel's
+ * overlay-breakpoint, above which it is a column. Paper can be wider than
+ * that while the panel is still an overlay, hence `screen`.
+ * `:has(#app-settings-panel)` would make Chrome restyle more elements on
+ * every insert in the page. */
+@media screen and (width > 70rem) {
+	.app-shell-main {
+		margin-inline-end: var(--app-settings-room);
+	}
+
+	.app-settings-sidebar {
+		margin-inline-start: calc(-1 * var(--app-settings-room));
 	}
 }
 
@@ -162,6 +176,56 @@ code {
 	flex-direction: column;
 	min-width: 0;
 	height: 100dvh;
+}
+
+/* Print only the content, at its full height. A box that is 1 screen high
+ * and scrolls or clips would end the print after the first sheet. */
+@media print {
+	html,
+	body,
+	.app-shell-main {
+		/* WebKit takes 100vw from the window, not from the sheet. */
+		width: auto;
+		height: auto;
+	}
+
+	html,
+	body,
+	.main-viewport {
+		overflow: visible;
+	}
+
+	.app-shell {
+		min-height: 0;
+	}
+
+	/* Chrome moves a whole flex column to the next sheet when 1 of its
+	 * items doesn't fit, which can leave the first sheet empty. */
+	.app-shell,
+	.app-shell-main,
+	section.demo {
+		display: block;
+	}
+
+	/* The sheet has its own margins. */
+	.main-viewport > #app-main {
+		padding-block: 0;
+	}
+
+	.demo-frame {
+		break-inside: avoid;
+	}
+
+	/* A margin that doesn't fit on the last sheet adds an empty one. */
+	section.demo:last-of-type > :last-child {
+		margin-block-end: 0;
+	}
+
+	.skip-link,
+	.app-bar,
+	.app-shell > :not(.app-shell-main) {
+		display: none;
+	}
 }
 
 /* Single source for the shell-row height (app bar + sidebar header).
@@ -219,9 +283,8 @@ code {
 
 .app-settings-sidebar {
 	--neo-sidebar-width: var(--app-settings-width);
-	--neo-sidebar-bg: var(--page-bg);
-	--neo-sidebar-fg: var(--page-fg);
-	--neo-sidebar-backdrop-bg: rgba(0, 0, 0, 0.28);
+	background: var(--page-bg);
+	color: var(--page-fg);
 }
 
 /* Reserve the settings-sidebar column pre-upgrade above 70rem (where
@@ -230,6 +293,12 @@ code {
 @media not (max-width: 70rem) {
 	.app-settings-sidebar:not(:defined)[overlay-breakpoint] {
 		display: flex;
+	}
+
+	[data-settings-closed] .app-settings-sidebar:not(:defined) {
+		width: 0;
+		max-width: 0;
+		border-width: 0;
 	}
 }
 
@@ -902,14 +971,13 @@ neo-input-group > .demo-input-group-operator {
 	height: 100%;
 }
 
-/* Reset the chunky stage mins so the stage can shrink avatar-sized
+/* Reset the chunky stage min-width so the stage can shrink avatar-sized
  * (responsive collapse is width-driven); avatars then sit top-left in
  * normal flow, inheriting the base stage's flex-start. No container-type,
  * because size/inline-size create a containing block for fixed
  * descendants, clipping the clickable-overflow popover. */
 .demo-frame-stage.avatar-demo-stage {
 	min-width: 0;
-	min-height: 0;
 	padding: 1rem;
 	gap: 1rem;
 }
@@ -1033,9 +1101,9 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 	max-width: 100%;
 }
 
-/* Hide-tab active collapses to tablist height. !important beats
- * neo-resizable's inline min-height:8rem (only way below the floor);
- * max-height:max-content clamps any previously-dragged height.
+/* Hide-tab active collapses to tablist height, below the 8rem floor the
+ * min-height attribute sets; max-height:max-content clamps any
+ * previously-dragged height.
  * Match the hide tab structurally (it renders first) rather than by
  * `[value="hide"]`. Blink keys :has() attribute-invalidation by name.
  * A `value`-argument :has() restyles the whole document on any `value`
@@ -1043,7 +1111,7 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 .demo-frame-footer-resize:has(
 		neo-tab:first-child[aria-selected="true"]
 	) {
-	min-height: 0 !important;
+	min-height: 0;
 }
 
 .demo-frame-footer-tabs {
@@ -1152,9 +1220,10 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 }
 
 .demo-frame-stage {
-	/* flex:0 0 auto pins the stage to neo-resizable's inline w/h
-	 * (flex would grow it past the configured size). Limits mirror
-	 * neo-resizable's defaults so first paint matches (no reflow). */
+	/* flex:0 0 auto pins the stage to neo-resizable's w/h
+	 * (flex would grow it past the configured size). Height limits come
+	 * from the stage's min-height and max-height attributes; a rule here
+	 * would beat neo-resizable's :host and void them. */
 	flex: 0 0 auto;
 	display: flex;
 	flex-wrap: wrap;
@@ -1167,8 +1236,6 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 	padding: calc(var(--page-spacing, 0.25rem) * 8);
 	min-width: 14rem;
 	max-width: 100%;
-	min-height: 12rem;
-	max-height: 48rem;
 	/* Positioning context for any `<neo-toaster contained>`
 	 * placed inside the stage; without it, the toaster's absolute
 	 * positioning would resolve against the demo-frame as a whole
@@ -1178,7 +1245,7 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 	 * transparent so the wrapper's dot grid shows through and stays
 	 * visible in any slack space the user opens up by dragging. */
 	background: transparent;
-	& .card-deck-example {
+	&.card-deck-example {
 		padding: 0;
 	}
 }
@@ -1248,6 +1315,17 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 	flex: 0 0 auto;
 }
 
+/* `display: contents` keeps the menu row's flex gap between icon and label. */
+.component-playground-menu-start,
+.component-playground-menu-pause {
+	display: contents;
+}
+
+site-playground[autoplay] .component-playground-menu-start,
+site-playground:not([autoplay]) .component-playground-menu-pause {
+	display: none;
+}
+
 /* The warning trigger sits inside a neo-popover wrapper. Make the
  * wrapper a flex box to pass the stretched row height to its button. */
 .component-playground-sim-warning {
@@ -1268,14 +1346,17 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 	color: #000;
 }
 
-.component-playground-states {
-	display: flex;
+/* The scroller's padding is 0 to keep the toolbar row at the item height. */
+.component-playground-scroller {
+	--neo-scroller-padding: 0px;
+	--neo-scroller-gap: 0.4rem;
 	flex: 1 1 auto;
 	min-width: 0;
-	width: auto;
+}
+
+.component-playground-states {
+	display: flex;
 	gap: 0.4rem;
-	overflow-x: auto;
-	scrollbar-width: thin;
 }
 
 .component-playground-state {
@@ -1295,7 +1376,7 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 		opacity: 0.58;
 	}
 
-	&[data-active] {
+	&[aria-current="true"] {
 		/* A subtle wash + bold weight, not a solid accent fill, because a
 		 * fill matches the accent focus ring on the name and the 2 blend together.
 		 * Stays just above the non-active items. */
@@ -1323,7 +1404,7 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 }
 
 .component-playground-state-name:not([contenteditable]):focus-visible {
-	box-shadow: 0 0 0 2px var(--accent);
+	box-shadow: 0 0 0 var(--neo-focus-ring-width) var(--neo-focus-ring);
 }
 
 .component-playground-state-name[contenteditable="plaintext-only"] {
@@ -1373,13 +1454,13 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 		border-width: 2px;
 	}
 
-	.component-playground-state[data-active] {
+	.component-playground-state[aria-current="true"] {
 		background: Highlight;
 		color: HighlightText;
 		border-color: HighlightText;
 	}
 
-	.component-playground-state[data-active] .component-playground-enable-state {
+	.component-playground-state[aria-current="true"] .component-playground-enable-state {
 		color: HighlightText;
 	}
 
@@ -1389,7 +1470,7 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 		outline-offset: -2px;
 	}
 
-	.component-playground-state[data-active] .component-playground-state-name:not([contenteditable]):focus-visible {
+	.component-playground-state[aria-current="true"] .component-playground-state-name:not([contenteditable]):focus-visible {
 		outline-color: HighlightText;
 	}
 }
@@ -2197,8 +2278,8 @@ neo-tabs[easing][exit-animation="tabs-tilt"]:state(backward)
 	color: var(--accent);
 	vertical-align: baseline;
 	&:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
+		outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+		outline-offset: 0;
 		border-radius: 0.25rem;
 	}
 	& > .component-link-name {
@@ -2304,9 +2385,9 @@ neo-tabs[easing][exit-animation="tabs-tilt"]:state(backward)
 /* Reflected / observed markers, rendered as <neo-badge> inside
  * <neo-tooltip>. Shrunk from the default badge scale. */
 .api-table .api-flag {
-	--neo-badge-font-size: 0.7rem;
-	--neo-badge-padding-x: 0.4rem;
 	--neo-icon-size: 0.8rem;
+	padding-inline: 0.4rem;
+	font-size: 0.7rem;
 	color: color-mix(in srgb, var(--page-fg) 60%, transparent);
 	cursor: help;
 }
@@ -2449,8 +2530,8 @@ neo-tabs[easing][exit-animation="tabs-tilt"]:state(backward)
 }
 
 .keys-demo:focus-visible {
-	outline: 2px solid var(--neo-focus-ring, color-mix(in srgb, var(--page-fg) 50%, transparent));
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+	outline-offset: 0;
 }
 
 .keys-demo p {
@@ -2517,7 +2598,7 @@ neo-tabs[easing][exit-animation="tabs-tilt"]:state(backward)
 /* WebKit keeps a :not(:defined) animation running on a host whose upgrade
  * attaches a shadow root. An explicit `animation` on the defined host cancels it.
  * Add every shadow host a skeleton below animates. */
-:is(neo-slider, neo-slider-color, neo-slider-range, neo-progress, neo-tree, neo-textinput):defined {
+:is(neo-slider, neo-slider-color, neo-slider-range, neo-progress):defined {
 	animation: none;
 }
 
@@ -2558,51 +2639,6 @@ neo-switch:not(:defined) {
 /* The /slider/ value-bar example lays its header over the rail. */
 neo-slider.slider-value-bar-pg:not(:defined)::before {
 	display: none;
-}
-
-/* Demo-frame source tabs are left out: the server renders their selected tab and
- * hidden panels, which the kit styles from the attributes, and they open on the Hide
- * tab, only the tab strip. The 8rem skeleton was 76px taller than that strip. */
-neo-tabs:not(:defined):not(.demo-frame-footer-tabs),
-neo-tree:not(:defined) {
-	display: block;
-	min-height: 8rem;
-	background: var(--neo-skeleton-bg);
-	border-radius: var(--neo-skeleton-radius);
-	animation: var(--neo-placeholder-animation);
-}
-neo-tabs:not(:defined):not(.demo-frame-footer-tabs) > *,
-neo-tree:not(:defined) > * {
-	display: none;
-}
-
-/* Tab parts: hide pre-upgrade so the stacked tablist + every panel doesn't flash
- * before <neo-tabs> upgrades and applies `hidden` to inactive panels. */
-neo-tabs:not(.demo-frame-footer-tabs) > neo-tablist:not(:defined),
-neo-tabs:not(.demo-frame-footer-tabs) > neo-tablist:not(:defined) neo-tab:not(:defined),
-neo-tabs:not(.demo-frame-footer-tabs) > neo-tabpanel:not(:defined) {
-	display: none;
-}
-
-/* Hide tree-items pre-upgrade so an undefined (flat) subtree under an
- * already-upgraded ancestor doesn't leak content the parent's `> *`
- * rule would otherwise miss. */
-neo-tree neo-tree-item:not(:defined) {
-	display: none;
-}
-
-/* Text input: the templ helper emits the inner <input> up front,
- * but pre-upgrade the field shows raw browser styling instead of the kit styling.
- * Cover with a same-sized placeholder. */
-neo-textinput:not(:defined) {
-	display: inline-block;
-	box-sizing: border-box;
-	width: var(--neo-input-min-width, 12rem);
-	height: 2.25rem;
-	background: var(--neo-skeleton-bg);
-	border-radius: var(--neo-textarea-radius, var(--page-radius, 0.25rem));
-	animation: var(--neo-placeholder-animation);
-	vertical-align: middle;
 }
 
 /* Theming preview + swatch grid. Vertical wrap-flex rows so each
@@ -2907,8 +2943,11 @@ site-command-palette {
 	border-top: 1px solid var(--btn-border);
 	color: var(--muted);
 	font-size: 0.8rem;
-	/* The kit's 0.7em of this small text leaves the glyphs unreadable. */
-	--neo-kbd-font-size: 0.75rem;
+}
+
+/* The kit's 0.7em of this small text leaves the glyphs unreadable. */
+.site-cmdk-footer neo-kbd {
+	font-size: 0.75rem;
 }
 
 /* Without a fine pointer there is rarely a keyboard to press them. */

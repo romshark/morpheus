@@ -3,14 +3,12 @@
 // CustomEvent on a matched chord.
 
 import { boolAttr } from "../command";
+import { isEditableTarget } from "../editable-target";
 import { type Alternative, type Chord, IS_APPLE, parseKeys } from "../platform";
 
 const EVENT_NAME = "neo-keys";
 const DEFAULT_SEQUENCE_TIMEOUT = 1000;
-
-// Input types that are not text entry.
-// Bare-key shortcuts stay live when focus is on them.
-const NON_TEXT_INPUTS = new Set(["button", "checkbox", "radio", "range", "color", "file", "submit", "reset", "image"]);
+const MODIFIER_KEYS = new Set(["Control", "Shift", "Alt", "AltGraph", "Meta"]);
 
 function chordMatches(c: Chord, e: KeyboardEvent): boolean {
 	const wantMeta = c.meta || (c.mod && IS_APPLE);
@@ -28,21 +26,6 @@ function chordMatches(c: Chord, e: KeyboardEvent): boolean {
 // contexts unless `in-input` is set.
 function isBareChord(c: Chord): boolean {
 	return !c.mod && !c.ctrl && !c.meta && !c.alt;
-}
-
-function isEditableTarget(e: KeyboardEvent): boolean {
-	const node = (e.composedPath?.()[0] ?? e.target) as Element | null;
-	if (!(node instanceof HTMLElement)) return false;
-	if (node.isContentEditable) return true;
-	switch (node.tagName) {
-		case "TEXTAREA":
-		case "SELECT":
-			return true;
-		case "INPUT":
-			return !NON_TEXT_INPUTS.has((node as HTMLInputElement).type);
-		default:
-			return false;
-	}
 }
 
 export class NeoKeys extends HTMLElement {
@@ -116,6 +99,8 @@ export class NeoKeys extends HTMLElement {
 		if (boolAttr(this, "disabled", false)) return;
 		if (e.repeat && !boolAttr(this, "repeat", false)) return;
 		if (this.#bindings.length === 0) return;
+		// The modifier of the next step, as in `g,shift+i`, is no mismatch.
+		if (MODIFIER_KEYS.has(e.key)) return;
 
 		// Drop stale sequence progress once the inter-key gap elapses.
 		if (this.#lastTime && e.timeStamp - this.#lastTime > this.#sequenceTimeout()) {

@@ -9,13 +9,14 @@ import (
 func resizablePlaygroundStates() []PlaygroundState {
 	return []PlaygroundState{
 		{Label: "Default", HTML: resizableStateDefaultHTML, CSS: resizableStateDefaultCSS},
-		{Label: "Bottom-right corner", HTML: resizableCornerHTML, CSS: resizableCornerCSS},
+		{Label: "Bottom-left corner", HTML: resizableCornerHTML, CSS: resizableCornerCSS},
 		{Label: "Edges only", HTML: resizableEdgesHTML, CSS: resizableEdgesCSS},
 		{Label: "All eight handles", HTML: resizableAllHTML, CSS: resizableAllCSS},
 		{Label: "Vertical only", HTML: resizableVerticalHTML, CSS: resizableVerticalCSS},
 		{Label: "Horizontal only", HTML: resizableHorizontalHTML, CSS: resizableHorizontalCSS},
 		{Label: "Step grid", HTML: resizableStepHTML, CSS: resizableStepCSS},
 		{Label: "Custom handle icon", HTML: resizableCustomIconHTML, CSS: resizableCustomIconCSS},
+		{Label: "Sidebar", HTML: resizableSidebarHTML, CSS: resizableSidebarCSS},
 	}
 }
 
@@ -80,3 +81,11 @@ var resizableCustomIconTempl string
 
 //go:embed examples/resizable_custom_icon.css
 var resizableCustomIconCSS string
+
+var resizableSidebarHTML = renderExampleHTML(examples.ResizableSidebar())
+
+//go:embed examples/resizable_sidebar.templ
+var resizableSidebarTempl string
+
+//go:embed examples/resizable_sidebar.css
+var resizableSidebarCSS string

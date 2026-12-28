@@ -3,7 +3,7 @@
 
 import { boolAttr } from "./command";
 import { isRTL } from "./direction";
-import { boundaryRect, scopingBoundary } from "./shadow-utils";
+import { boundaryRect, flatParent, scopingBoundary } from "./shadow-utils";
 
 export type Placement =
 	| "bottom-start"
@@ -88,10 +88,6 @@ interface PositionOptions {
 	/** Re-anchor inside the viewport instead of strict placement;
 	 *  inline max-* cleared, auto-flip skipped. Default false. */
 	clamp?: boolean;
-	/** Element used to find the nearest <neo-boundary>. Defaults to anchor.
-	 *  Useful for point-anchored overlays whose synthetic anchor lives in
-	 *  document.body while the overlay host is inside a boundary. */
-	boundaryContext?: Element;
 	/** Ignore a positioning-scoped <neo-boundary> and size against the viewport. */
 	ignorePositioningBoundary?: boolean;
 	/** Keep the configured primary side even when the opposite side has more room. */
@@ -111,6 +107,34 @@ interface PositionOptions {
 	minOpenWidth?: number;
 }
 
+// A modal <dialog> with a transform or backdrop-filter is the containing block
+// of a fixed panel and clips it. In the top layer nothing does.
+function raiseInDialog(panel: HTMLElement): void {
+	if (panel.matches(":popover-open") || !isClippedByDialog(panel)) return;
+	panel.popover = "manual";
+	// The browser centers a [popover] with these.
+	panel.style.margin = "0";
+	panel.style.inset = "0 auto auto 0";
+	panel.showPopover();
+	// The top layer stacks in the order of showPopover() and showModal(). Leaving
+	// it once the exit transition ends puts the panel on top again on the next open.
+	const observer = new ResizeObserver(() => {
+		if (panel.offsetHeight > 0) return;
+		observer.disconnect();
+		panel.popover = null;
+	});
+	observer.observe(panel);
+}
+
+// A panel nested in a raised one, such as a submenu, is out of the dialog already.
+function isClippedByDialog(panel: HTMLElement): boolean {
+	for (let el = flatParent(panel); el; el = flatParent(el)) {
+		if (el.matches(":popover-open")) return false;
+		if (el.matches("dialog:modal")) return true;
+	}
+	return false;
+}
+
 /**
  * Place `panel` relative to `anchor` per `placement`. `panel` must
  * already have `position: fixed`; this writes inline `top` / `left`.
@@ -124,7 +148,7 @@ interface PositionOptions {
  * Clamp: re-anchor inside the viewport, inline max-* cleared, auto-flip skipped.
  */
 export function positionPanel(
-	anchor: HTMLElement,
+	anchor: HTMLElement | DOMRect,
 	panel: HTMLElement,
 	placement: Placement,
 	edgeOffset: number,
@@ -135,21 +159,24 @@ export function positionPanel(
 }
 
 export function positionPanelResult(
-	anchor: HTMLElement,
+	anchor: HTMLElement | DOMRect,
 	panel: HTMLElement,
 	placement: Placement,
 	edgeOffset: number,
 	triggerGap: number,
 	opts: PositionOptions = {},
 ): PositionResult {
-	const rtl = isRTL(anchor);
+	raiseInDialog(panel);
+	// A rect, such as the pointer position, has no direction or boundary of its own.
+	const context = anchor instanceof DOMRect ? panel : anchor;
+	const rtl = isRTL(context);
 	if (rtl) placement = mirrorInline(placement);
 	const clamp = !!opts.clamp;
 	const minOpenHeight = Math.max(0, opts.minOpenHeight ?? 0);
 	const minOpenWidth = Math.max(0, opts.minOpenWidth ?? 0);
 
 	// getBoundingClientRect coords, converted to fixed coords once, at the end.
-	const t = anchor.getBoundingClientRect();
+	const t = anchor instanceof DOMRect ? anchor : anchor.getBoundingClientRect();
 	panel.style.maxWidth = "";
 	panel.style.maxHeight = "";
 	const c = panel.getBoundingClientRect();
@@ -172,9 +199,7 @@ export function positionPanelResult(
 	let wT = view.top;
 	let wR = view.right;
 	let wB = view.bottom;
-	const positioningBoundary = opts.ignorePositioningBoundary
-		? null
-		: scopingBoundary(opts.boundaryContext ?? anchor, "positioning");
+	const positioningBoundary = opts.ignorePositioningBoundary ? null : scopingBoundary(context, "positioning");
 	const bRect = positioningBoundary ? boundaryRect(positioningBoundary) : null;
 	if (bRect) {
 		wL = Math.max(view.left, bRect.left);
@@ -541,12 +566,12 @@ function panelContentSize(panel: HTMLElement): { width: number; height: number }
 	let width = panel.scrollWidth;
 	let height = panel.scrollHeight;
 
-	// <neo-elastic> inside a closed popover starts at wrapper height 0
-	// and animates open. Measure its target content; otherwise placement
-	// chosen from the in-flight wrapper size flips 1 frame later when
-	// ResizeObserver catches up.
+	// <neo-elastic> inside a closed popover starts at height 0 and animates
+	// open. Measure its target content, the wrapper in its shadow root;
+	// otherwise placement chosen from the in-flight host size flips 1 frame
+	// later when ResizeObserver catches up.
 	for (const elastic of panel.querySelectorAll<HTMLElement>("neo-elastic")) {
-		const inner = elastic.querySelector<HTMLElement>(":scope > [data-neo-elastic-content]");
+		const inner = elastic.shadowRoot?.querySelector<HTMLElement>("[data-neo-elastic-content]");
 		if (!inner) continue;
 		const rendered = elastic.getBoundingClientRect();
 		const naturalWidth = inner.scrollWidth;

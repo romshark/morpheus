@@ -1,7 +1,8 @@
 // <bundle-graph> draws a D3 ring of the graph its light DOM declares.
 // Each child with an id is a node labeled by its text, and depends-on="id,..."
 // lists its edges. Children are data, not slotted. Site-only entry for
-// min/bundle_graph.js on the landing page.
+// min/bundle_graph.js on the landing page, whose landing.css sizes the host
+// to keep the page from shifting when this script arrives.
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 import css from "./bundle-graph.css";
 

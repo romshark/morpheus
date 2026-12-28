@@ -3,7 +3,6 @@ package site
 import (
 	"github.com/romshark/morpheus/internal/href"
 	"github.com/romshark/morpheus/internal/site/examples"
-	"github.com/romshark/morpheus/neo"
 )
 
 templ PageTextInput(morpheusVersion string) {
@@ -16,10 +15,12 @@ templ PageTextInput(morpheusVersion string) {
 			<p class="intro">
 				Component <code>{ `<neo-textinput>` }</code> is a
 				wrapper around a native <code>&lt;input&gt;</code>
-				with live formatting such as <code>mask</code>,
-				<code>{ `format="number"` }</code>, and composable
-				transforms like <code>numeric-only</code> and
-				<code>{ `case="upper"` }</code>. Reach for it when
+				with live formatting such as @AnchorCode("#attributes-mask", "mask")&comma; @AnchorCode("#attributes-format", `format="number"`)&comma;
+				and composable
+				transforms like @AnchorCode("#attributes-numeric-only", "numeric-only")
+				and @AnchorCode("#attributes-case", `case="upper"`)&comma; or
+				@AnchorCode("#attributes-chips", `chips=","`) as a multi-value tag field&period;
+				Reach for it when
 				the displayed value should differ from the typed
 				one; a bare <code>{ `<input>` }</code> is the right
 				answer otherwise. The native field lives in the
@@ -47,7 +48,7 @@ templ PageTextInput(morpheusVersion string) {
 				Card-style mask
 			}
 			<p class="demo-note">
-				In <code>mask</code>, <code>#</code> is a digit
+				In @AnchorCode("#attributes-mask", "mask")&comma; <code>#</code> is a digit
 				slot and the spaces between groups are literal
 				delimiters.
 			</p>
@@ -74,7 +75,8 @@ templ PageTextInput(morpheusVersion string) {
 				Mixed mask
 			}
 			<p class="demo-note">
-				A <code>mask</code> can mix letter, digit, and
+				A @AnchorCode("#attributes-mask", "mask")
+				can mix letter, digit, and
 				literal slots. Cased slots (<code>U</code>,
 				<code>l</code>, <code>A</code>, <code>a</code>)
 				accept either case and coerce on insert; use
@@ -93,7 +95,7 @@ templ PageTextInput(morpheusVersion string) {
 			}
 			<p class="demo-note">
 				Parentheses, space, and dash are all literals
-				in the <code>mask</code>.
+				in the @AnchorCode("#attributes-mask", "mask")&period;
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				Width:          "26rem",
@@ -125,9 +127,11 @@ templ PageTextInput(morpheusVersion string) {
 				Number
 			}
 			<p class="demo-note">
-				<code>{ `format="number"` }</code> applies
+				@AnchorCode("#attributes-format", `format="number"`)
+				applies
 				right-anchored thousands grouping with optional
-				decimals. The <code>prefix</code> attribute pins
+				decimals. The @AnchorCode("#attributes-prefix", "prefix")
+				attribute pins
 				a literal at the start.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
@@ -142,9 +146,8 @@ templ PageTextInput(morpheusVersion string) {
 				Number (EU)
 			}
 			<p class="demo-note">
-				European notation from the same number format, with
-				<code>{ `decimal-mark=","` }</code> and a period
-				<code>thousands-separator</code>.
+				European notation from the same number format, with @AnchorCode("#attributes-decimal-mark", `decimal-mark=","`)
+				and a period @AnchorCode("#attributes-thousands-separator", "thousands-separator")&period;
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				Width:          "26rem",
@@ -158,9 +161,10 @@ templ PageTextInput(morpheusVersion string) {
 				Stepper
 			}
 			<p class="demo-note">
-				A number field steps its value by <code>step</code>
-				within <code>min</code> and <code>max</code>.
-				<code>stepper</code> adds increment and decrement
+				A number field steps its value by @AnchorCode("#attributes-step", "step")
+				within @AnchorCode("#attributes-min", "min")
+				and @AnchorCode("#attributes-max", "max")&period; @AnchorCode("#attributes-stepper", "stepper")
+				adds increment and decrement
 				buttons.
 			</p>
 			<ul class="demo-note">
@@ -169,8 +173,8 @@ templ PageTextInput(morpheusVersion string) {
 					PageDown take 10.
 				</li>
 				<li>
-					Hold a button to repeat. It disables at
-					<code>min</code> or <code>max</code>.
+					Hold a button to repeat. It disables at @AnchorCode("#attributes-min", "min")
+					or @AnchorCode("#attributes-max", "max")&period;
 				</li>
 			</ul>
 			@demoFrameWith(DemoFrameOpts{
@@ -185,20 +189,23 @@ templ PageTextInput(morpheusVersion string) {
 				Scrub
 			}
 			<p class="demo-note">
-				<code>scrub</code> adds a drag handle at the start of a
+				@AnchorCode("#attributes-scrub", "scrub")
+				adds a drag handle at the start of a
 				number field. Dragging it steps the value, 1 step per
-				2px by default; <code>scrub-sensitivity</code> sets the
+				2px by default; @AnchorCode("#attributes-scrub-sensitivity", "scrub-sensitivity")
+				sets the
 				steps per pixel.
 			</p>
 			<ul class="demo-note">
 				<li>
-					<code>{ `scrub="horizontal"` }</code> increases toward
-					the end of the line, <code>{ `scrub="vertical"` }</code>
+					@AnchorCode("#attributes-scrub", `scrub="horizontal"`)
+					increases toward
+					the end of the line, @AnchorCode("#attributes-scrub", `scrub="vertical"`)
 					increases upward.
 				</li>
 				<li>
-					Shift takes 10 steps per 2px. The field fires
-					<code>input</code> per step and <code>change</code>
+					Shift takes 10 steps per 2px. The field fires @AnchorCode("#events-input", "input")
+					per step and @AnchorCode("#events-change", "change")
 					on release.
 				</li>
 			</ul>
@@ -215,8 +222,9 @@ templ PageTextInput(morpheusVersion string) {
 			}
 			<p class="demo-note">
 				<code>::part()</code> styles the stepper and the scrub
-				handle. <code>--neo-textinput-stepper-width</code> and
-				<code>--neo-textinput-scrub-width</code> set their
+				handle. @AnchorCode("#css-variables-neo-textinput-stepper-width", "--neo-textinput-stepper-width")
+				and @AnchorCode("#css-variables-neo-textinput-scrub-width", "--neo-textinput-scrub-width")
+				set their
 				widths.
 			</p>
 			<ul class="demo-note">
@@ -227,22 +235,24 @@ templ PageTextInput(morpheusVersion string) {
 				<li>
 					The price pads the stepper and rounds each button
 					into a tile. Its vertical scrub handle is a matching
-					tile with a banknote from <code>scrub-icon</code> that
-					darkens while <code>:state(scrubbing)</code> is set.
+					tile with a banknote from @AnchorCode("#attributes-scrub-icon", "scrub-icon")
+					that
+					darkens while @AnchorCode("#states-scrubbing", ":state(scrubbing)")
+					is set.
 				</li>
 				<li>
 					The font size lays the buttons out in a row with
 					<code>{ `flex-direction: row-reverse` }</code>,
 					which puts decrement first, and swaps the chevrons
-					via <code>decrement-icon</code> and
-					<code>increment-icon</code>.
+					via @AnchorCode("#attributes-decrement-icon", "decrement-icon")
+					and @AnchorCode("#attributes-increment-icon", "increment-icon")&period;
 				</li>
 				<li>
 					The time steps the hours or the minutes, whichever
-					group holds the caret, between
-					<code>{ `min="00:00"` }</code> and
-					<code>{ `max="23:59"` }</code>. Its
-					<code>{ `mask="##:##"` }</code> makes it a text field,
+					group holds the caret, between @AnchorCode("#attributes-min", `min="00:00"`)
+					and @AnchorCode("#attributes-max", `max="23:59"`)&period;
+					Its @AnchorCode("#attributes-mask", `mask="##:##"`)
+					makes it a text field,
 					not a number field.
 				</li>
 			</ul>
@@ -259,10 +269,12 @@ templ PageTextInput(morpheusVersion string) {
 				Scrub customization
 			}
 			<p class="demo-note">
-				<code>{ `scrub-side="end"` }</code> moves the handle to the
-				end of the field, before the stepper if there is one.
-				<code>scrub-icon</code> swaps its icon, here for a percent
-				sign. <code>{ `scrub-sensitivity="0.25"` }</code> halves
+				@AnchorCode("#attributes-scrub-side", `scrub-side="end"`)
+				moves the handle to the
+				end of the field, before the stepper if there is one. @AnchorCode("#attributes-scrub-icon", "scrub-icon")
+				swaps its icon, here for a percent
+				sign. @AnchorCode("#attributes-scrub-sensitivity", `scrub-sensitivity="0.25"`)
+				halves
 				the drag speed to 1% per 4px.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
@@ -273,14 +285,64 @@ templ PageTextInput(morpheusVersion string) {
 			}) {
 				@examples.TextInputScrubCustom()
 			}
+			@anchoredH3("chips") {
+				Chips
+			}
+			<p class="demo-note">
+				@AnchorCode("#attributes-chips", `chips=","`) collects free-text values, such as tags
+				or recipients, with optional suggestions. When every value must be an option, use{ " " }
+				@ComponentLink("neo-combobox", href.PageCombobox()) with <code>multiple</code>. To pick
+				1 value from a short list, use{ " " }
+				@ComponentLink("neo-select", href.PageSelect())&period;
+			</p>
+			<ul class="demo-note">
+				<li>
+					A picked suggestion shows its <code>label</code> and submits its <code>value</code>.
+					A named field submits 1 entry per chip.
+				</li>
+				<li>
+					Duplicate values and labels are skipped, case-sensitively.
+				</li>
+				<li>
+					Press <kbd>Left</kbd> at the start of the query to move into the chips, or Select All
+					in an empty query to select them all.
+				</li>
+			</ul>
+			@demoFrameWith(DemoFrameOpts{
+				Width:          "30rem",
+				StageMinHeight: "18rem",
+				HTMLSource:     textInputChipsHTML,
+			}) {
+				@templ.Raw(textInputChipsHTML)
+			}
+			@anchoredH3("chip-customization") {
+				Chip customization
+			}
+			<p class="demo-note">
+				@AnchorCode("#attributes-chip-remove-icon", `chip-remove-icon="trash-2"`) swaps the remove
+				icon. The <a href="#css-variables">CSS variables</a> set the chip fill and font size, a <code>gap</code>
+				on the host spaces the chips, and{ " " }
+				@AnchorCode("#parts-chip", `::part(chip)`)&comma; @AnchorCode("#parts-chip-label", `::part(chip-label)`)
+				and @AnchorCode("#parts-chip-remove", `::part(chip-remove)`) style the rest.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				Width:      "30rem",
+				Height:     "20rem",
+				HTMLSource: textInputChipsCustomHTML,
+				CSSSource:  textInputChipsCustomCSS,
+			}) {
+				@templ.Raw(textInputChipsCustomHTML)
+			}
 			@anchoredH3("disabled") {
 				Disabled
 			}
 			<p class="demo-note">
-				<code>disabled</code> and <code>readonly</code>
-				pass through to the inner field.
-				<code>disabled</code> fades the host and blocks
-				all interaction; <code>readonly</code> leaves the
+				@AnchorCode("#attributes-disabled", "disabled")
+				and @AnchorCode("#attributes-readonly", "readonly")
+				pass through to the inner field. @AnchorCode("#attributes-disabled", "disabled")
+				fades the host and blocks
+				all interaction; @AnchorCode("#attributes-readonly", "readonly")
+				leaves the
 				value selectable but immutable.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
@@ -309,8 +371,8 @@ templ PageTextInput(morpheusVersion string) {
 					<strong>Initial</strong> has no suggestions;
 					<strong>Suggestions</strong>,
 					<strong>Disabled</strong>, and <strong>Rich</strong>
-					morph in plain rows,
-					<code>disabled</code> rows, then rich rows (icon plus
+					morph in plain rows, @AnchorCode("#attributes-disabled", "disabled")
+					rows, then rich rows (icon plus
 					a short description). The typed value is untouched.
 				</li>
 				<li>
@@ -320,7 +382,8 @@ templ PageTextInput(morpheusVersion string) {
 					closing.
 				</li>
 				<li>
-					The <code>open</code> attribute forces the popover
+					The @AnchorCode("#attributes-open", "open")
+					attribute forces the popover
 					open so each state shows without focusing the preview;
 					normally suggestions appear on focus.
 				</li>
@@ -343,7 +406,8 @@ templ PageTextInput(morpheusVersion string) {
 				<li>
 					Each debounced keystroke posts the query; the server
 					morphs matching <code>{ "<neo-option>" }</code> rows
-					into the <code>suggestions</code> slot, a
+					into the @AnchorCode("#slots-suggestions", "suggestions")
+					slot, a
 					<code>[data-neo-empty-results]</code> row when nothing
 					matches, or nothing to close the popover.
 				</li>
@@ -357,10 +421,8 @@ templ PageTextInput(morpheusVersion string) {
 				</li>
 				<li>
 					Constrain the value to a fixed set instead?{ " " }
-					@neo.Link(neo.LinkOpts{Href: neo.Set(href.PageCombobox())}) {
-						Combobox
-					}
-					{ " " }is the constrained-selection version.
+					@ComponentLink("neo-combobox", href.PageCombobox())
+					is the constrained-selection version.
 				</li>
 			</ul>
 			@simDelayHint()
@@ -372,6 +434,24 @@ templ PageTextInput(morpheusVersion string) {
 				ScriptSource:   textInputSuggestScript,
 			}) {
 				@examples.TextInputAutocomplete()
+			}
+			@anchoredH3("autocomplete-chips") {
+				Autocomplete with chips
+			}
+			<p class="demo-note">
+				The request sends the query as <code>evt.detail.query</code> and the chips as
+				<code>evt.detail.values</code>, which lets the server leave out picked cities and
+				report a match that is picked already.
+			</p>
+			@simDelayHint()
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "22rem",
+				HTMLSource:     textInputAutocompleteChipsHTML,
+				TemplSource:    textInputAutocompleteChipsTempl,
+				CSSSource:      textInputAutocompleteChipsCSS,
+				ScriptSource:   textInputSuggestScript,
+			}) {
+				@examples.TextInputAutocompleteChips()
 			}
 		</section>
 	}
@@ -395,15 +475,15 @@ var textInputDoc = ComponentDoc{
 		{Name: "placeholder", Type: "string", Observed: true,
 			Description: templ.Raw("Hint text shown when empty.")},
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Non-interactive state.")},
+			Description: templ.Raw("Non-interactive state. Any value disables it, as on a native field, <code>false</code> included.")},
 		{Name: "readonly", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Value cannot be edited but stays focusable and submittable.")},
+			Description: templ.Raw("Value cannot be edited but stays focusable and submittable. Any value turns off validation, <code>false</code> included.")},
 		{Name: "required", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Form validation requires a non-empty value.")},
 		{Name: "size", Type: `"sm" | "lg"`,
 			Description: templ.Raw("Control-size step: <code>sm</code> compact, <code>lg</code> large. Omit for the default size.")},
 		{Name: "mask", Type: "string", Observed: true,
-			Description: templ.Raw("Static template. Slots are <code>#</code> digit, <code>U</code> letter to upper, <code>l</code> letter to lower, <code>A</code> alnum to upper, <code>a</code> alnum to lower, <code>X</code> alnum (case preserved), and <code>*</code> any char. Other chars are literal, and <code>\\</code> makes the next one literal, as in <code>\\#</code>. Cased slots accept either case and coerce on insert.")},
+			Description: templ.Raw("Static template. Slots are <code>#</code> digit, <code>U</code> letter to upper, <code>l</code> letter to lower, <code>A</code> alnum to upper, <code>a</code> alnum to lower, <code>X</code> alnum (case preserved), and <code>*</code> any char. Other chars are literal, and <code>\\</code> makes the next one literal, as in <code>\\#</code>. Cased slots accept either case and coerce on insert, and Arabic-Indic and Persian digits are stored as ASCII digits. The field fits the widest value the mask takes, or the placeholder if that is wider. Before upgrade it does so only with that widest value in <code>data-neo-textinput-mask-text</code>, as in <code>data-neo-textinput-mask-text=\"00/00/0000\"</code>.")},
 		{Name: "format", Type: `"number"`, Observed: true,
 			Description: templ.Raw("Right-anchored thousands grouping for numeric input. Makes the field a number field, like <code>type=\"number\"</code>.")},
 		{Name: "min", Type: "number", Observed: true,
@@ -451,22 +531,28 @@ var textInputDoc = ComponentDoc{
 			Description: templ.Raw("The suggestions panel tracks the field width by default; set this to size the panel to the suggestion rows instead. Capped by <code>--neo-popover-max-width</code> and the viewport. Applies only when the <code>suggestions</code> slot is in use.")},
 		{Name: "list", Type: "string", Observed: true,
 			Description: templ.Raw(`References a shared <a href="` + href.PageDatalist() + `"><code>&lt;neo-datalist&gt;</code></a> by its <code>id</code> (like native <code>&lt;input list&gt;</code>) to source the autocomplete <code>suggestions</code>. Inline suggestion options take precedence.`)},
+		{Name: "chips", Type: "string", Observed: true,
+			Description: templ.Raw("Separator that splits <code>value</code> into removable chips, as in <code>chips=\",\"</code>. A chip value can't contain it. Before upgrade, 1 child <code>&lt;span data-neo-textinput-preview=\"red\" aria-hidden=\"true\"&gt;</code> per chip shows the chips.")},
+		{Name: "chips-wrap", Type: "boolean", Default: "true", Observed: true,
+			Description: templ.Raw("<code>false</code> keeps the chips on 1 row that scrolls horizontally.")},
+		{Name: "chip-remove-icon", Type: "string", Default: `"x"`, Observed: true,
+			Description: templ.Raw(`Name of the icon in every chip's remove button. Resolved through <a href="` + href.PageIcon() + `"><code>&lt;neo-icon&gt;</code></a> and follows the active icon theme.`)},
 	},
 	Slots: []DocSlot{
 		{Name: "suggestions",
-			Description: templ.Raw("Slotted <code>&lt;neo-option&gt;</code> children turn the field into an autocomplete with a listbox of suggestions. The field stays free text. The value is whatever's typed; options are hints. Bare <code>&lt;neo-option&gt;</code> children are assigned to this slot automatically. Same option API as <code>&lt;neo-select&gt;</code> (<code>value</code>, <code>label</code>, <code>disabled</code>, rich content). A <code>[data-neo-empty-results]</code> child is a non-selectable status row that keeps the popover open with 0 options (same contract as <code>&lt;neo-combobox&gt;</code>). The server may patch the slot at any time; patching it empty (no options and no status row) closes the popover. The field gains <code>role=\"combobox\"</code> whenever suggestions exist or the popover is open; focus never leaves it (ArrowDown/Up move <code>aria-activedescendant</code>). Alternatively, set <code>list</code> to source these options from a shared datalist.")},
+			Description: templ.Raw("Slotted <code>&lt;neo-option&gt;</code> children turn the field into an autocomplete with a listbox of suggestions. Normally the field stays free text: the value is whatever's typed and options are hints. Bare <code>&lt;neo-option&gt;</code> children are assigned to this slot automatically. Same option API as <code>&lt;neo-select&gt;</code> (<code>value</code>, <code>label</code>, <code>disabled</code>, rich content). A <code>[data-neo-empty-results]</code> child is a non-selectable status row that keeps the popover open with 0 options (same contract as <code>&lt;neo-combobox&gt;</code>). The server may patch the slot at any time; patching it empty (no options and no status row) closes the popover. The field gains <code>role=\"combobox\"</code> whenever suggestions exist or the popover is open; focus never leaves it (ArrowDown/Up move <code>aria-activedescendant</code>). Alternatively, set <code>list</code> to source these options from a shared datalist.")},
 	},
 	Events: []DocEvent{
 		{Name: "input", URL: W3CEventURL("input"), Bubbles: true,
 			Description: templ.Raw("Standard input event.")},
 		{Name: "change", URL: W3CEventURL("change"), Bubbles: true,
 			Description: templ.Raw("Standard change event.")},
-		{Name: "neo-textinput-input", Detail: "{ value: string, rawValue: string }", Bubbles: true,
-			Description: templ.Raw("Mirrors <code>input</code> with both formatted and raw values in detail.")},
-		{Name: "neo-textinput-change", Detail: "{ value: string, rawValue: string }", Bubbles: true,
-			Description: templ.Raw("Mirrors <code>change</code>.")},
+		{Name: "neo-textinput-input", Detail: "{ value: string, rawValue: string, values?: string[], labels?: string[], query?: string }", Bubbles: true,
+			Description: templ.Raw("Mirrors <code>input</code> with the formatted and raw value. With <code>chips</code>, <code>values</code> and <code>labels</code> list the chips and <code>query</code> holds the typed text.")},
+		{Name: "neo-textinput-change", Detail: "{ value: string, rawValue: string, values?: string[], labels?: string[], query?: string }", Bubbles: true,
+			Description: templ.Raw("Mirrors <code>change</code>. With <code>chips</code>, it fires when a chip is added or removed.")},
 		{Name: "neo-textinput-select", Detail: "{ value: string, label: string }", Bubbles: true,
-			Description: templ.Raw("A suggestion was committed (click or Enter). <code>value</code> is the option's value, <code>label</code> its visible text.")},
+			Description: templ.Raw("A suggestion was committed (click or Enter). <code>value</code> is the option's value, <code>label</code> its visible text. With <code>chips</code>, the detail adds <code>values</code> and <code>labels</code>.")},
 	},
 	Parts: []DocPart{
 		{Name: "stepper",
@@ -477,6 +563,14 @@ var textInputDoc = ComponentDoc{
 			Description: templ.Raw("Decrement button.")},
 		{Name: "scrub",
 			Description: templ.Raw("Scrub drag handle.")},
+		{Name: "chip",
+			Description: templ.Raw("A chip.")},
+		{Name: "chip-selected",
+			Description: templ.Raw("A chip selected by Select All.")},
+		{Name: "chip-label",
+			Description: templ.Raw("A chip's label.")},
+		{Name: "chip-remove",
+			Description: templ.Raw("A chip's remove button.")},
 	},
 	States: []DocState{
 		{Name: "scrubbing",
@@ -484,12 +578,22 @@ var textInputDoc = ComponentDoc{
 	},
 	CSSProps: []DocCSSProp{
 		{Name: "--neo-input-min-width", Default: "12rem",
-			Description: templ.Raw("Default field width. A <code>width</code> on the element overrides it.")},
+			Description: templ.Raw("Default field width, except in a masked field, which fits its <a href=\"#attributes-mask\"><code>mask</code></a>. A <code>width</code> on the element overrides both.")},
 		{Name: "--neo-textinput-stepper-width", Default: "1.5em + inset",
 			Description: templ.Raw("Width of the stepper column.")},
 		{Name: "--neo-textinput-stepper-inset", Default: "30% of the end radius",
 			Description: templ.Raw("End padding of the stepper buttons, which keeps the icons clear of a rounded field end.")},
 		{Name: "--neo-textinput-scrub-width", Default: "1.75em",
 			Description: templ.Raw("Width of the scrub handle.")},
+		{Name: "--neo-textinput-chips-padding", Default: "0.2rem",
+			Description: templ.Raw("Padding inside the field border, as a single length.")},
+		{Name: "--neo-textinput-chip-bg", Default: "8% current color",
+			Description: templ.Raw("Chip background.")},
+		{Name: "--neo-textinput-chip-radius", Default: "max(field radius / 2, field radius - border - padding)",
+			Description: templ.Raw("Chip corner radius.")},
+		{Name: "--neo-textinput-chip-font-size", Default: "0.9em",
+			Description: templ.Raw("Chip font size.")},
+		{Name: "--neo-textinput-query-min-width", Default: "5rem",
+			Description: templ.Raw("Minimum query width before it wraps, widened to fit the placeholder.")},
 	},
 }

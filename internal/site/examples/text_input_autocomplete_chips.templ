@@ -1,0 +1,20 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ TextInputAutocompleteChips() {
+	<neo-textinput
+		id="city-autocomplete-chips"
+		chips=","
+		aria-label="Cities"
+		placeholder="Add a city…"
+		autocomplete="off"
+		class="text-input-autocomplete-chips-field"
+		data-signals="{city_chips_q: '', city_chips_values: [], city_chips_ctrl: new AbortController()}"
+		data-on:neo-textinput-input__debounce.200ms="$city_chips_q = evt.detail.query; $city_chips_values = evt.detail.values; $city_chips_ctrl.abort(); $city_chips_ctrl = new AbortController(); @post('/textinput/suggest-chips/', {requestCancellation: $city_chips_ctrl})"
+	>
+		@neo.DatalistAttrs(neo.DatalistOpts{ID: neo.Set("city-autocomplete-chips-suggestions")}, templ.Attributes{
+			"slot": "suggestions",
+		})
+	</neo-textinput>
+}

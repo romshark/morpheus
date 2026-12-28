@@ -16,6 +16,211 @@ neo-textinput {
 	align-items: stretch;
 }
 
+/* Chips and the live query share the host's wrapping field chrome. The shadow
+ * stylesheet owns the chip details; this document rule wins the :host cascade
+ * for the host's flex alignment. */
+neo-textinput[chips]:where(:not([chips=""])) {
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+neo-textinput[chips]:where(:not([chips=""]))[chips-wrap="false"] {
+	flex-wrap: nowrap;
+}
+
+/* Before upgrade, ::before draws the empty field with the box and text baseline
+ * of the shadow input. */
+:where(neo-textinput:not(:defined))::before {
+	content: "\200b";
+	display: block;
+	box-sizing: border-box;
+	width: var(--neo-input-min-width, 12rem);
+	min-width: 100%;
+	max-width: 100%;
+	height: var(--neo-input-height, var(--neo-control-height));
+	padding: var(--neo-textarea-padding);
+	background: var(--neo-textarea-bg);
+	border: var(--neo-textarea-border-width, 1px) solid var(--neo-textarea-border-color);
+	border-radius: var(--neo-textarea-radius);
+	line-height: 1;
+}
+
+:where(neo-textinput:not(:defined)) > * {
+	display: none;
+}
+
+/* The width of the shadow input of a masked field, which fits the wider of the
+ * mask's widest text and the placeholder. neo.TextInput renders the text. The
+ * empty alternative text hides it from screen readers. */
+:where(neo-textinput:not(:defined)[data-neo-textinput-mask-text])::before {
+	content: attr(data-neo-textinput-mask-text) "\a" attr(placeholder) / "";
+	width: max-content;
+	overflow: clip;
+	color: transparent;
+	font-variant-numeric: tabular-nums;
+	white-space: pre;
+}
+
+/* The shadow input's room for the stepper and the scrub handle, which a masked
+ * field shows only with a digit slot. */
+:where(neo-textinput:not(:defined)[data-neo-textinput-mask-text][mask*="#"]) {
+	--_neo-textinput-scrub: var(--neo-textinput-scrub-width, 1.75em);
+	--_neo-textinput-stepper: var(
+		--neo-textinput-stepper-width,
+		calc(
+			1.5em +
+			min(
+				var(
+					--neo-textinput-stepper-radius,
+					max(0px, calc(var(--neo-textarea-radius) - var(--neo-textarea-border-width, 1px)))
+				),
+				var(--neo-control-height) /
+				2
+			) *
+			0.3
+		)
+	);
+}
+
+:where(
+	neo-textinput:not(:defined)[data-neo-textinput-mask-text][mask*="#"]:is(
+		[scrub=""],
+		[scrub="horizontal"],
+		[scrub="vertical"]
+	):not([scrub-side="end"])
+)::before {
+	padding-inline-start: var(--_neo-textinput-scrub);
+}
+
+:where(
+	neo-textinput:not(:defined)[data-neo-textinput-mask-text][mask*="#"]:is(
+		[scrub=""],
+		[scrub="horizontal"],
+		[scrub="vertical"]
+	)[scrub-side="end"]
+)::before {
+	padding-inline-end: var(--_neo-textinput-scrub);
+}
+
+:where(neo-textinput:not(:defined)[data-neo-textinput-mask-text][mask*="#"][stepper]:not([stepper="false"]))::before {
+	padding-inline-end: calc(var(--_neo-textinput-stepper) + var(--page-spacing, 0.25rem) * 2);
+}
+
+:where(
+	neo-textinput:not(:defined)[data-neo-textinput-mask-text][mask*="#"][stepper]:not([stepper="false"]):is(
+		[scrub=""],
+		[scrub="horizontal"],
+		[scrub="vertical"]
+	)[scrub-side="end"]
+)::before {
+	padding-inline-end: calc(var(--_neo-textinput-stepper) + var(--_neo-textinput-scrub));
+}
+
+/* Registered, which resolves the em of the control height at the host, as the
+ * shadow chips get it. */
+@property --_neo-textinput-row-height {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
+/* A chips field before upgrade, drawn as the shadow :host rule draws it: the
+ * host is the field, each [data-neo-textinput-preview] child a chip, and
+ * ::before the query input after them. neo.TextInput renders 1 child per chip. */
+:where(neo-textinput:not(:defined)[chips]:not([chips=""])) {
+	box-sizing: border-box;
+	gap: 0.3rem;
+	width: var(--neo-input-min-width, 12rem);
+	min-width: min(100%, var(--neo-input-min-width, 12rem));
+	max-width: 100%;
+	min-height: var(--neo-input-height, var(--neo-control-height));
+	padding: var(--neo-textinput-chips-padding, 0.2rem);
+	background: var(--neo-textarea-bg);
+	color: var(--neo-textarea-color);
+	border: var(--neo-textarea-border-width, 1px) solid var(--neo-textarea-border-color);
+	border-radius: var(--neo-textarea-radius);
+	--_neo-textinput-row-height: calc(
+		var(--neo-control-height) -
+		2 *
+		var(--neo-textarea-border-width, 1px) -
+		2 *
+		var(--neo-textinput-chips-padding, 0.2rem)
+	);
+}
+
+:where(neo-textinput:not(:defined)[chips]:not([chips=""])[chips-wrap="false"]) {
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+
+/* The width of the shadow input, whose floor is its placeholder's width. The
+ * zero-width space gives an empty field the input's text baseline. */
+:where(neo-textinput:not(:defined)[chips]:not([chips=""]))::before {
+	content: "\200b" attr(placeholder);
+	display: flex;
+	align-items: center;
+	order: 1;
+	flex: 1 0 auto;
+	width: max-content;
+	min-width: var(--neo-textinput-query-min-width, 5rem);
+	max-width: 100%;
+	height: var(--_neo-textinput-row-height);
+	padding: 0 0.2rem;
+	background: none;
+	border: 0;
+	border-radius: 0;
+	color: var(--muted);
+	white-space: pre;
+}
+
+neo-textinput:not(:defined)[chips]:not([chips=""]) > [data-neo-textinput-preview] {
+	display: inline-flex;
+	align-items: center;
+	flex: 0 0 auto;
+	gap: 0.25rem;
+	box-sizing: border-box;
+	min-width: 0;
+	max-width: 100%;
+	min-height: var(--_neo-textinput-row-height);
+	padding: 0.15rem 0.25rem 0.15rem 0.5rem;
+	border-radius: var(
+		--neo-textinput-chip-radius,
+		max(
+			var(--neo-textarea-radius) /
+			2,
+			var(--neo-textarea-radius) -
+			var(--neo-textarea-border-width, 1px) -
+			var(--neo-textinput-chips-padding, 0.2rem)
+		)
+	);
+	background: var(--neo-textinput-chip-bg, color-mix(in srgb, currentColor 8%, transparent));
+	font-size: var(--neo-textinput-chip-font-size, 0.9em);
+	line-height: 1.35;
+	white-space: nowrap;
+
+	&::before {
+		content: attr(data-neo-textinput-preview);
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* The remove button. */
+	&::after {
+		content: "\00d7";
+		flex: 0 0 auto;
+		width: 1.25em;
+		height: 1.25em;
+		line-height: 1.25em;
+		text-align: center;
+	}
+}
+
+/* Include chip padding and consumer-supplied ::part borders in max-width. */
+neo-textinput::part(chip) {
+	box-sizing: border-box;
+}
+
 /* Bare <input>s, which match the wrapped field that SHADOW_TEMPLATE in
  * neo-textinput.ts styles. */
 input:where(
@@ -59,8 +264,9 @@ input:where(
 
 	&:focus-visible {
 		/* The token lets neo-input-group draw 1 ring for the group. */
-		outline: var(--neo-textarea-focus-outline, 2px solid var(--neo-textarea-focus-ring));
-		outline-offset: 2px;
+		outline: var(--neo-textarea-focus-outline, var(--neo-focus-ring-width) solid var(--neo-textarea-focus-ring));
+		outline-offset: 0;
+		border-color: var(--neo-focus-border);
 	}
 
 	&:disabled,
@@ -70,7 +276,7 @@ input:where(
 
 	&:disabled {
 		cursor: not-allowed;
-		opacity: 0.55;
+		opacity: var(--neo-disabled-opacity, 0.55);
 		background-image: var(--neo-disabled-overlay);
 	}
 }
@@ -114,13 +320,14 @@ input[type="file"] {
 }
 
 input[type="file"]:focus-visible {
-	outline: 2px solid var(--neo-textarea-focus-ring);
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-textarea-focus-ring);
+	outline-offset: 0;
+	border-color: var(--neo-focus-border);
 }
 
 input[type="file"]:disabled {
 	cursor: not-allowed;
-	opacity: 0.55;
+	opacity: var(--neo-disabled-opacity, 0.55);
 	background-image: var(--neo-disabled-overlay);
 }
 
@@ -168,13 +375,14 @@ input[type="color"] {
 }
 
 input[type="color"]:focus-visible {
-	outline: 2px solid var(--neo-textarea-focus-ring);
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-textarea-focus-ring);
+	outline-offset: 0;
+	border-color: var(--neo-focus-border);
 }
 
 input[type="color"]:disabled {
 	cursor: not-allowed;
-	opacity: 0.55;
+	opacity: var(--neo-disabled-opacity, 0.55);
 	background-image: var(--neo-disabled-overlay);
 }
 
@@ -221,7 +429,7 @@ input[type="range"]:focus {
 
 input[type="range"]:disabled {
 	cursor: not-allowed;
-	opacity: 0.55;
+	opacity: var(--neo-disabled-opacity, 0.55);
 }
 
 /* Per-engine pseudos can't share a selector list. */
@@ -265,13 +473,13 @@ input[type="range"]::-moz-range-thumb {
 input[type="range"]:focus-visible::-webkit-slider-thumb {
 	box-shadow:
 		var(--neo-slider-thumb-shadow),
-		0 0 0 3px var(--neo-slider-focus-ring);
+		0 0 0 var(--neo-focus-ring-width) var(--neo-slider-focus-ring);
 }
 
 input[type="range"]:focus-visible::-moz-range-thumb {
 	box-shadow:
 		var(--neo-slider-thumb-shadow),
-		0 0 0 3px var(--neo-slider-focus-ring);
+		0 0 0 var(--neo-focus-ring-width) var(--neo-slider-focus-ring);
 }
 
 input[type="range"]:active::-webkit-slider-thumb {

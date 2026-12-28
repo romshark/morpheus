@@ -40,8 +40,8 @@ templ PageDialog(morpheusVersion string) {
 				Non-dismissible
 			}
 			<p class="demo-note">
-				For must-decide flows, set
-				<code>{ `dismissible="false"` }</code>. Backdrop
+				For must-decide flows, set @AnchorCode("#attributes-dismissible", `dismissible="false"`)&period;
+				Backdrop
 				clicks and <neo-kbd>Esc</neo-kbd> are then ignored and the user
 				must pick an action. Pair it with a clearly
 				destructive primary button.
@@ -110,8 +110,7 @@ templ PageDialog(morpheusVersion string) {
 				States:   dialogMorphStates(),
 			})
 			<p class="demo-note">
-				Load the body on every open. A
-				<code>{ `[data-neo-async-placeholder]` }</code>
+				Load the body on every open. A @AnchorCode("#slots-data-neo-async-placeholder", "[data-neo-async-placeholder]")
 				child holds skeleton bars; opening posts to the
 				server, whose response morph-patches real content
 				in to replace it.
@@ -176,14 +175,10 @@ var dialogDoc = ComponentDoc{
 			Description: templ.Raw("Border color.")},
 		{Name: "--neo-dialog-border-width", Default: "1px",
 			Description: templ.Raw("Border width.")},
-		{Name: "--neo-dialog-radius", Default: "calc(var(--page-radius, 0.25rem) * 1.5)",
-			Description: templ.Raw("Corner radius.")},
 		{Name: "--neo-dialog-padding", Default: "calc(var(--page-spacing, 0.25rem) * 6)",
 			Description: templ.Raw("Inner padding of the dialog box.")},
 		{Name: "--neo-dialog-shadow", Default: "0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 10px 15px -3px rgba(0, 0, 0, 0.1)",
 			Description: templ.Raw("Box shadow of the dialog box.")},
-		{Name: "--neo-dialog-min-width", Default: "18rem",
-			Description: templ.Raw("Minimum width of the dialog box.")},
 		{Name: "--neo-dialog-max-width", Default: "32rem",
 			Description: templ.Raw("Maximum width of the dialog box.")},
 		{Name: "--neo-dialog-screen-offset", Default: "1rem",
@@ -229,8 +224,8 @@ templ dialogAsyncFailureDemo() {
 	</p>
 	<ul class="demo-note">
 		<li>
-			The loader lives in the dialog's
-			<code>{ "[data-neo-async-placeholder]" }</code> slot,
+			The loader lives in the dialog's @AnchorCode("#slots-data-neo-async-placeholder", "[data-neo-async-placeholder]")
+			slot,
 			and close/reopen restores it. On success the server
 			morphs <code>{ "<div id=\"<host-id>-body\">" }</code>
 			in place.

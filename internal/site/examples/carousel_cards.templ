@@ -3,7 +3,7 @@ package examples
 import "github.com/romshark/morpheus/neo"
 
 // Card-deck carousel. The kit's [highlight-active] dims non-current slides;
-// the [data-neo-carousel-slide-visibility="full"] rules lift the active one
+// the :state(full) rules lift the fully visible ones
 // (translate + shadow + saturation).
 templ CarouselCards() {
 	@neo.CarouselAttrs(neo.CarouselOpts{

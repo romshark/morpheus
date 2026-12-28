@@ -3,24 +3,44 @@ package examples
 import "github.com/romshark/morpheus/neo"
 
 templ LightboxContainer() {
-	@neo.Lightbox(neo.LightboxOpts{Contained: neo.Set(true)}) {
-		<article>
-			<h3>Morpheus Release Notes</h3>
-			<p>Released June 2026.</p>
-			<neo-button { neo.LightboxTrigger()... } variant="primary">
-				View release notes
-			</neo-button>
-		</article>
+	@neo.LightboxAttrs(neo.LightboxOpts{Contained: neo.Set(true)}, templ.Attributes{"class": "lightbox-container"}) {
+		@neo.Card(neo.CardOpts{}) {
+			@neo.CardMediaAttrs(templ.Attributes{"class": "lightbox-container-media"}) {
+				<img src="/static/jar_3.webp" alt="Terracotta amphora (jar)"/>
+			}
+			@neo.CardHeader() {
+				@neo.CardTitle() {
+					Terracotta amphora (jar)
+				}
+				@neo.CardDescription() {
+					Attributed to the Amasis Painter, ca. 550 BCE
+				}
+			}
+			@neo.CardActions() {
+				@neo.ButtonAttrs(neo.ButtonOpts{}, neo.LightboxTrigger()) {
+					Details
+				}
+			}
+		}
 		<div { neo.LightboxContent()... }>
-			<header>
-				<h3 { neo.LightboxTitle()... }>Release notes</h3>
-				<button { neo.LightboxClose()... } aria-label="Close">&times;</button>
-			</header>
-			<ul>
-				<li>New <code>{ "<neo-lightbox>" }</code> overlay component.</li>
-				<li>Carousel deep-linking from gallery thumbnails.</li>
-				<li>Reduced-motion and forced-colors passes across the kit.</li>
-			</ul>
+			<h4 { neo.LightboxTitle()... } class="lightbox-container-title">Object details</h4>
+			<dl class="lightbox-container-facts">
+				<dt>Culture</dt>
+				<dd>Greek, Attic</dd>
+				<dt>Period</dt>
+				<dd>Archaic</dd>
+				<dt>Technique</dt>
+				<dd>Black-figure</dd>
+			</dl>
+			@neo.Layout(neo.LayoutOpts{
+				AlignItems:     neo.Set[neo.AlignItems]("center"),
+				JustifyContent: neo.Set[neo.JustifyContent]("space-between"),
+			}) {
+				<a href="https://www.metmuseum.org/art/collection/search/247238" target="_blank" rel="noopener">
+					View at The Met
+				</a>
+				<neo-button { neo.LightboxClose()... }>Close</neo-button>
+			}
 		</div>
 	}
 }

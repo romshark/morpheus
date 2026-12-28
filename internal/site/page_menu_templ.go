@@ -121,20 +121,28 @@ func PageMenu(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</code> children; the host wraps them into a fly-out panel and owns hover, focus, ArrowRight / ArrowLeft submenu navigation, Esc, and a global <code>shortcut</code> binding per item. <neo-kbd>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</code> children; the host wraps them into a fly-out panel and owns hover, focus, ArrowRight / ArrowLeft submenu navigation, Esc, and a global ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#menuitem-attributes-shortcut", "shortcut").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " binding per item. <neo-kbd>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs("⌘")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 24, Col: 20}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 25, Col: 20}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</neo-kbd>+<neo-kbd>S</neo-kbd> works from anywhere on this page.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</neo-kbd>+<neo-kbd>S</neo-kbd> works from anywhere on this page.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -146,33 +154,33 @@ func PageMenu(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<h3 class=\"api-element\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<h3 class=\"api-element\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(`<neo-menu>`)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 32, Col: 41}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 33, Col: 41}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</h3><p class=\"api-element-desc\">A triggerless menu panel. Nest it directly inside a <code>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</h3><p class=\"api-element-desc\">A triggerless menu panel. Nest it directly inside a <code>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(`<neo-button>`)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 35, Col: 26}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 36, Col: 26}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</code> (the button becomes the dropdown trigger). The trigger can also be a context menu. Nest it in a&nbsp;")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</code> (the button becomes the dropdown trigger). The trigger can also be a context menu. Nest it in a&nbsp;")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -180,7 +188,15 @@ func PageMenu(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "&nbsp;and it opens at the pointer instead. Its children are the rows; it wraps them into a self-contained fly-out and owns hover, focus, ArrowRight-to-enter / ArrowLeft-to-exit, and a global keyboard <code>shortcut</code> per item. From a button host, click or focus the button and press <neo-kbd>Enter</neo-kbd> / <neo-kbd>Space</neo-kbd> / <neo-kbd>↓</neo-kbd> to open; outside-click, focus loss, or <neo-kbd>Esc</neo-kbd> closes.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "&nbsp;and it opens at the pointer instead. Its children are the rows; it wraps them into a self-contained fly-out and owns hover, focus, ArrowRight-to-enter / ArrowLeft-to-exit, and a global keyboard ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#menuitem-attributes-shortcut", "shortcut").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, " per item. From a button host, click or focus the button and press <neo-kbd>Enter</neo-kbd> / <neo-kbd>Space</neo-kbd> / <neo-kbd>↓</neo-kbd> to open; outside-click, focus loss, or <neo-kbd>Esc</neo-kbd> closes.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -196,7 +212,7 @@ func PageMenu(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "Reference")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "Reference")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -210,20 +226,36 @@ func PageMenu(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<h3 class=\"api-element\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<h3 class=\"api-element\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(`<neo-menuitem>`)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 52, Col: 45}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 54, Col: 45}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</h3><p class=\"api-element-desc\">A leaf row inside a menu or submenu. Activates on click, <neo-kbd>Enter</neo-kbd>, <neo-kbd>Space</neo-kbd>, or a global <code>shortcut</code> binding; emits <code>neo-menuitem-select</code> and the enclosing menu collapses the chain.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</h3><p class=\"api-element-desc\">A leaf row inside a menu or submenu. Activates on click, <neo-kbd>Enter</neo-kbd>, <neo-kbd>Space</neo-kbd>, or a global ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#menuitem-attributes-shortcut", "shortcut").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " binding; emits ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#menu-events-neo-menuitem-select", "neo-menuitem-select").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, " and the enclosing menu collapses the chain.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -231,46 +263,54 @@ func PageMenu(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<h3 class=\"api-element\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<h3 class=\"api-element\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(`<neo-submenu>`)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 61, Col: 44}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 64, Col: 44}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</h3><p class=\"api-element-desc\">A nested fly-out. Place it as a child of <code>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</h3><p class=\"api-element-desc\">A nested fly-out. Place it as a child of <code>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var14 string
 			templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(`<neo-menu>`)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 64, Col: 24}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 67, Col: 24}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "</code> or another <code>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</code> or another <code>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var15 string
 			templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(`<neo-submenu>`)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 65, Col: 27}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 68, Col: 27}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</code>; the host auto-renders the trigger row from <code>label</code>, and the element's children become the panel. Opens on hover, click, or <neo-kbd>→</neo-kbd>; <neo-kbd>←</neo-kbd> closes and returns focus to the trigger row.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</code>; the host auto-renders the trigger row from ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#submenu-attributes-label", "label").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "&comma; and the element's children become the panel. Opens on hover, click, or <neo-kbd>→</neo-kbd>; <neo-kbd>←</neo-kbd> closes and returns focus to the trigger row.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -278,7 +318,7 @@ func PageMenu(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</section><section class=\"demo\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "</section><section class=\"demo\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -294,7 +334,7 @@ func PageMenu(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "Examples")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "Examples")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -316,7 +356,7 @@ func PageMenu(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "Push mode")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "Push mode")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -326,7 +366,15 @@ func PageMenu(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p class=\"demo-note\">Submenus replace the root panel rather than fly out to the side, with a synthesized back row. This is the native mobile pattern and the default for narrow viewports (<code>(hover: none) and (pointer: coarse)</code> or <code>(max-width: 36rem)</code>) when <code>mode</code> is left at its default <code>auto</code>. Forced here to preview on desktop.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<p class=\"demo-note\">Submenus replace the root panel rather than fly out to the side, with a synthesized back row. This is the native mobile pattern and the default for narrow viewports (<code>(hover: none) and (pointer: coarse)</code> or <code>(max-width: 36rem)</code>) when ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#menu-attributes-mode", "mode").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, " is left at its default <code>auto</code>. Forced here to preview on desktop.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -368,7 +416,7 @@ func PageMenu(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "Open above")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "Open above")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -378,7 +426,15 @@ func PageMenu(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<p class=\"demo-note\">Anchor the panel at <code>top-start</code>. Strict placement is the default. The panel stays glued to <code>top-*</code>, shrinks its <code>max-height</code> to the slot above the trigger, and scrolls the items inside. Submenu fly-outs inherit. Toggle <code>clamp-placement</code> on to opt into the alternative, where the menu re-anchors below the trigger when there isn't enough room above.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<p class=\"demo-note\">Anchor the panel at <code>top-start</code>. Strict placement is the default. The panel stays glued to <code>top-*</code>, shrinks its <code>max-height</code> to the slot above the trigger, and scrolls the items inside. Submenu fly-outs inherit. Toggle ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#menu-attributes-clamp-placement", "clamp-placement").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, " on to opt into the alternative, where the menu re-anchors below the trigger when there isn't enough room above.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -421,7 +477,7 @@ func PageMenu(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "Disabled rows")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "Disabled rows")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -431,7 +487,7 @@ func PageMenu(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<p class=\"demo-note\">Disabled items skip the focus ring, swallow clicks, and ignore their bound shortcut. The submenu's own <code>disabled</code> attribute disables the entire branch.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<p class=\"demo-note\">Disabled items skip the focus ring, swallow clicks, and ignore their bound shortcut. The submenu's own <code>disabled</code> attribute disables the entire branch.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -461,7 +517,7 @@ func PageMenu(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "</section><section class=\"demo\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "</section><section class=\"demo\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -477,7 +533,7 @@ func PageMenu(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "Examples: Datastar")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "Examples: Datastar")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -499,7 +555,7 @@ func PageMenu(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "Morphing during interaction")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "Morphing during interaction")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -509,20 +565,28 @@ func PageMenu(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<p class=\"demo-note\">A Datastar app can fat-morph the page at any moment. The rows under a <code>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<p class=\"demo-note\">A Datastar app can fat-morph the page at any moment. The rows under a <code>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var25 string
 			templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs("<neo-menu>")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 148, Col: 24}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_menu.templ`, Line: 151, Col: 24}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</code> may then appear, disappear, or flip to <code>disabled</code> while the menu is open. Autoplay cycles the states below to simulate those server-driven morphs. Open the menu and watch it reconcile in place. The trigger and panel stay mounted, the menu stays open, and focus survives.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "</code> may then appear, disappear, or flip to ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#menuitem-attributes-disabled", "disabled").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " while the menu is open. Autoplay cycles the states below to simulate those server-driven morphs. Open the menu and watch it reconcile in place. The trigger and panel stay mounted, the menu stays open, and focus survives.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -535,7 +599,7 @@ func PageMenu(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "</section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -557,7 +621,7 @@ var menuDoc = ComponentDoc{
 		{Name: "placement", Type: "string", Default: `"bottom-start"`, Observed: true,
 			Description: templ.Raw("Anchor position relative to the trigger; same values as <code>&lt;neo-popover&gt;</code>.")},
 		{Name: "mode", Type: `"auto" | "cascade" | "push"`, Default: `"auto"`, Observed: true,
-			Description: templ.Raw("Submenu presentation. <code>cascade</code> flies out to the side (desktop). <code>push</code> replaces the parent panel with a back row (mobile). <code>auto</code> picks based on <code>(hover: none) and (pointer: coarse), (max-width: 36rem)</code>. Resolved value is mirrored to <code>data-mode-effective</code>.")},
+			Description: templ.Raw("Submenu presentation. <code>cascade</code> flies out to the side (desktop). <code>push</code> replaces the parent panel with a back row (mobile). <code>auto</code> picks based on <code>(hover: none) and (pointer: coarse), (max-width: 36rem)</code>. The resolved push mode sets <a href=\"#menu-states-push\"><code>:state(push)</code></a>.")},
 		{Name: "screen-offset", Type: "string", Observed: true,
 			Description: templ.Raw("Minimum margin between the panel and viewport edge; inherited by descendant <code>&lt;neo-submenu&gt;</code>s via the <code>--neo-menu-screen-offset</code> CSS cascade.")},
 		{Name: "clamp-placement", Type: "boolean", Default: "false", Observed: true,
@@ -566,6 +630,10 @@ var menuDoc = ComponentDoc{
 			Description: templ.Raw("Minimum vertical slot the strict placement requires. If the slot at the configured side is shorter and the opposite side has more room, the menu auto-flips (e.g. <code>bottom-start</code> to <code>top-start</code>). <code>content</code> resolves from the menu panel's scroll height on each positioning pass. Inherited by descendant <code>&lt;neo-submenu&gt;</code>s via the <code>--neo-menu-min-fit-height</code> CSS cascade.")},
 		{Name: "min-fit-width", Type: `CSS length | "content"`, Default: `"content"`, Observed: true,
 			Description: templ.Raw("Same as <code>min-fit-height</code> but for the horizontal axis (<code>left-*</code>/<code>right-*</code>). <code>content</code> resolves from the panel's scroll width. Use <code>0</code> to disable the horizontal flip.")},
+	},
+	States: []DocState{
+		{Name: "push",
+			Description: templ.Raw("Set while <a href=\"#menu-attributes-mode\"><code>mode</code></a> resolves to <code>push</code>.")},
 	},
 	Slots: []DocSlot{
 		{Name: "host",
@@ -582,42 +650,18 @@ var menuDoc = ComponentDoc{
 			Description: templ.Raw("Fires when any descendant <code>&lt;neo-menuitem&gt;</code> activates. The root menu auto-closes after.")},
 	},
 	CSSProps: []DocCSSProp{
-		{Name: "--neo-menu-bg", Default: "var(--btn-bg)",
-			Description: templ.Raw("Panel background.")},
-		{Name: "--neo-menu-color", Default: "var(--page-fg)",
-			Description: templ.Raw("Panel text color.")},
-		{Name: "--neo-menu-border-color", Default: "var(--btn-border)",
-			Description: templ.Raw("Panel border color.")},
 		{Name: "--neo-menu-border-width", Default: "1px",
 			Description: templ.Raw("Panel border width.")},
 		{Name: "--neo-menu-radius", Default: "var(--page-radius, 0.625rem)",
 			Description: templ.Raw("Panel corner radius.")},
 		{Name: "--neo-menu-padding", Default: "calc(var(--page-spacing, 0.25rem) * 1)",
-			Description: templ.Raw("Padding around the panel rows.")},
-		{Name: "--neo-menu-gap", Default: "var(--neo-menu-padding)",
-			Description: templ.Raw("Gap between the panel rows.")},
-		{Name: "--neo-menu-shadow", Default: "0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 28px rgba(0, 0, 0, 0.18)",
-			Description: templ.Raw("Panel box shadow.")},
-		{Name: "--neo-menu-min-width", Default: "12rem",
-			Description: templ.Raw("Panel minimum width.")},
+			Description: templ.Raw("Padding around the panel rows and the gap between them.")},
 		{Name: "--neo-menu-z-index", Default: "1200",
 			Description: templ.Raw("Panel stacking order.")},
-		{Name: "--neo-menu-item-radius", Default: "max(0px, calc(var(--neo-menu-radius) - var(--neo-menu-border-width) - var(--neo-menu-padding)))",
-			Description: templ.Raw("Row corner radius. The default keeps the row corners concentric with the panel's.")},
-		{Name: "--neo-menu-item-padding-y", Default: "calc(var(--page-spacing, 0.25rem) * 1.5)",
-			Description: templ.Raw("Vertical padding of a row.")},
-		{Name: "--neo-menu-item-padding-x", Default: "calc(var(--page-spacing, 0.25rem) * 2.5)",
-			Description: templ.Raw("Horizontal padding of a row.")},
 		{Name: "--neo-menu-item-hover-bg", Default: "color-mix(in srgb, var(--page-fg) 8%, transparent)",
 			Description: templ.Raw("Background of the focused row.")},
-		{Name: "--neo-menu-item-active-bg", Default: "color-mix(in srgb, var(--page-fg) 12%, transparent)",
-			Description: templ.Raw("Background of an open submenu's trigger row.")},
 		{Name: "--neo-menu-shortcut-color", Default: "color-mix(in srgb, var(--page-fg) 55%, transparent)",
 			Description: templ.Raw("Color of the trailing shortcut hint and submenu chevron.")},
-		{Name: "--neo-menu-separator-color", Default: "color-mix(in srgb, var(--page-fg) 12%, transparent)",
-			Description: templ.Raw("Color of an <code>&lt;hr&gt;</code> separator.")},
-		{Name: "--neo-menu-separator-width", Default: "1px",
-			Description: templ.Raw("Thickness of an <code>&lt;hr&gt;</code> separator.")},
 	},
 }
 
@@ -629,7 +673,7 @@ var menuItemDoc = ComponentDoc{
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Non-interactive state. Skips the focus ring, swallows clicks, and ignores the bound <code>shortcut</code>.")},
 		{Name: "shortcut", Type: "string", Observed: true,
-			Description: templ.Raw("Global hotkey, e.g. <code>Mod+S</code>, <code>Cmd+K</code>, <code>Shift+Alt+P</code>. <code>Mod</code> resolves to ⌘ on macOS, Ctrl elsewhere. Renders a trailing kbd-styled hint and registers a document-level keydown that synthesizes activation. Suppressed when the user is typing into an <code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code>, or contentEditable.")},
+			Description: templ.Raw("Global hotkey, e.g. <code>Mod+S</code>, <code>Cmd+K</code>, <code>Shift+Alt+P</code>. <code>Mod</code> resolves to ⌘ on macOS, Ctrl elsewhere. Renders a trailing kbd-styled hint and registers a document-level keydown that synthesizes activation. Suppressed while focus is in a text field, including kit fields such as <code>&lt;neo-textinput&gt;</code>, a <code>&lt;select&gt;</code> or contentEditable.")},
 	},
 	Slots: []DocSlot{
 		{Name: "default",

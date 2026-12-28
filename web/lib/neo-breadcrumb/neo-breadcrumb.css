@@ -6,18 +6,19 @@
  * rather than wrap (`overflow: hidden`, `flex-wrap: nowrap`). */
 
 :root {
-	--neo-breadcrumb-gap: calc(var(--page-spacing, 0.25rem) * 2);
 	--neo-breadcrumb-color: var(--muted, currentColor);
 	--neo-breadcrumb-current-color: var(--page-fg, currentColor);
-	--neo-breadcrumb-separator-size: 0.85em;
 }
 
 neo-breadcrumb {
 	display: flex;
 	align-items: center;
-	gap: var(--neo-breadcrumb-gap);
+	gap: calc(var(--page-spacing, 0.25rem) * 2);
 	min-width: 0;
 	overflow: hidden;
+	/* The overflow menu's height, which keeps the row from growing when the
+	 * script collapses crumbs into it on upgrade or resize. */
+	min-height: 1.5em;
 	color: var(--neo-breadcrumb-color);
 	font-size: inherit;
 	line-height: 1.2;
@@ -42,10 +43,9 @@ neo-breadcrumb a:focus-visible {
 }
 
 /* Host's `overflow: hidden` (for JS layout detection) clips an outer outline.
- * Links use an inset ring. */
+ * Links draw it inside. */
 neo-breadcrumb a:focus-visible {
-	outline: 0;
-	box-shadow: 0 0 0 2px currentColor inset;
+	outline-offset: calc(-1 * var(--neo-focus-ring-width));
 }
 
 neo-breadcrumb > [aria-current="page"] {
@@ -59,21 +59,11 @@ neo-breadcrumb > [data-neo-breadcrumb-sep] {
 	align-items: center;
 	color: var(--neo-breadcrumb-color);
 	opacity: 0.6;
-	font-size: var(--neo-breadcrumb-separator-size);
+	font-size: 0.85em;
 }
 
 neo-breadcrumb > [data-neo-breadcrumb-sep] > neo-icon {
 	--neo-icon-size: 1em;
-}
-
-/* Items folded into the overflow popover. Markup stays in the DOM so
- * the menu can clone it and a resize can re-show it; this only hides the box. */
-neo-breadcrumb > [data-neo-breadcrumb-hidden] {
-	/* biome-ignore lint/complexity/noImportantStyles: hard hide for
-	 * JS-marked items. Must override an author's inline `display`
-	 * (e.g. chip wrappers), which a stylesheet `display:none` would lose to,
-	 * leaving the item visible and breaking collapse. */
-	display: none !important;
 }
 
 /* Strip the overflow trigger's inherited button padding/height so it
@@ -103,9 +93,8 @@ neo-breadcrumb > [data-neo-breadcrumb-menu] > [data-neo-popover-trigger]:hover {
 }
 
 neo-breadcrumb > [data-neo-breadcrumb-menu] > [data-neo-popover-trigger]:focus-visible {
-	outline: 0;
 	color: var(--neo-breadcrumb-current-color);
-	box-shadow: 0 0 0 2px currentColor inset;
+	outline-offset: calc(-1 * var(--neo-focus-ring-width));
 }
 
 /* Popover defaults (1rem padding, 14rem min-width) over-pad and pin
@@ -143,9 +132,8 @@ neo-breadcrumb [data-neo-breadcrumb-menu] neo-navgroup > [data-neo-navgroup-item
 }
 
 neo-breadcrumb [data-neo-breadcrumb-menu] neo-navgroup > [data-neo-navgroup-item]:focus-visible {
-	outline: 0;
 	background: var(--btn-hover-bg, rgba(127, 127, 127, 0.12));
-	box-shadow: 0 0 0 2px currentColor inset;
+	outline-offset: calc(-1 * var(--neo-focus-ring-width));
 }
 
 /* Muted text + unstyled icon trigger collapse in contrast-more;

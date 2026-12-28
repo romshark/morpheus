@@ -1,9 +1,6 @@
 .compare-customized {
 	--neo-compare-tilt: 12deg;
 	--neo-compare-divider-width: 3px;
-	--neo-compare-handle-bg: var(--accent);
-	--neo-compare-handle-fg: var(--accent-fg);
-	--neo-compare-handle-grab-scale: 1;
 }
 
 .compare-customized::part(divider) {
@@ -15,9 +12,12 @@
 	width: 1.25rem;
 	height: 2.5rem;
 	border-radius: 999px;
+	background: var(--accent);
+	color: var(--accent-fg);
 	transition-property: height, box-shadow;
 }
 
 .compare-customized:state(grabbed)::part(handle) {
 	height: 4rem;
+	scale: 1;
 }

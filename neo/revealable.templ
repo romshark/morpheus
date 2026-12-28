@@ -32,8 +32,8 @@ type RevealableOpts struct {
 
 // Revealable wraps content in <neo-revealable>, a spoiler that hides
 // its children behind an animated grain veil until activated, then
-// re-conceals after RehideAfter ms and whenever the content is
-// patched. The author children are the secret.
+// re-conceals after RehideAfter ms and whenever a patch changes the
+// content. The author children are the secret.
 templ Revealable(opts RevealableOpts) {
 	@RevealableAttrs(opts, nil) {
 		{ children... }

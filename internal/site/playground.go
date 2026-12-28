@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/a-h/templ"
 	"github.com/romshark/morpheus/neo"
 )
 
@@ -79,6 +80,20 @@ func playgroundInitialHTML(states []PlaygroundState) string {
 
 func playgroundStateID(id string, index int) string {
 	return fmt.Sprintf("%s-state-%d", id, index)
+}
+
+// playgroundStateAttrs marks the first state current. aria-current needs
+// the value "true", because an empty value means false.
+func playgroundStateAttrs(index int, label string) templ.Attributes {
+	a := templ.Attributes{
+		"class":                 "component-playground-state",
+		"data-playground-index": index,
+		"title":                 "Select " + label,
+	}
+	if index == 0 {
+		a["aria-current"] = "true"
+	}
+	return a
 }
 
 func playgroundSignalPrefix(id string) string {

@@ -2,7 +2,8 @@
  * marker instead of the `neo-tooltip` tag. A component (e.g.
  * <neo-slider>) can then adopt it into a shadow root for a TooltipController
  * host that is not a registered <neo-tooltip>. Kept in sync with
- * neo-tooltip.css by hand; the rules differ only in the host selector. */
+ * neo-tooltip.css by hand; the rules differ only in the host selector and in
+ * border and overflow, which undo the browser's [popover] rules in a dialog. */
 
 :root {
 	--neo-tooltip-bg: color-mix(in srgb, var(--page-fg) 92%, transparent);
@@ -29,6 +30,8 @@
 	background: var(--neo-tooltip-bg);
 	color: var(--neo-tooltip-color);
 	padding: var(--neo-tooltip-padding);
+	border: 0;
+	overflow: visible;
 	border-radius: var(--neo-tooltip-radius);
 	font-size: var(--neo-tooltip-font-size);
 	line-height: 1.35;

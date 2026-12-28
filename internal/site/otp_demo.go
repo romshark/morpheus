@@ -16,7 +16,7 @@ func otpPlaygroundStates() []PlaygroundState {
 		{Label: "Right-to-left", HTML: otpRTLHTML},
 		{Label: "Disabled", HTML: otpDisabledHTML},
 		{Label: "Sizes", HTML: otpSizesHTML},
-		{Label: "Custom properties", HTML: otpCustomPropsHTML, CSS: otpCustomPropsCSS},
+		{Label: "Size and glyph", HTML: otpCustomPropsHTML, CSS: otpCustomPropsCSS},
 		{Label: "Styling parts", HTML: otpPartsHTML, CSS: otpPartsCSS},
 		{Label: "Client-side check", HTML: otpCheckHTML, CSS: otpCheckCSS},
 		{Label: "Show and hide", HTML: otpRevealHTML},

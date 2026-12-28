@@ -1,7 +1,10 @@
+import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 import { clampInt } from "../num";
+import { assignChildren, attachSlotRoot } from "../slot-root";
 
-// Avatar children stay in light DOM so server patches can replace the row;
-// the host only hides and shows them in place.
+// Avatar children stay in light DOM so server patches can replace the row.
+// The host hides an avatar by leaving it out of its slot, which writes
+// nothing a morph could strip.
 
 const ATTR_COLLAPSE_AT = "collapse-at";
 const ATTR_OVERFLOW_COUNT = "overflow-count";
@@ -9,25 +12,41 @@ const OVERFLOW_ATTR = "data-neo-avatars-overflow";
 const OVERFLOW_TEMPLATE_SELECTOR = "template[data-neo-avatars-overflow]";
 const OVERFLOW_COUNT_SELECTOR = "[data-neo-avatars-overflow-count]";
 const OVERFLOW_LABEL_ATTR = "data-neo-avatars-overflow-label";
-const HIDDEN_ATTR = "data-neo-avatars-hidden";
 
 export class NeoAvatars extends HTMLElement {
 	static readonly observedAttributes = [ATTR_COLLAPSE_AT, ATTR_OVERFLOW_COUNT];
 
+	#slot: HTMLSlotElement;
+	#hidden = new Set<Node>();
 	#resizeObserver: ResizeObserver | null = null;
 	#mutationObserver: MutationObserver | null = null;
+	#labelObserver: MutationObserver | null = null;
 	#items: HTMLElement[] = [];
 	#overflow: HTMLElement | null = null;
+	#overflowShown = false;
+	// The control in the +N element that holds focus.
+	#overflowFocus: HTMLElement | null = null;
+	#overflowLabel = "";
 	#overflowTemplate: HTMLTemplateElement | null = null;
-	#overflowIsCustom = false;
+	// The template's HTML, null without one, and the HTML that built the +N element.
+	#templateSource: string | null = null;
+	#overflowSource: string | null | undefined;
 	#adapting = false;
 	#adaptFrame = 0;
 	#lastPartition: string | null = null;
 
+	constructor() {
+		super();
+		this.#slot = attachSlotRoot(this);
+	}
+
 	connectedCallback() {
-		if (!this.hasAttribute("aria-label")) this.setAttribute("aria-label", "Avatars");
+		this.#syncLabel();
+		this.#labelObserver = observeManagedAttrs(this, ["aria-label"], this.#syncLabel);
 		this.#captureChildren();
 		this.#adapt();
+		this.addEventListener("focusin", this.#onFocusIn);
+		this.addEventListener("focusout", this.#onFocusOut);
 
 		this.#resizeObserver = new ResizeObserver(() => this.#scheduleAdapt());
 		// Also observe the host, because the parent's border-box can stay constant
@@ -39,15 +58,25 @@ export class NeoAvatars extends HTMLElement {
 		const ancestor = this.#layoutAncestor();
 		if (ancestor) this.#resizeObserver.observe(ancestor);
 
-		this.#mutationObserver = new MutationObserver((records) => {
-			if (this.#adapting) return;
-			if (records.every((record) => this.#isInternalMutation(record))) return;
-			this.#scheduleAdapt(true);
+		// #adapt drops the records of its own writes, which leaves only outside
+		// changes here. A morph removing the generated "+N" chip is one of them.
+		this.#mutationObserver = new MutationObserver(() => {
+			this.#captureChildren();
+			const focused = this.#overflowFocus;
+			this.#reinsertOverflow();
+			// New children render at once, before the next paint; the adapt in the
+			// next frame then hides the ones that don't fit.
+			assignChildren(this, this.#slot, this.#hidden);
+			this.#restoreOverflowFocus(focused);
+			this.#scheduleAdapt();
 		});
 		this.#mutationObserver.observe(this, { childList: true });
+		if (this.#overflow) this.#observeMark(this.#overflow);
 	}
 
 	disconnectedCallback() {
+		this.removeEventListener("focusin", this.#onFocusIn);
+		this.removeEventListener("focusout", this.#onFocusOut);
 		if (this.#adaptFrame) {
 			cancelAnimationFrame(this.#adaptFrame);
 			this.#adaptFrame = 0;
@@ -56,7 +85,13 @@ export class NeoAvatars extends HTMLElement {
 		this.#resizeObserver = null;
 		this.#mutationObserver?.disconnect();
 		this.#mutationObserver = null;
+		this.#labelObserver?.disconnect();
+		this.#labelObserver = null;
 	}
+
+	#syncLabel = () => {
+		if (!this.hasAttribute("aria-label")) this.setAttribute("aria-label", "Avatars");
+	};
 
 	attributeChangedCallback() {
 		if (!this.isConnected) return;
@@ -81,28 +116,75 @@ export class NeoAvatars extends HTMLElement {
 		return clampInt(this.getAttribute(ATTR_OVERFLOW_COUNT), 0, Number.MAX_SAFE_INTEGER, 0);
 	}
 
+	// A morph removes the +N element. Reinserting the same one before the next
+	// paint keeps its state, such as an open popover.
+	#reinsertOverflow() {
+		const overflow = this.#overflow;
+		if (!this.#overflowShown || !overflow || overflow.isConnected) return;
+		if (this.#overflowSource !== this.#templateSource) return;
+		this.insertBefore(overflow, this.#items.find((item) => this.#hidden.has(item)) ?? null);
+		this.#mutationObserver?.takeRecords();
+	}
+
+	#onFocusIn = (e: FocusEvent) => {
+		if (e.target instanceof HTMLElement && this.#overflow?.contains(e.target)) this.#overflowFocus = e.target;
+	};
+
+	#onFocusOut = (e: FocusEvent) => {
+		const from = e.target as Element;
+		if (e.relatedTarget) {
+			if (!this.#overflow?.contains(e.relatedTarget as Node)) this.#overflowFocus = null;
+			return;
+		}
+		queueMicrotask(() => {
+			// Chrome also fires this for an element that a morph removes.
+			if (from.isConnected && !this.#overflow?.contains(document.activeElement)) this.#overflowFocus = null;
+		});
+	};
+
+	// A reinserted <neo-popover> moves focus to its first control, which is why
+	// the caller remembers focused from before.
+	#restoreOverflowFocus(focused: HTMLElement | null) {
+		const active = document.activeElement;
+		if (!focused?.isConnected || active === focused) return;
+		if (active && active !== document.body && !this.#overflow?.contains(active)) return;
+		focused.focus({ preventScroll: true });
+	}
+
+	// A morph can turn a +N link into the link of an avatar, which strips the
+	// mark and can leave the child list as it was.
+	#observeMark(overflow: HTMLElement) {
+		this.#mutationObserver?.observe(overflow, { attributes: true, attributeFilter: [OVERFLOW_ATTR] });
+	}
+
 	#captureChildren() {
 		this.#overflowTemplate = this.querySelector<HTMLTemplateElement>(`:scope > ${OVERFLOW_TEMPLATE_SELECTOR}`);
-		this.#overflow = this.querySelector<HTMLElement>(`:scope > [${OVERFLOW_ATTR}]`);
+		this.#templateSource = this.#overflowTemplate?.innerHTML ?? null;
+		// The template carries the mark too.
+		const present = this.querySelector<HTMLElement>(`:scope > [${OVERFLOW_ATTR}]:not(template)`);
+		// Without the mark, a morph turned the element into an avatar.
+		if (present || !this.#overflow?.hasAttribute(OVERFLOW_ATTR)) this.#overflow = present;
 		this.#items = Array.from(this.children).filter(
 			(child): child is HTMLElement =>
 				child instanceof HTMLElement &&
 				!child.hasAttribute(OVERFLOW_ATTR) &&
 				!child.matches(OVERFLOW_TEMPLATE_SELECTOR),
 		);
+		for (const node of this.#hidden) {
+			if (node.parentNode !== this) this.#hidden.delete(node);
+		}
 	}
 
 	#ensureOverflow(): HTMLElement {
-		const wantsCustom = this.#overflowTemplate !== null;
-		if (this.#overflow?.isConnected && this.#overflowIsCustom === wantsCustom) {
-			return this.#overflow;
-		}
+		if (this.#overflow && this.#overflowSource === this.#templateSource) return this.#overflow;
 		this.#overflow?.remove();
 
-		const el = wantsCustom ? this.#createCustomOverflow() : document.createElement("span");
+		const el = this.#overflowTemplate ? this.#createCustomOverflow() : document.createElement("span");
 		el.setAttribute(OVERFLOW_ATTR, "");
-		this.#overflowIsCustom = wantsCustom;
+		this.#overflowSource = this.#templateSource;
+		this.#overflowLabel = "";
 		this.#overflow = el;
+		this.#observeMark(el);
 		return el;
 	}
 
@@ -115,14 +197,12 @@ export class NeoAvatars extends HTMLElement {
 		}
 		const button = document.createElement("button");
 		button.type = "button";
+		// Safari's default Tab order skips a <button> without an explicit tabindex.
+		button.setAttribute("tabindex", "0");
 		button.setAttribute("data-neo-avatars-overflow-custom", "");
 		button.append("+", document.createElement("span"));
 		button.lastElementChild?.setAttribute("data-neo-avatars-overflow-count", "");
 		return button;
-	}
-
-	#setItemHidden(item: HTMLElement, hidden: boolean) {
-		item.toggleAttribute(HIDDEN_ATTR, hidden);
 	}
 
 	#renderVisible(visible: number) {
@@ -130,23 +210,38 @@ export class NeoAvatars extends HTMLElement {
 		const hidden = Math.max(0, total - visible);
 		const overflowTotal = hidden + this.#overflowCount;
 		const needsOverflow = overflowTotal > 0;
+		this.#overflowShown = needsOverflow;
 
 		for (let i = 0; i < total; i++) {
-			this.#setItemHidden(this.#items[i], i >= visible);
+			if (i >= visible) this.#hidden.add(this.#items[i]);
+			else this.#hidden.delete(this.#items[i]);
 		}
 
-		if (!needsOverflow) {
-			this.#overflow?.remove();
+		if (needsOverflow) {
+			const overflow = this.#ensureOverflow();
+			this.#updateOverflow(overflow, overflowTotal);
+			this.#hidden.delete(overflow);
+			if (overflow.parentElement !== this) this.insertBefore(overflow, this.#items[visible] ?? null);
+		} else if (this.#overflow) {
+			this.#hidden.add(this.#overflow);
+		}
+		assignChildren(this, this.#slot, this.#hidden);
+	}
+
+	// Moving the +N element disconnects its content. #renderVisible leaves it in
+	// place, and this moves it 1 time, after the row fits.
+	#placeOverflow(visible: number) {
+		const overflow = this.#overflow;
+		if (!overflow) return;
+		if (!this.#overflowShown) {
+			overflow.remove();
+			this.#hidden.delete(overflow);
 			return;
 		}
-
-		const overflow = this.#ensureOverflow();
-		this.#updateOverflow(overflow, overflowTotal);
-
 		const anchor = this.#items[visible] ?? null;
-		if (overflow.parentElement !== this || overflow.nextElementSibling !== anchor) {
-			this.insertBefore(overflow, anchor);
-		}
+		if (overflow.nextElementSibling === anchor) return;
+		this.insertBefore(overflow, anchor);
+		assignChildren(this, this.#slot, this.#hidden);
 	}
 
 	#updateOverflow(overflow: HTMLElement, overflowTotal: number) {
@@ -163,7 +258,7 @@ export class NeoAvatars extends HTMLElement {
 					target.textContent = String(overflowTotal);
 				}
 			}
-		} else if (!this.#overflowIsCustom && overflow.textContent !== `+${overflowTotal}`) {
+		} else if (this.#overflowSource === null && overflow.textContent !== `+${overflowTotal}`) {
 			// A custom template owns its content, which means only the
 			// generated overflow takes the default "+N" label. Without a count
 			// target the total stays readable from
@@ -173,7 +268,10 @@ export class NeoAvatars extends HTMLElement {
 		}
 
 		const control = findOverflowControl(overflow);
-		if (!control.hasAttribute("aria-label")) control.setAttribute("aria-label", label);
+		// An author's own label stays.
+		if ((control.getAttribute("aria-label") ?? "") !== this.#overflowLabel) return;
+		this.#overflowLabel = label;
+		setAttrIfChanged(control, "aria-label", label);
 	}
 
 	#setDefaultOverflowLabel(overflow: HTMLElement, overflowTotal: number) {
@@ -191,7 +289,7 @@ export class NeoAvatars extends HTMLElement {
 	#fits(): boolean {
 		// scrollWidth only counts rightward overflow in LTR. A flex-end row
 		// (chat header) overflows left and always reports "fits".
-		// Zero-size boxes (display:none children, the <template>) drop out.
+		// Zero-size boxes (unassigned children, the <template>) drop out.
 		const host = this.getBoundingClientRect();
 		if (host.width <= 0) return true;
 		let left = Infinity;
@@ -207,8 +305,7 @@ export class NeoAvatars extends HTMLElement {
 		return right - left <= host.width + 1;
 	}
 
-	#scheduleAdapt(capture = false) {
-		if (capture) this.#captureChildren();
+	#scheduleAdapt() {
 		if (this.#adaptFrame) return;
 		this.#adaptFrame = requestAnimationFrame(() => {
 			this.#adaptFrame = 0;
@@ -216,27 +313,24 @@ export class NeoAvatars extends HTMLElement {
 		});
 	}
 
-	#isInternalMutation(record: MutationRecord): boolean {
-		const changed = [...Array.from(record.addedNodes), ...Array.from(record.removedNodes)];
-		return (
-			changed.length > 0 && changed.every((node) => node instanceof HTMLElement && node.hasAttribute(OVERFLOW_ATTR))
-		);
-	}
-
 	#adapt() {
 		if (this.#adapting) return;
 		this.#adapting = true;
+		const focused = this.#overflowFocus;
 		try {
 			const total = this.#items.length;
 			const capped = this.#collapseAt > 0 ? Math.min(total, this.#collapseAt) : total;
 
-			for (let visible = capped; visible >= 0; visible--) {
-				this.#renderVisible(visible);
-				if (this.#fits()) break;
-			}
+			let visible = capped;
+			this.#renderVisible(visible);
+			while (visible > 0 && !this.#fits()) this.#renderVisible(--visible);
+			this.#placeOverflow(visible);
 		} finally {
 			this.#adapting = false;
+			this.#mutationObserver?.takeRecords();
 		}
+		if (this.#overflowShown) this.#restoreOverflowFocus(focused);
+		else this.#overflowFocus = null;
 		this.#emitChange();
 	}
 
@@ -249,7 +343,7 @@ export class NeoAvatars extends HTMLElement {
 		for (const item of this.#items) {
 			const id = avatarId(item);
 			if (id === null) continue;
-			(item.hasAttribute(HIDDEN_ATTR) ? hidden : shown).push(id);
+			(this.#hidden.has(item) ? hidden : shown).push(id);
 		}
 		const signature = JSON.stringify([shown, hidden]);
 		if (signature === this.#lastPartition) return;

@@ -1,10 +1,13 @@
-/* The boxes live in the shadow root and read these tokens through
- * inheritance. --neo-otp-slot-width has no :root value: a var() in a :root
- * custom property resolves there, which would freeze the :root
- * --neo-control-height that `size` changes per element. */
+/* The boxes live in the shadow root and read this token through
+ * inheritance. */
 
 :root {
 	--neo-otp-gap: calc(var(--page-spacing, 0.25rem) * 2);
-	--neo-otp-invalid-color: var(--danger-bg);
-	--neo-otp-conceal-glyph: "\2022";
+}
+
+/* The concealed glyph is generated content, which page CSS swaps through
+ * ::part(conceal)::before. It lives here because the build rejects a
+ * backslash in shadow CSS. */
+:where(neo-otp)::part(conceal)::before {
+	content: "\2022";
 }

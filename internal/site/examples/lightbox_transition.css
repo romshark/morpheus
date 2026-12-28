@@ -1,0 +1,30 @@
+.lightbox-transition-item {
+	display: grid;
+	justify-items: center;
+	gap: 0.5rem;
+	margin: 0;
+}
+
+.lightbox-transition-thumb {
+	display: block;
+	padding: 0;
+	border: 0;
+	border-radius: 0.5rem;
+	background: none;
+	cursor: zoom-in;
+}
+
+.lightbox-transition-thumb > img {
+	display: block;
+	width: 6rem;
+	aspect-ratio: 3 / 4;
+	object-fit: cover;
+	border-radius: inherit;
+}
+
+.lightbox-transition-full {
+	display: block;
+	max-width: 100%;
+	max-height: calc(100dvh - 2 * var(--neo-lightbox-screen-offset));
+	border-radius: 0.5rem;
+}

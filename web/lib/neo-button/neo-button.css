@@ -38,8 +38,6 @@
 
 	--neo-button-secondary-bg: color-mix(in srgb, var(--page-fg) 10%, transparent);
 	--neo-button-secondary-color: var(--page-fg);
-	--neo-button-secondary-hover-bg: color-mix(in srgb, var(--page-fg) 16%, transparent);
-	--neo-button-secondary-active-bg: rgba(0, 0, 0, 0.14);
 
 	--neo-button-ghost-bg: transparent;
 	--neo-button-ghost-color: var(--page-fg);
@@ -49,11 +47,8 @@
 	--neo-button-danger-bg: var(--danger-bg);
 	--neo-button-danger-color: var(--danger-fg);
 	--neo-button-danger-hover-bg: var(--danger-hover-bg);
-	--neo-button-danger-active-bg: color-mix(in srgb, var(--neo-button-danger-hover-bg), #000 8%);
 
-	--neo-button-anchor-underline-offset: 0.25em;
-
-	--neo-button-focus-ring: var(--accent);
+	--neo-button-focus-ring: var(--neo-focus-ring);
 
 	--neo-link-radius: 2px;
 }
@@ -108,10 +103,45 @@ a[data-neo-link]:where(:not([data-neo-link="false"]))[variant^="button-"] {
 		box-shadow: var(--neo-button-active-shadow);
 		transform: translateY(var(--neo-button-active-lift));
 	}
+	/* A <neo-menu> nests its fixed panels in the button. Any transform, even
+	 * translateY(0), makes the button their containing block and stacking
+	 * context. A lift then moves the panels, and Safari draws a submenu cut
+	 * off during its open transition. Nested here to outrank the rules above. */
+	&:has(> neo-menu) {
+		&,
+		&:hover,
+		&:active {
+			transform: none;
+		}
+	}
 }
 
-/* An open popup nests in the button, which stays :hover and is the
- * containing block of the fixed panel. A lift would move the panel. */
+/* Holds the hover and the click at the edge a lift moves off the pointer.
+ * The box counters the lift, behind the content, and stays at the rest
+ * position. Without a transform on the button, nothing would contain it. */
+:where(
+	neo-button:not([variant="anchor"], [variant="ghost"]),
+	a[data-neo-link]:not([data-neo-link="false"], [variant="button-ghost"])[variant^="button-"]
+):where(:hover:not([disabled]:not([disabled="false"]), [aria-disabled="true"], :has(> neo-menu))) {
+	&::before {
+		content: "";
+		position: absolute;
+		inset: calc(-1 * var(--neo-button-border-width, 1px));
+		z-index: -1;
+		border-radius: inherit;
+		transform: translateY(calc(-1 * var(--neo-button-hover-lift)));
+		transition: inherit;
+		@starting-style {
+			transform: translateY(0);
+		}
+	}
+	&:where(:active)::before {
+		transform: translateY(calc(-1 * var(--neo-button-active-lift)));
+	}
+}
+
+/* An open popup anchors to the button. A lift would move the button off
+ * its panel. */
 neo-button[aria-expanded="true"] {
 	--neo-button-hover-lift: 0px;
 	--neo-button-active-lift: 0px;
@@ -129,8 +159,9 @@ neo-button[aria-expanded="true"] {
 neo-button,
 a[data-neo-link]:where(:not([data-neo-link="false"])) {
 	&:focus-visible {
-		outline: 2px solid var(--neo-button-focus-ring);
-		outline-offset: 2px;
+		outline: var(--neo-focus-ring-width) solid var(--neo-button-focus-ring);
+		outline-offset: 0;
+		border-color: var(--neo-focus-border);
 	}
 }
 
@@ -155,10 +186,10 @@ a[data-neo-link]:where(:not([data-neo-link="false"]))[variant="button-secondary"
 	color: var(--neo-button-secondary-color);
 	border-color: transparent;
 	&:hover:where(:not([disabled]:not([disabled="false"]), [aria-disabled="true"])) {
-		background: var(--neo-button-secondary-hover-bg);
+		background: color-mix(in srgb, var(--page-fg) 16%, transparent);
 	}
 	&:active:where(:not([disabled]:not([disabled="false"]), [aria-disabled="true"])) {
-		background: var(--neo-button-secondary-active-bg);
+		background: rgba(0, 0, 0, 0.14);
 		color: var(--neo-button-secondary-color);
 	}
 }
@@ -191,7 +222,7 @@ a[data-neo-link]:where(:not([data-neo-link="false"]))[variant="button-danger"] {
 		background: var(--neo-button-danger-hover-bg);
 	}
 	&:active:where(:not([disabled]:not([disabled="false"]), [aria-disabled="true"])) {
-		background: var(--neo-button-danger-active-bg);
+		background: color-mix(in srgb, var(--neo-button-danger-hover-bg), #000 8%);
 		color: var(--neo-button-danger-color);
 	}
 }
@@ -213,7 +244,7 @@ a[data-neo-link]:where(:not([data-neo-link="false"]))[variant="default"] {
 	color: var(--link, var(--accent, currentColor));
 	text-decoration: underline;
 	text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-	text-underline-offset: var(--neo-button-anchor-underline-offset);
+	text-underline-offset: 0.25em;
 	user-select: auto;
 	-webkit-user-select: auto;
 }
@@ -259,7 +290,7 @@ neo-button,
 a[data-neo-link]:where(:not([data-neo-link="false"])) {
 	&[disabled]:not([disabled="false"]),
 	&[aria-disabled="true"] {
-		opacity: 0.55;
+		opacity: var(--neo-disabled-opacity, 0.55);
 		background-image: var(--neo-disabled-overlay);
 	}
 }

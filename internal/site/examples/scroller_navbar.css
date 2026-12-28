@@ -1,0 +1,22 @@
+.scroller-navbar > neo-scroller {
+	border-radius: var(--page-radius, 0.5rem);
+	background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+}
+
+.scroller-navbar a {
+	padding: 0.4rem 0.85rem;
+	border-radius: max(0px, calc(var(--page-radius, 0.5rem) - 0.25rem));
+	color: var(--muted);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.scroller-navbar a:hover {
+	color: var(--page-fg);
+}
+
+.scroller-navbar a[aria-current="page"] {
+	background: var(--page-bg);
+	color: var(--page-fg);
+	box-shadow: 0 1px 2px color-mix(in srgb, var(--page-fg) 16%, transparent);
+}

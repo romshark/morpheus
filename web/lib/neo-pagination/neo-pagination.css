@@ -7,23 +7,21 @@
  * stateful class. */
 
 :root {
-	--neo-pagination-gap: calc(var(--page-spacing, 0.25rem) * 1);
 	--neo-pagination-page-min: 2.25rem;
 	--neo-pagination-active-bg: var(--accent, currentColor);
 	--neo-pagination-active-color: var(--accent-fg, var(--page-bg, #fff));
-	/* Darker fills for hover/:active, mirroring the filled neo-button
-	 * variants. The chip is a ghost <neo-button>. Without these the ghost
-	 * hover bg takes precedence and leaves accent-fg text on a
-	 * near-page-bg surface, which is low-contrast. */
+	/* Darker hover fill, mirroring the filled neo-button variants. The
+	 * chip is a ghost <neo-button>. Without it the ghost hover bg takes
+	 * precedence and leaves accent-fg text on a near-page-bg surface,
+	 * which is low-contrast. */
 	--neo-pagination-active-hover-bg: color-mix(in srgb, var(--neo-pagination-active-bg), #000 12%);
-	--neo-pagination-active-active-bg: color-mix(in srgb, var(--neo-pagination-active-hover-bg), #000 8%);
 }
 
 neo-pagination {
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
-	gap: var(--neo-pagination-gap);
+	gap: calc(var(--page-spacing, 0.25rem) * 1);
 	min-width: 0;
 }
 
@@ -43,7 +41,7 @@ neo-pagination > [data-neo-pagination-page][aria-current="page"] {
 	&:active:where(:not([disabled]:not([disabled="false"]), [aria-disabled="true"])) {
 		/* Re-pin colour, because the ghost :active rule also matches and
 		 * would otherwise leak --neo-button-ghost-color onto the fill. */
-		background: var(--neo-pagination-active-active-bg);
+		background: color-mix(in srgb, var(--neo-pagination-active-hover-bg), #000 8%);
 		color: var(--neo-pagination-active-color);
 	}
 }

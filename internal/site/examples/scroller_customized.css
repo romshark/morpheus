@@ -1,0 +1,22 @@
+.scroller-customized {
+	--neo-scroller-fade: 0px;
+	--neo-scroller-gap: 0.5rem;
+	--neo-scroller-button-size: 1.75rem;
+	--neo-scroller-button-inset: 0px;
+}
+
+.scroller-customized::part(prev),
+.scroller-customized::part(next) {
+	height: 100%;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.scroller-customized::part(prev) {
+	background: linear-gradient(to right, var(--page-bg) 60%, transparent);
+}
+
+.scroller-customized::part(next) {
+	background: linear-gradient(to left, var(--page-bg) 60%, transparent);
+}

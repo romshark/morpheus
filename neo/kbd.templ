@@ -10,11 +10,11 @@ type KbdOpts struct {
 	// ⌘ / Ctrl, "enter" -> ↩ / Enter). Overrides any children. Compose
 	// multi-key shortcuts from several [Kbd] in a [KbdGroup].
 	Key Attr[string]
-	// UserAgent enables server-side pre-rendering of the Key glyph. Pass
-	// the request User-Agent (r.UserAgent()) and the glyph is emitted for
-	// that OS, which keeps it from flashing in after the bundle upgrades.
-	// The client then reconciles against the real platform. Leave empty on a
-	// static/CDN site that can't read the request UA.
+	// UserAgent is the request User-Agent (r.UserAgent()). It picks the
+	// OS for a Key label that differs by platform, such as "mod" or "enter",
+	// which the server then renders. Without it, only labels that are the
+	// same on every platform render before the bundle upgrades. The client
+	// then reconciles against the real platform.
 	UserAgent Attr[string]
 }
 
@@ -36,6 +36,8 @@ templ KbdAttrs(opts KbdOpts, attrs templ.Attributes) {
 	>
 		if key, ua := opts.Key.Or(""), opts.UserAgent.Or(""); key != "" && ua != "" {
 			{ formatKey(key, DetectPlatform(ua)) }
+		} else if label, ok := neutralKeyLabel(opts.Key.Or("")); ok {
+			{ label }
 		} else {
 			{ children... }
 		}

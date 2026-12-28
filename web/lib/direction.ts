@@ -2,8 +2,10 @@
 // on any ancestor. Nothing observes that change, which leaves JS-set positions
 // (slider thumbs and marks, carousel scroll) stale until their next update.
 
+// `:dir()` reads the inherited `dir` without a style recalculation, which
+// getComputedStyle forces on every call that follows a DOM write.
 export function isRTL(el: Element): boolean {
-	return getComputedStyle(el).direction === "rtl";
+	return el.matches(":dir(rtl)");
 }
 
 // Maps ArrowLeft and ArrowRight to the key with the same meaning in DOM order.

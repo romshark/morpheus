@@ -14,11 +14,10 @@ neo-combobox {
 	display: inline-block;
 }
 
-/* A rich trigger holds a multi-line card; the host follows it (auto
- * height) so its focus ring wraps the whole card. Floor it at the
- * single-line control height. A document rule outranks the shadow
- * `:host` it overrides. */
-neo-combobox[data-neo-trigger-rich] {
+/* A rich trigger holds a multi-line card; the host follows it (auto height)
+ * so its focus ring wraps the whole card. Floor it at the single-line control height.
+ * A document rule outranks the shadow `:host` it overrides. */
+neo-combobox:state(trigger-rich) {
 	min-height: var(--neo-control-height);
 }
 
@@ -29,7 +28,6 @@ neo-combobox:not(:defined) {
 	align-items: center;
 	gap: 0.5rem;
 	min-width: var(--neo-combobox-min-width);
-	font: inherit;
 	line-height: 1;
 	padding: var(--neo-button-padding);
 	border-radius: var(--neo-button-radius);
@@ -37,6 +35,9 @@ neo-combobox:not(:defined) {
 	background: var(--neo-button-bg);
 	color: var(--neo-button-color);
 	box-sizing: border-box;
+	/* The floor of a rich trigger face. */
+	min-height: var(--neo-control-height);
+	--_neo-combobox-font-size: 1em;
 }
 
 neo-combobox:not(:defined)::before {
@@ -49,21 +50,37 @@ neo-combobox:not(:defined)::before {
 	min-width: 0;
 }
 
+/* The trigger's text without a placeholder. */
+neo-combobox:not(:defined):is(:not([placeholder]), [placeholder=""])::before {
+	content: "Select\2026";
+}
+
+/* Takes the box of the shadow caret icon, 1 host em wide with a 0.5rem margin. */
 neo-combobox:not(:defined)::after {
 	content: "▾";
 	flex: 0 0 auto;
+	width: calc(1em / 0.75);
+	margin-left: 0.5rem;
+	text-align: center;
 	opacity: 0.6;
 	font-size: 0.75em;
 }
 
-neo-combobox:not(:defined) > * {
+neo-combobox:not(:defined)[caret=""]::after {
 	display: none;
+}
+
+/* biome-ignore-start lint/complexity/noImportantStyles: an inline display on an
+ * option or its content would show list parts in the trigger or change its
+ * layout before the upgrade, and show trigger parts in the list. */
+neo-combobox:not(:defined) > * {
+	display: none !important;
 }
 
 /* A disabled host fades its pre-hydration shell too, matching the hydrated
  * disabled trigger so it doesn't flash interactive on upgrade. */
 neo-combobox:not(:defined)[disabled]:not([disabled="false"]) {
-	opacity: 0.55;
+	opacity: var(--neo-disabled-opacity, 0.55);
 	cursor: not-allowed;
 }
 
@@ -81,7 +98,7 @@ neo-combobox > [data-neo-empty-results] {
  * face distinct from its rich list row (shared with neo-select). */
 neo-combobox [data-neo-combobox-empty],
 neo-combobox [data-neo-option-trigger] {
-	display: none;
+	display: none !important;
 }
 
 /* The kit-managed clone of the current selection, slotted into the
@@ -96,8 +113,97 @@ neo-combobox > [data-neo-combobox-trigger-view] {
 	overflow: hidden;
 }
 
+/* The selected options stand in for the trigger face, laid out as the trigger
+ * shows them: 1 option of a single-value combobox, 1 chip per option of a
+ * multiple one. neo.Combobox marks them with aria-selected="true", as the
+ * element does after upgrade. With none, the empty-state face stands in. */
+neo-combobox:not(:defined):is(
+	:has(neo-option[aria-selected="true"]),
+	:has(> [data-neo-combobox-empty]:not(template))
+)::before {
+	display: none;
+}
+
+/* An inline <neo-datalist> or <neo-optgroup> lets the option through,
+ * without the group's ::before header. */
+neo-combobox:not(:defined) > :not(neo-option, [data-neo-async-placeholder]):has(neo-option[aria-selected="true"]),
+neo-combobox:not(:defined) > * > neo-optgroup:has(> neo-option[aria-selected="true"]) {
+	display: contents !important;
+
+	&::before,
+	&::after {
+		display: none;
+	}
+}
+
+/* Registered, which computes the host's 1em to a length that survives the
+ * font-size: 0 that hides the text nodes of an option. */
+@property --_neo-combobox-font-size {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
+neo-combobox:not(:defined):not([multiple]:not([multiple="false"])) neo-option[aria-selected="true"],
+neo-combobox:not(:defined):not(:has(neo-option[aria-selected="true"])) > [data-neo-combobox-empty]:not(template) {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 0;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+	overflow: hidden;
+
+	/* Plain text, as in the shadow label. */
+	&:not([label], :has(> *)) {
+		display: block !important;
+		line-height: 1.3;
+		margin-block: -0.15em;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		text-align: left;
+	}
+
+	/* The label in place of the content. */
+	&[label]:not(:has(> [data-neo-option-trigger])) {
+		display: block !important;
+		font-size: 0;
+
+		&::before {
+			content: attr(label);
+			display: block;
+			font-size: var(--_neo-combobox-font-size);
+			line-height: 1.3;
+			margin-block: -0.15em;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			text-align: left;
+		}
+	}
+
+	/* The trigger face, or else the content, as in the trigger view. */
+	&:has(> [data-neo-option-trigger]),
+	&:not([label]):has(> *) {
+		display: flex !important;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.3rem var(--neo-select-option-gap, 0.5rem);
+	}
+
+	&:has(> [data-neo-option-trigger]) {
+		font-size: 0;
+
+		& > [data-neo-option-trigger] {
+			display: contents !important;
+			font-size: var(--_neo-combobox-font-size);
+		}
+	}
+}
+
 /* Multi-select chips, 1 pill per selected option. */
-neo-combobox [data-neo-combobox-trigger-chip] {
+neo-combobox [data-neo-combobox-trigger-chip],
+neo-combobox:not(:defined)[multiple]:not([multiple="false"]) neo-option[aria-selected="true"] {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.3rem;
@@ -111,12 +217,88 @@ neo-combobox [data-neo-combobox-trigger-chip] {
 	overflow: hidden;
 }
 
-/* Loading content is cloned into a light-DOM slot projected into the
- * shadow popover. The placeholder owns its padding; a skeleton
- * placeholder drops it and each row supplies its own margin to match the
- * option rhythm so the panel height doesn't jump when options morph in.
- * Author inline styles (e.g. flex-direction:row for a spinner+label)
- * still override these defaults. */
+/* The trimmed padding of a multi-select trigger with chips or an empty face. */
+neo-combobox:not(:defined)[multiple]:not([multiple="false"]):is(
+	:has(neo-option[aria-selected="true"]),
+	:has(> [data-neo-combobox-empty]:not(template))
+) {
+	padding-block: 0.15rem;
+}
+
+/* Before upgrade, a selected option draws its chip: the trigger face, or else
+ * the label, or else the text. The chips wrap beside the caret column, which a
+ * transparent end border reserves on every row. The outline draws the border.
+ * The caret's margins cancel its size and gap in the row, and left moves it
+ * into the column. */
+neo-combobox:not(:defined)[multiple]:not([multiple="false"]):has(neo-option[aria-selected="true"]) {
+	flex-wrap: wrap;
+	gap: 0.3rem var(--neo-select-option-gap, 0.5rem);
+	border-color: transparent;
+	border-inline-end: calc(var(--neo-button-border-width, 1px) + 1rem + 1em) solid transparent;
+	outline: var(--neo-button-border-width, 1px) solid var(--neo-button-border-color);
+	outline-offset: calc(-1 * var(--neo-button-border-width, 1px));
+
+	&::after {
+		position: relative;
+		left: calc(1rem - var(--neo-select-option-gap, 0.5rem));
+		margin-left: auto;
+		margin-right: calc(-1 * var(--neo-select-option-gap, 0.5rem) - 1em / 0.75);
+	}
+
+	& neo-option[aria-selected="true"] {
+		display: inline-flex !important;
+		color: inherit;
+
+		&[label]:not(:has(> [data-neo-option-trigger])),
+		&:has(> [data-neo-option-trigger]) {
+			font-size: 0;
+		}
+
+		/* A block, because text beside the hidden children would add a flex gap. */
+		&[label]:not(:has(> [data-neo-option-trigger])) {
+			display: block !important;
+
+			&::before {
+				content: attr(label);
+				font-size: calc(var(--_neo-combobox-font-size) * 0.9);
+			}
+		}
+
+		& > [data-neo-option-trigger] {
+			display: contents !important;
+			font-size: calc(var(--_neo-combobox-font-size) * 0.9);
+		}
+	}
+}
+
+/* The text of a chip without a label, stripped of its own layout and font.
+ * `:where()` lets the next rule win. */
+neo-combobox:not(:defined):where([multiple]:not([multiple="false"])) neo-option[aria-selected="true"]:not([label]) {
+	& > :not([data-neo-option-trigger]),
+	& > :not([data-neo-option-trigger]) * {
+		display: contents !important;
+		font: inherit !important;
+		color: inherit !important;
+	}
+}
+
+/* A label hides the content, and a trigger face hides its siblings.
+ * `:has(> [data-neo-option-trigger]) > *` would let Chrome restyle the whole
+ * page on an insert. */
+neo-combobox:not(:defined) :is(neo-option[aria-selected="true"], [data-neo-combobox-empty]) {
+	&[label] > :not([data-neo-option-trigger]),
+	& > [data-neo-option-trigger] ~ :not([data-neo-option-trigger]),
+	& > :not([data-neo-option-trigger]):has(~ [data-neo-option-trigger]) {
+		display: none !important;
+	}
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: end pre-upgrade display rules */
+
+/* Loading content is cloned into a light-DOM slot projected into the shadow popover.
+ * The placeholder owns its padding; a skeleton placeholder drops it and each row
+ * supplies its own margin to match the option rhythm so the panel height doesn't jump
+ * when options morph in. Author inline styles
+ * (e.g. flex-direction:row for a spinner+label) still override these defaults. */
 neo-combobox > [data-neo-combobox-loading-content] [data-neo-async-placeholder] {
 	display: flex;
 	flex-direction: column;

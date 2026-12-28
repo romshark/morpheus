@@ -6,17 +6,29 @@
 	--neo-spinner-duration: 0.8s;
 	/* Stroke width in the 24-unit viewBox. */
 	--neo-spinner-ring-width: 3;
-	--neo-spinner-track-color: color-mix(in srgb, currentColor 20%, transparent);
 }
 
-/* The manual accessibility preview cannot select shadow internals.
- * It switches the shadow rules through inherited tokens.
- * neo-spinner-pulse resolves against the shadow sheet's @keyframes. */
+/* The manual accessibility preview mirrors the shadow sheet's
+ * reduced-motion rules. The spin wrapper has no part, which leaves an
+ * inherited token as the only way in. neo-spinner-pulse resolves against
+ * the shadow sheet's @keyframes. */
 :root[data-pref-reduced-motion] {
-	--neo-spinner-indeterminate-arc-display: none;
 	--neo-spinner-indeterminate-animation: neo-spinner-pulse 2s ease-in-out infinite;
-	--neo-spinner-sun-display: inline;
-	--neo-spinner-manual-arc-transition: none;
+}
+
+:root[data-pref-reduced-motion] neo-spinner:not([value])::part(arc),
+:root[data-pref-reduced-motion] neo-spinner[indeterminate]:where(:not([indeterminate="false"]))::part(arc) {
+	display: none;
+}
+
+:root[data-pref-reduced-motion] neo-spinner:not([value])::part(sun),
+:root[data-pref-reduced-motion] neo-spinner[indeterminate]:where(:not([indeterminate="false"]))::part(sun) {
+	display: inline;
+}
+
+:root[data-pref-reduced-motion]
+	neo-spinner[value]:not([indeterminate]:where(:not([indeterminate="false"])))::part(arc) {
+	transition: none;
 }
 
 /* Shared accessibility preferences live beside the spinner tokens in

@@ -63,6 +63,24 @@ export function collectMarks(host: Element, cfg: MarkRailConfig): MarkSpec[] {
 	return marks;
 }
 
+// Call onChange when the author's marks change: added, removed, moved to
+// another value, or edited anywhere inside the label, which is rendered as a copy.
+export function observeMarks(host: Element, cfg: MarkRailConfig, onChange: () => void): MutationObserver {
+	const withinMark = (node: Node) => {
+		const el = node instanceof Element ? node : node.parentElement;
+		return Boolean(el?.closest(`[${cfg.markAttr}]`));
+	};
+	const observer = new MutationObserver((mutations) => {
+		// The host's own attributes, such as value, are reported too and change no mark.
+		const changed = mutations.some(
+			(m) => (m.type === "childList" && m.target === host) || m.attributeName === cfg.markAttr || withinMark(m.target),
+		);
+		if (changed) onChange();
+	});
+	observer.observe(host, { childList: true, subtree: true, characterData: true, attributes: true });
+	return observer;
+}
+
 // Reconstruct specs from prerendered markup when templ emitted no slot
 // inputs (the common SSR case). A later min/max/vertical change then has
 // the full list to re-render. Returns [] when nothing prerendered.

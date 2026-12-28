@@ -128,9 +128,8 @@ func (o DemoFrameOpts) stageAttributes() templ.Attributes {
 	return a
 }
 
-// stageAttrs emits width/height as both attributes (recognised by the JS host
-// as drag bounds) and inline styles (so first-paint matches the post-upgrade size
-// and the stage doesn't visibly shrink as the bundle runs).
+// stageAttrs returns the stage's <neo-resizable> attributes. [neo.ResizableAttrs]
+// sizes the stage from them before upgrade.
 func stageAttrs(
 	extraClass,
 	minHeight, maxHeight, minWidth, maxWidth,
@@ -167,16 +166,6 @@ func stageAttrs(
 	}
 	if height != "" {
 		a["height"] = height
-	}
-	var style string
-	if width != "" {
-		style += "width: " + width + ";"
-	}
-	if height != "" {
-		style += "height: " + height + ";"
-	}
-	if style != "" {
-		a["style"] = style
 	}
 	return a
 }
@@ -262,6 +251,7 @@ var ComponentGroups = []NavGroup{
 		{href.PageBreadcrumb(), "Breadcrumb", "component-breadcrumb"},
 		{href.PageCarousel(), "Carousel", "component-carousel"},
 		{href.PagePagination(), "Pagination", "component-pagination"},
+		{href.PageScroller(), "Scroller", "component-scroller"},
 		{href.PageSidebar(), "Sidebar", "component-sidebar"},
 		{href.PageTabs(), "Tabs", "component-tabs"},
 		{href.PageTree(), "Tree", "component-tree"},
@@ -294,6 +284,7 @@ var ComponentGroups = []NavGroup{
 	{"Layout", []NavLink{
 		{href.PageAutohide(), "Autohide", "component-autohide"},
 		{href.PageCard(), "Card", "component-card"},
+		{href.PageCollapsible(), "Collapsible", "component-collapsible"},
 		{href.PageElastic(), "Elastic", "component-elastic"},
 		{href.PageLayout(), "Layout", "component-layout"},
 		{href.PageResizable(), "Resizable", "component-resizable"},

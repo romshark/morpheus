@@ -1,12 +1,12 @@
 import { boolAttr, openCommand } from "../command";
 import { isRTL, logicalArrow } from "../direction";
 import { labelAttr } from "../label-name";
+import { isMenuLengthAttr, keyMenuLengths } from "../menu-length-sheet";
+import { isRowEnabled, menuRows, setTabStop, siblingRow, skipEntryTransition } from "../menu-rows";
 import { type Placement, positionPanel, resolveCssLengthPx, resolveCssLengthPxOrContent } from "../neo-position";
 import { eventEnters, scopingBoundary } from "../shadow-utils";
 
 let nextId = 0;
-
-const ITEM_SELECTOR = "neo-menuitem, neo-submenu";
 
 export class NeoSubmenu extends HTMLElement {
 	static readonly observedAttributes = [
@@ -26,17 +26,16 @@ export class NeoSubmenu extends HTMLElement {
 	#backRow: HTMLElement | null = null;
 	#backLabelSpan: HTMLElement | null = null;
 	#panel: HTMLElement | null = null;
-	#items: HTMLElement[] = [];
 	#childObserver: MutationObserver | null = null;
 	#hostObserver: MutationObserver | null = null;
 	#ready = false;
 	#rebuilding = false;
 	// Rendered open state; `open` is its reflection. Survives a morph strip
-	// so checkForReset can re-open + reposition + refocus.
+	// so checkForReset can re-open + reposition.
 	#openIntent = false;
 	#reflectingOpen = false;
-	// Value of the panel row that last held focus, for morph restoration.
-	#focusedItemValue: string | null = null;
+	// The last command was a close, which [NeoSubmenu.resume] obeys.
+	#closeCommand = false;
 
 	connectedCallback() {
 		if (this.#ready) return;
@@ -45,13 +44,15 @@ export class NeoSubmenu extends HTMLElement {
 		// because a close command left on the host defeats the `:not([open])` CSS.
 		const cmd = openCommand(this);
 		if (cmd === "open") this.#openIntent = true;
-		else if (cmd === "close") this.#openIntent = false;
+		else if (cmd === "close") {
+			this.#openIntent = false;
+			this.#closeCommand = true;
+		}
 		if (this.#openIntent) this.#reflectOpen();
 		else this.#reflectClose();
 		this.#bindStructure();
 
 		this.addEventListener("keydown", this.#onHostKeyDown);
-		this.addEventListener("focusin", this.#onItemFocusIn);
 		document.addEventListener("pointerdown", this.#onDocPointerDown, true);
 		window.addEventListener("resize", this.#reposition);
 		window.addEventListener("scroll", this.#reposition, true);
@@ -62,7 +63,7 @@ export class NeoSubmenu extends HTMLElement {
 		this.#hostObserver = new MutationObserver(() => this.#checkForReset());
 		this.#hostObserver.observe(this, { childList: true });
 
-		this.#syncCssBackedAttrs();
+		keyMenuLengths(this);
 		this.#ready = true;
 	}
 
@@ -113,6 +114,7 @@ export class NeoSubmenu extends HTMLElement {
 			panel.setAttribute("data-neo-submenu-panel", "");
 			panel.setAttribute("role", "menu");
 			panel.setAttribute("tabindex", "-1");
+			// biome-ignore lint/plugin/no-id-write: generated panel
 			panel.id = `neo-submenu-${++nextId}`;
 
 			// Back row: hidden by CSS in cascade mode, shown in push mode.
@@ -144,6 +146,8 @@ export class NeoSubmenu extends HTMLElement {
 			this.appendChild(panel);
 		}
 
+		// Reused scaffolding can have rows beside it, see #checkForReset.
+		this.#adoptItems(row, panel);
 		row.setAttribute("aria-controls", panel.id);
 
 		this.#triggerRow = row;
@@ -188,30 +192,38 @@ export class NeoSubmenu extends HTMLElement {
 		this.#backRow = null;
 		this.#backLabelSpan = null;
 		this.#panel = null;
-		this.#items = [];
+	}
+
+	// Moves every child but the scaffolding into the panel.
+	#adoptItems(row: HTMLElement, panel: HTMLElement): void {
+		let next: ChildNode | null = this.firstChild;
+		while (next) {
+			const after = next.nextSibling;
+			if (next !== row && next !== panel) panel.appendChild(next);
+			next = after;
+		}
 	}
 
 	#checkForReset(): void {
 		if (this.#rebuilding) return;
+		// Rows beside intact scaffolding come from the parser, after a blocking
+		// script ahead of the markup ran connectedCallback at the start tag,
+		// before the rows existed.
 		if (
 			this.#triggerRow &&
 			this.#triggerRow.parentElement === this &&
 			this.#panel &&
 			this.#panel.parentElement === this
 		) {
+			this.#adoptItems(this.#triggerRow, this.#panel);
 			return;
 		}
 		this.#rebuilding = true;
 		try {
 			this.#bindStructure();
-			// The morph stripped `open` and destroyed the focused row;
-			// use the intent (not the attribute) to re-open and reseat focus.
-			if (this.#openIntent) {
-				this.#reflectOpen();
-				this.#triggerRow?.setAttribute("aria-expanded", "true");
-				this.#position();
-				this.#restoreFocusOrFirst();
-			}
+			// The morph stripped `open` and destroyed the focused row.
+			// Act on the intent, not the attribute.
+			if (this.#openIntent && this.resume()) this.#rootMenu()?.restoreRows?.();
 		} finally {
 			this.#rebuilding = false;
 		}
@@ -242,6 +254,7 @@ export class NeoSubmenu extends HTMLElement {
 		if (boolAttr(this, "disabled", false)) return;
 		const wasOpen = this.#openIntent;
 		this.#openIntent = true;
+		this.#closeCommand = false;
 		this.#reflectOpen();
 		this.#triggerRow?.setAttribute("aria-expanded", "true");
 		this.#position();
@@ -268,7 +281,6 @@ export class NeoSubmenu extends HTMLElement {
 	disconnectedCallback() {
 		this.#unbindStructure();
 		this.removeEventListener("keydown", this.#onHostKeyDown);
-		this.removeEventListener("focusin", this.#onItemFocusIn);
 		document.removeEventListener("pointerdown", this.#onDocPointerDown, true);
 		window.removeEventListener("resize", this.#reposition);
 		window.removeEventListener("scroll", this.#reposition, true);
@@ -291,7 +303,10 @@ export class NeoSubmenu extends HTMLElement {
 				return;
 			}
 			if (cmd === "open") this.#applyOpen();
-			else this.#applyClose();
+			else {
+				this.#closeCommand = true;
+				this.#applyClose();
+			}
 		} else if (name === "label") {
 			const text = value ?? "";
 			if (this.#labelSpan) this.#labelSpan.textContent = text;
@@ -300,18 +315,25 @@ export class NeoSubmenu extends HTMLElement {
 			this.#syncBackLabel();
 		} else if (name === "disabled") {
 			this.#syncDisabled();
-		} else if (
-			name === "placement" ||
-			name === "screen-offset" ||
-			name === "clamp-placement" ||
-			name === "min-fit-height" ||
-			name === "min-fit-width"
-		) {
-			if (name === "screen-offset" || name === "min-fit-height" || name === "min-fit-width") {
-				this.#syncCssBackedAttr(name, value);
-			}
+		} else if (name === "placement" || name === "clamp-placement" || isMenuLengthAttr(name)) {
+			if (isMenuLengthAttr(name)) keyMenuLengths(this);
 			if (this.hasAttribute("open")) this.#position();
 		}
+	}
+
+	// resume opens the submenu again after a morph, without an event, a transition or a
+	// focus change. It returns false for one that the server closed or disabled.
+	resume(): boolean {
+		if (!this.#panel || this.#closeCommand || boolAttr(this, "disabled", false)) return false;
+		this.#openIntent = true;
+		this.#reflectOpen();
+		skipEntryTransition(this.#panel);
+		this.#position();
+		return true;
+	}
+
+	get rows(): HTMLElement[] {
+		return menuRows(this.#panel);
 	}
 
 	/** Public: focusable target a parent menu treats as the row. */
@@ -345,35 +367,24 @@ export class NeoSubmenu extends HTMLElement {
 		}
 	}
 
-	#syncCssBackedAttrs(): void {
-		for (const attr of CSS_BACKED_MENU_ATTRS) {
-			this.#syncCssBackedAttr(attr, this.getAttribute(attr));
-		}
-	}
-
-	#syncCssBackedAttr(attr: CssBackedMenuAttr, value: string | null): void {
-		const cssVar = menuCssVar(attr);
-		if (value === null) this.style.removeProperty(cssVar);
-		else this.style.setProperty(cssVar, value);
+	// Read live, because `disabled` can change at runtime.
+	get #items(): HTMLElement[] {
+		return menuRows(this.#panel).filter(isRowEnabled);
 	}
 
 	#refreshItems(): void {
-		if (!this.#panel) return;
-		this.#items = Array.from(this.#panel.querySelectorAll<HTMLElement>(ITEM_SELECTOR))
-			.filter((el) => el.parentElement === this.#panel)
-			.filter((el) => !boolAttr(el, "disabled", false));
-		this.#items.forEach((el, i) => {
-			el.tabIndex = i === 0 ? 0 : -1;
-		});
+		setTabStop(menuRows(this.#panel), this.#items[0]);
 		if (this.#backRow) this.#backRow.tabIndex = -1;
 	}
 
-	/** Items navigable by arrow keys. Push mode includes the back row in
-	 *  the cycle; cascade mode excludes it (hidden by CSS). */
+	/* Items navigable by arrow keys. Push mode includes the back row in
+	 * the cycle; cascade mode excludes it (hidden by CSS). */
 	#currentItems(): HTMLElement[] {
-		const root = this.#parentMenu();
-		const push = root?.dataset.modeEffective === "push";
-		return push && this.#backRow ? [this.#backRow, ...this.#items] : this.#items;
+		return this.#withBackRow(this.#items);
+	}
+
+	#withBackRow(rows: HTMLElement[]): HTMLElement[] {
+		return this.#isPush() && this.#backRow ? [this.#backRow, ...rows] : rows;
 	}
 
 	#focusFirst(): void {
@@ -403,37 +414,11 @@ export class NeoSubmenu extends HTMLElement {
 		return null;
 	}
 
-	// Morph recovery. Re-focus the row whose value matches the pre-morph focus,
-	// else the first item.
-	#restoreFocusOrFirst(): void {
-		const items = this.#currentItems();
-		if (items.length === 0) return;
-		const matched =
-			this.#focusedItemValue !== null
-				? items.find((it) => it.getAttribute("value") === this.#focusedItemValue)
-				: undefined;
-		const target = matched ?? items.find((el) => el !== this.#backRow) ?? items[0];
-		requestAnimationFrame(() => target?.focus());
-	}
-
-	#onItemFocusIn = (e: FocusEvent) => {
-		const t = e.target as Element | null;
-		const item = this.#items.find((it) => it === t || it.contains(t));
-		this.#focusedItemValue = item ? item.getAttribute("value") : null;
-	};
-
-	#moveFocus(delta: number): void {
-		const items = this.#currentItems();
-		if (items.length === 0) return;
-		const active = document.activeElement as HTMLElement | null;
-		if (!active) return;
-		const i = items.findIndex((it) => it === active || it.contains(active));
-		if (i < 0) return;
-		const len = items.length;
-		const next = items[(i + delta + len) % len];
-		items.forEach((el) => {
-			el.tabIndex = el === next ? 0 : -1;
-		});
+	#moveFocus(delta: 1 | -1): void {
+		const rows = this.#withBackRow(menuRows(this.#panel));
+		const next = siblingRow(rows, delta);
+		if (!next) return;
+		for (const el of rows) el.tabIndex = el === next ? 0 : -1;
 		next.focus();
 	}
 
@@ -447,8 +432,7 @@ export class NeoSubmenu extends HTMLElement {
 	#onTriggerHover = () => {
 		if (boolAttr(this, "disabled", false)) return;
 		// In push mode hover would replace the panel. Open via click/ArrowRight only.
-		const root = this.#parentMenu();
-		if (root?.dataset.modeEffective === "push") return;
+		if (this.#isPush() || this.#rootMenu()?.hoverPaused) return;
 		this.show();
 	};
 
@@ -502,6 +486,7 @@ export class NeoSubmenu extends HTMLElement {
 	};
 
 	#onPanelMouseOver = (e: MouseEvent) => {
+		if (this.#rootMenu()?.hoverPaused) return;
 		const target = e.target instanceof Element ? e.target : null;
 		const eventPanel = target?.closest("[data-neo-menu-panel], [data-neo-submenu-panel]");
 		if (eventPanel !== this.#panel) return;
@@ -512,7 +497,7 @@ export class NeoSubmenu extends HTMLElement {
 		// The back row is a focus target too (push mode) and highlights on
 		// hover via the same focus-driven rule as the menu rows.
 		if (this.#items.includes(item)) {
-			if (this.#parentMenu()?.dataset.modeEffective === "push") {
+			if (this.#isPush()) {
 				// Push opens nested submenus on click; skip an already-open one
 				// so its pushed panel keeps its own hover focus.
 				if (item.tagName === "NEO-SUBMENU" && item.hasAttribute("open")) return;
@@ -554,8 +539,7 @@ export class NeoSubmenu extends HTMLElement {
 		if (!this.#triggerRow || !this.#panel) return;
 		// In push mode CSS overlays the parent panel.
 		// Skip inline top/left so CSS applies without an !important fight.
-		const root = this.#parentMenu();
-		if (root?.dataset.modeEffective === "push") {
+		if (this.#isPush()) {
 			this.#panel.style.removeProperty("top");
 			this.#panel.style.removeProperty("left");
 			this.#panel.style.removeProperty("z-index");
@@ -565,9 +549,8 @@ export class NeoSubmenu extends HTMLElement {
 		// The default opens toward the inline end, which is left right to left.
 		const placement =
 			(this.getAttribute("placement") as Placement | null) ?? (isRTL(this) ? "left-start" : "right-start");
-		const parent = this.#parentMenu();
-		const clamp =
-			boolAttr(this, "clamp-placement", false) || (parent ? boolAttr(parent, "clamp-placement", false) : false);
+		const src = this.#rootMenu()?.configSource?.("clamp-placement");
+		const clamp = boolAttr(this, "clamp-placement", false) || (src ? boolAttr(src, "clamp-placement", false) : false);
 		// Inherits the ancestor <neo-menu>'s --neo-menu-min-fit-* through the cascade;
 		// submenus typically share the root's policy without setting their own.
 		const minFitHeight = resolveCssLengthPxOrContent(this, "--neo-menu-min-fit-height", "content");
@@ -580,8 +563,12 @@ export class NeoSubmenu extends HTMLElement {
 		});
 	}
 
-	#parentMenu(): HTMLElement | null {
-		return this.closest("neo-menu, neo-contextmenu");
+	#rootMenu(): NeoMenuLike | null {
+		return this.closest<NeoMenuLike>("neo-menu");
+	}
+
+	#isPush(): boolean {
+		return this.#rootMenu()?.pushMode === true;
 	}
 
 	#cascadeDepth(): number {
@@ -607,13 +594,12 @@ interface NeoSubmenuLike extends HTMLElement {
 	hide?: () => void;
 }
 
-const CSS_BACKED_MENU_ATTRS = ["screen-offset", "min-fit-height", "min-fit-width"] as const;
-
-type CssBackedMenuAttr = (typeof CSS_BACKED_MENU_ATTRS)[number];
-
-function menuCssVar(attr: CssBackedMenuAttr) {
-	if (attr === "screen-offset") return "--neo-menu-screen-offset";
-	return attr === "min-fit-height" ? "--neo-menu-min-fit-height" : "--neo-menu-min-fit-width";
+// The <neo-menu> members read here, which keeps the import graph one-directional.
+interface NeoMenuLike extends HTMLElement {
+	pushMode?: boolean;
+	configSource?: (name: string) => Element;
+	restoreRows?: () => void;
+	hoverPaused?: boolean;
 }
 
 if (!customElements.get("neo-submenu")) {

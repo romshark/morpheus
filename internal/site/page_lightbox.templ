@@ -12,15 +12,14 @@ templ PageLightbox(morpheusVersion string) {
 				Lightbox
 			}
 			<p class="intro">
-				Component <code>{ "<neo-lightbox>" }</code> is an
-				overlay that expands arbitrary content from one or
-				more triggers. Mark each opener with
-				<code>[data-neo-lightbox-trigger]</code> and the body
-				with <code>[data-neo-lightbox-content]</code>; the
-				host owns the open / close animation, focus, the
-				backdrop, and <neo-kbd>Esc</neo-kbd> dismissal. By default it
-				uses the top layer to cover the viewport;
-				<code>contained</code> confines the overlay to the host's own box.
+				Component <code>{ "<neo-lightbox>" }</code> is a dialog that
+				expands its @AnchorCode("#slots-data-neo-lightbox-content", "[data-neo-lightbox-content]")
+				child out of any @AnchorCode("#slots-data-neo-lightbox-trigger", "[data-neo-lightbox-trigger]")
+				child. It covers the screen from the top layer, or only the host's box
+				with @AnchorCode("#attributes-contained", "contained")&period;
+				The host moves focus into the content and back, keeps
+				<neo-kbd>Tab</neo-kbd> inside and closes on a backdrop press or
+				<neo-kbd>Esc</neo-kbd>.
 			</p>
 			@Playground(PlaygroundOpts{
 				ID:     "lightbox-playground",
@@ -39,12 +38,10 @@ templ PageLightbox(morpheusVersion string) {
 				Image
 			}
 			<p class="demo-note">
-				A thumbnail opens its full-size image on the top
-				layer over a dimmed backdrop. By default the image
-				zooms out of the thumbnail and shrinks back into it on
-				close (the <code>{ `transition="zoom"` }</code> FLIP).
-				Press the backdrop, the close button, or <neo-kbd>Esc</neo-kbd>
-				to dismiss.
+				The surface fits inside the screen and scrolls larger content.
+				The image caps its height with @AnchorCode("#css-variables-neo-lightbox-screen-offset", "--neo-lightbox-screen-offset")
+				to fit without scrolling, and the caption names the dialog
+				as its @AnchorCode("#slots-data-neo-lightbox-title", "[data-neo-lightbox-title]")&period;
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -54,15 +51,32 @@ templ PageLightbox(morpheusVersion string) {
 			}) {
 				@examples.LightboxDefault()
 			}
+			@anchoredH3("transition") {
+				Transition
+			}
+			<p class="demo-note">
+				@AnchorCode("#attributes-transition", "transition")
+				sets how the surface enters and leaves. <code>zoom</code> grows
+				it out of the trigger and shrinks it back on close,
+				<code>fade</code> fades and scales it in place, and
+				<code>none</code> shows it at once. Click each vase.
+			</p>
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     lightboxTransitionHTML,
+				TemplSource:    lightboxTransitionTempl,
+				CSSSource:      lightboxTransitionCSS,
+			}) {
+				@examples.LightboxTransition()
+			}
 			@anchoredH3("arbitrary-content") {
 				Arbitrary content
 			}
 			<p class="demo-note">
-				The content slot takes any HTML, not just images. This
-				one is a panel with a heading, a description list, and
-				its own close button. A
-				<code>[data-neo-lightbox-title]</code> gives the
-				dialog its accessible name.
+				The surface has no background or padding, which suits an
+				image. This panel styles @AnchorCode("#parts-surface", "::part(surface)")
+				rather than the content, because the surface scrolls and
+				would clip the content's shadow.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -76,15 +90,17 @@ templ PageLightbox(morpheusVersion string) {
 				Scoped to a container
 			}
 			<p class="demo-note">
-				<code>contained</code> confines the
-				overlay to the host's box instead of the viewport.
-				Here the panel covers just this card. The host becomes the
-				positioned containing block.
+				With @AnchorCode("#attributes-contained", "contained")
+				the overlay covers only the host's box and the dialog is
+				not modal. <neo-kbd>Tab</neo-kbd> can leave it, the page
+				keeps scrolling, and <neo-kbd>Esc</neo-kbd> closes it only
+				while focus is inside. Click Details.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
 				HTMLSource:     lightboxContainerHTML,
 				TemplSource:    lightboxContainerTempl,
+				CSSSource:      lightboxContainerCSS,
 			}) {
 				@examples.LightboxContainer()
 			}
@@ -92,13 +108,15 @@ templ PageLightbox(morpheusVersion string) {
 				Hover to open
 			}
 			<p class="demo-note">
-				With <code>hover</code> the overlay opens on pointer
-				enter and closes after the pointer leaves both trigger
-				and surface. Click still opens it, instantly, for touch
-				and keyboard. Hover the button to see it.
+				With @AnchorCode("#attributes-hover", "hover")
+				a mouse resting on a trigger opens a preview that is not
+				modal. Focus stays on the page, and the preview closes once
+				the pointer leaves the trigger and the surface. A click opens
+				the dialog modal, which is also the touch and keyboard path.
+				Hover a vase, then click it.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
-				StageMinHeight: "18rem",
+				StageMinHeight: "max-content",
 				HTMLSource:     lightboxHoverHTML,
 				TemplSource:    lightboxHoverTempl,
 				CSSSource:      lightboxHoverCSS,
@@ -114,14 +132,12 @@ templ PageLightbox(morpheusVersion string) {
 				Image gallery
 			}
 			<p class="demo-note">
-				Every thumbnail opens the same overlay, which holds a
-				<code>{ "<neo-carousel>" }</code> of the full images. A
-				<code>$gallery_active</code> signal tracks the last
-				thumbnail clicked. Each trigger sets it
-				(<code>data-on:click</code>), and the carousel binds to
-				it (<code>data-attr:value</code>) and writes back on
-				navigation. The photo you click opens first and the
-				signal stays in sync as you swipe.
+				All 6 thumbnails open 1 lightbox that holds a
+				@ComponentLink("neo-carousel", href.PageCarousel())&period;
+				A click on a thumbnail sets <code>$lightbox_photo</code>
+				before the lightbox opens. The carousel binds its
+				<code>value</code> to the signal and writes it back as it
+				moves, which opens the gallery on the clicked photo.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",

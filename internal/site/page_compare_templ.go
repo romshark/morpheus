@@ -141,7 +141,31 @@ func PageCompare(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<ul class=\"demo-note\"><li>A drag anywhere on the element moves the divider. A drag that starts on the handle keeps the handle under the pointer.</li><li>A click moves the divider to the pointer. A double-click or double-tap on the handle moves it to the center, unless <code>recenter</code> is <code>false</code>.</li><li>The handle lifts while held and drops back on release.</li><li>On a touch screen, a swipe across the axis scrolls the page.</li><li>The handle is a slider. Arrow keys move the divider 1% the way they point, 10% with <neo-kbd key=\"shift\">Shift</neo-kbd>, and to the limit they point at with <neo-kbd key=\"mod\">Ctrl</neo-kbd>. <neo-kbd>PageUp</neo-kbd> and <neo-kbd>PageDown</neo-kbd> move it 10%, <neo-kbd>Home</neo-kbd> and <neo-kbd>End</neo-kbd> to <code>min</code> and <code>max</code>.</li><li>The before layer is on the start side, which is the right side in a right-to-left page.</li><li>With reduced motion, the divider moves without a transition.</li></ul></section><section class=\"demo\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<ul class=\"demo-note\"><li>A drag anywhere on the element moves the divider. A drag that starts on the handle keeps the handle under the pointer.</li><li>A click moves the divider to the pointer. A double-click or double-tap on the handle moves it to the center, unless ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#attributes-recenter", "recenter").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " is <code>false</code>.</li><li>The handle lifts while held and drops back on release.</li><li>On a touch screen, a swipe across the axis scrolls the page.</li><li>The handle is a slider. Arrow keys move the divider 1% the way they point, 10% with <neo-kbd key=\"shift\">Shift</neo-kbd>, and to the limit they point at with <neo-kbd key=\"mod\">Ctrl</neo-kbd>. <neo-kbd>PageUp</neo-kbd> and <neo-kbd>PageDown</neo-kbd> move it 10%, <neo-kbd>Home</neo-kbd> and <neo-kbd>End</neo-kbd> to ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#attributes-min", "min").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " and ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#attributes-max", "max").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "&period;</li><li>The before layer is on the start side, which is the right side in a right-to-left page.</li><li>With reduced motion, the divider moves without a transition.</li></ul></section><section class=\"demo\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -157,7 +181,7 @@ func PageCompare(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "Examples")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "Examples")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -179,7 +203,7 @@ func PageCompare(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "Vertical")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "Vertical")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -189,7 +213,15 @@ func PageCompare(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<p class=\"demo-note\"><code>vertical</code> puts the before layer on top and moves the divider up and down.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<p class=\"demo-note\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#attributes-vertical", "vertical").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, " puts the before layer on top and moves the divider up and down.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -231,7 +263,7 @@ func PageCompare(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "Captions")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "Captions")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -241,7 +273,7 @@ func PageCompare(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<p class=\"demo-note\">A layer holds any content. Here each layer is an image with a caption, and the divider clips the caption with the image.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<p class=\"demo-note\">A layer holds any content. Here each layer is an image with a caption, and the divider clips the caption with the image.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -284,7 +316,7 @@ func PageCompare(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "HTML layers")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "HTML layers")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -294,7 +326,7 @@ func PageCompare(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<p class=\"demo-note\">The layers need not be images. Here both layers hold the same page, a search bar over an order summary, styled with an old design and a new one. The layers are <code>inert</code>, which keeps their mock controls out of the tab order and lets a press on them drag the divider.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<p class=\"demo-note\">The layers need not be images. Here both layers hold the same page, a search bar over an order summary, styled with an old design and a new one. The layers are <code>inert</code>, which keeps their mock controls out of the tab order and lets a press on them drag the divider.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -337,7 +369,7 @@ func PageCompare(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "Customized")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Customized")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -347,7 +379,71 @@ func PageCompare(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<p class=\"demo-note\">The <code>handle</code> slot replaces the arrows, here with a grip icon. <code>--neo-compare-tilt</code> tilts the line, <code>::part(divider)</code> dashes it, and <code>::part(handle)</code> reshapes the handle, which <code>:state(grabbed)</code> stretches while it is held. Custom properties set the line width and the handle colors, and <code>min</code> and <code>max</code> keep the divider off the edges.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<p class=\"demo-note\">The ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#slots-handle", "handle").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, " slot replaces the arrows, here with a grip icon. ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#css-variables-neo-compare-tilt", "--neo-compare-tilt").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, " tilts the line, ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#css-variables-neo-compare-divider-width", "--neo-compare-divider-width").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, " widens it, ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#parts-divider", "::part(divider)").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, " dashes it, and ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#parts-handle", "::part(handle)").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, " reshapes and recolors the handle, which ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#states-grabbed", ":state(grabbed)").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, " stretches while it is held. ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#attributes-min", "min").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, " and ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#attributes-max", "max").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, " keep the divider off the edges.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -378,7 +474,7 @@ func PageCompare(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</section><section class=\"demo\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "</section><section class=\"demo\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -394,7 +490,7 @@ func PageCompare(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "Examples: Datastar")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "Examples: Datastar")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -416,7 +512,7 @@ func PageCompare(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Morphing the content")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "Morphing the content")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -426,7 +522,15 @@ func PageCompare(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<p class=\"demo-note\">The states swap the images and carry no <code>value</code>. A morph replaces the images, and the divider stays where it was. Drag the divider, then switch the state.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "<p class=\"demo-note\">The states swap the images and carry no ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#attributes-value", "value").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "&period; A morph replaces the images, and the divider stays where it was. Drag the divider, then switch the state.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -449,7 +553,7 @@ func PageCompare(morpheusVersion string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "Server-set position")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "Server-set position")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -459,7 +563,15 @@ func PageCompare(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<p class=\"demo-note\">Each button posts to the server, which renders the whole element with a new <code>value</code>. The morph changes only that attribute, and the divider eases to it. Drag the divider, then press a button.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<p class=\"demo-note\">Each button posts to the server, which renders the whole element with a new ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = AnchorCode("#attributes-value", "value").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "&period; The morph changes only that attribute, and the divider eases to it. Drag the divider, then press a button.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -490,7 +602,7 @@ func PageCompare(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "</section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -534,7 +646,7 @@ var compareDoc = ComponentDoc{
 	},
 	Events: []DocEvent{
 		{Name: "neo-compare-input", Detail: "{ value: number }", Bubbles: true,
-			Description: templ.Raw("Fires on each move of a pointer drag.")},
+			Description: templ.Raw("Fires on each divider move while a pointer is down.")},
 		{Name: "neo-compare-change", Detail: "{ value: number }", Bubbles: true,
 			Description: templ.Raw("Fires when a drag ends, a click or a key moves the divider, only if the value changed.")},
 	},
@@ -555,22 +667,8 @@ var compareDoc = ComponentDoc{
 			Description: templ.Raw("Shadow of the divider and the handle.")},
 		{Name: "--neo-compare-handle-size", Default: "2.5rem",
 			Description: templ.Raw("Diameter of the handle.")},
-		{Name: "--neo-compare-handle-radius", Default: "50%",
-			Description: templ.Raw("Corner radius of the handle.")},
-		{Name: "--neo-compare-handle-grab-scale", Default: "1.15",
-			Description: templ.Raw("Scale of the handle while it is held.")},
-		{Name: "--neo-compare-handle-grab-shadow", Default: "0 4px 12px rgb(0 0 0 / 0.4)",
-			Description: templ.Raw("Shadow of the handle while it is held.")},
 		{Name: "--neo-compare-grab-duration", Default: "150ms",
 			Description: templ.Raw("Duration of the handle lift and drop, multiplied by <code>--neo-duration-scale</code>.")},
-		{Name: "--neo-compare-handle-bg", Default: "var(--neo-compare-divider-color)",
-			Description: templ.Raw("Handle background.")},
-		{Name: "--neo-compare-handle-fg", Default: "var(--btn-fg)",
-			Description: templ.Raw("Color of the handle arrows.")},
-		{Name: "--neo-compare-handle-border", Default: "var(--btn-border)",
-			Description: templ.Raw("Color of the 1px handle border.")},
-		{Name: "--neo-compare-focus-ring", Default: "var(--focus-ring, var(--accent))",
-			Description: templ.Raw("Color of the handle focus outline.")},
 		{Name: "--neo-compare-duration", Default: "200ms",
 			Description: templ.Raw("Duration of a move that isn't a drag, multiplied by <code>--neo-duration-scale</code>.")},
 		{Name: "--neo-compare-easing", Default: "var(--neo-easing, ease)",

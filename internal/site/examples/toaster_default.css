@@ -11,8 +11,8 @@
 }
 
 /* The contained stack's cap is a descendant rule; the host can't inline it. */
-.toaster-demo-host > neo-toaster[contained] {
-	--neo-toaster-max-height: calc(
+.toaster-demo-host > neo-toaster[contained]:state(expanded) {
+	max-height: calc(
 		100% -
 			var(--neo-toaster-padding, 1rem) -
 			var(--neo-toaster-padding, 1rem) +

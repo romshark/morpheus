@@ -9,7 +9,9 @@ templ ComboboxOpenAbove() {
 		Placeholder:       neo.Set("Pick a time zone"),
 		SearchPlaceholder: neo.Set("Search time zones…"),
 	}, templ.Attributes{
+		"open":      true,
 		"placement": "top-start",
+		"style":     "margin-top: auto;",
 	}) {
 		@neo.Option(neo.OptionOpts{Value: neo.Set("london")}) {
 			London

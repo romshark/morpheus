@@ -8,8 +8,8 @@
 	--neo-tabs-list-gap: var(--neo-tabs-list-padding);
 	--neo-tabs-list-border-width: 2px;
 	--neo-tabs-radius: var(--page-radius, 0.5rem);
-	--neo-tabs-focus-outline-width: 2px;
-	--neo-tabs-focus-outline-offset: 2px;
+	--neo-tabs-focus-outline-width: var(--neo-focus-ring-width);
+	--neo-tabs-focus-outline-offset: 0px;
 	--neo-tabs-tab-radius: max(0px, calc(var(--neo-tabs-radius) - var(--neo-tabs-list-padding)));
 	--neo-tabs-tab-padding-y: 0.4rem;
 	--neo-tabs-tab-padding-x: 0.85rem;
@@ -20,7 +20,7 @@
 	--neo-tabs-tab-active-bg: var(--page-bg, #ffffff);
 	--neo-tabs-tab-active-color: var(--page-fg, currentColor);
 	--neo-tabs-tab-active-shadow: 0 1px 2px color-mix(in srgb, var(--page-fg) 16%, transparent);
-	--neo-tabs-focus-ring: var(--accent, currentColor);
+	--neo-tabs-focus-ring: var(--neo-focus-ring);
 	--neo-tabs-panel-padding: 0.85rem 0;
 }
 
@@ -188,6 +188,12 @@ neo-tabs[orientation="vertical"] {
 
 neo-tabs[orientation="vertical"] > neo-tablist {
 	grid-area: tablist;
+}
+
+/* The 2nd selector matches a tablist in a wrapper, but not one of tabs nested
+ * in a panel. */
+neo-tabs[orientation="vertical"] > neo-tablist,
+neo-tabs[orientation="vertical"] > :not(neo-tabpanel) neo-tablist {
 	flex-direction: column;
 	align-items: stretch;
 	min-width: 9rem;
@@ -292,9 +298,9 @@ neo-tabpanel {
 	padding: var(--neo-tabs-panel-padding);
 }
 
-/* biome-ignore lint/style/noDescendingSpecificity: hides the panel; the earlier higher-specificity easing:not([enter-animation]):not([exit-animation]) panel rule intentionally keeps display:block;opacity:0 for the crossfade; specific wins */
-neo-tabpanel[hidden] {
-	display: none;
+neo-tabpanel[hidden]:not(neo-tabs[easing]:not([enter-animation]):not([exit-animation]) > *) {
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. The crossfade keeps its panels in the grid. */
+	display: none !important;
 }
 
 neo-tabpanel:focus {
@@ -303,7 +309,7 @@ neo-tabpanel:focus {
 
 neo-tabpanel:focus-visible {
 	outline: var(--neo-tabs-focus-outline-width) solid var(--neo-tabs-focus-ring);
-	outline-offset: -2px;
+	outline-offset: calc(-1 * var(--neo-tabs-focus-outline-width));
 	border-radius: var(--neo-tabs-tab-radius);
 }
 

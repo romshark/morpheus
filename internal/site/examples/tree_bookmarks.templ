@@ -77,7 +77,7 @@ templ treeBookmarkRow(n treeBookmarkNode, branch bool) {
 					data-signals={ "{bookmark_star_" + n.ID + ": " + treeBookmarkStarred(n.Starred) + "}" }
 					data-on:click={ "$bookmark_star_" + n.ID + " = !$bookmark_star_" + n.ID + "; evt.stopPropagation()" }
 					data-attr:data-neo-active={ "$bookmark_star_" + n.ID }
-					data-attr:aria-pressed={ "$bookmark_star_" + n.ID }
+					data-attr:aria-pressed={ "$bookmark_star_" + n.ID + " ? 'true' : 'false'" }
 				>
 					@neo.Icon("star")
 				</neo-button>

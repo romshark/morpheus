@@ -12,25 +12,12 @@
 :root {
 	--neo-carousel-spacing: 1rem;
 	--neo-carousel-per-view: 1;
-	--neo-carousel-snap-align: start;
-	--neo-carousel-track-radius: var(--page-radius, 0);
-	--neo-carousel-focus-ring: var(--accent, currentColor);
+	--neo-carousel-focus-ring: var(--neo-focus-ring);
 	--neo-carousel-dot-size: 0.55rem;
-	--neo-carousel-dot-gap: 0.4rem;
 	--neo-carousel-dot-bg: color-mix(in srgb, var(--page-fg) 25%, transparent);
 	--neo-carousel-dot-active-bg: var(--accent, currentColor);
-	--neo-carousel-dot-radius: 999px;
 	/* Set to 1 to disable [highlight-active]:where(:not([highlight-active="false"])) dimming. */
 	--neo-carousel-slide-inactive-opacity: 0.55;
-	--neo-carousel-slide-transition: 200ms var(--neo-easing, ease-out);
-}
-
-neo-carousel[align="center"] {
-	--neo-carousel-snap-align: center;
-}
-
-neo-carousel[align="end"] {
-	--neo-carousel-snap-align: end;
 }
 
 neo-carousel[per-view="1"] {
@@ -71,7 +58,7 @@ neo-carousel-track {
 	overscroll-behavior-block: auto;
 	-webkit-overflow-scrolling: touch;
 	scrollbar-width: none;
-	border-radius: var(--neo-carousel-track-radius, inherit);
+	border-radius: var(--page-radius, 0);
 }
 
 neo-carousel-track:focus {
@@ -79,8 +66,8 @@ neo-carousel-track:focus {
 }
 
 neo-carousel-track:focus-visible {
-	outline: 2px solid var(--neo-carousel-focus-ring);
-	outline-offset: -4px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-carousel-focus-ring);
+	outline-offset: calc(-1 * var(--neo-focus-ring-width));
 }
 
 neo-carousel-track::-webkit-scrollbar {
@@ -146,24 +133,32 @@ neo-carousel[drag-nav]:where(:not([drag-nav="false"])) > neo-carousel-track:acti
 neo-carousel-slide {
 	display: block;
 	min-width: 0;
-	scroll-snap-align: var(--neo-carousel-snap-align);
+	scroll-snap-align: start;
 	flex: 0 0
 		calc((100% - (var(--neo-carousel-per-view) - 1) * var(--neo-carousel-spacing)) / var(--neo-carousel-per-view));
 }
 
+/* biome-ignore lint/style/noDescendingSpecificity: sets scroll-snap-align; the higher-specificity neo-carousel[click-nav]:where(:not([click-nav="false"])) slide rule sets cursor; disjoint, no conflict */
+neo-carousel[align="center"] neo-carousel-slide {
+	scroll-snap-align: center;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: sets scroll-snap-align; the higher-specificity neo-carousel[click-nav]:where(:not([click-nav="false"])) slide rule sets cursor; disjoint, no conflict */
+neo-carousel[align="end"] neo-carousel-slide {
+	scroll-snap-align: end;
+}
+
 /* Opt-in via [highlight-active]:where(:not([highlight-active="false"]));
- * styles every slide visibility state via the same
- * `data-neo-carousel-slide-visibility` marker the kit writes on every
- * slide. Off-screen (attribute absent) is dimmed; "partial" / "full"
- * fade up to fully opaque so any visible card reads as active. */
+ * dims off-screen slides. :state(partial) and :state(full) slides fade up
+ * to fully opaque so any visible card reads as active. */
 neo-carousel[highlight-active]:where(:not([highlight-active="false"])) > neo-carousel-track > neo-carousel-slide {
 	opacity: var(--neo-carousel-slide-inactive-opacity);
-	transition: opacity var(--neo-carousel-slide-transition);
+	transition: opacity 200ms var(--neo-easing, ease-out);
 }
 
 neo-carousel[highlight-active]:where(:not([highlight-active="false"]))
 	> neo-carousel-track
-	> neo-carousel-slide[data-neo-carousel-slide-visibility] {
+	> neo-carousel-slide:is(:state(full), :state(partial)) {
 	opacity: 1;
 }
 
@@ -213,7 +208,8 @@ neo-carousel[orientation="vertical"] neo-carousel-slide {
 /* Pause/play swap slots, gated by the kit-mirrored aria-pressed. */
 [data-neo-carousel-pause][aria-pressed="true"] [data-neo-carousel-when-playing],
 [data-neo-carousel-pause]:not([aria-pressed="true"]) [data-neo-carousel-when-paused] {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 }
 
 /* `:not(:empty)` so single-child slots (icon- or label-only) are
@@ -223,4 +219,26 @@ neo-carousel[orientation="vertical"] neo-carousel-slide {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.4rem;
+}
+
+/* Placeholder: mirror the shadow :host layout and reserve the dots row
+ * (0.5rem block padding around 1 row of dots). */
+:where(neo-carousel:not(:defined)) {
+	display: flex;
+	flex-direction: column;
+	position: relative;
+	min-width: 0;
+}
+
+/* The Templ wrapper mirrors `spacing` into --_neo-carousel-spacing. The
+ * 1rem fallback is the :root default, for markup without the wrapper. */
+:where(neo-carousel:not(:defined)[spacing]) {
+	--neo-carousel-spacing: var(--_neo-carousel-spacing, 1rem);
+}
+
+:where(neo-carousel:not(:defined)[dots]:not([dots="false"]))::after {
+	content: "";
+	order: 1;
+	flex: none;
+	height: calc(1rem + var(--neo-carousel-dot-size));
 }

@@ -17,8 +17,12 @@ type OTPOpts struct {
 	// Autosubmit submits the owning form when every box is filled.
 	Autosubmit Attr[bool]
 	// Size is the control-size step ("sm" | "lg"); empty is the default size.
-	Size     Attr[string]
+	Size Attr[string]
+	// Disabled renders no attribute for false, because the browser disables
+	// a form-associated element for any value, "false" included.
 	Disabled Attr[bool]
+	// Readonly renders no attribute for false, because the browser skips the
+	// validation of a form-associated element for any value, "false" included.
 	Readonly Attr[bool]
 	Required Attr[bool]
 }
@@ -26,6 +30,8 @@ type OTPOpts struct {
 // OTP renders <neo-otp>, a code field drawn as 1 box per character. It
 // submits the typed characters under Name, without separators. Native
 // passthrough (autocomplete, inputmode, aria-*) goes through [OTPAttrs].
+// It renders 1 hidden [data-neo-otp-preview] child per mask character, which
+// shows the boxes before the element upgrades.
 templ OTP(opts OTPOpts) {
 	@OTPAttrs(opts, nil)
 }
@@ -40,9 +46,13 @@ templ OTPAttrs(opts OTPOpts, attrs templ.Attributes) {
 		{ opts.Conceal.Attrs("conceal")... }
 		{ opts.Autosubmit.Attrs("autosubmit")... }
 		{ opts.Size.Attrs("size")... }
-		{ opts.Disabled.Attrs("disabled")... }
-		{ opts.Readonly.Attrs("readonly")... }
+		disabled?={ opts.Disabled.Or(false) }
+		readonly?={ opts.Readonly.Or(false) }
 		{ opts.Required.Attrs("required")... }
 		{ attrs... }
-	></neo-otp>
+	>
+		for _, ch := range otpPreview(opts.Mask, attrs) {
+			<span data-neo-otp-preview={ ch } aria-hidden="true"></span>
+		}
+	</neo-otp>
 }

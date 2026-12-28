@@ -25,9 +25,12 @@
 	font-size: 0.85rem;
 }
 
-.cm-custom {
-	--neo-menu-min-width: 13rem;
-	--neo-menu-item-padding-x: 0.65rem;
+.cm-custom > neo-menu > [data-neo-menu-panel] {
+	min-width: 13rem;
+}
+
+.cm-custom neo-menuitem {
+	padding-inline: 0.65rem;
 }
 
 .cm-custom neo-menuitem[value="delete"] {

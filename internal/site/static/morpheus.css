@@ -16,9 +16,10 @@
 @import "../../../web/lib/neo-carousel/neo-carousel.css";
 @import "../../../web/lib/neo-checkbox/neo-checkbox.css";
 @import "../../../web/lib/neo-clipcopy/neo-clipcopy.css";
+@import "../../../web/lib/neo-collapsible/neo-collapsible.css";
 @import "../../../web/lib/neo-color-field/neo-color-field.css";
 @import "../../../web/lib/neo-combobox/neo-combobox.css";
-@import "../../../web/lib/neo-compare/neo-compare.css";
+@import "../../../web/lib/neo-compare/neo-compare.global.css";
 @import "../../../web/lib/neo-datalist/neo-datalist.css";
 @import "../../../web/lib/neo-dialog/neo-dialog.css";
 @import "../../../web/lib/neo-drawer/neo-drawer.css";
@@ -44,6 +45,7 @@
 @import "../../../web/lib/neo-rating/neo-rating.css";
 @import "../../../web/lib/neo-resizable/neo-resizable.css";
 @import "../../../web/lib/neo-revealable/neo-revealable.css";
+@import "../../../web/lib/neo-scroller/neo-scroller.css";
 @import "../../../web/lib/neo-select/neo-select.css";
 @import "../../../web/lib/neo-sidebar/neo-sidebar.css";
 @import "../../../web/lib/neo-skeleton/neo-skeleton.css";

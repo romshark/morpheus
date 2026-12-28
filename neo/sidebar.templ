@@ -1,5 +1,11 @@
 package neo
 
+import (
+	"maps"
+	"strconv"
+	"strings"
+)
+
 type SidebarOpts struct {
 	// Open pins the sidebar open or closed at every viewport; absent
 	// gives auto behaviour (open above OverlayBreakpoint, closed below).
@@ -34,6 +40,24 @@ func touchDismissAttr(opts SidebarOpts) string {
 	return opts.TouchDismissThreshold.Or("")
 }
 
+// sidebarRenderAttrs mirrors breakpoint into --_neo-sidebar-breakpoint, which
+// the CSS compares with the available width until upgrade.
+// Only some browsers let CSS read it from the attribute.
+func sidebarRenderAttrs(breakpoint Attr[CSSUnit], attrs templ.Attributes) templ.Attributes {
+	value := strings.TrimSpace(breakpoint.Or(""))
+	if value == "" {
+		return attrs
+	}
+	if _, err := strconv.ParseFloat(value, 64); err == nil {
+		value += "px"
+	}
+	out := make(templ.Attributes, len(attrs)+1)
+	maps.Copy(out, attrs)
+	style, _ := attrString(attrs["style"])
+	out["style"] = appendCSS(style, "--_neo-sidebar-breakpoint:"+value+";")
+	return out
+}
+
 // Sidebar renders <neo-sidebar>, a side-anchored panel that auto-
 // switches between in-flow column (wide) and fixed overlay (narrow).
 // Children typically include `[data-neo-sidebar-header]`,
@@ -56,7 +80,7 @@ templ SidebarAttrs(opts SidebarOpts, attrs templ.Attributes) {
 			touch-dismiss={ touchDismissAttr(opts) }
 		}
 		{ opts.AriaLabel.Attrs("aria-label")... }
-		{ attrs... }
+		{ sidebarRenderAttrs(opts.OverlayBreakpoint, attrs)... }
 	>
 		{ children... }
 	</neo-sidebar>
