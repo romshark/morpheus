@@ -8,7 +8,7 @@ This file records the notable changes of each release in the format of [Keep a C
 
 #### Components
 
-- Add `<neo-intent>`, a CSS-only element that shows 1 of its children, which can be any content, by `aria-busy` and `aria-pressed` on the enclosing button.
+- Add `<neo-intent>`, a CSS-only element that shows 1 of its children, which can be any content, by `aria-busy` and `aria-pressed` on the enclosing button, or by `aria-busy` on an enclosing `role="status"`.
 
 #### Templ wrappers
 

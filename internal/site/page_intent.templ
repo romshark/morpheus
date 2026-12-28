@@ -7,8 +7,10 @@ import (
 
 templ PageIntent(morpheusVersion string) {
 	@PageDoc(href.PageIntent(), "Intent", morpheusVersion) {
-		// like.js registers /intent/like/ for the Server-rendered like example.
+		// like.js registers /intent/like/ for the Server-rendered like example,
+		// and draft.js /intent/draft/ for the Save status example.
 		<script type="module" src="/static/sim/intent/like.js"></script>
+		<script type="module" src="/static/sim/intent/draft.js"></script>
 		<section class="demo">
 			@overviewH2(href.PageIntent()) {
 				Intent
@@ -17,8 +19,9 @@ templ PageIntent(morpheusVersion string) {
 				Component <code>{ "<neo-intent>" }</code> is a container that
 				shows 1 of its children by @AnchorCode("#attributes-aria-busy", "aria-busy")
 				and @AnchorCode("#attributes-aria-pressed", "aria-pressed") on the
-				enclosing button. It takes any content and needs no script. The
-				timings follow
+				enclosing button, or by <code>aria-busy</code> on an enclosing
+				<code>{ `role="status"` }</code>&period; It takes any content and
+				needs no script. The timings follow
 				<a target="_blank" href="https://romshark.github.io/ux-immediate-intent/#takeaway-animation">Inform without distracting</a>&period;
 			</p>
 			@Playground(PlaygroundOpts{
@@ -34,7 +37,7 @@ templ PageIntent(morpheusVersion string) {
 			}
 			<ul class="demo-note">
 				<li>
-					While the button is busy, the @AnchorCode("#slots-data-neo-intent-busy", "[data-neo-intent-busy]")
+					While the button or status is busy, the @AnchorCode("#slots-data-neo-intent-busy", "[data-neo-intent-busy]")
 					child fades in over the others after 100 ms. A shorter busy state
 					shows nothing. After 400 ms it fades in and out, or the whole
 					element does when there is no busy child.
@@ -64,11 +67,18 @@ templ PageIntent(morpheusVersion string) {
 				Response times
 			}
 			<p class="demo-note">
-				A timer in each click handler keeps <code>aria-busy</code> on for
-				the time next to its button.
-				The 80 ms save ends inside the 100 ms delay and never shows
-				<em>Saving…</em>&period; The 1.5 s one fades in and out. Click each.
+				Each button stays busy as long as the time next to it. Click each.
 			</p>
+			@demoMore() {
+				<ul class="demo-note">
+					<li>
+						The 80 ms save ends inside the 100 ms delay and never shows
+						<em>Saving…</em>&period;
+					</li>
+					<li>The 1.5 s save fades in and out.</li>
+					<li>A timer in each click handler stands in for the request.</li>
+				</ul>
+			}
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
 				HTMLSource:     intentTimingHTML,
@@ -80,9 +90,8 @@ templ PageIntent(morpheusVersion string) {
 				Failed save
 			}
 			<p class="demo-note">
-				The save fails. <code>aria-busy</code> turns off with the button
-				still unpressed, which fades the busy heart out. Click
-				<em>Like</em>&period;
+				<code>aria-busy</code> turns off with the button still unpressed,
+				which fades the busy heart out. Click <em>Like</em>&period;
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -95,12 +104,21 @@ templ PageIntent(morpheusVersion string) {
 				Pressed on load
 			}
 			<p class="demo-note">
-				The markup renders <code>{ `aria-pressed="true"` }</code>, and the
-				pressed heart shows with no pop. The pop and the ring are transitions,
-				which never run on an element's first style. Render
-				<code>aria-pressed</code> in the markup, because a binding that sets
-				it after load plays them.
+				A button rendered with <code>{ `aria-pressed="true"` }</code> shows
+				the pressed heart with no pop.
 			</p>
+			@demoMore() {
+				<ul class="demo-note">
+					<li>
+						The pop and the ring are transitions, which never run on an
+						element's first style.
+					</li>
+					<li>
+						Render <code>aria-pressed</code> in the markup, because a
+						binding that sets it after load plays them.
+					</li>
+				</ul>
+			}
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
 				HTMLSource:     intentPressedHTML,
@@ -113,10 +131,15 @@ templ PageIntent(morpheusVersion string) {
 			}
 			<p class="demo-note">
 				<code>{ `animation-name: neo-intent-beat` }</code> on the busy child
-				makes the loop scale instead of fade. With @AnchorCode("#css-variables-neo-intent-pop", "--neo-intent-pop")
-				at 1.4, both suit a small icon better than a label. Click
-				<em>Like</em>&period;
+				makes the loop scale instead of fade. Click <em>Like</em>&period;
 			</p>
+			@demoMore() {
+				<p class="demo-note">
+					@AnchorCode("#css-variables-neo-intent-pop", "--neo-intent-pop")
+					is 1.4 here. The beat and the larger pop suit a small icon better
+					than a label.
+				</p>
+			}
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
 				HTMLSource:     intentBeatHTML,
@@ -128,11 +151,23 @@ templ PageIntent(morpheusVersion string) {
 				Effects off
 			}
 			<p class="demo-note">
-				<code>{ `animation: none` }</code> on the element and its busy child
-				turns off the loop, <code>{ `scale: none` }</code> the pop, and
-				<code>{ `content: none` }</code> on <code>::after</code> the ring.
-				The fades stay.
+				The loop, the pop and the ring are off. The fades stay.
 			</p>
+			@demoMore() {
+				<ul class="demo-note">
+					<li>
+						<code>{ `animation: none` }</code> on the element and its busy
+						child turns off the loop.
+					</li>
+					<li>
+						<code>{ `scale: none` }</code> on the element turns off the pop.
+					</li>
+					<li>
+						<code>{ `content: none` }</code> on <code>::after</code> turns
+						off the ring.
+					</li>
+				</ul>
+			}
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
 				HTMLSource:     intentQuietHTML,
@@ -153,17 +188,19 @@ templ PageIntent(morpheusVersion string) {
 				<code>datastar.IntentButton</code> posts on click and keeps
 				<code>aria-busy</code> on the button until the response ends.
 			</p>
-			<ul class="demo-note">
-				<li>
-					The server answers with the button rendered by the same call,
-					and the morph changes <code>aria-pressed</code> on the live
-					button, which plays the pop.
-				</li>
-				<li>
-					The morph pairs the button by its <code>id</code>&period; A
-					morph that replaces the button shows the new state without a pop.
-				</li>
-			</ul>
+			@demoMore() {
+				<ul class="demo-note">
+					<li>
+						The server answers with the button rendered by the same call,
+						and the morph changes <code>aria-pressed</code> on the live
+						button, which plays the pop.
+					</li>
+					<li>
+						The morph pairs the button by its <code>id</code>&period; A
+						morph that replaces the button shows the new state without a pop.
+					</li>
+				</ul>
+			}
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
 				HTMLSource:     intentServerHTML,
@@ -171,6 +208,50 @@ templ PageIntent(morpheusVersion string) {
 				ScriptSource:   intentLikeScript,
 			}) {
 				@examples.IntentServer(false)
+			}
+			@anchoredH3("save-status") {
+				Save status
+			}
+			<p class="demo-note">
+				A <code>{ `role="status"` }</code> takes the place of the button and
+				carries @AnchorCode("#attributes-aria-busy", "aria-busy")&period; Type
+				in the field.
+			</p>
+			@demoMore() {
+				<ul class="demo-note">
+					<li>
+						The field posts 500 ms after the last input, and the server
+						answers with the draft it saved.
+					</li>
+					<li>
+						The status is busy while that differs from the field, which
+						includes the 500 ms. It shows <em>Saving changes…</em> even
+						when the server answers at once.
+					</li>
+					<li>
+						Datastar retries a failed post with the current draft. The
+						status shows <em>Not saved. Retrying…</em> until a save
+						succeeds. Set <code>server response status</code> to 500 and
+						type.
+					</li>
+					<li>
+						<code>{ `animation: none` }</code> on the busy child leaves the
+						motion to the spinner.
+					</li>
+					<li>
+						<code>{ `justify-items: start` }</code> on the element lines up
+						both icons, because it centers its children by default.
+					</li>
+				</ul>
+			}
+			@serverErrorControls()
+			@demoFrameWith(DemoFrameOpts{
+				StageMinHeight: "max-content",
+				HTMLSource:     intentSaveStatusHTML,
+				TemplSource:    intentSaveStatusTempl,
+				ScriptSource:   intentDraftScript,
+			}) {
+				@examples.IntentSaveStatus()
 			}
 		</section>
 		// like.js answers with these, in place of a Templ render on a server.
@@ -186,7 +267,7 @@ templ PageIntent(morpheusVersion string) {
 var intentDoc = ComponentDoc{
 	Attributes: []DocAttribute{
 		{Name: "aria-busy", Type: `"true" | "false"`,
-			Description: templ.Raw(`On the enclosing <code>&lt;button&gt;</code>, <code>&lt;neo-button&gt;</code> or <code>[role="button"]</code>. <code>"true"</code> shows the busy child.`)},
+			Description: templ.Raw(`On the enclosing <code>&lt;button&gt;</code>, <code>&lt;neo-button&gt;</code>, <code>[role="button"]</code> or <code>[role="status"]</code>. <code>"true"</code> shows the busy child.`)},
 		{Name: "aria-pressed", Type: `"true" | "false"`,
 			Description: templ.Raw(`On the enclosing button. <code>"true"</code> shows the pressed child, and a change to <code>"true"</code> on the live element plays the pop and the ring. Render the initial value in the markup, which keeps them from playing on load.`)},
 	},
@@ -194,7 +275,7 @@ var intentDoc = ComponentDoc{
 		{Name: "default",
 			Description: templ.Raw("Any content, shown at rest.")},
 		{Name: "[data-neo-intent-busy]",
-			Description: templ.Raw("Shown in place of the others while the button is busy.")},
+			Description: templ.Raw("Shown in place of the others while the button or status is busy.")},
 		{Name: "[data-neo-intent-pressed]",
 			Description: templ.Raw("Shown in place of the others while the button is pressed.")},
 	},

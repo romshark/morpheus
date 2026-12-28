@@ -1,6 +1,7 @@
 /* <neo-intent> shows its children by aria-busy and aria-pressed on the
- * enclosing button. All children share 1 grid cell, which sizes the element
- * to the largest and keeps the button's width in every state.
+ * enclosing button, or by aria-busy on an enclosing role="status". All
+ * children share 1 grid cell, which sizes the element to the largest and
+ * keeps its width in every state.
  * Timings follow https://romshark.github.io/ux-immediate-intent/#takeaway-animation.
  * The busy child shows only after aria-busy has been "true" for 100ms, and
  * loops after 400ms. */
@@ -102,20 +103,22 @@ neo-intent > :is([data-neo-intent-busy], [data-neo-intent-pressed]) {
 
 /* Declared after the pressed rules, which shows the busy child when both
  * attributes are "true". */
-:where(:is(button, neo-button, [role="button"])[aria-busy="true"]) neo-intent > [data-neo-intent-busy] {
+:where(:is(button, neo-button, [role="button"], [role="status"])[aria-busy="true"])
+	neo-intent
+	> [data-neo-intent-busy] {
 	opacity: 1;
 	visibility: visible;
 }
 
-:where(:is(button, neo-button, [role="button"])[aria-busy="true"])
+:where(:is(button, neo-button, [role="button"], [role="status"])[aria-busy="true"])
 	neo-intent:has(> [data-neo-intent-busy])
 	> :not([data-neo-intent-busy]) {
 	opacity: 0;
 	visibility: hidden;
 }
 
-:where(:is(button, neo-button, [role="button"])[aria-busy="true"]) neo-intent > [data-neo-intent-busy],
-:where(:is(button, neo-button, [role="button"])[aria-busy="true"])
+:where(:is(button, neo-button, [role="button"], [role="status"])[aria-busy="true"]) neo-intent > [data-neo-intent-busy],
+:where(:is(button, neo-button, [role="button"], [role="status"])[aria-busy="true"])
 	neo-intent:has(> [data-neo-intent-busy])
 	> :not([data-neo-intent-busy]) {
 	transition:
@@ -126,8 +129,11 @@ neo-intent > :is([data-neo-intent-busy], [data-neo-intent-pressed]) {
 /* The loop runs on the busy child, or on the whole element without one.
  * Zero specificity lets the reduced-motion rules stop it and a page rule
  * swap animation-name for neo-intent-beat. */
-:where(:is(button, neo-button, [role="button"])[aria-busy="true"] neo-intent > [data-neo-intent-busy]),
-:where(:is(button, neo-button, [role="button"])[aria-busy="true"] neo-intent:not(:has(> [data-neo-intent-busy]))) {
+:where(:is(button, neo-button, [role="button"], [role="status"])[aria-busy="true"] neo-intent > [data-neo-intent-busy]),
+:where(
+	:is(button, neo-button, [role="button"], [role="status"])[aria-busy="true"]
+		neo-intent:not(:has(> [data-neo-intent-busy]))
+) {
 	animation: neo-intent-pulse 1.1s linear 400ms infinite;
 }
 

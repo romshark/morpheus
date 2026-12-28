@@ -7,7 +7,6 @@ import sim from "/static/datasim.js";
 let liked = false;
 
 sim.post("/intent/like/", async (_ctx, sse) => {
-	await sse.delay(1200);
 	liked = !liked;
 	sse.patchElements(document.getElementById(`intent-like-${liked}`).innerHTML.trim());
 });

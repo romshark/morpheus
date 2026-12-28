@@ -55,3 +55,11 @@ var intentServerTempl string
 
 //go:embed static/sim/intent/like.js
 var intentLikeScript string
+
+var intentSaveStatusHTML = renderExampleHTML(examples.IntentSaveStatus())
+
+//go:embed examples/intent_save_status.templ
+var intentSaveStatusTempl string
+
+//go:embed static/sim/intent/draft.js
+var intentDraftScript string

@@ -1053,6 +1053,15 @@ templ boundary(scopes BoundaryScopes) {
 	</neo-boundary>
 }
 
+// demoMore collapses the details of an example under its 1-sentence
+// .demo-note. The children are .demo-note elements too.
+templ demoMore() {
+	@neo.CollapsibleAttrs(neo.CollapsibleOpts{}, templ.Attributes{"class": "demo-more"}) {
+		<span slot="summary">Read More</span>
+		{ children... }
+	}
+}
+
 // demoFrameWith renders a resizable preview canvas. Dragging the stage
 // smaller leaves the wrapper's dot-grid background visible in the slack.
 // The dots look attached to the frame, not to the resized component.

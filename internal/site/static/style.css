@@ -662,6 +662,30 @@ ul.demo-note li + li {
 	margin-top: 0.35rem;
 }
 
+/* Collapsed details between a .demo-note and its demo. */
+.demo-more {
+	--neo-collapsible-summary-padding: 0;
+	margin: 0 0 0.75rem;
+	color: var(--link, var(--accent, currentColor));
+}
+
+/* Keeps the icon next to the label instead of at the far edge. */
+.demo-more::part(summary) {
+	width: fit-content;
+}
+
+.demo-more::part(summary):hover {
+	color: var(--link-hover, var(--link, var(--accent, currentColor)));
+}
+
+.demo-more::part(icon) {
+	color: inherit;
+}
+
+.demo-more > .demo-note {
+	margin-block: 0.5rem 0;
+}
+
 /* .popover-async-body is the morph wrapper (replaced wholesale on
  * success) so it stays layout-neutral; centring is on
  * .popover-async-loading, which loading/failure templates wrap in. */

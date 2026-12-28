@@ -10,11 +10,12 @@ import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
 // Intent renders <neo-intent>, which shows its children by aria-busy and
-// aria-pressed on the enclosing button. An [IntentBusy] child takes the place
-// of the others while aria-busy is "true", and an [IntentPressed] child while
-// aria-pressed is "true". The unmarked children show otherwise. Any content
-// works, from an icon to a label. aria-pressed turning "true" on the live
-// element plays a pop and a ring. No JS; visuals from morpheus.css.
+// aria-pressed on the enclosing button, or by aria-busy on an enclosing
+// role="status". An [IntentBusy] child takes the place of the others while
+// aria-busy is "true", and an [IntentPressed] child while aria-pressed is
+// "true". The unmarked children show otherwise. Any content works, from an
+// icon to a label. aria-pressed turning "true" on the live element plays a
+// pop and a ring. No JS; visuals from morpheus.css.
 //
 //	@neo.Intent() {
 //		<span>Save</span>
@@ -121,8 +122,8 @@ func IntentAttrs(attrs templ.Attributes) templ.Component {
 	})
 }
 
-// IntentBusy marks the child of [Intent] shown while the enclosing button's
-// aria-busy is "true".
+// IntentBusy marks the child of [Intent] shown while aria-busy is "true" on
+// the enclosing button or role="status".
 func IntentBusy() templ.Attributes {
 	return templ.Attributes{"data-neo-intent-busy": true}
 }

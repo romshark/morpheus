@@ -1,0 +1,46 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ IntentSaveStatus() {
+	@neo.LayoutAttrs(neo.LayoutOpts{Direction: neo.Set(neo.Column), Gap: neo.Set(neo.GapSm)}, templ.Attributes{
+		"data-signals": "{intent_draft: '', _intent_draft_saved: '', _intent_draft_failed: false}",
+	}) {
+		<div
+			role="status"
+			aria-busy="false"
+			data-attr:aria-busy="$_intent_draft_failed || $intent_draft === $_intent_draft_saved ? 'false' : 'true'"
+		>
+			@neo.IntentAttrs(templ.Attributes{"style": "justify-items: start"}) {
+				@neo.Layout(neo.LayoutOpts{AlignItems: neo.Set(neo.AlignItemsCenter), Gap: neo.Set(neo.GapXs)}) {
+					@neo.IconAttrs("circle-check", templ.Attributes{
+						"data-show": "!$_intent_draft_failed",
+					})
+					@neo.IconAttrs("triangle-alert", templ.Attributes{
+						"data-show": "$_intent_draft_failed",
+						"style":     "display: none",
+					})
+					<span data-text="$_intent_draft_failed ? 'Not saved. Retrying…' : 'All changes saved'">All changes saved</span>
+				}
+				@neo.LayoutAttrs(neo.LayoutOpts{AlignItems: neo.Set(neo.AlignItemsCenter), Gap: neo.Set(neo.GapXs)}, templ.Attributes{
+					"data-neo-intent-busy": true,
+					"style":                "animation: none",
+				}) {
+					@neo.Spinner()
+					<span>Saving changes…</span>
+				}
+			}
+		</div>
+		@neo.TextareaAttrs(neo.TextareaOpts{
+			Placeholder: neo.Set("Write your release notes…"),
+			Rows:        neo.Set(4),
+		}, templ.Attributes{
+			"aria-label":                    "Release notes",
+			"data-on:input":                 "$intent_draft = el.value",
+			"data-on:input__debounce.500ms": "@post('/intent/draft/', {retry: 'error', retryMaxCount: Infinity})",
+			// Failed lasts until the saved draft matches the field again.
+			"data-on:datastar-fetch": "if (evt.detail.el === el) $_intent_draft_failed = evt.detail.type === 'retrying' || " +
+				"($_intent_draft_failed && $intent_draft !== $_intent_draft_saved)",
+		})
+	}
+}
