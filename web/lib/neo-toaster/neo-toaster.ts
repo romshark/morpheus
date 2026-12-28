@@ -804,7 +804,12 @@ export class NeoToaster extends HTMLElement {
 			entry.timer = null;
 		}
 		if (entry.el.isConnected) {
+			// The exit transition needs a computed style on both sides of the change.
+			// A toast the observer just put back has none, and WebKit starts no transition
+			// if another toast is inserted before the 2nd read.
+			void entry.el.offsetWidth;
 			entry.el.setStackState("leaving", true);
+			void entry.el.offsetWidth;
 			this.#updateLayout();
 			this.#finishRemoval(entry);
 		} else {
