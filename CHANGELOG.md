@@ -148,6 +148,9 @@ This file records the notable changes of each release in the format of [Keep a C
 - Keep focus in the popover of hidden links of a `<neo-breadcrumb>` through a morph or resize. It jumped to the first link, and a resize dropped it from the closed `...` button. Close the popover when all links fit. It opened again later and took focus from the page.
 - Let a morph of `<body>` finish when it removes a `<neo-sortable orientation="grid">` during a drag. Elements after the drag copy stayed on the page.
 - Keep a `<neo-sortable>` drag on the right item through a morph. The drag copy could disappear, items the morph moved to another list were lost, and without an `id` on the items the wrong one moved.
+- Keep focus on the same `<neo-sortable>` item when a morph turns its element into another item, as it does when the items have no `id`. The space bar picked up the wrong item.
+- Drag the pressed `<neo-sortable>` item when a morph comes between the press and the first move. The drag could take another item, float it away from the pointer or throw an error.
+- Keep the scroll position when a morph blurs a focused `<neo-sortable>` item in Chrome. The page scrolled back to the item.
 - Select the number of a `<neo-slider>` or `<neo-slider-range>` on focus in Safari. Typing 4 on 33 gave 433, and typing after an up or down key did nothing. In Chrome and Safari, accept a `-` or `.` typed in front of or inside the number. It was rejected even where the result was valid.
 
 #### Templ wrappers
