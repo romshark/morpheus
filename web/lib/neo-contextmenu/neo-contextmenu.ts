@@ -50,7 +50,8 @@ export class NeoContextMenu extends HTMLElement {
 			return;
 		}
 		this.#hostObserver = new MutationObserver(() => this.#checkForReset());
-		this.#hostObserver.observe(this, { childList: true });
+		// subtree, because the trigger can sit in a wrapper.
+		this.#hostObserver.observe(this, { childList: true, subtree: true });
 		keyMenuLengths(this);
 		this.#ready = true;
 		// On connect, an explicit open/close command is obeyed; an absent

@@ -13,6 +13,7 @@ import {
 	takeEscape,
 	unlockBodyScroll,
 } from "../native-dialog";
+import { ownPart } from "../own-part";
 
 export class NeoDialog extends HTMLElement {
 	static readonly observedAttributes = ["open"];
@@ -65,7 +66,8 @@ export class NeoDialog extends HTMLElement {
 		// Re-acquire refs after a Datastar morph swaps children; else
 		// `this.trigger` points at a detached node.
 		this.#childObserver = new MutationObserver(() => this.#bindChildren());
-		this.#childObserver.observe(this, { childList: true });
+		// subtree, because the trigger can sit in a wrapper.
+		this.#childObserver.observe(this, { childList: true, subtree: true });
 
 		// On connect, an explicit open/close command is obeyed; an absent
 		// one keeps prior intent (persists across reconnect/morph).
@@ -188,8 +190,8 @@ export class NeoDialog extends HTMLElement {
 	}
 
 	#bindChildren(): boolean {
-		const newTrigger = this.querySelector<HTMLElement>("[data-neo-dialog-trigger]");
-		const newDialog = this.querySelector<HTMLDialogElement>("dialog");
+		const newTrigger = ownPart(this, "[data-neo-dialog-trigger]");
+		const newDialog = ownPart<HTMLDialogElement>(this, "dialog");
 		if (!newTrigger || !newDialog) return false;
 
 		if (newTrigger !== this.#trigger) {

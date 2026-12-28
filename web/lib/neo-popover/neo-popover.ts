@@ -14,6 +14,7 @@ import {
 	scrollAnchorIntoOpenView,
 	visibleViewportRect,
 } from "../neo-position";
+import { ownPart } from "../own-part";
 import "../print-slots";
 import {
 	deepActiveElement,
@@ -281,8 +282,8 @@ export class NeoPopover extends HTMLElement {
 
 	// Acquire/refresh trigger + content refs and rewire listeners on the live nodes.
 	#bindChildren(): boolean {
-		const newTrigger = this.querySelector<HTMLElement>("[data-neo-popover-trigger]");
-		const newContent = this.querySelector<HTMLElement>("[data-neo-popover-content]");
+		const newTrigger = ownPart(this, "[data-neo-popover-trigger]");
+		const newContent = ownPart(this, "[data-neo-popover-content]");
 		if (!newTrigger || !newContent) return false;
 
 		if (newTrigger !== this.#trigger) {

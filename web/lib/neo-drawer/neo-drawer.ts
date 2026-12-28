@@ -14,6 +14,7 @@ import {
 	takeEscape,
 	unlockBodyScroll,
 } from "../native-dialog";
+import { ownPart } from "../own-part";
 import { resolveTouchDismiss } from "../touch-dismiss";
 
 // Only 1 touch drag runs at a time, because a 2nd finger cancels it. That lets
@@ -224,8 +225,8 @@ export class NeoDrawer extends HTMLElement {
 	}
 
 	#bindChildren(): boolean {
-		const newTrigger = this.querySelector<HTMLElement>("[data-neo-drawer-trigger]");
-		const newDialog = this.querySelector<HTMLDialogElement>("dialog");
+		const newTrigger = ownPart(this, "[data-neo-drawer-trigger]");
+		const newDialog = ownPart<HTMLDialogElement>(this, "dialog");
 		// Trigger is optional; drawers can be opened purely via
 		// [open]/.show(). Only the dialog is required.
 		if (!newDialog) return false;

@@ -33,6 +33,9 @@ This file records the notable changes of each release in the format of [Keep a C
 - Keep the options of a `<neo-select>`, `<neo-combobox>` and `<neo-textinput>` with `list` through a morph. All of them were lost.
 - Keep a `<neo-revealable>` revealed through a morph that leaves its content unchanged. It hid the content again.
 - Open a `<neo-popover>`, `<neo-dialog>`, `<neo-drawer>`, `<neo-lightbox>` and `<neo-contextmenu>` whose children arrive after the element, as when a morph wraps an existing button in it. The button did nothing, or disappeared.
+- Stop the page from freezing when a morph removes the trigger of a `<neo-popover>`, `<neo-dialog>`, `<neo-lightbox>` or `<neo-contextmenu>`, or the content of a `<neo-popover>`, `<neo-dialog>`, `<neo-drawer>` or `<neo-lightbox>`.
+- Stop a `<neo-popover>`, `<neo-dialog>` and `<neo-drawer>` without a trigger from taking the trigger of one nested in its content, which froze the page.
+- Open a `<neo-dialog>` and `<neo-contextmenu>` with a trigger in a wrapper that a morph replaces. It did nothing.
 - Keep the open popover of a `<neo-breadcrumb>` with 1 hidden link open through a morph and a resize of its container. It closed.
 - Keep focus, the text selection and the scroll position in an open `<neo-dialog>` and `<neo-drawer>` through a morph. Focus jumped to the first button while the user was typing.
 - Keep a `<neo-dialog>` and `<neo-drawer>` open through a morph when the server renders `open`. It disappeared.
