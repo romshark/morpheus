@@ -7,7 +7,7 @@
 
 import { boolAttr } from "../command";
 import { type FieldName, NAME_AND_DESCRIPTION_ATTRS, nativeFieldName } from "../field-name";
-import { fieldState, restoredValue } from "../form-state";
+import { defineField, restoredValue, saveField } from "../form-state";
 import { setState } from "../internal-state";
 import { type ClassSlot, parseMask } from "../mask";
 import { setAttrIfChanged } from "../neo-morph-resilient";
@@ -375,8 +375,7 @@ export class NeoOtp extends HTMLElement {
 	}
 
 	#syncFormValue() {
-		const state = fieldState(this, this.#value, this.#input.type === "password");
-		this.#internals.setFormValue(this.#value, state);
+		saveField(this, this.#internals, this.#value, this.#value, this.#input.type === "password");
 	}
 
 	// An empty value reflects as no attribute, which a template without
@@ -670,6 +669,4 @@ export class NeoOtp extends HTMLElement {
 	};
 }
 
-if (!customElements.get("neo-otp")) {
-	customElements.define("neo-otp", NeoOtp);
-}
+defineField("neo-otp", NeoOtp);

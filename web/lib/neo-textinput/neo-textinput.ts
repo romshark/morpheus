@@ -7,7 +7,7 @@ import { boolAttr, openCommand } from "../command";
 import { isRTL, logicalArrow } from "../direction";
 import { type FieldName, NAME_AND_DESCRIPTION_ATTRS, nativeFieldName } from "../field-name";
 import { mirrorValidity } from "../field-validity";
-import { fieldState, restoredValue } from "../form-state";
+import { defineField, restoredValue, saveField } from "../form-state";
 import { setState } from "../internal-state";
 import { labelAttr } from "../label-name";
 import { asciiDigits, type ClassSlot, isDigit, type MaskSlot, parseMask } from "../mask";
@@ -1445,8 +1445,8 @@ export class NeoTextInput extends HTMLElement {
 		const inp = this.#innerInput;
 		if (!inp) return;
 		const chips = this.#chipsEnabled();
-		const state = fieldState(this, chips ? this.values : this.value, inp.type === "password");
-		this.#internals.setFormValue(this.#submission(), state);
+		const value = chips ? this.values : this.value;
+		saveField(this, this.#internals, this.#submission(), value, inp.type === "password");
 		if (chips) this.#syncOnePassthrough("required");
 		this.#syncValidity();
 	}
@@ -3034,6 +3034,4 @@ function setOrRemoveAttr(el: Element, name: string, value: string | null) {
 	else setAttrIfChanged(el, name, value);
 }
 
-if (!customElements.get("neo-textinput")) {
-	customElements.define("neo-textinput", NeoTextInput);
-}
+defineField("neo-textinput", NeoTextInput);

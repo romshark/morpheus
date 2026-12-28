@@ -6,7 +6,7 @@
 import { boolAttr } from "../command";
 import { type FieldName, NAME_AND_DESCRIPTION_ATTRS, nativeFieldName } from "../field-name";
 import { mirrorValidity } from "../field-validity";
-import { fieldState, restoredValue } from "../form-state";
+import { defineField, restoredValue, saveField } from "../form-state";
 import { attachHostStyle, type HostStyle } from "../host-style";
 import { setState } from "../internal-state";
 
@@ -241,7 +241,7 @@ export class NeoTextarea extends HTMLElement {
 	};
 
 	#syncFormValue() {
-		this.#internals.setFormValue(this.value, fieldState(this, this.value));
+		saveField(this, this.#internals, this.value, this.value);
 		mirrorValidity(this.#internals, this.#textarea);
 	}
 
@@ -355,6 +355,4 @@ export class NeoTextarea extends HTMLElement {
 	}
 }
 
-if (!customElements.get("neo-textarea")) {
-	customElements.define("neo-textarea", NeoTextarea);
-}
+defineField("neo-textarea", NeoTextarea);

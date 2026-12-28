@@ -4,6 +4,7 @@
 
 import { boolAttr } from "../command";
 import { NAME_ATTRS, setOrRemove } from "../field-name";
+import { defineField } from "../form-state";
 import { labelAttr } from "../label-name";
 import { lostDatalistClones } from "../neo-datalist";
 import {
@@ -1425,6 +1426,4 @@ export class NeoCombobox extends NeoListbox {
 	}
 }
 
-if (!customElements.get("neo-combobox")) {
-	customElements.define("neo-combobox", NeoCombobox);
-}
+defineField("neo-combobox", NeoCombobox);

@@ -4,6 +4,7 @@
 
 import { boolAttr } from "../command";
 import { NAME_ATTRS, setOrRemove } from "../field-name";
+import { defineField } from "../form-state";
 import { NavEngine } from "../nav-engine";
 import { lostDatalistClones } from "../neo-datalist";
 import {
@@ -806,6 +807,4 @@ export class NeoSelect extends NeoListbox {
 	}
 }
 
-if (!customElements.get("neo-select")) {
-	customElements.define("neo-select", NeoSelect);
-}
+defineField("neo-select", NeoSelect);

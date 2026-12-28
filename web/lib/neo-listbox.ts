@@ -1,6 +1,6 @@
 import { boolAttr, boolCommand, openCommand } from "./command";
 import { FieldName, setOrRemove } from "./field-name";
-import { fieldState, restoredValue } from "./form-state";
+import { restoredValue, saveField } from "./form-state";
 import { setState } from "./internal-state";
 import { cloneDatalistOptionsInto, externalDatalistFor } from "./neo-datalist";
 import { setAttrIfChanged } from "./neo-morph-resilient";
@@ -376,7 +376,7 @@ export abstract class NeoListbox extends HTMLElement {
 	}
 
 	protected updateFormValue(): void {
-		this.internals.setFormValue(this.submission(), fieldState(this, this.getAttribute("value")));
+		saveField(this, this.internals, this.submission(), this.getAttribute("value"));
 	}
 
 	// Focus on an option follows the mouse, which keeps a single row highlighted.
