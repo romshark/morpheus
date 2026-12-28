@@ -11,7 +11,7 @@ import "../neo-navgroup";
 import "../neo-popover";
 import { labelAttr } from "../label-name";
 import { observeManagedAttrs } from "../neo-morph-resilient";
-import { assignChildren, attachSlotRoot } from "../slot-root";
+import { assignChildren, attachSlotRoot, slottables } from "../slot-root";
 
 const ATTR_MORE_LABEL = "more-label";
 
@@ -360,8 +360,8 @@ export class NeoBreadcrumb extends HTMLElement {
 		this.#overflowSeparators = [];
 
 		// A single popover for the host's lifetime; may be detached
-		// (renderFull ran, or a morph stripped it), and insertBefore
-		// re-attaches it.
+		// (renderFull ran, or a morph stripped it) and is attached again
+		// below.
 		const popover = this.#ensureOverflowMenu();
 		this.#syncOverflowItems(hiddenItems, newKey);
 		if (this.contains(popover)) popover.remove();
@@ -370,10 +370,14 @@ export class NeoBreadcrumb extends HTMLElement {
 		this.#overflowSeparators = [before, after].filter((sep): sep is HTMLElement => sep !== null);
 
 		const anchor = items[hiddenStart];
+		const spot = new Text();
 		if (before) this.insertBefore(before, anchor);
-		if (this.#overflowPopover) this.insertBefore(this.#overflowPopover, anchor);
+		this.insertBefore(spot, anchor);
 		if (after) this.insertBefore(after, anchor);
-		assignChildren(this, this.#slot, this.#hidden);
+		// Assigned before it is inserted, the popover renders as it connects.
+		// An open one measures its trigger and restores its focus right then.
+		this.#slot.assign(...slottables(this, this.#hidden).map((node) => (node === spot ? popover : node)));
+		spot.replaceWith(popover);
 	}
 
 	#adapt() {

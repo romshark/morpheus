@@ -15,10 +15,15 @@ export function attachSlotRoot(host: HTMLElement, html = "<slot></slot>"): HTMLS
 // the accessibility tree. Call it on connect and from a childList observer callback,
 // which runs before the next paint: until then a new child is unassigned and invisible.
 export function assignChildren(host: HTMLElement, slot: HTMLSlotElement, hidden?: ReadonlySet<Node>): void {
+	slot.assign(...slottables(host, hidden));
+}
+
+// slottables lists what assignChildren assigns.
+export function slottables(host: HTMLElement, hidden?: ReadonlySet<Node>): (Element | Text)[] {
 	const nodes: (Element | Text)[] = [];
 	for (const n of host.childNodes) {
 		if (hidden?.has(n)) continue;
 		if (n instanceof Element || n instanceof Text) nodes.push(n);
 	}
-	slot.assign(...nodes);
+	return nodes;
 }
