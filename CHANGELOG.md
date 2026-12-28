@@ -137,6 +137,7 @@ This file records the notable changes of each release in the format of [Keep a C
 - Let a morph that removes a `<neo-sidebar>` finish. Elements added after the sidebar stayed on the page, and a new `<div>` in its place could be missing.
 - Keep a `<neo-sidebar>` closed when a morph adds it with `overlay`, `manual`, `open="false"` or a high `overlay-breakpoint`. It opened, with `overlay` as a modal over the page. This happened when the morph moved an element with an `id` into it.
 - Fade out a `<neo-toast>` that a morph or script removes. It disappeared at once. In Safari, so did a toast closed right before `NeoToast.show()`, as `NeoToast.promise()` does.
+- Shrink the close icon of `<neo-toast>` to its intended size and center it on the title. It was too big, which left empty space below the title of a toast without a description.
 - Keep focus in the popover of hidden links of a `<neo-breadcrumb>` through a morph or resize. It jumped to the first link, and a resize dropped it from the closed `...` button. Close the popover when all links fit. It opened again later and took focus from the page.
 
 #### Templ wrappers
