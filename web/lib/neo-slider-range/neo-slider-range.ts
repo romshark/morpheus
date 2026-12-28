@@ -21,7 +21,7 @@ import {
 import tooltipCss from "../neo-tooltip/tooltip-pill.css";
 import { num } from "../num";
 import { scopeCssToHost, setTextInPlace } from "../shadow-utils";
-import { formatOnGrid, gridDigits, snapToGrid, stepOnGrid } from "../step-grid";
+import { formatValue, hasDecimals, snapToGrid, stepOnGrid } from "../step-grid";
 import { TooltipController } from "../tooltip-controller";
 import sliderRangeCss from "./neo-slider-range.css";
 
@@ -93,6 +93,8 @@ export class NeoSliderRange extends HTMLElement {
 	#outputEl: HTMLElement | null = null;
 	#valueMinEl: HTMLElement | null = null;
 	#valueMaxEl: HTMLElement | null = null;
+	// The text last written to each value field. A blur with this text commits nothing.
+	#valueText: Record<Side, string> = { min: "", max: "" };
 	#unitEl: HTMLElement | null = null;
 	#trackEl: HTMLElement | null = null;
 	#fillEl: HTMLElement | null = null;
@@ -415,8 +417,8 @@ export class NeoSliderRange extends HTMLElement {
 			this.#trackEl.appendChild(this.#thumbMinEl);
 			this.#trackEl.appendChild(this.#thumbMaxEl);
 		} else {
-			const min = this.#wrapTooltip(this.#thumbMinEl, this.valueMin);
-			const max = this.#wrapTooltip(this.#thumbMaxEl, this.valueMax);
+			const min = this.#wrapTooltip(this.#thumbMinEl, "min");
+			const max = this.#wrapTooltip(this.#thumbMaxEl, "max");
 			this.#tooltipMinEl = min.host;
 			this.#tooltipMaxEl = max.host;
 			this.#tooltipMinCtrl = min.ctrl;
@@ -617,13 +619,13 @@ export class NeoSliderRange extends HTMLElement {
 	// Build a [data-neo-tooltip-host] wrapping the thumb and its controller.
 	// Both are returned so #render assigns the fields where the control-flow
 	// analysis can see it (the caller wires connect()).
-	#wrapTooltip(thumb: HTMLElement, initialValue: number): { host: HTMLElement; ctrl: TooltipController } {
+	#wrapTooltip(thumb: HTMLElement, side: Side): { host: HTMLElement; ctrl: TooltipController } {
 		const tip = document.createElement("div");
 		tip.setAttribute("data-neo-tooltip-host", "");
 		tip.setAttribute("placement", "top");
 		tip.setAttribute("hover-open-delay", "0");
 		tip.setAttribute("data-neo-slider-thumb-host", "");
-		tip.setAttribute("text", formatOnGrid(initialValue, this.min, this.step));
+		tip.setAttribute("text", this.#formatValue(side));
 		tip.appendChild(thumb);
 		return { host: tip, ctrl: new TooltipController(tip) };
 	}
@@ -800,17 +802,15 @@ export class NeoSliderRange extends HTMLElement {
 		const min = this.min;
 		const max = this.max;
 		const span = max - min;
-		const step = this.step;
-		const loFmt = formatOnGrid(lo, min, step);
-		const hiFmt = formatOnGrid(hi, min, step);
+		const loFmt = this.#formatValue("min");
+		const hiFmt = this.#formatValue("max");
 
 		// `document.activeElement` retargets to the host because the value
 		// fields live in the shadow. Read focus from the shadow root to avoid
 		// stomping the user's typing.
 		const active = this.shadowRoot?.activeElement;
-		// In-place text update avoids orphaning a text node every drag frame.
-		if (this.#valueMinEl && active !== this.#valueMinEl) setTextInPlace(this.#valueMinEl, loFmt);
-		if (this.#valueMaxEl && active !== this.#valueMaxEl) setTextInPlace(this.#valueMaxEl, hiFmt);
+		if (active !== this.#valueMinEl) this.#writeValueText("min", loFmt);
+		if (active !== this.#valueMaxEl) this.#writeValueText("max", hiFmt);
 
 		// Value-dependent ARIA only; the static rest (orientation, min/max, label)
 		// is in #syncAriaMeta. The editable spinbutton spans cross-couple their bounds.
@@ -951,6 +951,19 @@ export class NeoSliderRange extends HTMLElement {
 		return boolAttr(this, ATTR_STATIC_MARKS, false) ? [] : this.#marks;
 	}
 
+	#formatValue(side: Side): string {
+		const v = side === "min" ? this.valueMin : this.valueMax;
+		return formatValue(v, this.min, this.step, this.max, this.#stops());
+	}
+
+	#writeValueText(side: Side, text = this.#formatValue(side)) {
+		const el = side === "min" ? this.#valueMinEl : this.#valueMaxEl;
+		if (!el) return;
+		this.#valueText[side] = text;
+		// In-place text update avoids orphaning a text node every drag frame.
+		setTextInPlace(el, text);
+	}
+
 	#commit(side: Side, v: number, kind: "input" | "change", opts: { snap?: boolean } = {}): Side {
 		const beforeLo = this.valueMin;
 		const beforeHi = this.valueMax;
@@ -1014,7 +1027,7 @@ export class NeoSliderRange extends HTMLElement {
 	}
 
 	#allowsDecimal(): boolean {
-		return gridDigits(this.min, this.step) > 0;
+		return hasDecimals(this.min, this.step, this.max, this.#stops());
 	}
 
 	#onValueFocus = (side: Side) => {
@@ -1075,8 +1088,7 @@ export class NeoSliderRange extends HTMLElement {
 			el?.blur();
 		} else if (e.key === "Escape") {
 			e.preventDefault();
-			const v = side === "min" ? this.valueMin : this.valueMax;
-			if (el) el.textContent = formatOnGrid(v, this.min, this.step);
+			this.#writeValueText(side);
 			el?.blur();
 		} else if (e.key === "ArrowUp") {
 			e.preventDefault();
@@ -1103,8 +1115,7 @@ export class NeoSliderRange extends HTMLElement {
 	#refreshValueText(side: Side) {
 		const el = side === "min" ? this.#valueMinEl : this.#valueMaxEl;
 		if (!el) return;
-		const v = side === "min" ? this.valueMin : this.valueMax;
-		el.textContent = formatOnGrid(v, this.min, this.step);
+		this.#writeValueText(side);
 		const r = document.createRange();
 		r.selectNodeContents(el);
 		r.collapse(false);
@@ -1117,9 +1128,9 @@ export class NeoSliderRange extends HTMLElement {
 		const el = side === "min" ? this.#valueMinEl : this.#valueMaxEl;
 		const raw = (el?.textContent ?? "").trim();
 		const parsed = Number(raw);
-		if (raw === "" || !Number.isFinite(parsed)) {
-			const v = side === "min" ? this.valueMin : this.valueMax;
-			if (el) el.textContent = formatOnGrid(v, this.min, this.step);
+		// An unedited text can be rounded, or older than a value set meanwhile.
+		if (raw === "" || raw === this.#valueText[side] || !Number.isFinite(parsed)) {
+			this.#writeValueText(side);
 			return;
 		}
 		this.#commit(side, parsed, "change");

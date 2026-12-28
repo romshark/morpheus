@@ -22,7 +22,7 @@ import {
 import tooltipCss from "../neo-tooltip/tooltip-pill.css";
 import { num } from "../num";
 import { scopeCssToHost, setTextInPlace } from "../shadow-utils";
-import { formatOnGrid, gridDigits, snapToGrid, stepOnGrid } from "../step-grid";
+import { formatValue, hasDecimals, snapToGrid, stepOnGrid } from "../step-grid";
 import { TooltipController } from "../tooltip-controller";
 import sliderCss from "./neo-slider.css";
 
@@ -82,6 +82,8 @@ export class NeoSlider extends HTMLElement {
 	#labelEl: HTMLElement | null = null;
 	#outputEl: HTMLElement | null = null;
 	#valueEl: HTMLElement | null = null;
+	// The text last written to #valueEl. A blur with this text commits nothing.
+	#valueText = "";
 	#unitEl: HTMLElement | null = null;
 	#trackEl: HTMLElement | null = null;
 	#fillEl: HTMLElement | null = null;
@@ -374,7 +376,7 @@ export class NeoSlider extends HTMLElement {
 			this.#tooltipEl.setAttribute("hover-open-delay", "0");
 			this.#tooltipEl.setAttribute("data-neo-slider-thumb-host", "");
 			// Seed `text` before the controller binds and reads it.
-			this.#tooltipEl.setAttribute("text", formatOnGrid(this.value, this.min, this.step));
+			this.#tooltipEl.setAttribute("text", this.#formatValue());
 			this.#tooltipEl.appendChild(this.#thumbEl);
 			this.#trackEl.appendChild(this.#tooltipEl);
 			this.#tooltipCtrl = new TooltipController(this.#tooltipEl);
@@ -612,15 +614,13 @@ export class NeoSlider extends HTMLElement {
 
 	#syncValue() {
 		const v = this.value;
-		const formatted = formatOnGrid(v, this.min, this.step);
+		const formatted = this.#formatValue();
 		// Don't stomp the user's typing; re-render text only when the
 		// field isn't focused. The value field lives in the shadow and
 		// `document.activeElement` retargets to the host; read focus from
 		// the shadow root. Commit handlers re-sync on blur. In-place text
 		// update avoids orphaning a text node every drag frame.
-		if (this.#valueEl && this.shadowRoot?.activeElement !== this.#valueEl) {
-			setTextInPlace(this.#valueEl, formatted);
-		}
+		if (this.shadowRoot?.activeElement !== this.#valueEl) this.#writeValueText(formatted);
 		// aria-valuenow is the only value-dependent ARIA; the rest is in #syncAriaMeta.
 		const now = String(v);
 		this.#thumbEl?.setAttribute("aria-valuenow", now);
@@ -768,6 +768,21 @@ export class NeoSlider extends HTMLElement {
 		return boolAttr(this, ATTR_STATIC_MARKS, false) ? [] : this.#marks;
 	}
 
+	// Marks a commit can land on. In marks-only mode static ones count too.
+	#reachableMarks(): readonly MarkSpec[] {
+		return this.#marksOnlyActive() ? this.#marks : this.#stops();
+	}
+
+	#formatValue(): string {
+		return formatValue(this.value, this.min, this.step, this.max, this.#reachableMarks());
+	}
+
+	#writeValueText(text = this.#formatValue()) {
+		if (!this.#valueEl) return;
+		this.#valueText = text;
+		setTextInPlace(this.#valueEl, text);
+	}
+
 	// Commit a value. Defaults to step-snapping (drag/keyboard/typed);
 	// pass `snap: false` for mark clicks so the authored anchor value
 	// is kept even when it sits between steps.
@@ -787,7 +802,6 @@ export class NeoSlider extends HTMLElement {
 			// (e.g. "9" with min=10 shows "10" again), but emit nothing.
 			// Native input/change fire only on an actual value change;
 			// a blur/keydown that doesn't move the value is a no-op.
-			// This is what stops a focus->blur of the readout from spuriously committing.
 			this.#syncValue();
 			return;
 		}
@@ -815,7 +829,7 @@ export class NeoSlider extends HTMLElement {
 	}
 
 	#allowsDecimal(): boolean {
-		return gridDigits(this.min, this.step) > 0;
+		return hasDecimals(this.min, this.step, this.max, this.#reachableMarks());
 	}
 
 	#onValueFocus = () => {
@@ -881,9 +895,7 @@ export class NeoSlider extends HTMLElement {
 			this.#valueEl?.blur();
 		} else if (e.key === "Escape") {
 			e.preventDefault();
-			if (this.#valueEl) {
-				this.#valueEl.textContent = formatOnGrid(this.value, this.min, this.step);
-			}
+			this.#writeValueText();
 			this.#valueEl?.blur();
 		} else if (e.key === "ArrowUp") {
 			e.preventDefault();
@@ -912,7 +924,7 @@ export class NeoSlider extends HTMLElement {
 	// blur reads the stale text and commits it back, reverting the nudge.
 	#refreshValueText() {
 		if (!this.#valueEl) return;
-		this.#valueEl.textContent = formatOnGrid(this.value, this.min, this.step);
+		this.#writeValueText();
 		const r = document.createRange();
 		r.selectNodeContents(this.#valueEl);
 		r.collapse(false);
@@ -924,10 +936,9 @@ export class NeoSlider extends HTMLElement {
 	#onValueBlur = () => {
 		const raw = (this.#valueEl?.textContent ?? "").trim();
 		const parsed = Number(raw);
-		if (raw === "" || !Number.isFinite(parsed)) {
-			if (this.#valueEl) {
-				this.#valueEl.textContent = formatOnGrid(this.value, this.min, this.step);
-			}
+		// An unedited text can be rounded, or older than a value set meanwhile.
+		if (raw === "" || raw === this.#valueText || !Number.isFinite(parsed)) {
+			this.#writeValueText();
 			return;
 		}
 		this.#commitValue(parsed, "change");

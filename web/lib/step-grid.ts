@@ -13,12 +13,25 @@ function decimalDigits(n: number): number {
 }
 
 // Decimals of the grid points. A fractional base gives them to an integer step.
-export function gridDigits(base: number, step: number): number {
+function gridDigits(base: number, step: number): number {
 	return Math.max(decimalDigits(base), decimalDigits(step));
 }
 
-export function formatOnGrid(v: number, base: number, step: number): string {
+function formatOnGrid(v: number, base: number, step: number): string {
 	return v.toFixed(gridDigits(base, step));
+}
+
+// The text shown for v. hi and the stops can lie between 2 grid points and show
+// their own decimals. Any other v, such as 33.3333 from the page, is rounded to the grid's.
+export function formatValue(v: number, base: number, step: number, hi: number, stops: readonly Stop[]): string {
+	const digits = gridDigits(base, step);
+	const exact = v === hi || stops.some((s) => s.value === v);
+	return v.toFixed(exact ? Math.max(digits, decimalDigits(v)) : digits);
+}
+
+// Whether a grid point, hi or a stop has decimals.
+export function hasDecimals(base: number, step: number, hi: number, stops: readonly Stop[]): boolean {
+	return Math.max(gridDigits(base, step), decimalDigits(hi), ...stops.map((s) => decimalDigits(s.value))) > 0;
 }
 
 // Clamp v to [lo, hi] and return the nearest grid point or stop.

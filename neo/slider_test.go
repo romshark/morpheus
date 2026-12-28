@@ -30,6 +30,18 @@ func TestSliderValueText(t *testing.T) {
 		{"float32", Slider(SliderOpts[float32]{Vertical: vertical, Min: Set[float32](0.1), Step: Set[float32](0.1)}), "0.1"},
 		{"negative step", Slider(slider{Vertical: vertical, Value: Set(5.0), Step: Set(-0.5)}), "5"},
 		{"clamped", Slider(slider{Vertical: vertical, Value: Set(500.0)}), "100"},
+		{"max decimals", Slider(slider{Vertical: vertical, Max: Set(5.5), Value: Set(5.5)}), "5.5"},
+		{"below max decimals", Slider(slider{Vertical: vertical, Max: Set(5.5), Value: Set(5.0)}), "5"},
+		{"computed max", Slider(slider{Vertical: vertical, Max: Set(3.3000000000000003), Value: Set(9.0)}), "3.3"},
+		{"mark decimals", Slider(slider{Vertical: vertical, Value: Set(2.5), Marks: []SliderMark{{Value: 2.5}}}), "2.5"},
+		{"static mark", Slider(slider{
+			Vertical: vertical, Value: Set(2.25), Marks: []SliderMark{{Value: 2.25}}, StaticMarks: Set(true),
+		}), "2"},
+		{"static mark with marks only", Slider(slider{
+			Vertical: vertical, Value: Set(2.25), Marks: []SliderMark{{Value: 2.25}},
+			StaticMarks: Set(true), MarksOnly: Set(true),
+		}), "2.25"},
+		{"off grid", Slider(slider{Vertical: vertical, Value: Set(33.3333)}), "33"},
 		{"range horizontal", SliderRange(rng{}), ""},
 		{"range defaults", SliderRange(rng{Vertical: vertical}), "0-100"},
 		{"range decimals", SliderRange(rng{
@@ -38,6 +50,7 @@ func TestSliderValueText(t *testing.T) {
 		{"range min decimals", SliderRange(rng{
 			Vertical: vertical, Min: Set(0.5), Max: Set(5.5), ValueMin: Set(1.5),
 		}), "1.5-5.5"},
+		{"range max decimals", SliderRange(rng{Vertical: vertical, Max: Set(5.5), ValueMin: Set(1.0)}), "1-5.5"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var b bytes.Buffer

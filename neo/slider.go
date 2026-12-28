@@ -1,6 +1,7 @@
 package neo
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -48,7 +49,11 @@ func (o SliderOpts[N]) valueText() string {
 		return ""
 	}
 	lo, hi := sliderBounds(o.Min, o.Max)
-	return formatSliderValue(o.Value, o.Step, lo, lo, hi)
+	marks := o.Marks
+	if o.StaticMarks.Or(false) && !o.MarksOnly.Or(false) {
+		marks = nil
+	}
+	return formatSliderValue(o.Value, o.Step, lo, lo, hi, marks)
 }
 
 // sliderBounds mirrors the min and max getters of the JS hosts.
@@ -61,15 +66,20 @@ func sliderBounds[N Number](lo, hi Attr[N]) (float64, float64) {
 }
 
 // formatSliderValue clamps v, or dflt when unset, to [lo, hi] and renders it
-// with the decimals of the grid lo + k*step. It mirrors formatOnGrid of the JS hosts.
-func formatSliderValue[N Number](v, step Attr[N], dflt, lo, hi float64) string {
+// with the decimals of the grid lo + k*step. At hi or at a mark, which can lie between
+// 2 grid points, it keeps the value's own. It mirrors formatValue of the JS hosts.
+func formatSliderValue[N Number](v, step Attr[N], dflt, lo, hi float64, marks []SliderMark) string {
 	f := dflt
 	if v.IsSet() {
 		f = parsedNumber(v.Or(0))
 	}
 	// The hosts use a step of 1 for one that isn't positive, which has no decimals.
 	digits := max(decimalDigits(lo), decimalDigits(max(parsedNumber(step.Or(1)), 0)))
-	return strconv.FormatFloat(min(max(f, lo), hi), 'f', digits, 64)
+	f = min(max(f, lo), hi)
+	if f == hi || slices.ContainsFunc(marks, func(m SliderMark) bool { return m.Value == f }) {
+		digits = max(digits, decimalDigits(f))
+	}
+	return strconv.FormatFloat(f, 'f', digits, 64)
 }
 
 // parsedNumber returns n as the JS hosts parse it from its attribute. A plain

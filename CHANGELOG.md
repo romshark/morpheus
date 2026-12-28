@@ -130,6 +130,8 @@ This file records the notable changes of each release in the format of [Keep a C
 - Hide the marks of `<neo-slider>`, `<neo-slider-range>` and `<neo-progress>`, the avatars past `collapse-at` and the custom icons of `<neo-resizable>` before upgrade when they have an inline `display`. They showed until the upgrade.
 - Hide the custom handle of a `<neo-compare>` before upgrade. An icon showed in the top left corner and jumped to the middle.
 - Hide a closed `<neo-tooltip>` from screen readers when its content has an inline `display`.
+- Show the exact value of `<neo-slider>` and `<neo-slider-range>` at `max` and at a mark. With `max="5.5"` it showed 6, and 2.5 couldn't be typed for a mark there.
+- Keep the value of `<neo-slider>` and `<neo-slider-range>` when its number loses focus without an edit. A rounded number, or one older than a value set meanwhile, replaced it.
 - Set `aria-controls` on the trigger of a `<neo-select>` and `<neo-combobox>` without an `id`, or with one that a script or morph sets later. Screen readers got no link to the list.
 - Let a morph that removes a `<neo-sidebar>` finish. Elements added after the sidebar stayed on the page, and a new `<div>` in its place could be missing.
 - Keep a `<neo-sidebar>` closed when a morph adds it with `overlay`, `manual`, `open="false"` or a high `overlay-breakpoint`. It opened, with `overlay` as a modal over the page. This happened when the morph moved an element with an `id` into it.
