@@ -1,9 +1,14 @@
 package neo
 
 import (
+	"context"
+	"io"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/a-h/templ"
 )
 
 // SliderMark describes one anchor mark on a [Slider]'s rail.
@@ -44,16 +49,39 @@ type SliderOpts[N Number] struct {
 
 // valueText returns the shown value, or "" for a horizontal slider. The CSS
 // sizes a vertical one to it before upgrade.
-func (o SliderOpts[N]) valueText() string {
+func (o SliderOpts[N]) valueText(childMarks []SliderMark) string {
 	if !o.Vertical.Or(false) {
 		return ""
 	}
 	lo, hi := sliderBounds(o.Min, o.Max)
-	marks := o.Marks
+	marks := slices.Concat(o.Marks, childMarks)
 	if o.StaticMarks.Or(false) && !o.MarksOnly.Or(false) {
 		marks = nil
 	}
 	return formatSliderValue(o.Value, o.Step, lo, lo, hi, marks)
+}
+
+var sliderMarkAttr = regexp.MustCompile(`\sdata-neo-slider-mark="([^"]*)"`)
+
+// withChildMarks renders host with the marks among its children. The shown value of
+// a vertical slider depends on them, but its attribute comes before them in the HTML.
+func withChildMarks(vertical bool, host func(marks []SliderMark) templ.Component) templ.Component {
+	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		if !vertical {
+			return host(nil).Render(ctx, w)
+		}
+		var children strings.Builder
+		if err := templ.GetChildren(ctx).Render(templ.ClearChildren(ctx), &children); err != nil {
+			return err
+		}
+		var marks []SliderMark
+		for _, m := range sliderMarkAttr.FindAllStringSubmatch(children.String(), -1) {
+			if v, err := strconv.ParseFloat(m[1], 64); err == nil {
+				marks = append(marks, SliderMark{Value: v})
+			}
+		}
+		return host(marks).Render(templ.WithChildren(ctx, templ.Raw(children.String())), w)
+	})
 }
 
 // sliderBounds mirrors the min and max getters of the JS hosts.

@@ -15,14 +15,17 @@ type SliderRangeOpts[N Number] struct {
 }
 
 // valueText returns the shown interval, or "" for a horizontal slider. The CSS
-// sizes a vertical one to it before upgrade. The marks are children, which it can't read.
-func (o SliderRangeOpts[N]) valueText() string {
+// sizes a vertical one to it before upgrade.
+func (o SliderRangeOpts[N]) valueText(marks []SliderMark) string {
 	if !o.Vertical.Or(false) {
 		return ""
 	}
 	lo, hi := sliderBounds(o.Min, o.Max)
-	return formatSliderValue(o.ValueMin, o.Step, lo, lo, hi, nil) + "-" +
-		formatSliderValue(o.ValueMax, o.Step, hi, lo, hi, nil)
+	if o.StaticMarks.Or(false) {
+		marks = nil
+	}
+	return formatSliderValue(o.ValueMin, o.Step, lo, lo, hi, marks) + "-" +
+		formatSliderValue(o.ValueMax, o.Step, hi, lo, hi, marks)
 }
 
 // SliderRange renders <neo-slider-range>. Unlike [Slider], this wrapper
@@ -39,6 +42,14 @@ templ SliderRange[N Number](opts SliderRangeOpts[N]) {
 
 // SliderRangeAttrs is [SliderRange] with an extra attribute set.
 templ SliderRangeAttrs[N Number](opts SliderRangeOpts[N], attrs templ.Attributes) {
+	@withChildMarks(opts.Vertical.Or(false), func(marks []SliderMark) templ.Component {
+		return sliderRangeHost(opts, attrs, opts.valueText(marks))
+	}) {
+		{ children... }
+	}
+}
+
+templ sliderRangeHost[N Number](opts SliderRangeOpts[N], attrs templ.Attributes, valueText string) {
 	<neo-slider-range
 		{ opts.Min.Attrs("min")... }
 		{ opts.Max.Attrs("max")... }
@@ -54,8 +65,8 @@ templ SliderRangeAttrs[N Number](opts SliderRangeOpts[N], attrs templ.Attributes
 		{ opts.Disabled.Attrs("disabled")... }
 		{ opts.StaticMarks.Attrs("static-marks")... }
 		{ opts.AriaLabel.Attrs("aria-label")... }
-		if text := opts.valueText(); text != "" {
-			data-neo-slider-value-text={ text }
+		if valueText != "" {
+			data-neo-slider-value-text={ valueText }
 		}
 		{ attrs... }
 	>

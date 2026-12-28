@@ -15,6 +15,14 @@ templ Slider[N Number](opts SliderOpts[N]) {
 
 // SliderAttrs is [Slider] with an extra attribute set.
 templ SliderAttrs[N Number](opts SliderOpts[N], attrs templ.Attributes) {
+	@withChildMarks(opts.Vertical.Or(false), func(marks []SliderMark) templ.Component {
+		return sliderHost(opts, attrs, opts.valueText(marks))
+	}) {
+		{ children... }
+	}
+}
+
+templ sliderHost[N Number](opts SliderOpts[N], attrs templ.Attributes, valueText string) {
 	<neo-slider
 		{ opts.Min.Attrs("min")... }
 		{ opts.Max.Attrs("max")... }
@@ -33,8 +41,8 @@ templ SliderAttrs[N Number](opts SliderOpts[N], attrs templ.Attributes) {
 			aria-disabled="true"
 		}
 		{ opts.AriaLabel.Attrs("aria-label")... }
-		if text := opts.valueText(); text != "" {
-			data-neo-slider-value-text={ text }
+		if valueText != "" {
+			data-neo-slider-value-text={ valueText }
 		}
 		{ attrs... }
 	>
