@@ -5,11 +5,14 @@ import "../neo-icon";
 import { setAriaRef } from "../aria-ref";
 import { boolAttr, openCommand } from "../command";
 import { isRTL, logicalArrow } from "../direction";
+import { type FieldName, NAME_AND_DESCRIPTION_ATTRS, nativeFieldName } from "../field-name";
+import { mirrorValidity } from "../field-validity";
+import { defineField, restoredValue, saveField } from "../form-state";
 import { setState } from "../internal-state";
 import { labelAttr } from "../label-name";
 import { asciiDigits, type ClassSlot, isDigit, type MaskSlot, parseMask } from "../mask";
-import { cloneDatalistOptionsInto, externalDatalistFor } from "../neo-datalist";
-import { OPTION_OBSERVE_ATTRS, readOptionData, wireOptionEl } from "../neo-listbox";
+import { cloneDatalistOptionsInto, externalDatalistFor, lostDatalistClones } from "../neo-datalist";
+import { OPTION_OBSERVE_ATTRS, optionValue, readOptionData, wireOptionEl } from "../neo-listbox";
 import { setAttrIfChanged } from "../neo-morph-resilient";
 import {
 	anchorPopoverResult,
@@ -76,16 +79,35 @@ function optionChipData(el: HTMLElement): { value: string; label: string } {
 
 const warnedChipSeparatorValues = new Set<string>();
 
-// The query input of each placeholder measure. A chips field reserves the
-// placeholder's width for the input, which wraps it instead of clipping the
-// placeholder. The observer catches a web font that loads after the first layout.
-const placeholderInputs = new WeakMap<Element, HTMLInputElement>();
-const placeholderObserver = new ResizeObserver((entries) => {
+// The input of each measure and the property that takes its width. A chips
+// field reserves the placeholder's width for the query input, which wraps it
+// instead of clipping the placeholder. A masked field fits its mask. The
+// observer catches a web font that loads after the first layout.
+const measureTargets = new WeakMap<Element, { input: HTMLInputElement; prop: string }>();
+const measureObserver = new ResizeObserver((entries) => {
 	for (const entry of entries) {
+		const target = measureTargets.get(entry.target);
+		if (!target) continue;
 		const width = Math.ceil(entry.borderBoxSize[0]?.inlineSize ?? 0);
-		placeholderInputs.get(entry.target)?.style.setProperty("--_placeholder-width", `${width}px`);
+		// A hidden measure is 0 wide and leaves the fallback width.
+		if (width) target.input.style.setProperty(target.prop, `${width}px`);
+		else target.input.style.removeProperty(target.prop);
 	}
 });
+
+// The widest text a mask takes. A digit is "0" because the field sets
+// tabular-nums, and any other slot is a wide letter. textInputMaskText in
+// neo/textinput.go mirrors this. Keep the 2 in sync.
+function widestMaskText(mask: string): string {
+	let text = "";
+	for (const slot of parseMask(mask)) {
+		if (slot.kind === "literal") text += slot.ch;
+		else if (slot.token === "#") text += "0";
+		else if (slot.token === "l" || slot.token === "a") text += "m";
+		else text += "W";
+	}
+	return text;
+}
 
 // Native booleans. They follow the command contract, which means x="false"
 // removes the field's attribute instead of being copied to it.
@@ -105,10 +127,6 @@ const PASSTHROUGH_ATTRS = [
 	"minlength",
 	"pattern",
 	"autofocus",
-	// The host's accessible name goes to the field, the focusable control.
-	"aria-label",
-	"aria-labelledby",
-	"aria-describedby",
 	// A text field ignores these natively.
 	"min",
 	"max",
@@ -401,6 +419,9 @@ const SHADOW_TEMPLATE = document.createElement("template");
 //   width, such as its own, a grid or flex track, or display: block. A min-width
 //   floor would beat an explicit width and push the stepper and scrub handle,
 //   positioned against the host, into the text.
+// - :host(:state(mask)) input width: the width of [data-neo-textinput-mask-measure],
+//   a hidden copy of the field's box holding the mask's widest text and the
+//   placeholder. The stepper and scrub rules pad both alike.
 // - input border: the width token lets neo-input-group zero it and draw 1 border.
 // - input height: an <input> floors its content box at the font's normal line
 //   height, ~2px over a button. The shared control height lines up single-line
@@ -409,6 +430,8 @@ const SHADOW_TEMPLATE = document.createElement("template");
 // - input:focus-visible outline: the token lets neo-input-group draw 1 ring.
 // - :host([chips]) owns the field border, which chips and the live query share
 //   across wrapped rows. The input becomes a small, borderless flex item.
+// - [data-neo-textinput-chips]: none outside chips mode. As an empty first flex
+//   item it would put the host's baseline at its bottom edge, not at the text.
 // - --_row-height: chips and the query share 1 row height, the control height
 //   less the border and padding. Rows then sit evenly spaced, and 1 row keeps
 //   the field at the control height. The token's em resolves where it's used,
@@ -458,20 +481,24 @@ SHADOW_TEMPLATE.innerHTML = `
     line-height: 1;
     transition: border-color var(--neo-duration-hover, calc(120ms * var(--neo-duration-scale, 1))) var(--neo-easing, ease);
   }
+  :host(:state(mask)) input {
+    width: var(--_mask-width, var(--neo-input-min-width, 12rem));
+  }
   input::placeholder {
     color: var(--muted);
     opacity: 1;
   }
   input:focus-visible {
-    outline: var(--neo-textarea-focus-outline, 2px solid var(--neo-textarea-focus-ring));
-    outline-offset: 2px;
+    outline: var(--neo-textarea-focus-outline, var(--neo-focus-ring-width) solid var(--neo-textarea-focus-ring));
+    outline-offset: 0;
+    border-color: var(--neo-focus-border);
   }
   input[readonly] {
     opacity: 0.75;
   }
   input:disabled {
     cursor: not-allowed;
-    opacity: 0.55;
+    opacity: var(--neo-disabled-opacity, 0.55);
     background-image: var(--neo-disabled-overlay);
   }
   input[type="number"] {
@@ -511,8 +538,9 @@ SHADOW_TEMPLATE.innerHTML = `
     overscroll-behavior-inline: contain;
   }
   :host([chips]:not([chips=""]):focus-within) {
-    outline: var(--neo-textarea-focus-outline, 2px solid var(--neo-textarea-focus-ring));
-    outline-offset: 2px;
+    outline: var(--neo-textarea-focus-outline, var(--neo-focus-ring-width) solid var(--neo-textarea-focus-ring));
+    outline-offset: 0;
+    border-color: var(--neo-focus-border);
   }
   :host([chips]:not([chips=""])) input {
     flex: 1 1 var(--neo-textinput-query-min-width, 5rem);
@@ -527,6 +555,7 @@ SHADOW_TEMPLATE.innerHTML = `
     outline: none;
   }
   :host([chips]:not([chips=""])) input:focus-visible { outline: none; }
+  [data-neo-textinput-chips] { display: none; }
   :host([chips]:not([chips=""])) [data-neo-textinput-chips] { display: contents; }
   [data-neo-textinput-chip] {
     display: inline-flex;
@@ -548,15 +577,22 @@ SHADOW_TEMPLATE.innerHTML = `
   }
   [data-neo-textinput-chip][data-selected],
   [data-neo-textinput-chip]:has(> [data-neo-textinput-chip-remove]:focus-visible) {
-    outline: 2px solid var(--neo-textarea-focus-ring);
-    outline-offset: -2px;
+    outline: var(--neo-focus-ring-width) solid var(--neo-textarea-focus-ring);
+    outline-offset: calc(-1 * var(--neo-focus-ring-width));
   }
   [data-neo-textinput-measure] { display: none; }
-  :host([chips]:not([chips=""])) [data-neo-textinput-measure] { display: block; }
+  :host([chips]:not([chips=""])) [data-neo-textinput-measure],
+  :host(:state(mask)) [data-neo-textinput-measure] { display: block; }
   [data-neo-textinput-measure] > span {
     position: absolute;
     padding: 0 0.2rem;
     white-space: pre;
+  }
+  [data-neo-textinput-measure] > [data-neo-textinput-mask-measure] {
+    box-sizing: border-box;
+    padding: var(--neo-textarea-padding);
+    border: var(--neo-textarea-border-width, 1px) solid;
+    font-variant-numeric: tabular-nums;
   }
   [data-neo-textinput-chip-status],
   [data-neo-textinput-measure] {
@@ -603,7 +639,7 @@ SHADOW_TEMPLATE.innerHTML = `
   [data-neo-textinput-chip-remove] neo-icon { width: 0.75em; height: 0.75em; }
   :host([chips]:not([chips=""])[disabled]:not([disabled="false"])) {
     cursor: not-allowed;
-    opacity: 0.55;
+    opacity: var(--neo-disabled-opacity, 0.55);
     background-image: var(--neo-disabled-overlay);
   }
   :host([chips]:not([chips=""])[disabled]:not([disabled="false"])) input {
@@ -615,7 +651,8 @@ SHADOW_TEMPLATE.innerHTML = `
     position: relative;
     --neo-textinput-stepper-inset: calc(min(var(--neo-textinput-stepper-radius, max(0px, calc(var(--neo-textarea-radius) - var(--neo-textarea-border-width, 1px)))), var(--neo-control-height) / 2) * 0.3);
   }
-  :host(:state(stepper)) input {
+  :host(:state(stepper)) input,
+  :host(:state(stepper)) [data-neo-textinput-mask-measure] {
     padding-inline-end: calc(var(--neo-textinput-stepper-width, calc(1.5em + var(--neo-textinput-stepper-inset))) + var(--page-spacing, 0.25rem) * 2);
   }
   [data-neo-textinput-stepper] {
@@ -675,13 +712,16 @@ SHADOW_TEMPLATE.innerHTML = `
   :host(:state(scrub)) {
     position: relative;
   }
-  :host(:state(scrub):not(:state(scrub-end))) input {
+  :host(:state(scrub):not(:state(scrub-end))) input,
+  :host(:state(scrub):not(:state(scrub-end))) [data-neo-textinput-mask-measure] {
     padding-inline-start: var(--neo-textinput-scrub-width, 1.75em);
   }
-  :host(:state(scrub-end)) input {
+  :host(:state(scrub-end)) input,
+  :host(:state(scrub-end)) [data-neo-textinput-mask-measure] {
     padding-inline-end: var(--neo-textinput-scrub-width, 1.75em);
   }
-  :host(:state(scrub-end):state(stepper)) input {
+  :host(:state(scrub-end):state(stepper)) input,
+  :host(:state(scrub-end):state(stepper)) [data-neo-textinput-mask-measure] {
     padding-inline-end: calc(var(--neo-textinput-stepper-width, calc(1.5em + var(--neo-textinput-stepper-inset))) + var(--neo-textinput-scrub-width, 1.75em));
   }
   [data-neo-textinput-scrub] {
@@ -782,7 +822,7 @@ SHADOW_TEMPLATE.innerHTML = `
 <div data-neo-textinput-chips></div>
 <input />
 <div data-neo-textinput-chip-status role="status" aria-live="polite" aria-atomic="true"></div>
-<div data-neo-textinput-measure aria-hidden="true"><span></span></div>
+<div data-neo-textinput-measure aria-hidden="true"><span></span><span data-neo-textinput-mask-measure></span></div>
 <div data-neo-suggest-list role="listbox" hidden>
   <slot name="suggestions"></slot>
 </div>
@@ -834,13 +874,22 @@ export class NeoTextInput extends HTMLElement {
 		"list",
 		...POPOVER_ATTRS,
 		...PASSTHROUGH_ATTRS,
+		...NAME_AND_DESCRIPTION_ATTRS,
 	];
 
 	#internals: ElementInternals;
 	#innerInput: HTMLInputElement | null = null;
+	// The value or values set by script before the first connect, which applies
+	// them once the attributes that shape the formatter are present.
+	#pendingValue: string | string[] | undefined;
+	#fieldName: FieldName;
+	// Disabled by a containing <fieldset> or the platform's reading of the
+	// host's own `disabled`.
+	#formDisabled = false;
 	#chipsEl!: HTMLElement;
 	#chipStatusEl!: HTMLElement;
 	#placeholderMeasure!: HTMLElement;
+	#maskMeasure!: HTMLElement;
 	#chipItems: TextInputChip[] = [];
 	#chipEls = new WeakMap<TextInputChip, HTMLElement>();
 	// Options and groups the component hid because they are chips already.
@@ -852,6 +901,7 @@ export class NeoTextInput extends HTMLElement {
 	#beforeInputState: { value: string; selectionStart: number; raw: string } | null = null;
 	// Reconciles suggestion options a server patch adds, removes or changes in place.
 	#childObserver = new MutationObserver(() => {
+		if (lostDatalistClones(this)) this.#restoreDatalistClones();
 		this.#adoptSuggestions();
 		this.#scheduleSuggestionsChanged();
 	});
@@ -892,6 +942,10 @@ export class NeoTextInput extends HTMLElement {
 	// The digit group a masked field steps while unfocused,
 	// which is the group the caret left on blur or the last one stepped.
 	#stepGroup: number | null = null;
+	// The value before the first user edit since the last change event.
+	#editStart: string | null = null;
+	// A change event went out and no edit followed.
+	#changeSent = false;
 	// sign maps pointer travel to the step direction.
 	// Up, or toward the inline end, increases.
 	#scrubDrag: {
@@ -908,9 +962,11 @@ export class NeoTextInput extends HTMLElement {
 		this.#internals = this.attachInternals();
 		const root = this.attachShadow({ mode: "open" });
 		root.appendChild(SHADOW_TEMPLATE.content.cloneNode(true));
+		this.#fieldName = nativeFieldName(this, this.#internals, root.querySelector("input")!);
 		this.#chipsEl = root.querySelector("[data-neo-textinput-chips]")!;
 		this.#chipStatusEl = root.querySelector("[data-neo-textinput-chip-status]")!;
 		this.#placeholderMeasure = root.querySelector("[data-neo-textinput-measure] > span")!;
+		this.#maskMeasure = root.querySelector("[data-neo-textinput-mask-measure]")!;
 		this.#suggestList = root.querySelector("[data-neo-suggest-list]")!;
 		this.#suggestSlot = root.querySelector('slot[name="suggestions"]')!;
 		// biome-ignore lint/plugin/no-id-write: the list is in the shadow root
@@ -921,10 +977,18 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	connectedCallback() {
+		const first = !this.#innerInput;
 		this.#render();
 		this.#rebuildFormatter();
-		this.#applyValue(this.getAttribute(ATTR_VALUE) ?? "");
+		// A moved element keeps its value.
+		if (first) {
+			const value = this.#pendingValue ?? this.getAttribute(ATTR_VALUE) ?? "";
+			this.#pendingValue = undefined;
+			if (Array.isArray(value)) this.values = value;
+			else this.#applyValue(value);
+		}
 		this.#syncPassthrough();
+		this.#fieldName.queue();
 		this.#syncFormValue();
 		this.#connectChildObserver();
 		this.addEventListener("focusin", this.#onHostFocusIn);
@@ -935,8 +999,12 @@ export class NeoTextInput extends HTMLElement {
 		this.#chipsEl.addEventListener("click", this.#onChipRemoveClick);
 		this.#chipsEl.addEventListener("keydown", this.#onChipKeyDown);
 		this.#chipsEl.addEventListener("focusin", this.#onChipFocusIn);
-		if (this.#innerInput) placeholderInputs.set(this.#placeholderMeasure, this.#innerInput);
-		placeholderObserver.observe(this.#placeholderMeasure);
+		if (this.#innerInput) {
+			measureTargets.set(this.#placeholderMeasure, { input: this.#innerInput, prop: "--_placeholder-width" });
+			measureTargets.set(this.#maskMeasure, { input: this.#innerInput, prop: "--_mask-width" });
+		}
+		measureObserver.observe(this.#placeholderMeasure);
+		measureObserver.observe(this.#maskMeasure);
 		this.#suggestSlot.addEventListener("slotchange", this.#onSuggestionsChanged);
 		document.addEventListener("pointerdown", this.#onDocPointerDown, true);
 		document.addEventListener("focusin", this.#onDocFocusIn, true);
@@ -966,6 +1034,7 @@ export class NeoTextInput extends HTMLElement {
 		this.#scrubDrag = null;
 		setState(this.#internals, "scrubbing", false);
 		this.#childObserver.disconnect();
+		this.#fieldName.disconnect();
 		this.removeEventListener("focusin", this.#onHostFocusIn);
 		this.removeEventListener("focusout", this.#onHostFocusOut);
 		this.removeEventListener("click", this.#onSuggestClick);
@@ -974,7 +1043,8 @@ export class NeoTextInput extends HTMLElement {
 		this.#chipsEl.removeEventListener("click", this.#onChipRemoveClick);
 		this.#chipsEl.removeEventListener("keydown", this.#onChipKeyDown);
 		this.#chipsEl.removeEventListener("focusin", this.#onChipFocusIn);
-		placeholderObserver.unobserve(this.#placeholderMeasure);
+		measureObserver.unobserve(this.#placeholderMeasure);
+		measureObserver.unobserve(this.#maskMeasure);
 		this.#suggestSlot.removeEventListener("slotchange", this.#onSuggestionsChanged);
 		document.removeEventListener("pointerdown", this.#onDocPointerDown, true);
 		document.removeEventListener("focusin", this.#onDocFocusIn, true);
@@ -1007,7 +1077,11 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	attributeChangedCallback(name: string, old: string | null, value: string | null) {
-		if (!this.#innerInput) return;
+		if (!this.#innerInput) {
+			// The last write before the first connect wins.
+			if (name === ATTR_VALUE) this.#pendingValue = undefined;
+			return;
+		}
 		switch (name) {
 			case ATTR_OPEN:
 				if (!this.#reflectingSuggestOpen) this.#applyOpenCommand();
@@ -1053,6 +1127,8 @@ export class NeoTextInput extends HTMLElement {
 					this.#applyValue(valueBefore);
 				}
 				this.#syncOnePassthrough("required");
+				this.#syncValidity();
+				this.#syncMaskMeasure();
 				this.#updateRole();
 				return;
 			}
@@ -1069,8 +1145,13 @@ export class NeoTextInput extends HTMLElement {
 				this.syncDatalist();
 				return;
 		}
+		if (NAME_AND_DESCRIPTION_ATTRS.includes(name)) {
+			this.#fieldName.queue();
+			return;
+		}
 		if (PASSTHROUGH_ATTRS.includes(name)) {
 			this.#syncOnePassthrough(name);
+			this.#syncFormValue();
 			if (name === "disabled" || name === "readonly") this.#renderChips();
 			// type, min, max, step, disabled and
 			// readonly shape the spinbutton and the stepper.
@@ -1083,6 +1164,7 @@ export class NeoTextInput extends HTMLElement {
 		}
 		// The rest shape the formatter, which reparses the shown text.
 		this.#rebuildFormatter();
+		this.#syncMaskMeasure();
 		this.#applyRaw(this.#formatter.extractRaw(this.#innerInput.value));
 		this.#updateRole();
 	}
@@ -1090,8 +1172,10 @@ export class NeoTextInput extends HTMLElement {
 	// A number field's value is the canonical number, without the separators
 	// and the decimal mark of the shown text.
 	get value(): string {
-		if (!this.#innerInput) return "";
 		if (this.#chipsEnabled()) return this.#joinChipValues(this.values);
+		if (!this.#innerInput) {
+			return Array.isArray(this.#pendingValue) ? "" : (this.#pendingValue ?? this.getAttribute(ATTR_VALUE) ?? "");
+		}
 		if (this.#formatter instanceof NumberFormatter) {
 			return this.#formatter.extractRaw(this.#innerInput.value);
 		}
@@ -1109,6 +1193,7 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	set values(values: string[]) {
+		if (!this.#innerInput) this.#pendingValue = values;
 		this.#setChipValues(values);
 		this.#clearDraft();
 		this.#syncFormValue();
@@ -1121,6 +1206,7 @@ export class NeoTextInput extends HTMLElement {
 	set query(value: string) {
 		if (!this.#innerInput) return;
 		this.#innerInput.value = this.#formatter.format(this.#formatter.extractRaw(value)).formatted;
+		this.#syncValidity();
 	}
 
 	// Shadows the read-only Element.prefix, which makes a framework property
@@ -1140,16 +1226,16 @@ export class NeoTextInput extends HTMLElement {
 		return this.#formatter.extractRaw(this.#innerInput.value);
 	}
 
-	get validity(): ValidityState | null {
-		return this.#innerInput?.validity ?? null;
+	get validity(): ValidityState {
+		return this.#internals.validity;
 	}
 
 	checkValidity(): boolean {
-		return this.#innerInput?.checkValidity() ?? true;
+		return this.#internals.checkValidity();
 	}
 
 	reportValidity(): boolean {
-		return this.#innerInput?.reportValidity() ?? true;
+		return this.#internals.reportValidity();
 	}
 
 	override focus(opts?: FocusOptions) {
@@ -1161,12 +1247,24 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	formDisabledCallback(disabled: boolean) {
-		if (this.#innerInput) this.#innerInput.disabled = disabled;
+		this.#formDisabled = disabled;
+		// The first connect applies it.
+		if (!this.#innerInput) return;
+		this.#syncOnePassthrough("disabled");
+		this.#renderChips();
+		this.#syncValidity();
 		this.#syncStepper();
 	}
 
 	formResetCallback() {
 		this.#applyValue(this.getAttribute(ATTR_VALUE) ?? "");
+	}
+
+	formStateRestoreCallback(state: unknown) {
+		const value = restoredValue(this, state);
+		if (Array.isArray(value) && this.#chipsEnabled()) this.values = value;
+		else if (typeof value === "string") this.#applyValue(value);
+		else this.#syncFormValue();
 	}
 
 	#render() {
@@ -1175,10 +1273,11 @@ export class NeoTextInput extends HTMLElement {
 		inp.type = this.getAttribute("type") ?? "text";
 		inp.addEventListener("beforeinput", this.#onBeforeInput);
 		inp.addEventListener("input", this.#onInput);
-		inp.addEventListener("change", this.#onChange);
+		inp.addEventListener("change", this.#onNativeChange);
 		inp.addEventListener("compositionstart", this.#onCompositionStart);
 		inp.addEventListener("compositionend", this.#onCompositionEnd);
 		inp.addEventListener("keydown", this.#onKeyDown);
+		inp.addEventListener("keypress", this.#onKeyPress);
 		inp.addEventListener("blur", this.#onInputBlur);
 		this.#innerInput = inp;
 	}
@@ -1270,6 +1369,7 @@ export class NeoTextInput extends HTMLElement {
 	// canonical-looking string as canonical, which keeps thousands-separator="."
 	// from taking the decimal point of "1234.56" for a separator.
 	#applyValue(value: string) {
+		if (!this.#innerInput) this.#pendingValue = value;
 		if (this.#chipsEnabled()) {
 			this.#setChipValues(this.#parseChipValues(value));
 			this.#clearDraft();
@@ -1291,11 +1391,15 @@ export class NeoTextInput extends HTMLElement {
 		for (const a of PASSTHROUGH_ATTRS) this.#syncOnePassthrough(a);
 	}
 
+	#isDisabled(): boolean {
+		return boolAttr(this, "disabled", false) || this.#formDisabled;
+	}
+
 	#syncOnePassthrough(attr: string) {
 		const inp = this.#innerInput;
 		if (!inp) return;
 		if (BOOL_PASSTHROUGH_ATTRS.includes(attr)) {
-			const on = boolAttr(this, attr, false);
+			const on = attr === "disabled" ? this.#isDisabled() : boolAttr(this, attr, false);
 			// In chips mode, required means at least 1 committed chip. The draft
 			// remains optional and is committed when focus leaves the component.
 			if (attr === "required" && this.#chipsEnabled() && this.#chipItems.length > 0) {
@@ -1307,36 +1411,53 @@ export class NeoTextInput extends HTMLElement {
 		const v = this.getAttribute(attr);
 		if (v === null) inp.removeAttribute(attr);
 		else inp.setAttribute(attr, v);
-		if (attr === "placeholder" && this.#placeholderMeasure.textContent !== (v ?? "")) {
-			this.#placeholderMeasure.textContent = v ?? "";
+		if (attr === "placeholder") {
+			if (this.#placeholderMeasure.textContent !== (v ?? "")) this.#placeholderMeasure.textContent = v ?? "";
+			this.#syncMaskMeasure();
 		}
+	}
+
+	// The 2 lines of the measure make it as wide as the wider of the mask's
+	// widest text and the placeholder.
+	#syncMaskMeasure() {
+		const mask =
+			this.#formatter instanceof MaskFormatter && !this.#chipsEnabled() ? this.getAttribute(ATTR_MASK) : null;
+		setState(this.#internals, "mask", mask !== null);
+		const text =
+			mask === null ? "" : `${this.prefix}${widestMaskText(mask)}\n${this.getAttribute("placeholder") ?? ""}`;
+		if (this.#maskMeasure.textContent !== text) this.#maskMeasure.textContent = text;
 	}
 
 	// A number field's value is already the canonical number. Chips submit like
 	// <select multiple>: 1 entry per chip when a name is present.
+	#submission(): string | FormData | null {
+		if (!this.#chipsEnabled()) return boolAttr(this, ATTR_SUBMIT_RAW, false) ? this.rawValue : this.value;
+		const values = this.values;
+		if (values.length === 0) return null;
+		const name = this.getAttribute("name");
+		if (!name) return this.value;
+		const data = new FormData();
+		for (const value of values) data.append(name, value);
+		return data;
+	}
+
 	#syncFormValue() {
-		if (!this.#innerInput) return;
-		if (this.#chipsEnabled()) {
-			const values = this.values;
-			if (values.length === 0) {
-				this.#internals.setFormValue(null);
-			} else {
-				const name = this.getAttribute("name");
-				if (!name) this.#internals.setFormValue(this.value);
-				else {
-					const data = new FormData();
-					for (const value of values) data.append(name, value);
-					this.#internals.setFormValue(data);
-				}
-			}
-			this.#syncOnePassthrough("required");
-			return;
-		}
-		this.#internals.setFormValue(boolAttr(this, ATTR_SUBMIT_RAW, false) ? this.rawValue : this.value);
+		const inp = this.#innerInput;
+		if (!inp) return;
+		const chips = this.#chipsEnabled();
+		const value = chips ? this.values : this.value;
+		saveField(this, this.#internals, this.#submission(), value, inp.type === "password");
+		if (chips) this.#syncOnePassthrough("required");
+		this.#syncValidity();
+	}
+
+	#syncValidity() {
+		if (this.#innerInput) mirrorValidity(this.#internals, this.#innerInput);
 	}
 
 	#onCompositionStart = () => {
 		this.#composing = true;
+		this.#editStart ??= this.#innerInput!.value;
 	};
 
 	#onCompositionEnd = (e: Event) => {
@@ -1354,9 +1475,10 @@ export class NeoTextInput extends HTMLElement {
 		this.#beforeInputState = { value, selectionStart: start ?? value.length, raw };
 		const data = e.data;
 		if (fmt instanceof MaskFormatter && e.inputType === "insertText" && data && start !== null && end !== null) {
-			// Typing over a longer selection fills its class slots 1 char at a time.
-			// The browser's replace-and-reformat would repack raw and drop a trailing
-			// char ("123-456" with "123" selected, typing "777" gives "777-45").
+			// Typing over a longer selection with chars after it fills its class
+			// slots 1 char at a time. The browser's replace-and-reformat would move
+			// those chars into slots that can reject them ("AB-12" with "AB"
+			// selected, typing "C" gives "C").
 			if (end - start > data.length) {
 				e.preventDefault();
 				this.#writeMask(inp, fmt, data, start, end);
@@ -1417,6 +1539,7 @@ export class NeoTextInput extends HTMLElement {
 
 	// Re-emits input from the host, where frameworks listen.
 	#emitInput(value = this.value, rawValue = this.rawValue): void {
+		this.#changeSent = false;
 		this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
 		this.dispatchEvent(
 			new CustomEvent("neo-textinput-input", {
@@ -1428,6 +1551,8 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	#emitChange() {
+		this.#editStart = null;
+		this.#changeSent = true;
 		this.dispatchEvent(new Event("change", { bubbles: true }));
 		this.dispatchEvent(
 			new CustomEvent("neo-textinput-change", {
@@ -1438,15 +1563,18 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	// Writes data 1 char per class slot from start, skipping mask literals,
-	// which keeps the raw chars after it in place. Over a selection it stops at end,
-	// skips a char a slot rejects and leaves the rest selected for the next keys.
+	// which keeps the raw chars after it in place. Over a selection it stops at end
+	// and skips a char a slot rejects. The rest of the selection is deleted when
+	// only literals follow it, else it stays selected for the next keys.
 	// At a caret (end null) it overstrikes to the value's end, which a `*` slot
 	// taking a 2-unit char grows. It stops at a rejected char and parks the caret
 	// past any literals, on the next class slot.
 	#writeMask(inp: HTMLInputElement, fmt: MaskFormatter, data: string, start: number, end: number | null) {
 		const literals = fmt.literalPositions(inp.value);
+		this.#editStart ??= inp.value;
 		let v = inp.value;
 		let p = start;
+		let written = 0;
 		const skipLiterals = () => {
 			while (p < (end ?? v.length) && literals.has(p)) p++;
 		};
@@ -1460,8 +1588,15 @@ export class NeoTextInput extends HTMLElement {
 			}
 			v = v.slice(0, p) + out + v.slice(p + 1);
 			p++;
+			written = p;
 		}
 		skipLiterals();
+		let tail = end ?? v.length;
+		while (tail < v.length && literals.has(tail)) tail++;
+		if (end !== null && written > 0 && tail === v.length) {
+			v = fmt.format(fmt.extractRaw(v.slice(0, written))).formatted;
+			p = end = v.length;
+		}
 		inp.value = v;
 		inp.setSelectionRange(p, end ?? p);
 		this.#beforeInputState = null;
@@ -1476,6 +1611,7 @@ export class NeoTextInput extends HTMLElement {
 		const inp = this.#innerInput!;
 		const beforeInputState = this.#beforeInputState;
 		this.#beforeInputState = null;
+		this.#editStart ??= beforeInputState?.value ?? null;
 		const raw = this.#formatter.extractRaw(inp.value);
 		let { formatted, raw: canonRaw } = this.#formatter.format(raw);
 
@@ -1543,10 +1679,23 @@ export class NeoTextInput extends HTMLElement {
 	};
 
 	// The native change isn't composed and stops at the shadow root.
-	#onChange = () => {
+	#onNativeChange = () => {
 		// A chips draft isn't the control's committed value. Blur commits it
 		// from the host focusout path, which emits the one meaningful change.
-		if (!this.#chipsEnabled()) this.#emitChange();
+		if (this.#chipsEnabled() || this.#changeSent || this.#editStart === this.#innerInput!.value) return;
+		this.#emitChange();
+	};
+
+	// Browsers can skip the native change once script has written the value,
+	// as reformatting does.
+	#emitMissedChange() {
+		if (this.#chipsEnabled() || this.#editStart === null) return;
+		if (this.#editStart !== this.#innerInput!.value) this.#emitChange();
+	}
+
+	// Enter fires the native change after keypress, which a canceled keydown skips.
+	#onKeyPress = (e: KeyboardEvent) => {
+		if (e.key === "Enter") this.#emitMissedChange();
 	};
 
 	// Clones the options of the <neo-datalist> named by `list` into a managed
@@ -1572,6 +1721,12 @@ export class NeoTextInput extends HTMLElement {
 		}
 		cloneDatalistOptionsInto(container, datalist);
 		this.#scheduleSuggestionsChanged();
+	}
+
+	#restoreDatalistClones() {
+		const active = this.#suggestActiveEl && optionValue(this.#suggestActiveEl);
+		this.#withObserverPaused(() => this.syncDatalist());
+		if (active !== null) this.#setActive(this.#suggestEnabledEls().find((el) => optionValue(el) === active) ?? null);
 	}
 
 	// A server patch inserts options without `slot`, and the shadow root has no
@@ -1844,7 +1999,7 @@ export class NeoTextInput extends HTMLElement {
 		this.#syncFormValue();
 		this.#syncStepper();
 		this.#emitInput();
-		if (commit) this.#onChange();
+		if (commit) this.#emitChange();
 	}
 
 	#caretGroup(fmt: MaskFormatter): number {
@@ -1857,6 +2012,8 @@ export class NeoTextInput extends HTMLElement {
 	}
 
 	#onInputBlur = () => {
+		this.#emitMissedChange();
+		this.#editStart = null;
 		const fmt = this.#formatter;
 		if (fmt instanceof MaskFormatter && this.#isMaskStep()) this.#stepGroup = this.#caretGroup(fmt);
 	};
@@ -2016,7 +2173,7 @@ export class NeoTextInput extends HTMLElement {
 		this.#scrubDrag = null;
 		setState(this.#internals, "scrubbing", false);
 		this.#scrubCover?.hidePopover();
-		if (this.#innerInput && this.#innerInput.value !== drag.start) this.#onChange();
+		if (this.#innerInput && this.#innerInput.value !== drag.start) this.#emitChange();
 	};
 
 	// The field is in the shadow root and the options in the light DOM,
@@ -2382,7 +2539,7 @@ export class NeoTextInput extends HTMLElement {
 		this.#selectedChipCount = Math.min(this.#selectedChipCount, this.#chipItems.length);
 		this.#syncChipSelectionStatus();
 		const selectedStart = this.#chipItems.length - this.#selectedChipCount;
-		const disabled = boolAttr(this, "disabled", false) || boolAttr(this, "readonly", false);
+		const disabled = this.#isDisabled() || boolAttr(this, "readonly", false);
 		const icon = this.getAttribute(ATTR_CHIP_REMOVE_ICON) || "x";
 		const chips = this.#chipItems.map((item, index) => {
 			const chip = this.#chipEl(item);
@@ -2533,6 +2690,7 @@ export class NeoTextInput extends HTMLElement {
 
 	#clearDraft() {
 		if (this.#innerInput) this.#innerInput.value = "";
+		this.#syncValidity();
 	}
 
 	#addChip(value: string, label: string, optionLabel: boolean): boolean {
@@ -2876,6 +3034,4 @@ function setOrRemoveAttr(el: Element, name: string, value: string | null) {
 	else setAttrIfChanged(el, name, value);
 }
 
-if (!customElements.get("neo-textinput")) {
-	customElements.define("neo-textinput", NeoTextInput);
-}
+defineField("neo-textinput", NeoTextInput);

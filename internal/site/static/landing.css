@@ -198,6 +198,15 @@ glitch-cycle-text {
 	}
 }
 
+.lf-visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 .landing-how-copy {
 	max-width: 42rem;
 	margin: 0 auto;
@@ -208,6 +217,21 @@ glitch-cycle-text {
 		color: var(--muted);
 		font-size: 1rem;
 		line-height: 1.7;
+	}
+}
+
+/* Reserves the square of the ring, which bundle_graph.js draws late
+ * because it loads D3 from a CDN. */
+bundle-graph {
+	display: block;
+	width: 100%;
+	max-width: 56rem;
+	margin: 0 auto;
+	aspect-ratio: 1;
+
+	/* The children are data for the ring. */
+	& > span {
+		display: none;
 	}
 }
 
@@ -534,14 +558,6 @@ glitch-cycle-text {
 	font-variant-numeric: tabular-nums;
 }
 
-/* Selected row: --muted lacks contrast on the accent fill.
- * Flip the price/description/icon to the selected fill's fg. */
-neo-option[role="option"][aria-selected="true"] .ship-price,
-neo-option[role="option"][aria-selected="true"] .ship-desc,
-neo-option[role="option"][aria-selected="true"] .ship-icon {
-	color: var(--neo-select-option-selected-color);
-}
-
 .landing-custom-example site-codemirror {
 	display: block;
 	min-width: 0;
@@ -755,12 +771,23 @@ neo-sidebar.landing-a11y-demo-nav:state(overlay) {
 }
 
 neo-sidebar.landing-a11y-demo-nav:not(:defined) {
+	/* The kit's overlay before the upgrade is fixed to the viewport. */
+	animation: none;
 	position: static;
 	width: var(--neo-sidebar-width);
 	max-width: var(--neo-sidebar-width);
 	flex-shrink: 0;
 	transform: none;
 	border-right: 1px solid var(--neo-sidebar-border-color);
+}
+
+/* The sidebar's overlay-breakpoint. In flow, it would squeeze the form
+ * until the upgrade. */
+@container neo-sidebar-shell (max-width: 36rem) {
+	neo-sidebar.landing-a11y-demo-nav:not(:defined) {
+		position: absolute;
+		inset: 0 auto 0 0;
+	}
 }
 
 .landing-a11y-demo-nav-active > [data-neo-tree-label] {
@@ -921,23 +948,18 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 		overflow: hidden;
 	}
 
-	/* Dim non-current stages; hover restores. Targets the host so the
-	 * shadow dims with the content. `:has(neo-badge)` probes for the
-	 * (current) badge, the only neo-badge inside a stage. */
+	/* Remove the colors of non-current stages; hover restores them. Lower
+	 * opacity would take the text below 4.5:1. `:has(neo-badge)` probes for
+	 * the (current) badge, the only neo-badge inside a stage. */
 	& > neo-card {
 		/* Grid items default to min-width:auto; without this the
 		 * card can't shrink under the code block's intrinsic width. */
 		min-width: 0;
 		max-width: 100%;
-		transition: opacity 200ms ease;
+		transition: filter 200ms ease;
 
-		&:not(:has(neo-badge)) {
-			opacity: 0.55;
-
-			&:hover,
-			&:focus-within {
-				opacity: 1;
-			}
+		&:not(:has(neo-badge)):not(:hover, :focus-within) {
+			filter: grayscale(1);
 		}
 	}
 
@@ -1386,7 +1408,12 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 	 * growing the card. The send handler scrolls to the new message. */
 	max-height: 11rem;
 	overflow-y: auto;
-	padding-right: 0.25rem;
+	/* The scroller clips at its padding box. Padding 1 ring width keeps a
+	 * focused bubble's ring whole, and the matching negative margin keeps
+	 * the bubbles in place. The end gets 0.25rem more for the scrollbar. */
+	margin: calc(-1 * var(--neo-focus-ring-width));
+	padding: var(--neo-focus-ring-width);
+	padding-right: calc(0.25rem + var(--neo-focus-ring-width));
 	scrollbar-width: thin;
 	overscroll-behavior: contain;
 }
@@ -1466,6 +1493,7 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 }
 
 .lf-search-item {
+	position: relative;
 	display: flex;
 	min-width: 0;
 }
@@ -1478,6 +1506,11 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 	padding: 0.4rem 0.55rem;
 	font-size: 0.92rem;
 
+	/* Room for the grip. */
+	& > neo-icon:first-child {
+		margin-inline-start: 1.3rem;
+	}
+
 	& > span {
 		flex: 1;
 		min-width: 0;
@@ -1488,17 +1521,24 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 	}
 }
 
-/* The drag grip is a direct <span> of the row but must not take the
- * label's `flex: 1` / ellipsis treatment. */
-.lf-search-row > .lf-search-grip {
-	flex: 0 0 auto;
-	width: auto;
+/* Lies over the row button instead of in it, because a button can't contain
+ * another control. 1.5rem is the 24px minimum target size of WCAG 2.5.8. */
+.lf-search-grip {
+	position: absolute;
+	z-index: 1;
+	inset-block: 0;
+	inset-inline-start: calc(0.6rem + 1px);
+	width: 1.5rem;
+	height: 1.5rem;
+	margin-block: auto;
+	border-radius: 0.25rem;
 	font-size: 0.95rem;
 	opacity: 0.55;
-}
 
-.lf-search-row > .lf-search-grip:hover {
-	opacity: 1;
+	&:hover,
+	&:focus-visible {
+		opacity: 1;
+	}
 }
 
 .lf-search-row-active {
@@ -1926,12 +1966,14 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 	color: var(--accent);
 }
 
+/* The page color darkens the text in light mode and lightens it in dark mode,
+ * which keeps it above 4.5:1 on its own tint. */
 .lf-logs-tag-warn {
-	color: #d97706;
+	color: color-mix(in srgb, #d97706 60%, var(--page-fg));
 }
 
 .lf-logs-tag-error {
-	color: #dc2626;
+	color: color-mix(in srgb, #dc2626 60%, var(--page-fg));
 }
 
 .lf-logs-msg {
@@ -2061,6 +2103,11 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 		z-index: 1;
 		--neo-carousel-dot-bg: rgba(255, 255, 255, 0.55);
 		--neo-carousel-dot-active-bg: #fff;
+	}
+
+	/* The dots float, which leaves nothing for the placeholder row. */
+	& > neo-carousel:not(:defined)::after {
+		display: none;
 	}
 
 	& neo-carousel::part(dot) {
@@ -2305,8 +2352,7 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 }
 
 /* Select + 2 toggle addons sharing one input-group styling.
- * The kit's direct interactive-addon selector can't reach past the
- * <neo-tooltip> wrapper. The wrapper owns the seam and surface while
+ * The <neo-tooltip> wrapper owns the seam and surface while
  * `.lf-theme-pref-toggle` owns the interactive state. */
 .lf-theme-input-group {
 	width: 100%;
@@ -2476,15 +2522,17 @@ neo-sidebar.landing-a11y-demo-nav:not(:defined) {
 /* Rich option rows in the popover. The option is a direct grid container;
  * its child spans place themselves by class.
  * Slotted options live in light DOM, where these selectors reach them.
- * :not([hidden]) keeps search-filtered rows hidden. */
-neo-combobox.lf-deploy-ref neo-option[role="option"]:not([hidden]) {
+ * :not([hidden]) keeps search-filtered rows hidden, and :defined leaves the
+ * placeholder's trigger face to the kit. */
+neo-combobox.lf-deploy-ref:defined neo-option[role="option"]:not([hidden]) {
 	display: grid;
 	grid-template-columns: auto 1fr auto;
 	grid-template-rows: auto auto;
 	column-gap: 0.6rem;
 	row-gap: 0.1rem;
 	align-items: baseline;
-	padding: 0.45rem 0.6rem;
+	padding-block: 0.45rem;
+	padding-inline-start: 0.6rem;
 }
 
 /* Branch name + separator are redundant with the optgroup header. */
@@ -2540,27 +2588,6 @@ neo-combobox.lf-deploy-ref .lf-deploy-ref-row-sep {
 	content: "·";
 	color: var(--muted);
 	margin-right: 0.45rem;
-}
-
-/* Selected row: keep the hash chip readable against the accent fill. */
-neo-combobox.lf-deploy-ref
-	neo-option[role="option"][aria-selected="true"]
-	.lf-deploy-ref-row-hash {
-	background: color-mix(
-		in srgb,
-		var(--neo-popover-bg) 22%,
-		transparent
-	);
-	color: var(--neo-select-option-selected-color);
-}
-
-neo-combobox.lf-deploy-ref
-	neo-option[role="option"][aria-selected="true"]
-	.lf-deploy-ref-row-meta,
-neo-combobox.lf-deploy-ref
-	neo-option[role="option"][aria-selected="true"]
-	.lf-deploy-ref-row-author {
-	color: var(--neo-select-option-selected-color);
 }
 
 .lf-deploy-row {

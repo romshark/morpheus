@@ -18,18 +18,12 @@ neo-clipcopy {
 	display: inline-block;
 }
 
-neo-clipcopy [data-neo-clipcopy-idle] {
+neo-clipcopy :is([data-neo-clipcopy-idle], [data-neo-clipcopy-copied]) {
 	display: contents;
 }
 
-neo-clipcopy [data-neo-clipcopy-copied] {
-	display: none;
-}
-
+neo-clipcopy:not(:state(copied)) [data-neo-clipcopy-copied],
 neo-clipcopy:state(copied) [data-neo-clipcopy-idle] {
-	display: none;
-}
-
-neo-clipcopy:state(copied) [data-neo-clipcopy-copied] {
-	display: contents;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 }

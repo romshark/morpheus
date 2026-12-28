@@ -6,6 +6,7 @@ import { deepActiveElement, eventEnters } from "../shadow-utils";
 import { resolveTouchDismiss } from "../touch-dismiss";
 
 const RESILIENT_ATTRS = ["role", "tabindex"];
+const ATTR_BACKDROP = "data-neo-sidebar-backdrop";
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
 	"select:not([disabled]), textarea:not([disabled]), " +
@@ -35,8 +36,7 @@ export class NeoSidebar extends HTMLElement {
 	}
 
 	#backdropEl: HTMLDivElement | null = null;
-	// Stable ref so re-adopting a morph-preserved backdrop doesn't stack
-	// click listeners (addEventListener dedups identical refs).
+	#backdropObserver: MutationObserver | null = null;
 	#onBackdropClick = () => this.hide();
 	// True when the original markup didn't pin a state; null until the
 	// first connect reads it. Auto-mode tracks the host's parent width
@@ -114,12 +114,24 @@ export class NeoSidebar extends HTMLElement {
 	}
 
 	connectedCallback() {
+		// A morph can insert the host empty and set its attributes and children
+		// after that. Any other host starts at once, because a microtask is too
+		// late for elements that measure the page while it loads.
+		const empty = !this.hasAttributes() && !this.firstChild;
 		this.#syncManagedAttrs();
 		this.#morphObserver ??= observeManagedAttrs(this, RESILIENT_ATTRS, this.#syncManagedAttrs);
 		this.#syncSlots();
 		this.#childObserver ??= new MutationObserver(this.#syncSlots);
 		this.#childObserver.observe(this, { childList: true });
+		this.#backdropObserver ??= new MutationObserver(this.#restoreBackdrop);
+		this.#backdropObserver.observe(this.#backdropHost, { childList: true });
+		if (empty) queueMicrotask(() => this.#start());
+		else this.#start();
+	}
 
+	// Derives the initial state from the attributes, 1 time per connect.
+	#start(): void {
+		if (!this.isConnected || this.#wideMode !== null) return;
 		const cmd = openCommand(this);
 		// `open` in the original markup, true or false, pins the state;
 		// absence means "auto". CSS handles the pre-upgrade initial state.
@@ -198,7 +210,6 @@ export class NeoSidebar extends HTMLElement {
 		this.addEventListener("touchend", this.#onTouchEnd);
 		this.addEventListener("touchcancel", this.#onTouchCancel);
 		document.addEventListener("keydown", this.#onKeyDown);
-		this.#ensureBackdrop();
 		this.#syncBackdrop();
 		this.#captureAsyncSlot();
 		this.#readyRaf = requestAnimationFrame(() => {
@@ -236,8 +247,17 @@ export class NeoSidebar extends HTMLElement {
 		this.#childObserver?.disconnect();
 		this.#childObserver = null;
 		this.#previousFocus = null;
-		this.#backdropEl?.remove();
+		this.#backdropObserver?.disconnect();
+		this.#backdropObserver = null;
+		const backdrop = this.#backdropEl;
 		this.#backdropEl = null;
+		backdrop?.removeEventListener("click", this.#onBackdropClick);
+		// Later, because a morph that removes the host may have picked the backdrop
+		// as its next node, and a detached node ends its loop. The morph can also
+		// turn the backdrop into a <div> of the page, which has to stay.
+		queueMicrotask(() => {
+			if (backdrop?.hasAttribute(ATTR_BACKDROP)) backdrop.remove();
+		});
 	}
 
 	attributeChangedCallback(name: string, _oldValue: string | null, _newValue: string | null) {
@@ -392,6 +412,7 @@ export class NeoSidebar extends HTMLElement {
 	}
 
 	show(): void {
+		this.#start();
 		// Only explicit opens in wide mode update the preference;
 		// narrow opens are transient overlay slides.
 		if (!this.#suspendUserOverride && this.#wideMode === true) {
@@ -401,6 +422,7 @@ export class NeoSidebar extends HTMLElement {
 	}
 
 	hide(): void {
+		this.#start();
 		// Symmetric; see show().
 		if (!this.#suspendUserOverride && this.#wideMode === true) {
 			this.#wideClosed = true;
@@ -409,6 +431,7 @@ export class NeoSidebar extends HTMLElement {
 	}
 
 	toggle(): void {
+		this.#start();
 		if (this.#openIntent) this.hide();
 		else this.show();
 	}
@@ -623,11 +646,7 @@ export class NeoSidebar extends HTMLElement {
 		}
 		if (e.key !== "Escape") return;
 		if (!this.hasAttribute("open")) return;
-		// Restore the backdrop if a parent morph stripped it so that the
-		// display check reflects reality rather than a stale ref.
-		this.#ensureBackdrop();
-		if (!this.#backdropEl) return;
-		if (getComputedStyle(this.#backdropEl).display === "none") return;
+		if (!this.#backdropEl || getComputedStyle(this.#backdropEl).display === "none") return;
 		// Uncanceled, Escape also leaves macOS full screen in Safari.
 		e.preventDefault();
 		this.hide();
@@ -638,24 +657,39 @@ export class NeoSidebar extends HTMLElement {
 	// resolves to the viewport; for nested previews with `contain:
 	// paint` etc. it resolves to that parent, keeping the overlay
 	// inside without needing an iframe.
-	#ensureBackdrop() {
-		// Keep one backdrop, tracked by the cached ref. Recreate it if a
-		// morph stripped it or moved it out of the host. Don't scan the
-		// parent for a backdrop to reuse, because a sibling sidebar under the
-		// same parent has its own. Grabbing it would stack a hide() listener
-		// and 1 click would close both.
-		const host = this.parentElement ?? document.body;
-		let el = this.#backdropEl;
-		if (!el?.isConnected || el.parentElement !== host) {
-			el = document.createElement("div");
-			el.setAttribute("data-neo-sidebar-backdrop", "");
-			el.setAttribute("aria-hidden", "true");
-			host.appendChild(el);
-		}
-		// addEventListener dedups the stable #onBackdropClick ref.
-		el.addEventListener("click", this.#onBackdropClick);
-		this.#backdropEl = el;
+	get #backdropHost(): HTMLElement {
+		return this.parentElement ?? document.body;
 	}
+
+	// Don't look in the parent for a backdrop to reuse, because a sibling sidebar
+	// has its own there, and 1 click would close both.
+	#ensureBackdrop(): HTMLDivElement {
+		let el = this.#backdropEl;
+		if (el && !el.hasAttribute(ATTR_BACKDROP)) {
+			el.removeEventListener("click", this.#onBackdropClick);
+			el = null;
+		}
+		if (!el) {
+			el = document.createElement("div");
+			el.setAttribute(ATTR_BACKDROP, "");
+			el.setAttribute("aria-hidden", "true");
+			el.addEventListener("click", this.#onBackdropClick);
+			this.#backdropEl = el;
+		}
+		if (el.parentElement !== this.#backdropHost) this.#backdropHost.appendChild(el);
+		this.#backdropObserver?.observe(el, { attributes: true, attributeFilter: [ATTR_BACKDROP] });
+		return el;
+	}
+
+	// A morph of the parent removes the backdrop, because the page's markup has
+	// none, or turns it into another <div> of that markup.
+	#restoreBackdrop = (): void => {
+		const el = this.#backdropEl;
+		if (el?.hasAttribute(ATTR_BACKDROP) && el.parentElement === this.#backdropHost) return;
+		this.#syncBackdrop();
+		// Inserting it runs the @starting-style fade again, which would flash.
+		for (const a of this.#backdropEl?.getAnimations() ?? []) a.finish();
+	};
 
 	// [data-neo-open] reflects "actually visible right now"
 	// (open and overlay-mode), not just the host's [open].
@@ -663,16 +697,7 @@ export class NeoSidebar extends HTMLElement {
 	// a fade-in flicker on breakpoint crossing;
 	// CSS recomputes 1 frame before the ResizeObserver callback runs.
 	#syncBackdrop() {
-		// Self-heal, because a parent-subtree morph can have removed the
-		// backdrop while the host stayed connected. ensureBackdrop is idempotent.
-		this.#ensureBackdrop();
-		if (!this.#backdropEl) return;
-		const visible = this.hasAttribute("open") && this.#isOverlayMode;
-		if (visible) {
-			this.#backdropEl.setAttribute("data-neo-open", "");
-		} else {
-			this.#backdropEl.removeAttribute("data-neo-open");
-		}
+		this.#ensureBackdrop().toggleAttribute("data-neo-open", this.hasAttribute("open") && this.#isOverlayMode);
 	}
 
 	// Gives every child element and non-blank text node its own wrapper and

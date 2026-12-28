@@ -131,15 +131,29 @@ code {
 	min-height: 100dvh;
 	align-items: flex-start;
 	--app-settings-width: clamp(18rem, 82vw, 24rem);
+	--app-settings-room: var(--app-settings-width);
+}
+
+/* settingsPanelBootstrap in site.templ sets it if the user left the panel closed. */
+[data-settings-closed] .app-shell {
+	--app-settings-room: 0px;
 }
 
 /* The settings panel ends the HTML, and a first load paints the page
- * before the parser reaches it. Hold the column the panel opens into,
- * or the main column narrows when it arrives. 70rem is the panel's
- * overlay-breakpoint, above which it starts open. */
-@media (width > 70rem) {
-	.app-shell:not(:has(> #app-settings-panel)) > .app-shell-main {
-		margin-inline-end: var(--app-settings-width);
+ * before the parser reaches it. The main column always leaves room for the
+ * panel, and the panel's negative margin takes that room back, which also
+ * lets the column grow when the panel closes. 70rem is the panel's
+ * overlay-breakpoint, above which it is a column. Paper can be wider than
+ * that while the panel is still an overlay, hence `screen`.
+ * `:has(#app-settings-panel)` would make Chrome restyle more elements on
+ * every insert in the page. */
+@media screen and (width > 70rem) {
+	.app-shell-main {
+		margin-inline-end: var(--app-settings-room);
+	}
+
+	.app-settings-sidebar {
+		margin-inline-start: calc(-1 * var(--app-settings-room));
 	}
 }
 
@@ -162,6 +176,56 @@ code {
 	flex-direction: column;
 	min-width: 0;
 	height: 100dvh;
+}
+
+/* Print only the content, at its full height. A box that is 1 screen high
+ * and scrolls or clips would end the print after the first sheet. */
+@media print {
+	html,
+	body,
+	.app-shell-main {
+		/* WebKit takes 100vw from the window, not from the sheet. */
+		width: auto;
+		height: auto;
+	}
+
+	html,
+	body,
+	.main-viewport {
+		overflow: visible;
+	}
+
+	.app-shell {
+		min-height: 0;
+	}
+
+	/* Chrome moves a whole flex column to the next sheet when 1 of its
+	 * items doesn't fit, which can leave the first sheet empty. */
+	.app-shell,
+	.app-shell-main,
+	section.demo {
+		display: block;
+	}
+
+	/* The sheet has its own margins. */
+	.main-viewport > #app-main {
+		padding-block: 0;
+	}
+
+	.demo-frame {
+		break-inside: avoid;
+	}
+
+	/* A margin that doesn't fit on the last sheet adds an empty one. */
+	section.demo:last-of-type > :last-child {
+		margin-block-end: 0;
+	}
+
+	.skip-link,
+	.app-bar,
+	.app-shell > :not(.app-shell-main) {
+		display: none;
+	}
 }
 
 /* Single source for the shell-row height (app bar + sidebar header).
@@ -229,6 +293,12 @@ code {
 @media not (max-width: 70rem) {
 	.app-settings-sidebar:not(:defined)[overlay-breakpoint] {
 		display: flex;
+	}
+
+	[data-settings-closed] .app-settings-sidebar:not(:defined) {
+		width: 0;
+		max-width: 0;
+		border-width: 0;
 	}
 }
 
@@ -1175,7 +1245,7 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 	 * transparent so the wrapper's dot grid shows through and stays
 	 * visible in any slack space the user opens up by dragging. */
 	background: transparent;
-	& .card-deck-example {
+	&.card-deck-example {
 		padding: 0;
 	}
 }
@@ -1243,6 +1313,17 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 .component-playground-menu,
 .component-playground-sim-warning {
 	flex: 0 0 auto;
+}
+
+/* `display: contents` keeps the menu row's flex gap between icon and label. */
+.component-playground-menu-start,
+.component-playground-menu-pause {
+	display: contents;
+}
+
+site-playground[autoplay] .component-playground-menu-start,
+site-playground:not([autoplay]) .component-playground-menu-pause {
+	display: none;
 }
 
 /* The warning trigger sits inside a neo-popover wrapper. Make the
@@ -1323,7 +1404,7 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 }
 
 .component-playground-state-name:not([contenteditable]):focus-visible {
-	box-shadow: 0 0 0 2px var(--accent);
+	box-shadow: 0 0 0 var(--neo-focus-ring-width) var(--neo-focus-ring);
 }
 
 .component-playground-state-name[contenteditable="plaintext-only"] {
@@ -2197,8 +2278,8 @@ neo-tabs[easing][exit-animation="tabs-tilt"]:state(backward)
 	color: var(--accent);
 	vertical-align: baseline;
 	&:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
+		outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+		outline-offset: 0;
 		border-radius: 0.25rem;
 	}
 	& > .component-link-name {
@@ -2449,8 +2530,8 @@ neo-tabs[easing][exit-animation="tabs-tilt"]:state(backward)
 }
 
 .keys-demo:focus-visible {
-	outline: 2px solid var(--neo-focus-ring, color-mix(in srgb, var(--page-fg) 50%, transparent));
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+	outline-offset: 0;
 }
 
 .keys-demo p {
@@ -2517,7 +2598,7 @@ neo-tabs[easing][exit-animation="tabs-tilt"]:state(backward)
 /* WebKit keeps a :not(:defined) animation running on a host whose upgrade
  * attaches a shadow root. An explicit `animation` on the defined host cancels it.
  * Add every shadow host a skeleton below animates. */
-:is(neo-slider, neo-slider-range, neo-progress, neo-tree, neo-textinput):defined {
+:is(neo-slider, neo-slider-range, neo-progress):defined {
 	animation: none;
 }
 
@@ -2558,51 +2639,6 @@ neo-switch:not(:defined) {
 /* The /slider/ value-bar example lays its header over the rail. */
 neo-slider.slider-value-bar-pg:not(:defined)::before {
 	display: none;
-}
-
-/* Demo-frame source tabs are left out: the server renders their selected tab and
- * hidden panels, which the kit styles from the attributes, and they open on the Hide
- * tab, only the tab strip. The 8rem skeleton was 76px taller than that strip. */
-neo-tabs:not(:defined):not(.demo-frame-footer-tabs),
-neo-tree:not(:defined) {
-	display: block;
-	min-height: 8rem;
-	background: var(--neo-skeleton-bg);
-	border-radius: var(--neo-skeleton-radius);
-	animation: var(--neo-placeholder-animation);
-}
-neo-tabs:not(:defined):not(.demo-frame-footer-tabs) > *,
-neo-tree:not(:defined) > * {
-	display: none;
-}
-
-/* Tab parts: hide pre-upgrade so the stacked tablist + every panel doesn't flash
- * before <neo-tabs> upgrades and applies `hidden` to inactive panels. */
-neo-tabs:not(.demo-frame-footer-tabs) > neo-tablist:not(:defined),
-neo-tabs:not(.demo-frame-footer-tabs) > neo-tablist:not(:defined) neo-tab:not(:defined),
-neo-tabs:not(.demo-frame-footer-tabs) > neo-tabpanel:not(:defined) {
-	display: none;
-}
-
-/* Hide tree-items pre-upgrade so an undefined (flat) subtree under an
- * already-upgraded ancestor doesn't leak content the parent's `> *`
- * rule would otherwise miss. */
-neo-tree neo-tree-item:not(:defined) {
-	display: none;
-}
-
-/* Text input: the templ helper emits the inner <input> up front,
- * but pre-upgrade the field shows raw browser styling instead of the kit styling.
- * Cover with a same-sized placeholder. */
-neo-textinput:not(:defined) {
-	display: inline-block;
-	box-sizing: border-box;
-	width: var(--neo-input-min-width, 12rem);
-	height: 2.25rem;
-	background: var(--neo-skeleton-bg);
-	border-radius: var(--neo-textarea-radius, var(--page-radius, 0.25rem));
-	animation: var(--neo-placeholder-animation);
-	vertical-align: middle;
 }
 
 /* Theming preview + swatch grid. Vertical wrap-flex rows so each

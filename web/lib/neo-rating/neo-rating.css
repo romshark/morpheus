@@ -105,8 +105,8 @@ neo-rating:focus-visible {
 }
 
 neo-rating:focus-visible > [data-neo-rating-symbols] {
-	outline: 2px solid var(--accent, currentColor);
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+	outline-offset: 0;
 }
 
 neo-rating[size="sm"] {

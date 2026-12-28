@@ -38,11 +38,12 @@ export class NeoPagination extends HTMLElement {
 	// setPage()/reflect write `page` via setAttribute, which would otherwise
 	// re-enter render() through attributeChangedCallback.
 	#suppressAttrRender = false;
-	// An upgrade calls attributeChangedCallback before connectedCallback.
-	// Rendering then would replace the slot templates before #captureSlots reads them.
+	// Set on connect. Attributes and the page can change before that, and rendering
+	// then would replace the slot templates before #captureSlots reads them.
 	#ready = false;
-	#prevSlotHTML = DEFAULT_PREV_HTML;
-	#nextSlotHTML = DEFAULT_NEXT_HTML;
+	// null until #captureSlots reads them.
+	#prevSlotHTML: string | null = null;
+	#nextSlotHTML: string | null = null;
 	// Cached fit. Re-used across page / disabled changes so chip count
 	// (and host width) stay constant during navigation; cleared by
 	// resize or attribute changes that affect layout shape.
@@ -185,7 +186,10 @@ export class NeoPagination extends HTMLElement {
 		return Math.min(this.pages, Math.max(1, this.#pageValue));
 	}
 	set page(v: number) {
-		this.#pageValue = Math.max(1, Math.floor(v));
+		const n = Math.floor(v);
+		// No command, like an unparsable `page` attribute.
+		if (Number.isNaN(n)) return;
+		this.#pageValue = Math.max(1, n);
 		this.#reflectPage();
 		this.#render();
 	}
@@ -194,7 +198,8 @@ export class NeoPagination extends HTMLElement {
 	#reflectPage() {
 		this.#suppressAttrRender = true;
 		try {
-			this.setAttribute(ATTR_PAGE, String(this.page));
+			// `pages` can still follow before connect. Clamping to its default of 1 would lose the page.
+			this.setAttribute(ATTR_PAGE, String(this.#ready ? this.page : this.#pageValue));
 		} finally {
 			this.#suppressAttrRender = false;
 		}
@@ -213,15 +218,24 @@ export class NeoPagination extends HTMLElement {
 	}
 
 	#captureSlots() {
-		const prev = this.querySelector<HTMLTemplateElement>(":scope > template[data-neo-pagination-prev]");
-		const next = this.querySelector<HTMLTemplateElement>(":scope > template[data-neo-pagination-next]");
-		this.#prevSlotHTML = prev?.innerHTML ?? DEFAULT_PREV_HTML;
-		this.#nextSlotHTML = next?.innerHTML ?? DEFAULT_NEXT_HTML;
+		this.#prevSlotHTML = this.#slotHTML("prev", this.#prevSlotHTML, DEFAULT_PREV_HTML);
+		this.#nextSlotHTML = this.#slotHTML("next", this.#nextSlotHTML, DEFAULT_NEXT_HTML);
+	}
+
+	// Rendering removes the templates. While the rendered row is in place, as after
+	// a move, a missing template keeps its content instead of meaning the default.
+	// A cloneNode() copy starts with the row alone and reads the content off its buttons.
+	#slotHTML(part: "prev" | "next", current: string | null, fallback: string): string {
+		const mark = `[data-neo-pagination-${part}]`;
+		const template = this.querySelector<HTMLTemplateElement>(`:scope > template${mark}`);
+		if (template) return template.innerHTML;
+		if (!this.querySelector(":scope > [data-neo-pagination-page]")) return fallback;
+		return current ?? this.querySelector(`:scope > neo-button${mark}`)?.innerHTML ?? "";
 	}
 
 	setPage(p: number) {
 		const next = Math.min(this.pages, Math.max(1, Math.floor(p)));
-		if (next === this.page) return;
+		if (Number.isNaN(next) || next === this.page) return;
 		this.#pageValue = next;
 		this.#reflectPage();
 		this.#render();
@@ -306,7 +320,7 @@ export class NeoPagination extends HTMLElement {
 		const html: string[] = [];
 		const label = (name: string, dflt: string, n?: number) => escapeAttr(labelAttr(this, name, dflt, n));
 
-		if (this.#prevSlotHTML !== "") {
+		if (this.#prevSlotHTML) {
 			const prevDisabled = disabled || page <= 1;
 			html.push(`<neo-button variant="ghost" data-neo-pagination-prev`);
 			if (prevDisabled) html.push(` disabled`);
@@ -329,7 +343,7 @@ export class NeoPagination extends HTMLElement {
 			html.push(`>${s}</neo-button>`);
 		}
 
-		if (this.#nextSlotHTML !== "") {
+		if (this.#nextSlotHTML) {
 			const nextDisabled = disabled || page >= pages;
 			html.push(`<neo-button variant="ghost" data-neo-pagination-next`);
 			if (nextDisabled) html.push(` disabled`);
@@ -348,6 +362,7 @@ export class NeoPagination extends HTMLElement {
 	}
 
 	#render() {
+		if (!this.#ready) return;
 		if (this.#appliedSibling !== null && this.#appliedBoundary !== null) {
 			this.#renderWith(this.#appliedSibling, this.#appliedBoundary);
 			return;

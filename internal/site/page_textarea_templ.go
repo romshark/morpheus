@@ -449,7 +449,7 @@ var textareaDoc = ComponentDoc{
 		{Name: "value", Type: "string", Observed: true,
 			Description: templ.Raw("Field value, not the light-DOM text content. Writes update the field live unless it has focus. <code>value=\"\"</code> clears; an absent attribute leaves the current value untouched.")},
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Disable the field. The host shows the disabled state and forwards it to the native field.")},
+			Description: templ.Raw("Disable the field. The host shows the disabled state and forwards it to the native field. Any value disables it, as on a native field, <code>false</code> included.")},
 		{Name: "size", Type: `"sm" | "lg"`,
 			Description: templ.Raw("Control-size step: <code>sm</code> compact, <code>lg</code> large. Omit for the default size.")},
 		{Name: "scale-horizontal", Type: "boolean", Default: "false", Observed: true,
@@ -461,7 +461,7 @@ var textareaDoc = ComponentDoc{
 		{Name: "auto-resize-height", Type: "boolean | length", Default: "false", Observed: true,
 			Description: templ.Raw("Auto-grow the field on the Y axis. Bare attribute grows without limit; a CSS length value caps the height.")},
 		{Name: "(native passthrough)", Type: "none",
-			Description: templ.Raw("<code>rows</code>, <code>cols</code>, <code>placeholder</code>, <code>maxlength</code>, <code>readonly</code>, <code>disabled</code>, <code>required</code>, <code>wrap</code>, <code>aria-*</code>, ... are forwarded to the field. <code>name</code> submits via the form-associated host.")},
+			Description: templ.Raw("<code>rows</code>, <code>cols</code>, <code>placeholder</code>, <code>maxlength</code>, <code>readonly</code>, <code>disabled</code>, <code>required</code>, <code>wrap</code>, <code>aria-*</code>, ... are forwarded to the field. <code>name</code> submits via the form-associated host. Any <code>readonly</code> value turns off validation, <code>false</code> included.")},
 	},
 	Events: []DocEvent{
 		{Name: "input", URL: W3CEventURL("input"), Bubbles: true,

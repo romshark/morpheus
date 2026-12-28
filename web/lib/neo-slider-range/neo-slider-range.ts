@@ -5,6 +5,7 @@
 
 import { boolAttr } from "../command";
 import { isRTL, logicalArrow } from "../direction";
+import { FieldName, NAME_ATTRS, wrappingLabel } from "../field-name";
 import { setState } from "../internal-state";
 import {
 	collectMarks,
@@ -12,6 +13,7 @@ import {
 	type MarkSpec,
 	markValueNearPointer,
 	measureMarkLabelOverlaps,
+	observeMarks,
 	renderMarks as renderMarkRail,
 	syncHoveredMarkLabel,
 	syncActiveMarkLabelVisibility as syncMarkLabelVisibility,
@@ -19,7 +21,8 @@ import {
 import tooltipCss from "../neo-tooltip/tooltip-pill.css";
 import { num } from "../num";
 import { scopeCssToHost, setTextInPlace } from "../shadow-utils";
-import { decimalDigits, snapToGrid, stepOnGrid } from "../step-grid";
+import { formatValue, hasDecimals, snapToGrid, stepOnGrid } from "../step-grid";
+import { caretToEnd, projectInsertion, selectText } from "../text-selection";
 import { TooltipController } from "../tooltip-controller";
 import sliderRangeCss from "./neo-slider-range.css";
 
@@ -71,9 +74,9 @@ export class NeoSliderRange extends HTMLElement {
 		ATTR_EASING,
 		ATTR_DISABLED,
 		ATTR_STATIC_MARKS,
-		// Observed so a runtime aria-label change refreshes the derived
+		// Observed so a runtime name change refreshes the derived
 		// min/max accessible names (see #syncAriaMeta).
-		"aria-label",
+		...NAME_ATTRS,
 	];
 
 	#rendered = false;
@@ -91,6 +94,8 @@ export class NeoSliderRange extends HTMLElement {
 	#outputEl: HTMLElement | null = null;
 	#valueMinEl: HTMLElement | null = null;
 	#valueMaxEl: HTMLElement | null = null;
+	// Whether the user edited each value field. A blur without an edit commits nothing.
+	#valueEdited: Record<Side, boolean> = { min: false, max: false };
 	#unitEl: HTMLElement | null = null;
 	#trackEl: HTMLElement | null = null;
 	#fillEl: HTMLElement | null = null;
@@ -134,6 +139,15 @@ export class NeoSliderRange extends HTMLElement {
 	#markLayoutFrame: number | null = null;
 
 	#internals: ElementInternals;
+	#accName = "";
+	#fieldName = new FieldName(
+		this,
+		() => wrappingLabel(this),
+		(name) => {
+			this.#accName = name;
+			this.#syncAriaMeta();
+		},
+	);
 
 	constructor() {
 		super();
@@ -141,6 +155,7 @@ export class NeoSliderRange extends HTMLElement {
 	}
 
 	connectedCallback() {
+		this.#fieldName.queue();
 		if (!this.shadowRoot) {
 			const root = this.attachShadow({ mode: "open" });
 			root.adoptedStyleSheets = [SHEET];
@@ -171,6 +186,7 @@ export class NeoSliderRange extends HTMLElement {
 	}
 
 	disconnectedCallback() {
+		this.#fieldName.disconnect();
 		this.#endDrag();
 		window.removeEventListener("scroll", this.#invalidateDragRect, true);
 		window.removeEventListener("resize", this.#invalidateDragRect);
@@ -205,10 +221,8 @@ export class NeoSliderRange extends HTMLElement {
 	// won't touch the shadow. This observer re-collects and re-renders the rail.
 	// The rendered internals themselves are shadow-only and never wiped.
 	#observeChildren() {
-		if (this.#childObserver) return;
-		this.#childObserver = new MutationObserver((mutations) => {
+		this.#childObserver ??= observeMarks(this, MARK_CFG, () => {
 			if (!this.#rendered) return;
-			if (!this.#markSourceChanged(mutations)) return;
 			this.#captureUserContent();
 			this.#renderMarks();
 			// Apply the current values to the fresh dots/labels. A marks-only
@@ -216,34 +230,6 @@ export class NeoSliderRange extends HTMLElement {
 			// #syncValues and the active state would wait until the first interaction.
 			this.#syncValues();
 		});
-		this.#childObserver.observe(this, {
-			childList: true,
-			subtree: true,
-			characterData: true,
-			attributes: true,
-		});
-	}
-
-	#markSourceChanged(mutations: MutationRecord[]): boolean {
-		for (const mutation of mutations) {
-			if (mutation.type === "childList") {
-				if (mutation.target === this || this.#nodeWithinMark(mutation.target)) return true;
-				continue;
-			}
-			if (mutation.type === "characterData") {
-				if (this.#nodeWithinMark(mutation.target)) return true;
-				continue;
-			}
-			if (mutation.type === "attributes") {
-				if (mutation.attributeName === MARK_CFG.markAttr || this.#nodeWithinMark(mutation.target)) return true;
-			}
-		}
-		return false;
-	}
-
-	#nodeWithinMark(node: Node): boolean {
-		const el = node instanceof Element ? node : node.parentElement;
-		return el?.closest(`[${MARK_CFG.markAttr}]`) !== null;
 	}
 
 	attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null) {
@@ -252,7 +238,7 @@ export class NeoSliderRange extends HTMLElement {
 			this.#syncLabel();
 			this.#syncHeaderVisibility();
 			this.#syncAriaMeta();
-		} else if (name === "aria-label") this.#syncAriaMeta();
+		} else if (NAME_ATTRS.includes(name)) this.#fieldName.queue();
 		else if (name === ATTR_UNIT) this.#syncUnit();
 		else if (name === ATTR_HIDE_VALUE) {
 			this.#syncValueVisibility();
@@ -287,9 +273,8 @@ export class NeoSliderRange extends HTMLElement {
 			// Ignore a write equal to this thumb's current value.
 			// A 2-way binding echoes every input back into these attributes,
 			// which would otherwise re-run the sync.
-			const dflt = side === "min" ? this.min : this.max;
-			const parsed = this.#clampToRail(num(newValue, dflt));
 			const cur = side === "min" ? this.#valueMinIntent : this.#valueMaxIntent;
+			const parsed = this.#clampToRail(num(newValue, cur));
 			if (parsed === cur) return;
 			if (side === "min") this.#valueMinIntent = parsed;
 			else this.#valueMaxIntent = parsed;
@@ -324,11 +309,17 @@ export class NeoSliderRange extends HTMLElement {
 	}
 
 	set valueMin(v: number) {
-		this.#writeValue("min", this.#clampSnap(v, this.min, this.max));
+		const n = Number(v);
+		// No command, like an unparsable attribute.
+		if (!Number.isFinite(n)) return;
+		this.#writeValue("min", this.#clampSnap(n, this.min, this.max));
 	}
 
 	set valueMax(v: number) {
-		this.#writeValue("max", this.#clampSnap(v, this.min, this.max));
+		const n = Number(v);
+		// No command, like an unparsable attribute.
+		if (!Number.isFinite(n)) return;
+		this.#writeValue("max", this.#clampSnap(n, this.min, this.max));
 	}
 
 	// Adopt this thumb's attribute into its intent. Called from connect
@@ -339,7 +330,9 @@ export class NeoSliderRange extends HTMLElement {
 		const attr = side === "min" ? ATTR_VALUE_MIN : ATTR_VALUE_MAX;
 		const dflt = side === "min" ? this.min : this.max;
 		const raw = this.getAttribute(attr);
-		const v = this.#clampToRail(raw === null ? dflt : num(raw, dflt));
+		// An unparsable attribute keeps the value on a re-connect.
+		const kept = !this.#rendered ? dflt : side === "min" ? this.#valueMinIntent : this.#valueMaxIntent;
+		const v = this.#clampToRail(raw === null ? dflt : num(raw, kept));
 		if (side === "min") this.#valueMinIntent = v;
 		else this.#valueMaxIntent = v;
 	}
@@ -432,8 +425,8 @@ export class NeoSliderRange extends HTMLElement {
 			this.#trackEl.appendChild(this.#thumbMinEl);
 			this.#trackEl.appendChild(this.#thumbMaxEl);
 		} else {
-			const min = this.#wrapTooltip(this.#thumbMinEl, this.valueMin);
-			const max = this.#wrapTooltip(this.#thumbMaxEl, this.valueMax);
+			const min = this.#wrapTooltip(this.#thumbMinEl, "min");
+			const max = this.#wrapTooltip(this.#thumbMaxEl, "max");
 			this.#tooltipMinEl = min.host;
 			this.#tooltipMaxEl = max.host;
 			this.#tooltipMinCtrl = min.ctrl;
@@ -605,6 +598,9 @@ export class NeoSliderRange extends HTMLElement {
 		el.setAttribute("role", "spinbutton");
 		el.setAttribute("tabindex", "0");
 		el.addEventListener("beforeinput", (e: Event) => this.#onValueBeforeInput(e as InputEvent, side));
+		el.addEventListener("input", () => {
+			this.#valueEdited[side] = true;
+		});
 		el.addEventListener("keydown", (e: Event) => this.#onValueKeyDown(e as KeyboardEvent, side));
 		el.addEventListener("blur", () => this.#onValueBlur(side));
 		el.addEventListener("focus", () => this.#onValueFocus(side));
@@ -634,13 +630,13 @@ export class NeoSliderRange extends HTMLElement {
 	// Build a [data-neo-tooltip-host] wrapping the thumb and its controller.
 	// Both are returned so #render assigns the fields where the control-flow
 	// analysis can see it (the caller wires connect()).
-	#wrapTooltip(thumb: HTMLElement, initialValue: number): { host: HTMLElement; ctrl: TooltipController } {
+	#wrapTooltip(thumb: HTMLElement, side: Side): { host: HTMLElement; ctrl: TooltipController } {
 		const tip = document.createElement("div");
 		tip.setAttribute("data-neo-tooltip-host", "");
 		tip.setAttribute("placement", "top");
 		tip.setAttribute("hover-open-delay", "0");
 		tip.setAttribute("data-neo-slider-thumb-host", "");
-		tip.setAttribute("text", formatNumber(initialValue, this.step));
+		tip.setAttribute("text", this.#formatValue(side));
 		tip.appendChild(thumb);
 		return { host: tip, ctrl: new TooltipController(tip) };
 	}
@@ -672,7 +668,7 @@ export class NeoSliderRange extends HTMLElement {
 		const orientation = this.#isVertical() ? "vertical" : "horizontal";
 		const min = String(this.min);
 		const max = String(this.max);
-		const labelText = this.getAttribute(ATTR_LABEL) || this.getAttribute("aria-label") || "";
+		const labelText = this.getAttribute(ATTR_LABEL) || this.#accName;
 		const minName = labelText ? `${labelText} minimum` : "Minimum";
 		const maxName = labelText ? `${labelText} maximum` : "Maximum";
 		if (this.#thumbMinEl) {
@@ -817,17 +813,15 @@ export class NeoSliderRange extends HTMLElement {
 		const min = this.min;
 		const max = this.max;
 		const span = max - min;
-		const step = this.step;
-		const loFmt = formatNumber(lo, step);
-		const hiFmt = formatNumber(hi, step);
+		const loFmt = this.#formatValue("min");
+		const hiFmt = this.#formatValue("max");
 
 		// `document.activeElement` retargets to the host because the value
 		// fields live in the shadow. Read focus from the shadow root to avoid
 		// stomping the user's typing.
 		const active = this.shadowRoot?.activeElement;
-		// In-place text update avoids orphaning a text node every drag frame.
-		if (this.#valueMinEl && active !== this.#valueMinEl) setTextInPlace(this.#valueMinEl, loFmt);
-		if (this.#valueMaxEl && active !== this.#valueMaxEl) setTextInPlace(this.#valueMaxEl, hiFmt);
+		if (active !== this.#valueMinEl) this.#writeValueText("min", loFmt);
+		if (active !== this.#valueMaxEl) this.#writeValueText("max", hiFmt);
 
 		// Value-dependent ARIA only; the static rest (orientation, min/max, label)
 		// is in #syncAriaMeta. The editable spinbutton spans cross-couple their bounds.
@@ -968,6 +962,19 @@ export class NeoSliderRange extends HTMLElement {
 		return boolAttr(this, ATTR_STATIC_MARKS, false) ? [] : this.#marks;
 	}
 
+	#formatValue(side: Side): string {
+		const v = side === "min" ? this.valueMin : this.valueMax;
+		return formatValue(v, this.min, this.step, this.max, this.#stops());
+	}
+
+	#writeValueText(side: Side, text = this.#formatValue(side)) {
+		const el = side === "min" ? this.#valueMinEl : this.#valueMaxEl;
+		if (!el) return;
+		this.#valueEdited[side] = false;
+		// In-place text update avoids orphaning a text node every drag frame.
+		setTextInPlace(el, text);
+	}
+
 	#commit(side: Side, v: number, kind: "input" | "change", opts: { snap?: boolean } = {}): Side {
 		const beforeLo = this.valueMin;
 		const beforeHi = this.valueMax;
@@ -1031,17 +1038,13 @@ export class NeoSliderRange extends HTMLElement {
 	}
 
 	#allowsDecimal(): boolean {
-		return this.step % 1 !== 0;
+		return hasDecimals(this.min, this.step, this.max, this.#stops());
 	}
 
 	#onValueFocus = (side: Side) => {
 		const el = side === "min" ? this.#valueMinEl : this.#valueMaxEl;
 		if (!el) return;
-		const r = document.createRange();
-		r.selectNodeContents(el);
-		const sel = window.getSelection();
-		sel?.removeAllRanges();
-		sel?.addRange(r);
+		selectText(el);
 	};
 
 	#onValueBeforeInput = (e: InputEvent, side: Side) => {
@@ -1058,7 +1061,7 @@ export class NeoSliderRange extends HTMLElement {
 		}
 		const el = side === "min" ? this.#valueMinEl : this.#valueMaxEl;
 		if (!el) return;
-		const next = projectInsertion(el, data);
+		const next = projectInsertion(el, e, data);
 		if (!this.#isPartialNumber(next)) e.preventDefault();
 	};
 
@@ -1092,8 +1095,7 @@ export class NeoSliderRange extends HTMLElement {
 			el?.blur();
 		} else if (e.key === "Escape") {
 			e.preventDefault();
-			const v = side === "min" ? this.valueMin : this.valueMax;
-			if (el) el.textContent = formatNumber(v, this.step);
+			this.#writeValueText(side);
 			el?.blur();
 		} else if (e.key === "ArrowUp") {
 			e.preventDefault();
@@ -1120,25 +1122,23 @@ export class NeoSliderRange extends HTMLElement {
 	#refreshValueText(side: Side) {
 		const el = side === "min" ? this.#valueMinEl : this.#valueMaxEl;
 		if (!el) return;
-		const v = side === "min" ? this.valueMin : this.valueMax;
-		el.textContent = formatNumber(v, this.step);
-		const r = document.createRange();
-		r.selectNodeContents(el);
-		r.collapse(false);
-		const sel = window.getSelection();
-		sel?.removeAllRanges();
-		sel?.addRange(r);
+		this.#writeValueText(side);
+		caretToEnd(el);
 	}
 
 	#onValueBlur = (side: Side) => {
 		const el = side === "min" ? this.#valueMinEl : this.#valueMaxEl;
 		const raw = (el?.textContent ?? "").trim();
 		const parsed = Number(raw);
-		if (raw === "" || !Number.isFinite(parsed)) {
-			const v = side === "min" ? this.valueMin : this.valueMax;
-			if (el) el.textContent = formatNumber(v, this.step);
+		const value = side === "min" ? this.valueMin : this.valueMax;
+		// An unedited text can be rounded, or older than a value set meanwhile.
+		// Committing the exact value again could snap it, because a set value may be off the step.
+		if (!this.#valueEdited[side] || raw === "" || !Number.isFinite(parsed) || parsed === value) {
+			this.#writeValueText(side);
 			return;
 		}
+		// Switching windows blurs a field that stays the active element, which the sync doesn't rewrite.
+		this.#valueEdited[side] = false;
 		this.#commit(side, parsed, "change");
 	};
 
@@ -1410,41 +1410,6 @@ function readMarkValue(el: Element): number | null {
 	if (raw === null) return null;
 	const v = Number(raw);
 	return Number.isFinite(v) ? v : null;
-}
-
-function formatNumber(v: number, step: number): string {
-	return v.toFixed(decimalDigits(step));
-}
-
-function projectInsertion(el: HTMLElement, insert: string): string {
-	const text = el.textContent ?? "";
-	const sel = window.getSelection();
-	if (!sel || sel.rangeCount === 0) return text + insert;
-	const r = sel.getRangeAt(0);
-	if (!el.contains(r.startContainer) && el !== r.startContainer) {
-		return text + insert;
-	}
-	const start = textOffset(el, r.startContainer, r.startOffset);
-	const end = textOffset(el, r.endContainer, r.endOffset);
-	return text.slice(0, start) + insert + text.slice(end);
-}
-
-function textOffset(root: HTMLElement, node: Node, offset: number): number {
-	if (node === root) {
-		let n = 0;
-		for (let i = 0; i < offset && i < root.childNodes.length; i++) {
-			n += root.childNodes[i].textContent?.length ?? 0;
-		}
-		return n;
-	}
-	let n = 0;
-	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-	while (walker.nextNode()) {
-		const t = walker.currentNode as Text;
-		if (t === node) return n + offset;
-		n += t.textContent?.length ?? 0;
-	}
-	return n;
 }
 
 if (!customElements.get("neo-slider-range")) {

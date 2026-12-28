@@ -150,7 +150,7 @@ func resizableRenderAttrs(attrs templ.Attributes) templ.Attributes {
 
 	var b strings.Builder
 	for _, attr := range resizableSizeAttrs {
-		value, ok := resizableAttrString(attrs[attr])
+		value, ok := attrString(attrs[attr])
 		if !ok {
 			continue
 		}
@@ -164,7 +164,7 @@ func resizableRenderAttrs(attrs templ.Attributes) templ.Attributes {
 		return attrs
 	}
 
-	if style, ok := resizableAttrString(attrs["style"]); ok {
+	if style, ok := attrString(attrs["style"]); ok {
 		out["style"] = appendCSS(style, b.String())
 	} else {
 		out["style"] = b.String()
@@ -172,7 +172,7 @@ func resizableRenderAttrs(attrs templ.Attributes) templ.Attributes {
 	return out
 }
 
-func resizableAttrString(v any) (string, bool) {
+func attrString(v any) (string, bool) {
 	switch v := v.(type) {
 	case string:
 		return strings.TrimSpace(v), strings.TrimSpace(v) != ""

@@ -928,7 +928,7 @@ func PageOTP(morpheusVersion string) templ.Component {
 var otpDoc = ComponentDoc{
 	Attributes: []DocAttribute{
 		{Name: "mask", Type: "string", Default: `"######"`, Observed: true,
-			Description: templ.Raw(`1 box per slot, in the <a href="` + href.PageTextInput() + `#reference"><code>&lt;neo-textinput&gt;</code> mask</a> grammar. Other characters become separators, and a space becomes a gap. <code>\</code> makes a slot character a separator, as in <code>##\###</code>.`)},
+			Description: templ.Raw(`1 box per slot, in the <a href="` + href.PageTextInput() + `#reference"><code>&lt;neo-textinput&gt;</code> mask</a> grammar. Other characters become separators, and a space becomes a gap. <code>\</code> makes a slot character a separator, as in <code>##\###</code>. Before upgrade, 1 child <code>&lt;span data-neo-otp-preview aria-hidden="true"&gt;</code> per mask character shows the boxes. Its value is empty for a box and the character for a separator.`)},
 		{Name: "value", Type: "string", Reflected: true, Observed: true,
 			Description: templ.Raw("Typed characters, without separators. Setting it fills or clears the field, even while focused.")},
 		{Name: "name", Type: "string",
@@ -942,9 +942,9 @@ var otpDoc = ComponentDoc{
 		{Name: "size", Type: `"sm" | "lg"`,
 			Description: templ.Raw("Control size. Omit for the default.")},
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Not interactive and left out of form data.")},
+			Description: templ.Raw("Not interactive and left out of form data. Any value disables it, as on a native field, <code>false</code> included.")},
 		{Name: "readonly", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Focusable and submitted, but not editable.")},
+			Description: templ.Raw("Focusable and submitted, but not editable. Any value turns off validation, <code>false</code> included.")},
 		{Name: "required", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Requires a value. A partly filled field is always invalid.")},
 		{Name: "dir", Type: `"ltr" | "rtl"`, Default: `"ltr"`, Observed: true,

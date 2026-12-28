@@ -172,18 +172,19 @@ export class NeoColorField extends HTMLElement {
 	}
 
 	set value(v: string | null) {
-		if (v == null) this.removeAttribute("value");
-		else this.setAttribute("value", v);
+		this.setAttribute("value", v ?? DEFAULT_VALUE);
 	}
 
 	attributeChangedCallback(name: string) {
 		if (!this.#ready || this.#syncingValue) return;
 		const currentColor = hsvToHex(this.#hueValue, this.#xValue, 100 - this.#yValue);
+		// A morph whose markup lacks `value` or `hue` keeps the user's color.
+		const stripped = !this.hasAttribute(name) && name !== "disabled";
 		// During a drag, the host reflects `value` and consumers may echo it
 		// straight back through data bindings. Near the bottom edge many x
 		// positions collapse to the same black hex value. Reparsing that
 		// echoed value would erase saturation and jump the handle left.
-		if (this.#active && name === "value") return;
+		if (this.#active && name === "value" && !stripped) return;
 		if (name === "value" && this.getAttribute("value") === currentColor) {
 			return;
 		}
@@ -192,15 +193,15 @@ export class NeoColorField extends HTMLElement {
 		// focused host even though `sync` re-adds it. Capture focus now and
 		// restore it once the morph settles so keyboard control survives.
 		const hadFocus = this === this.ownerDocument.activeElement;
-		if (name === "value") {
+		if (name === "value" && !stripped) {
 			const hsv = parseValue(this.getAttribute("value") || DEFAULT_VALUE);
 			if (!this.hasAttribute("hue")) this.#hueValue = hsv.h;
 			this.#xValue = hsv.s;
 			this.#yValue = 100 - hsv.v;
-		} else if (name === "hue") {
+		} else if (name === "hue" && !stripped) {
 			this.#hueValue = clampHue(Number(this.getAttribute("hue")));
 		}
-		this.#sync(false);
+		this.#sync(stripped && name === "value");
 		if (hadFocus) this.#restoreFocusAfterMorph();
 	}
 

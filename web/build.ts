@@ -4,10 +4,10 @@
 // TypeScript (the kit -> ../min/bundle.js, the bundle builder ->
 // ../min/bundlebuilder.min.js and ../min/brotli_worker.js, the landing-page
 // graph -> ../min/bundle_graph.js, the landing-page bundle ->
-// ../min/landing.js, the docs UI bundle -> ../min/site_docs.js, the
-// CodeMirror loader -> ../min/site_codemirror_loader.js and the editor
-// bundle -> ../min/site_codemirror.js), then minifies every top-level CSS
-// entry in ../internal/site/static/ into ../min/. Local @imports
+// ../min/landing.js and ../min/matrix_rain_worker.js, the docs UI bundle ->
+// ../min/site_docs.js, the CodeMirror loader -> ../min/site_codemirror_loader.js
+// and the editor bundle -> ../min/site_codemirror.js), then minifies every
+// top-level CSS entry in ../internal/site/static/ into ../min/. Local @imports
 // (including morpheus/*.css modules) are bundled into their top-level entry.
 //
 // /min/ at the repo root is the tracked deliverable directory. Every
@@ -159,6 +159,13 @@ async function buildJS() {
 		entryPoints: ["site/landing.ts"],
 		outfile: path.join(MIN_DIR, "landing.js"),
 		external: ["/static/datasim.js"],
+	});
+
+	// The worker of <matrix-rain>, which loads it from next to landing.js.
+	esbuild.buildSync({
+		...commonBuildOptions,
+		entryPoints: ["site/matrix-rain-worker.ts"],
+		outfile: path.join(MIN_DIR, "matrix_rain_worker.js"),
 	});
 
 	// Docs UI shell: playground and command palette. The CodeMirror graph

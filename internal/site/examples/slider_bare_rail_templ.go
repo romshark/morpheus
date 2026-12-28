@@ -34,6 +34,7 @@ func SliderBareRail() templ.Component {
 			Step:      neo.Set(5.0),
 			Value:     neo.Set(60.0),
 			HideValue: neo.Set(true),
+			AriaLabel: neo.Set("Volume"),
 			Marks: []neo.SliderMark{
 				{Value: 0, Label: "0"},
 				{Value: 50, Label: "50"},

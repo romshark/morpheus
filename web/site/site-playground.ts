@@ -121,10 +121,8 @@ class SitePlayground extends HTMLElement {
 		// Autoplay off by default; opt in via the `autoplay` attribute. A
 		// single state has nothing to cycle. #visibilityObserver starts it
 		// once the playground is in view.
-		if (this.hasAttribute("autoplay") && this.#states.length > 1) {
-			this.#autoplayWanted = true;
-			this.querySelector(".component-playground-play")?.setAttribute("pressed", "");
-		}
+		this.#autoplayWanted = this.hasAttribute("autoplay") && this.#states.length > 1;
+		this.#syncPlayControls();
 		this.#visibilityObserver = new IntersectionObserver(this.#onVisibilityChange);
 		this.#visibilityObserver.observe(this);
 	}
@@ -496,10 +494,17 @@ class SitePlayground extends HTMLElement {
 
 	#toggleAutoplay(): void {
 		this.#autoplayWanted = !this.#autoplayWanted;
-		this.querySelector(".component-playground-play")?.toggleAttribute("pressed", this.#autoplayWanted);
+		this.#syncPlayControls();
 		// Switching on arms a fresh full-duration interval; don't jump to
 		// the next state right away.
 		this.#syncAutoplay();
+	}
+
+	// The overflow menu's play row picks its label by the host's `autoplay`.
+	// <neo-toggle> keeps its state when `pressed` is absent, hence the explicit "false".
+	#syncPlayControls(): void {
+		this.toggleAttribute("autoplay", this.#autoplayWanted);
+		this.querySelector(".component-playground-play")?.setAttribute("pressed", String(this.#autoplayWanted));
 	}
 
 	// Reconcile the running timer with intent + visibility. Start always

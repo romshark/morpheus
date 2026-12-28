@@ -32,6 +32,16 @@
 	flex-basis: 0;
 }
 
+/* Before upgrade the sidebar overlays below the kit's 50rem threshold. */
+@container neo-sidebar-shell (max-width: 50rem) {
+	.sb-shell > neo-resizable:has(> neo-sidebar:not(:defined)) {
+		width: 0 !important;
+		min-width: 0 !important;
+		max-width: 0 !important;
+		flex-basis: 0;
+	}
+}
+
 .sb-shell .sb-main {
 	flex: 1 1 auto;
 	display: flex;

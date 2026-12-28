@@ -395,6 +395,7 @@ templ lfStageFigure(num, title, desc, html string, current bool) {
 				<div data-neo-card-media class="lf-stage-media">
 					<site-codemirror language="html" readonly>
 						<template>{ html }</template>
+						<pre class="site-codemirror-fallback" aria-hidden="true">{ html }</pre>
 					</site-codemirror>
 				</div>
 				<figcaption>
@@ -468,6 +469,7 @@ templ landingTemplWrappers() {
 				</figcaption>
 				<site-codemirror language="go" readonly>
 					<template>{ lfTemplComboboxSource }</template>
+					<pre class="site-codemirror-fallback" aria-hidden="true">{ lfTemplComboboxSource }</pre>
 				</site-codemirror>
 			</figure>
 		</neo-card>
@@ -722,6 +724,7 @@ templ landingCustomCode(source, signal string) {
 		>
 			<site-codemirror language="html" readonly>
 				<template>{ source }</template>
+				<pre class="site-codemirror-fallback" aria-hidden="true">{ source }</pre>
 			</site-codemirror>
 		</div>
 	}
@@ -907,7 +910,7 @@ templ landingAccessibility() {
 								"aria-label":              "Toggle sidebar",
 								"aria-controls":           "landing-a11y-demo-sidebar",
 								"aria-expanded":           "true",
-								"data-attr:aria-expanded": "$_lf_a11y_sidebar_open",
+								"data-attr:aria-expanded": "$_lf_a11y_sidebar_open ? 'true' : 'false'",
 								"data-on:click":           "$_lf_a11y_sidebar_open = !$_lf_a11y_sidebar_open",
 							}) {
 							@neo.Icon("menu")
@@ -1051,7 +1054,7 @@ templ landingAccessibility() {
 										@neo.ButtonAttrs(neo.ButtonOpts{Variant: neo.Set(neo.ButtonVariantGhost)}, templ.Attributes{
 											"data-neo-popover-trigger": "",
 											"type":                     "button",
-											"aria-label":               "About these settings",
+											"aria-label":               "Show more details about these settings",
 										}) {
 											@neo.Icon("info")
 											<span>Show more details</span>
@@ -1568,7 +1571,7 @@ templ lfThemeMode() {
 						"data-attr:pressed":         "$_lf_a11y_contrast ? 'true' : 'false'",
 						"data-on:neo-toggle-change": "$_lf_a11y_contrast = evt.detail.pressed",
 					}) {
-						@neo.Icon("eye")
+						@neo.Icon("contrast")
 					}
 				}
 			}
@@ -2099,7 +2102,6 @@ templ lfMusicPlayer() {
 						<neo-button
 							aria-label="Mute"
 							data-attr:aria-label="$_lf_music_volume === 0 ? ($_lf_music_vol_before_mute > 0 ? 'Unmute' : 'Muted') : 'Mute'"
-							data-attr:aria-pressed="$_lf_music_volume === 0"
 							data-attr:disabled="$_lf_music_volume === 0 && $_lf_music_vol_before_mute === 0"
 							data-on:click="
 								if ($_lf_music_volume === 0) {
@@ -2283,8 +2285,9 @@ templ lfChat() {
 							Placement:   neo.Set(neo.PlacementBottomEnd),
 							MinFitWidth: neo.Set("content"),
 						}, nil) {
-							<button type="button" data-neo-popover-trigger aria-label="Show all chat participants">
+							<button type="button" data-neo-popover-trigger>
 								+<span data-neo-avatars-overflow-count></span>
+								<span class="lf-visually-hidden">more, show all chat participants</span>
 							</button>
 							<neo-layout data-neo-popover-content class="lf-chat-roster" column>
 								<strong class="lf-chat-roster-title">7 Participants</strong>
@@ -2483,8 +2486,8 @@ templ lfSearchPalette() {
 						id="lf-search-help-trigger"
 						class="lf-search-help-trigger"
 						data-neo-popover-trigger
-						aria-label="Keyword help"
 					>
+						<span class="lf-visually-hidden">Keyword help</span>
 						@neo.KbdGroup() {
 							@neo.Kbd(neo.KbdOpts{Key: neo.Set("mod")})
 							@neo.Kbd(neo.KbdOpts{Key: neo.Set("i")})
@@ -2521,10 +2524,10 @@ templ lfSearchPalette() {
 
 templ lfSearchResult(id, icon, label string, active bool) {
 	<div id={ id } class="lf-search-item">
+		<span data-neo-sortable-handle class="lf-search-grip" aria-label={ "Reorder " + label }>
+			@neo.Icon("grip-vertical")
+		</span>
 		<neo-button variant="ghost" class={ lfSearchRowClass(active) }>
-			<span data-neo-sortable-handle class="neo-sortable-handle lf-search-grip">
-				@neo.Icon("grip-vertical")
-			</span>
 			@neo.Icon(icon)
 			<span>{ label }</span>
 			if active {
@@ -2787,7 +2790,6 @@ templ lfLogin() {
 							<neo-button
 								variant="ghost"
 								data-attr:aria-label="$_lf_login_pwshow ? 'Hide password' : 'Show password'"
-								data-attr:aria-pressed="$_lf_login_pwshow"
 								data-on:click="$_lf_login_pwshow = !$_lf_login_pwshow"
 							>
 								<span data-show="!$_lf_login_pwshow">
@@ -3029,7 +3031,7 @@ templ lfSkeleton() {
 			Placement: neo.Set(neo.PlacementBottom),
 			Hover:     neo.Set(true),
 		}) {
-			<neo-layout class="lf-skel-body" column data-neo-popover-trigger>
+			<neo-layout class="lf-skel-body" column data-neo-popover-trigger aria-label="Loading details">
 				<neo-layout class="lf-skel-head" align-items="center">
 					@neo.SkeletonAttrs(
 						neo.SkeletonOpts{Variant: neo.Set(neo.SkeletonVariantCircle)},
@@ -3070,16 +3072,24 @@ const lfLogEmptyExpr = "![[1,-52],[2,-34],[2,-22],[3,-11],[1,-4]].some(" +
 	"r => r[0] >= Number($_lf_logs_minlevel)" +
 	" && r[1] >= $_lf_logs_from && r[1] <= $_lf_logs_to)"
 
+// lfLogsFrom and lfLogsTo are the initial time window in minutes. [lfLogRow]
+// hides the rows outside of it on the server, because the list would shrink
+// and move the cards below once Datastar runs.
+const (
+	lfLogsFrom = -45
+	lfLogsTo   = -2
+)
+
+var lfLogsSignals = "{_lf_logs_minlevel: '1'" +
+	", _lf_logs_from: " + strconv.Itoa(lfLogsFrom) +
+	", _lf_logs_to: " + strconv.Itoa(lfLogsTo) +
+	", _lf_logs_tailing: true}"
+
 templ lfLogs() {
 	<neo-card
 		variant="elevated"
 		class="lf-card lf-logs"
-		data-signals="{
-			_lf_logs_minlevel: '1',
-			_lf_logs_from: -45,
-			_lf_logs_to: -2,
-			_lf_logs_tailing: true
-		}"
+		data-signals={ lfLogsSignals }
 	>
 		<div data-neo-card-inner>
 			<neo-layout class="lf-logs-head" align-items="center" justify-content="space-between" gap="sm">
@@ -3094,7 +3104,7 @@ templ lfLogs() {
 					size="sm"
 					variant="ghost"
 					aria-label="Toggle live tail"
-					data-attr:aria-pressed="$_lf_logs_tailing"
+					data-attr:aria-pressed="$_lf_logs_tailing ? 'true' : 'false'"
 					data-on:click="$_lf_logs_tailing = !$_lf_logs_tailing"
 				>
 					@neo.IconAttrs("pause", templ.Attributes{
@@ -3125,8 +3135,8 @@ templ lfLogs() {
 			@neo.SliderRangeAttrs(neo.SliderRangeOpts[float64]{
 				Min:       neo.Set(-60.0),
 				Max:       neo.Set(0.0),
-				ValueMin:  neo.Set(-45.0),
-				ValueMax:  neo.Set(-2.0),
+				ValueMin:  neo.Set[float64](lfLogsFrom),
+				ValueMax:  neo.Set[float64](lfLogsTo),
 				Label:     neo.Set("Range"),
 				Unit:      neo.Set("minutes"),
 				Easing:    neo.Set("240ms cubic-bezier(0.25, 1, 0.5, 1)"),
@@ -3138,12 +3148,12 @@ templ lfLogs() {
 			})
 			@neo.Elastic(neo.ElasticOpts{}) {
 				<ul class="lf-logs-list">
-					@lfLogRow("info", "1", "-52", "12:08", "auth: token refreshed for svc-sync")
-					@lfLogRow("warn", "2", "-34", "12:26", "http: slow upstream (820ms · /api/v2/jobs)")
-					@lfLogRow("warn", "2", "-22", "12:38", "cache: miss spike +42% on hot key")
-					@lfLogRow("error", "3", "-11", "12:49", "queue: saturated · 7 dropped")
-					@lfLogRow("info", "1", "-4", "12:56", "deploy: 3 instances ready")
-					<li class="lf-logs-empty" data-show={ lfLogEmptyExpr }>
+					@lfLogRow("info", "1", -52, "12:08", "auth: token refreshed for svc-sync")
+					@lfLogRow("warn", "2", -34, "12:26", "http: slow upstream (820ms · /api/v2/jobs)")
+					@lfLogRow("warn", "2", -22, "12:38", "cache: miss spike +42% on hot key")
+					@lfLogRow("error", "3", -11, "12:49", "queue: saturated · 7 dropped")
+					@lfLogRow("info", "1", -4, "12:56", "deploy: 3 instances ready")
+					<li class="lf-logs-empty" data-show={ lfLogEmptyExpr } style="display: none;">
 						No logs for this range
 					</li>
 				</ul>
@@ -3169,12 +3179,15 @@ templ lfLogs() {
 	</neo-card>
 }
 
-templ lfLogRow(severity, level, off, time, msg string) {
+templ lfLogRow(severity, level string, off int, time, msg string) {
 	<li
 		class={ "lf-logs-row lf-logs-" + severity }
 		data-level={ level }
-		data-off={ off }
+		data-off={ strconv.Itoa(off) }
 		data-show={ lfLogShowExpr }
+		if off < lfLogsFrom || off > lfLogsTo {
+			style="display: none;"
+		}
 	>
 		<span class="lf-logs-time">{ time }</span>
 		<span class={ "lf-logs-tag lf-logs-tag-" + severity }>{ severity }</span>

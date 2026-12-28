@@ -50,7 +50,8 @@ neo-tooltip:not(:defined) > [data-neo-tooltip-content] {
 }
 
 neo-tooltip:not([open]:where(:not([open="false"]))) > [data-neo-tooltip-content] {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 	opacity: 0;
 	transform: translateY(-3px);
 }

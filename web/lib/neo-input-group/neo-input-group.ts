@@ -8,13 +8,14 @@ const PASSIVE_ADDON_SELECTOR = "neo-input-group > :is(span, neo-kbd, neo-kbd-gro
 
 const INPUT_SELECTOR = ":scope > neo-textinput, :scope > input";
 
+const CONTROL_SELECTOR = `${INPUT_SELECTOR}, :scope > neo-select, :scope > neo-combobox`;
+
 export class NeoInputGroup extends HTMLElement {
 	#observer: MutationObserver | null = null;
 
 	connectedCallback() {
 		this.addEventListener("mousedown", this.#onAddonMouseDown);
-		// Subtree observer to watch the inner input's disabled state
-		// (lives one level down inside <neo-textinput>). It also sees the host,
+		// Subtree observer to watch the controls' disabled state. It also sees the host,
 		// which restores the host aria-disabled after a morph strips it.
 		// syncDisabled writes only on a change, which keeps its own write from looping.
 		this.#observer = new MutationObserver(this.#syncDisabled);
@@ -51,9 +52,9 @@ export class NeoInputGroup extends HTMLElement {
 	}
 
 	#syncDisabled = () => {
-		const inner = this.#findInput();
-		const dis = !!inner && (boolAttr(inner, "disabled", false) || inner.getAttribute("aria-disabled") === "true");
-		if (dis) setAttrIfChanged(this, "aria-disabled", "true");
+		const controls = [...this.querySelectorAll(CONTROL_SELECTOR)];
+		const disabled = (el: Element) => boolAttr(el, "disabled", false) || el.getAttribute("aria-disabled") === "true";
+		if (controls.length > 0 && controls.every(disabled)) setAttrIfChanged(this, "aria-disabled", "true");
 		else this.removeAttribute("aria-disabled");
 	};
 }

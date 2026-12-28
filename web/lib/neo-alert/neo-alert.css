@@ -84,7 +84,7 @@ neo-alert [data-neo-alert-content] {
 
 neo-alert [data-neo-alert-title] {
 	margin: 0;
-	color: color-mix(in srgb, var(--neo-alert-accent) 82%, var(--page-fg));
+	color: color-mix(in srgb, var(--neo-alert-accent) 65%, var(--page-fg));
 	font-size: 0.95rem;
 	font-weight: 600;
 	line-height: 1.35;
@@ -106,7 +106,8 @@ neo-alert [data-neo-alert-actions] {
 /* Pin the border to the accent and add a matching inset ring (instead
  * of a 2px border) so the edge reads as 2px without reflowing. */
 @media (prefers-contrast: more) {
-	neo-alert {
+	neo-alert,
+	neo-alert[variant] {
 		border-color: var(--neo-alert-accent);
 		--neo-contrast-ring: inset 0 0 0 1px var(--neo-alert-accent);
 	}

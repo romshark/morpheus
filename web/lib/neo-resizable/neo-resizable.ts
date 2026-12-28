@@ -93,8 +93,9 @@ export class NeoResizable extends HTMLElement {
 		"height",
 	];
 
-	#handleEls = new Map<Handle, HTMLElement>();
 	#wired = new WeakSet<HTMLElement>();
+	// Handles the component created, which give way to the page's own.
+	#generated = new WeakSet<HTMLElement>();
 	#childObserver: MutationObserver | null = null;
 	#active: ActiveDrag | null = null;
 	// Tracks the previous pointerdown for synthetic double-tap detection.
@@ -110,15 +111,11 @@ export class NeoResizable extends HTMLElement {
 
 	connectedCallback() {
 		this.#ready = true;
-		this.#syncAll();
+		this.#syncHandles();
 		// Re-reconcile handles when a morph strips/replaces the injected
 		// handle spans while the host stays connected (no disconnect/ connect fires).
-		// Handles are re-resolved from the DOM, never trusted from the cached map.
 		// childList only (not subtree) so slotted-content morphs don't thrash this.
-		this.#childObserver = new MutationObserver(() => {
-			if (this.#ready) this.#syncHandles();
-			assignChildren(this, this.#slot);
-		});
+		this.#childObserver = new MutationObserver(() => this.#syncHandles());
 		this.#childObserver.observe(this, { childList: true });
 	}
 
@@ -127,26 +124,14 @@ export class NeoResizable extends HTMLElement {
 		this.#endDrag();
 		this.#childObserver?.disconnect();
 		this.#childObserver = null;
-		for (const el of this.#handleEls.values()) el.remove();
-		this.#handleEls.clear();
+		// The handles stay, because they hold the page's own icons.
 	}
 
+	// Sizes apply here even while disconnected. Applying them on connect
+	// would undo a drag or a reset each time the element moves in the page.
 	attributeChangedCallback(name: string) {
-		if (!this.#ready) return;
-		if (name === "handles") {
-			this.#syncHandles();
-			return;
-		}
-		this.#applyAttr(name);
-	}
-
-	#syncAll() {
-		for (const attr of NeoResizable.observedAttributes) {
-			if (attr === "handles") continue;
-			if (this.hasAttribute(attr)) this.#applyAttr(attr);
-		}
-		this.#syncHandles();
-		assignChildren(this, this.#slot);
+		if (name !== "handles") this.#applyAttr(name);
+		else if (this.#ready) this.#syncHandles();
 	}
 
 	// Mirror 1 size attribute, which is named like its CSS property.
@@ -185,36 +170,49 @@ export class NeoResizable extends HTMLElement {
 	#syncHandles() {
 		const desired = this.#parseHandles();
 
-		// Reconcile against the live DOM, not the cached map, because a morph
-		// can strip or replace handle spans while the host stays connected.
-		// Adopt the DOM's handles (prerendered or morph-preserved) so the
-		// inlined icon survives, drop undesired/duplicate ones, then create
-		// whatever's still missing. wireHandle self-guards against double-binding,
-		// which makes re-entrant observer calls converge.
-		const seen = new Map<Handle, HTMLElement>();
+		// Reconcile against the live DOM, because a morph can strip or replace
+		// handle spans while the host stays connected. Adopt the DOM's handles
+		// (prerendered, morph-preserved or from before a move) so the inlined icon
+		// survives, hide unlisted and drop duplicate ones, then create whatever's
+		// still missing. wireHandle self-guards against double-binding, which makes
+		// re-entrant observer calls converge.
+		const handles = new Map<Handle, HTMLElement>();
 		for (const el of this.querySelectorAll<HTMLElement>(":scope > [data-neo-resizable-handle]")) {
 			const dir = el.getAttribute("data-neo-resizable-handle") as Handle | null;
 			const valid = dir !== null && (ALL_HANDLES as readonly string[]).includes(dir);
-			if (!valid || !desired.has(dir as Handle) || seen.has(dir as Handle)) {
+			const prev = handles.get(dir as Handle);
+			// The page's icon or handle can arrive after the host connects, from
+			// the parser or a script, and then replaces the existing handle.
+			if (!valid || this.#newIcon(dir as Handle) || (prev && !this.#generated.has(prev))) {
 				el.remove();
 				continue;
 			}
-			this.#wireHandle(el);
-			seen.set(dir as Handle, el);
+			prev?.remove();
+			handles.set(dir as Handle, el);
 		}
 
+		// Unlisted handles render nowhere, and stay in the DOM because they may
+		// hold the page's own icon.
+		const unlisted = new Set<HTMLElement>();
+		for (const [dir, el] of handles) {
+			if (desired.has(dir)) this.#wireHandle(el);
+			else unlisted.add(el);
+		}
 		for (const dir of desired) {
-			if (seen.has(dir)) continue;
-			seen.set(dir, this.#createHandle(dir));
+			if (!handles.has(dir)) this.#createHandle(dir);
 		}
-
-		this.#handleEls = seen;
+		assignChildren(this, this.#slot, unlisted);
 	}
 
-	#createHandle(dir: Handle): HTMLElement {
+	// The page's icon for dir that no handle holds yet.
+	#newIcon(dir: Handle): HTMLElement | null {
+		return this.querySelector<HTMLElement>(`:scope > [data-neo-resizable-icon="${dir}"]`);
+	}
+
+	#createHandle(dir: Handle): void {
 		const wrap = document.createElement("span");
 		wrap.setAttribute("data-neo-resizable-handle", dir);
-		const userIcon = this.querySelector<HTMLElement>(`:scope > [data-neo-resizable-icon="${dir}"]`);
+		const userIcon = this.#newIcon(dir);
 		if (userIcon) {
 			wrap.appendChild(userIcon);
 		} else {
@@ -223,9 +221,9 @@ export class NeoResizable extends HTMLElement {
 			icon.setAttribute("aria-hidden", "true");
 			wrap.appendChild(icon);
 		}
+		this.#generated.add(wrap);
 		this.#wireHandle(wrap);
 		this.appendChild(wrap);
-		return wrap;
 	}
 
 	// Wires a handle element at most once, even if syncHandles re-adopts it

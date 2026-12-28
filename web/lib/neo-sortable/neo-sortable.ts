@@ -41,13 +41,26 @@ const ORIENTATIONS: readonly Orientation[] = ["vertical", "horizontal", "grid"] 
 
 const DRAG_THRESHOLD = 4;
 
+// The attributes #idOf reads.
+const ID_ATTRS: readonly string[] = ["id", "data-neo-sortable-id"];
+
 // Whole-item grips must not steal native control gestures.
 const INTERACTIVE =
 	"a[href], button, input, select, textarea, label," + " [contenteditable], [data-neo-sortable-nodrag]";
 
-interface PointerDrag {
-	pointerId: number;
+interface DragStart {
 	item: HTMLElement;
+	startIndex: number;
+	lastIndex: number;
+	startOrderEls: HTMLElement[];
+	startOrder: string[];
+	// id -> trimmed textContent at drag start. Compared against the
+	// post-morph state to decide keep-dragging vs abort.
+	startContent: ReadonlyMap<string, string>;
+}
+
+interface PointerDrag extends DragStart {
+	pointerId: number;
 	placeholder: HTMLElement;
 	proxy: HTMLElement | null;
 	pressX: number;
@@ -71,24 +84,10 @@ interface PointerDrag {
 	// Scrollable ancestors captured at promote; edge auto-scroll pans
 	// them so the lifted item can reach off-screen slots.
 	scrollers: HTMLElement[];
-	startIndex: number;
-	lastIndex: number;
-	startOrderEls: HTMLElement[];
-	startOrder: string[];
-	// id -> trimmed textContent at drag start. Compared against the
-	// post-morph state to decide keep-dragging vs abort.
-	startContent: ReadonlyMap<string, string>;
 	active: boolean;
 }
 
-interface KeyboardDrag {
-	item: HTMLElement;
-	startIndex: number;
-	lastIndex: number;
-	startOrderEls: HTMLElement[];
-	startOrder: string[];
-	startContent: ReadonlyMap<string, string>;
-}
+type KeyboardDrag = DragStart;
 
 interface LayoutSnapshot {
 	byEl: ReadonlyMap<HTMLElement, { id: string; rect: DOMRectReadOnly }>;
@@ -166,7 +165,7 @@ export class NeoSortable extends HTMLElement {
 		// the new grip never re-runs #syncItems. External FLIP still
 		// needs prepareReorderPatch(); post-morph is too late.
 		this.#childObserver = new MutationObserver(this.#onChildrenMutated);
-		this.#childObserver.observe(this, { childList: true, subtree: true });
+		this.#childObserver.observe(this, { childList: true, characterData: true, subtree: true });
 		// Morph reconciles JS-set attributes back to source, stripping
 		// tabindex/role/ARIA on each pass. Re-stamp via #syncItems;
 		// idempotent writes (setAttrIfChanged) settle the observer.
@@ -181,6 +180,7 @@ export class NeoSortable extends HTMLElement {
 				"aria-keyshortcuts",
 				"aria-disabled",
 				"aria-grabbed",
+				...ID_ATTRS,
 			],
 		});
 		this.addEventListener("pointerdown", this.#onPointerDown);
@@ -192,7 +192,7 @@ export class NeoSortable extends HTMLElement {
 	disconnectedCallback() {
 		this.#ready = false;
 		this.#cancelPointer();
-		this.#keyboard = null;
+		this.#keyboardCancel();
 		this.#clearFlip();
 		this.#syncDragSheet();
 		// A sortable disconnected mid-drag must not leave overflow-anchor
@@ -288,7 +288,16 @@ export class NeoSortable extends HTMLElement {
 	// Whitespace-normalised textContent, the cross-morph "value"
 	// identity for an item even if its DOM node was recreated.
 	#contentOf(el: HTMLElement): string {
-		return (el.textContent ?? "").replace(/\s+/g, " ").trim();
+		let text = el.textContent ?? "";
+		// A grid drag puts the placeholder into the held item.
+		const ph = this.#pointer?.placeholder;
+		if (ph?.parentNode === el && ph.hasAttribute("data-neo-sortable-placeholder")) {
+			text = Array.from(el.childNodes)
+				.filter((n) => n !== ph && n.nodeType !== Node.COMMENT_NODE)
+				.map((n) => n.textContent)
+				.join("");
+		}
+		return text.replace(/\s+/g, " ").trim();
 	}
 
 	#snapshotContent(items: HTMLElement[]): Map<string, string> {
@@ -312,21 +321,26 @@ export class NeoSortable extends HTMLElement {
 	}
 
 	// Re-focus the grip whose item id matches #focusedItemId if a morph
-	// (grip-span replace or tabindex strip) blurred to <body>.
-	// Called from both observer callbacks; no-op when focus is still inside.
+	// (grip-span replace or tabindex strip) blurred to <body>, or turned
+	// the focused item into another one. Called from both observer callbacks.
 	#restoreFocusIfLost() {
 		if (!this.#focusedItemId) return;
-		if (this.contains(document.activeElement)) return;
 		const ae = document.activeElement;
-		if (ae && ae !== document.body) return;
-		const item = this.querySelector<HTMLElement>(`#${CSS.escape(this.#focusedItemId)}`);
+		const current = this.#itemContaining(ae);
+		if (!current && ae && ae !== document.body) return;
+		const currentId = current ? this.#idOf(current) : "";
+		if (currentId === this.#focusedItemId) return;
+		const grip = current && this.#gripOf(current);
+		// Focus on another control in the item, like a text input, stays there.
+		const onGrip = grip === current ? ae === grip : grip?.contains(ae);
+		const item = !current || onGrip ? this.#items().find((el) => this.#idOf(el) === this.#focusedItemId) : undefined;
 		// Item patched out. Focus is gone for good; drop the target so a
 		// later patch re-adding the same id can't resurrect focus onto it.
-		if (!item || item.parentElement !== this) {
-			this.#focusedItemId = "";
+		if (!item) {
+			this.#focusedItemId = currentId;
 			return;
 		}
-		this.#gripOf(item).focus?.();
+		this.#gripOf(item).focus?.({ preventScroll: true });
 	}
 
 	// Idempotent at the attribute level. Writes go through
@@ -463,14 +477,22 @@ export class NeoSortable extends HTMLElement {
 		return new DOMRectReadOnly(r.left + window.scrollX, r.top + window.scrollY, r.width, r.height);
 	}
 
-	#onManagedAttrChanged = () => {
+	#onManagedAttrChanged = (records: MutationRecord[]) => {
 		if (!this.#ready) return;
+		// Without an `id`, a morph turns the items into each other instead of moving them.
+		if (records.some((r) => r.target.parentNode === this && ID_ATTRS.includes(r.attributeName ?? ""))) {
+			this.#onChildrenMutated();
+			return;
+		}
 		this.#syncItems();
 		this.#restoreFocusIfLost();
 	};
 
-	#onChildrenMutated = () => {
+	#onChildrenMutated = (records?: MutationRecord[]) => {
 		if (!this.#ready) return;
+		const drag: PointerDrag | KeyboardDrag | null = this.#pointer?.active ? this.#pointer : (this.#keyboard ?? null);
+		// A new text changes nothing outside a drag.
+		if (!drag && records?.every((r) => r.type === "characterData")) return;
 
 		const first = this.#pendingPatchLayout;
 		this.#pendingPatchLayout = null;
@@ -482,7 +504,6 @@ export class NeoSortable extends HTMLElement {
 		// On a mid-drag morph, a semantic no-op (same ids/order/content) keeps
 		// the drag alive by re-linking refs; a real change aborts.
 		// Drag-internal mutations land here too and slip through as no-ops.
-		const drag: PointerDrag | KeyboardDrag | null = this.#pointer?.active ? this.#pointer : (this.#keyboard ?? null);
 		if (drag) {
 			this.#reconcileDragAgainstMutation(drag, items);
 			return;
@@ -531,7 +552,8 @@ export class NeoSortable extends HTMLElement {
 	}
 
 	#reconcileDragAgainstMutation(drag: PointerDrag | KeyboardDrag, items: HTMLElement[]): void {
-		const dragId = this.#idOf(drag.item);
+		// Not the id of drag.item, which a morph can turn into another item.
+		const dragId = drag.startOrder[drag.startIndex];
 		// No stable id -> can't distinguish node-recreate from content-swap.
 		// Ignore; ids on every <neo-sortable-item> are the authoring contract.
 		if (!dragId) return;
@@ -547,6 +569,12 @@ export class NeoSortable extends HTMLElement {
 		// Re-stamp the role stripped by morph when the component owns it.
 		// The drag states are custom states, out of a morph's reach.
 		if (this.#ownsRole) setAttrIfChanged(this, "role", "list");
+		const ptr = drag === this.#pointer ? this.#pointer : null;
+		// The server order has the item at its old place. A placeholder holds the new one
+		// in a pointer drag without a proxy.
+		if ((!ptr || ptr.proxy) && items.indexOf(drag.item) !== drag.lastIndex) {
+			this.#placeItemAt(drag.item, drag.lastIndex);
+		}
 		if (drag === this.#keyboard) {
 			setAttrIfChanged(drag.item, "aria-grabbed", "true");
 			// Morph stripped tabindex (or replaced the grip span) and the
@@ -554,10 +582,11 @@ export class NeoSortable extends HTMLElement {
 			// this refocus runs first.
 			this.#gripOf(drag.item).focus?.();
 		}
-		const ptr = drag === this.#pointer ? this.#pointer : null;
 		if (ptr) {
 			// A node the morph put in d.item's place has no float animation.
 			if (!ptr.proxy) this.#placeFloat(ptr);
+			// A morph of <body> removed the copy or made it an element of the page.
+			else if (!ptr.proxy.isConnected || !ptr.proxy.hasAttribute("data-neo-sortable-ignore")) this.#insertProxy(ptr);
 			// The placeholder is light-DOM with no id in the morph source.
 			// Morph either strips it or position-pairs it into a real item.
 			// In the second case d.placeholder is still connected but masquerading;
@@ -611,6 +640,8 @@ export class NeoSortable extends HTMLElement {
 	// because the morph owns the new state. Emit neo-sortable-end with aborted:
 	// true so hosts can distinguish from cancel / clean drop.
 	#abortDragForExternalChange(drag: PointerDrag | KeyboardDrag): void {
+		// Not the id of drag.item, which a morph can turn into another item.
+		const id = drag.startOrder[drag.startIndex];
 		if (drag === this.#pointer) {
 			const d = this.#pointer;
 			// Latch before clearing #pointer. The document listeners stay attached
@@ -621,7 +652,7 @@ export class NeoSortable extends HTMLElement {
 			this.#clearFlip();
 			this.#endFloat();
 			this.#syncDragSheet();
-			d.proxy?.remove();
+			this.#removeProxy(d);
 			// Morph can position-pair our unkey'd placeholder into a real item,
 			// and d.placeholder by identity may then be a live entry.
 			// Only strip nodes that still carry the marker.
@@ -629,8 +660,10 @@ export class NeoSortable extends HTMLElement {
 				d.placeholder.remove();
 			}
 			// Sweep stray placeholder-marked nodes
-			// (re-emitted by morph, nested-sortable leakage).
-			for (const stray of this.querySelectorAll<HTMLElement>(":scope > [data-neo-sortable-placeholder]")) {
+			// (re-emitted by morph, nested-sortable leakage), but not the author's <template>.
+			for (const stray of this.querySelectorAll<HTMLElement>(
+				":scope > [data-neo-sortable-placeholder]:not(template)",
+			)) {
 				stray.remove();
 			}
 			this.#setDragState(null);
@@ -639,7 +672,7 @@ export class NeoSortable extends HTMLElement {
 			const sel = document.getSelection();
 			sel?.removeAllRanges?.();
 			this.#emit("neo-sortable-end", {
-				id: this.#idOf(d.item),
+				id,
 				from: d.startIndex,
 				to: -1,
 				changed: false,
@@ -655,7 +688,7 @@ export class NeoSortable extends HTMLElement {
 			this.#unlockScrollAnchor();
 			this.#announce("Reordering cancelled. List updated by another source.");
 			this.#emit("neo-sortable-end", {
-				id: this.#idOf(k.item),
+				id,
 				from: k.startIndex,
 				to: -1,
 				changed: false,
@@ -926,12 +959,31 @@ export class NeoSortable extends HTMLElement {
 		return this.#items().indexOf(item) !== before;
 	}
 
-	#restore(els: HTMLElement[]) {
-		for (const el of els) this.appendChild(el);
+	// Finds the items by id, because a morph can turn one into another,
+	// and leaves out those it moved elsewhere.
+	#restore({ startOrder, startOrderEls }: PointerDrag | KeyboardDrag) {
+		const items = this.#items();
+		for (const [i, id] of startOrder.entries()) {
+			const el = id ? items.find((item) => this.#idOf(item) === id) : startOrderEls[i];
+			if (el?.parentNode === this) this.appendChild(el);
+		}
 	}
 
 	#emit(type: "neo-sortable-start" | "neo-sortable-move" | "neo-sortable-end", detail: Record<string, unknown>) {
 		this.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true }));
+	}
+
+	#dragStart(item: HTMLElement): DragStart {
+		const items = this.#items();
+		const startIndex = items.indexOf(item);
+		return {
+			item,
+			startIndex,
+			lastIndex: startIndex,
+			startOrderEls: items,
+			startOrder: items.map((el) => this.#idOf(el)),
+			startContent: this.#snapshotContent(items),
+		};
 	}
 
 	#onPointerDown = (e: PointerEvent) => {
@@ -940,8 +992,7 @@ export class NeoSortable extends HTMLElement {
 		const target = e.target as Element | null;
 		if (!target) return;
 
-		const items = this.#items();
-		const item = items.find((it) => it.contains(target)) ?? null;
+		const item = this.#items().find((it) => it.contains(target)) ?? null;
 		if (!item) return;
 		const handle = item.querySelector<HTMLElement>("[data-neo-sortable-handle]");
 		if (handle) {
@@ -951,16 +1002,16 @@ export class NeoSortable extends HTMLElement {
 			if (hit && item.contains(hit)) return;
 		}
 
-		const startIndex = items.indexOf(item);
+		const r = item.getBoundingClientRect();
 		this.#pointer = {
+			...this.#dragStart(item),
 			pointerId: e.pointerId,
-			item,
 			placeholder: document.createElement("div"),
 			proxy: null,
 			pressX: e.clientX,
 			pressY: e.clientY,
-			grabX: 0,
-			grabY: 0,
+			grabX: e.clientX - r.left,
+			grabY: e.clientY - r.top,
 			homeLeft: 0,
 			homeTop: 0,
 			w: 0,
@@ -970,11 +1021,6 @@ export class NeoSortable extends HTMLElement {
 			lastClientX: e.clientX,
 			lastClientY: e.clientY,
 			scrollers: [],
-			startIndex,
-			lastIndex: startIndex,
-			startOrderEls: items.slice(),
-			startOrder: this.order,
-			startContent: this.#snapshotContent(items),
 			active: false,
 		};
 		document.addEventListener("pointermove", this.#onPointerMove);
@@ -982,15 +1028,26 @@ export class NeoSortable extends HTMLElement {
 		document.addEventListener("pointercancel", this.#onPointerCancel);
 	};
 
+	// The pressed item after the morphs since the press, which can turn
+	// its element into another item, replace it or remove it.
+	#pressedItem(d: PointerDrag): HTMLElement | undefined {
+		const id = d.startOrder[d.startIndex];
+		const items = this.#items().filter((el) => this.#idOf(el) === id);
+		if (items.includes(d.item)) return d.item;
+		return id ? items[0] : undefined;
+	}
+
 	// Avoid reflow between measuring and drag-layer setup.
-	#promote(d: PointerDrag, e: PointerEvent) {
+	#promote(d: PointerDrag, item: HTMLElement, e: PointerEvent) {
+		Object.assign(d, this.#dragStart(item));
 		d.active = true;
 		// Drop the stray selection the pre-threshold mousedown grew on a
 		// whole-item grip; user-select:none only stops it from here on.
 		document.getSelection()?.removeAllRanges?.();
 		const r = d.item.getBoundingClientRect();
-		d.grabX = e.clientX - r.left;
-		d.grabY = e.clientY - r.top;
+		// From the press, because a morph can move the item away from the pointer.
+		d.grabX += e.clientX - d.pressX;
+		d.grabY += e.clientY - d.pressY;
 		d.homeLeft = r.left;
 		d.homeTop = r.top;
 		d.lastLeft = r.left;
@@ -1011,28 +1068,7 @@ export class NeoSortable extends HTMLElement {
 		}
 
 		if (this.#orientation === "grid") {
-			const proxy = d.item.cloneNode(true) as HTMLElement;
-			// biome-ignore lint/plugin/no-id-write: generated clone
-			proxy.removeAttribute("id");
-			for (const el of proxy.querySelectorAll<HTMLElement>("[id]")) {
-				// biome-ignore lint/plugin/no-id-write: generated clone
-				el.removeAttribute("id");
-			}
-			proxy.setAttribute("aria-hidden", "true");
-			proxy.setAttribute("inert", "");
-			proxy.setAttribute("data-neo-sortable-ignore", "");
-			proxy.style.position = "fixed";
-			proxy.style.margin = "0";
-			proxy.style.boxSizing = "border-box";
-			proxy.style.width = `${r.width}px`;
-			proxy.style.height = `${r.height}px`;
-			proxy.style.left = `${r.left}px`;
-			proxy.style.top = `${r.top}px`;
-			proxy.style.zIndex = "9999";
-			proxy.style.pointerEvents = "none";
-			proxy.style.transition = "none";
-			document.body.appendChild(proxy);
-			d.proxy = proxy;
+			this.#insertProxy(d);
 			ph.style.position = "absolute";
 			ph.style.inset = "0";
 			ph.style.margin = "0";
@@ -1061,6 +1097,41 @@ export class NeoSortable extends HTMLElement {
 		});
 	}
 
+	// Adds the copy of the grid item that follows the pointer.
+	#insertProxy(d: PointerDrag) {
+		const proxy = d.item.cloneNode(true) as HTMLElement;
+		// biome-ignore lint/plugin/no-id-write: generated clone
+		proxy.removeAttribute("id");
+		for (const el of proxy.querySelectorAll<HTMLElement>("[id]")) {
+			// biome-ignore lint/plugin/no-id-write: generated clone
+			el.removeAttribute("id");
+		}
+		proxy.setAttribute("aria-hidden", "true");
+		proxy.setAttribute("inert", "");
+		proxy.setAttribute("data-neo-sortable-ignore", "");
+		proxy.style.position = "fixed";
+		proxy.style.margin = "0";
+		proxy.style.boxSizing = "border-box";
+		proxy.style.width = `${d.w}px`;
+		proxy.style.height = `${d.h}px`;
+		proxy.style.left = `${d.lastLeft}px`;
+		proxy.style.top = `${d.lastTop}px`;
+		proxy.style.zIndex = "9999";
+		proxy.style.pointerEvents = "none";
+		proxy.style.transition = "none";
+		document.body.appendChild(proxy);
+		d.proxy = proxy;
+	}
+
+	// Later, because a morph that removes the sortable may have picked the copy
+	// as its next node, and a detached node ends its loop. A morph can also
+	// turn the copy into an element of the page, which has to stay.
+	#removeProxy({ proxy }: PointerDrag) {
+		queueMicrotask(() => {
+			if (proxy?.hasAttribute("data-neo-sortable-ignore")) proxy.remove();
+		});
+	}
+
 	#onPointerMove = (e: PointerEvent) => {
 		// Drag was externally aborted but the button is still down. Eat
 		// the move so the browser can't grow a text-selection drag.
@@ -1074,7 +1145,12 @@ export class NeoSortable extends HTMLElement {
 			if (Math.hypot(e.clientX - d.pressX, e.clientY - d.pressY) < DRAG_THRESHOLD) {
 				return;
 			}
-			this.#promote(d, e);
+			const item = this.#pressedItem(d);
+			if (!item) {
+				this.#cancelPointer();
+				return;
+			}
+			this.#promote(d, item, e);
 		}
 		e.preventDefault();
 		d.lastClientX = e.clientX;
@@ -1277,13 +1353,13 @@ export class NeoSortable extends HTMLElement {
 		this.#clearFlip();
 		this.#endFloat();
 		this.#syncDragSheet();
-		d.proxy?.remove();
+		this.#removeProxy(d);
 		if (d.proxy) d.placeholder.remove();
 		this.#setDragState(null);
 
 		if (cancelled) {
 			if (!d.proxy) d.placeholder.remove();
-			this.#restore(d.startOrderEls);
+			this.#restore(d);
 		} else {
 			if (!d.proxy) d.placeholder.replaceWith(d.item);
 		}
@@ -1325,6 +1401,7 @@ export class NeoSortable extends HTMLElement {
 		// Space/Enter picks the focused item up, or drops the held one.
 		if (key === " " || key === "Enter") {
 			e.preventDefault();
+			if (e.repeat) return;
 			if (this.#keyboard) this.#keyboardDrop();
 			else this.#keyboardPick(item);
 			return;
@@ -1372,26 +1449,18 @@ export class NeoSortable extends HTMLElement {
 	}
 
 	#keyboardPick(item: HTMLElement) {
-		const items = this.#items();
-		const startIndex = items.indexOf(item);
-		this.#keyboard = {
-			item,
-			startIndex,
-			lastIndex: startIndex,
-			startOrderEls: items.slice(),
-			startOrder: this.order,
-			startContent: this.#snapshotContent(items),
-		};
+		const start = this.#dragStart(item);
+		this.#keyboard = start;
 		this.#setDragState("keyboard");
 		setAttrIfChanged(item, "aria-grabbed", "true");
 		this.#syncDragSheet();
 		this.#lockScrollAnchor();
 		this.#emit("neo-sortable-start", {
 			id: this.#idOf(item),
-			index: startIndex,
+			index: start.startIndex,
 		});
 		this.#announce(
-			`Moving. Position ${startIndex + 1} of ${items.length}. ` +
+			`Moving. Position ${start.startIndex + 1} of ${start.startOrder.length}. ` +
 				`Arrow keys or home and end to move, ` +
 				`tab away to drop, escape to cancel.`,
 		);
@@ -1456,7 +1525,7 @@ export class NeoSortable extends HTMLElement {
 		if (!k) return;
 		this.#keyboard = null;
 		this.#clearFlip();
-		this.#restore(k.startOrderEls);
+		this.#restore(k);
 		k.item.removeAttribute("aria-grabbed");
 		this.#syncDragSheet();
 		this.#setDragState(null);

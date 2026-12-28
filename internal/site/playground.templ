@@ -86,8 +86,14 @@ templ Playground(opts PlaygroundOpts) {
 						New state
 					}
 					@neo.MenuItem(neo.MenuItemOpts{Value: neo.Set("play")}) {
-						@neo.Icon("play")
-						Toggle autoplay
+						<span class="component-playground-menu-start">
+							@neo.Icon("play")
+							Start autoplay
+						</span>
+						<span class="component-playground-menu-pause">
+							@neo.Icon("pause")
+							Pause autoplay
+						</span>
 					}
 				}
 			}

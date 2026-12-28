@@ -3,7 +3,10 @@
 // content then keeps its real custom-element lifecycle instead of being cloned.
 
 import { boolAttr } from "../command";
+import { NAME_ATTRS, setOrRemove } from "../field-name";
+import { defineField } from "../form-state";
 import { NavEngine } from "../nav-engine";
+import { lostDatalistClones } from "../neo-datalist";
 import {
 	cloneAsyncPlaceholder,
 	isOwnTabindexWrite,
@@ -91,16 +94,20 @@ SELECT_SHADOW_TEMPLATE.innerHTML = `
     outline: none;
   }
   :host(:state(focus-visible)) {
-    outline: 2px solid var(--neo-button-focus-ring, currentColor);
-    outline-offset: 2px;
+    outline: var(--neo-focus-ring-width) solid var(--neo-button-focus-ring, currentColor);
+    outline-offset: 0;
     border-radius: var(--neo-button-radius, var(--page-radius, 0.5rem));
+  }
+  :host(:state(focus-visible)) [data-neo-select-trigger] {
+    border-color: var(--neo-focus-border);
   }
   :host([disabled]:not([disabled="false"])) { cursor: not-allowed; }
   [data-neo-select-trigger]:disabled {
-    opacity: 0.55;
+    opacity: var(--neo-disabled-opacity, 0.55);
     background-image: var(--neo-disabled-overlay);
     pointer-events: none;
   }
+  [data-neo-select-value] { display: contents; }
   [data-neo-select-label] {
     flex: 1 1 auto;
     display: flex;
@@ -202,12 +209,12 @@ SELECT_SHADOW_TEMPLATE.innerHTML = `
     display: none !important;
   }
 </style>
-<button type="button" tabindex="0" data-neo-select-trigger aria-haspopup="listbox" aria-expanded="false">
-  <span part="label" data-neo-select-label></span>
-  <slot name="trigger" data-neo-select-trigger-slot></slot>
+<button type="button" id="trigger" tabindex="0" data-neo-select-trigger aria-haspopup="listbox" aria-expanded="false" aria-controls="list">
+  <span id="value" data-neo-select-value><span part="label" data-neo-select-label></span>
+  <slot name="trigger" data-neo-select-trigger-slot></slot></span>
   <neo-icon name="chevrons-up-down" part="caret" data-neo-select-caret aria-hidden="true"></neo-icon>
 </button>
-<div data-neo-select-list role="listbox" tabindex="-1" hidden>
+<div id="list" data-neo-select-list role="listbox" tabindex="-1" hidden>
   <div data-neo-select-loading hidden><slot name="loading"></slot></div>
   <div data-neo-select-empty-message hidden>No options</div>
   <div data-neo-select-options>
@@ -222,7 +229,7 @@ export class NeoSelect extends NeoListbox {
 		"open",
 		"disabled",
 		"placeholder",
-		"aria-label",
+		...NAME_ATTRS,
 		"caret",
 		"list",
 		...POPOVER_ATTRS,
@@ -253,7 +260,7 @@ export class NeoSelect extends NeoListbox {
 
 	connectedCallback() {
 		if (this.ready) return;
-		this.defaultValue = this.getAttribute("value");
+		this.captureDefaultValue();
 		this.trigger = this.shadowRoot!.querySelector("[data-neo-select-trigger]")!;
 		this.labelEl = this.shadowRoot!.querySelector("[data-neo-select-label]")!;
 		this.listEl = this.shadowRoot!.querySelector("[data-neo-select-list]")!;
@@ -268,6 +275,7 @@ export class NeoSelect extends NeoListbox {
 		this.trigger.addEventListener("focus", this.onTriggerFocus);
 		this.trigger.addEventListener("blur", this.onTriggerBlur);
 		this.listEl.addEventListener("click", this.#onOptionClick);
+		this.listEl.addEventListener("pointermove", this.onOptionPointerMove);
 		this.listEl.addEventListener("keydown", this.#onOptionKeyDown);
 		this.#optionsSlot.addEventListener("slotchange", this.#onOptionsSlotChange);
 		this.wireHoverOpen();
@@ -290,11 +298,11 @@ export class NeoSelect extends NeoListbox {
 		this.syncCaret();
 		this.withLightDomObserverPaused(() => {
 			this.#cacheTemplates();
-			this.#syncA11y();
 			this.#syncOptionSlot();
 			this.#syncOptions();
 			this.#applyValueFromAttr();
 		});
+		this.fieldName.queue();
 		this.syncDisabledState();
 		// Read options from the external <neo-datalist> this host's list="<id>"
 		// points at; its DOM writes reconcile through the light-DOM observer.
@@ -307,6 +315,7 @@ export class NeoSelect extends NeoListbox {
 		this.observer = null;
 		this.observerPauseDepth = 0;
 		this.ready = false;
+		this.fieldName.disconnect();
 		this.disconnectPanelResize();
 		this.trigger?.removeEventListener("click", this.#onTriggerClick);
 		this.trigger?.removeEventListener("keydown", this.#onTriggerKeyDown);
@@ -328,7 +337,8 @@ export class NeoSelect extends NeoListbox {
 		window.visualViewport?.removeEventListener("scroll", this.reposition);
 	}
 
-	attributeChangedCallback(name: string) {
+	attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null) {
+		if (name === "value" && !this.acceptValue(newValue)) return;
 		if (!this.ready) return;
 		if (name === "open") {
 			this.applyOpenCommand();
@@ -342,8 +352,11 @@ export class NeoSelect extends NeoListbox {
 			if (!this.applyingValue) this.#applyValueFromAttr();
 			return;
 		}
-		if (name === "placeholder" || name === "aria-label") {
-			this.#syncA11y();
+		if (NAME_ATTRS.includes(name)) {
+			this.fieldName.queue();
+			return;
+		}
+		if (name === "placeholder") {
 			this.#applyValueFromAttr();
 			return;
 		}
@@ -363,7 +376,7 @@ export class NeoSelect extends NeoListbox {
 	}
 
 	set value(v: string | null) {
-		if (v === null) this.removeAttribute("value");
+		if (v === null) this.removeValue();
 		else this.setAttribute("value", v);
 	}
 
@@ -371,6 +384,7 @@ export class NeoSelect extends NeoListbox {
 		if (this.isDisabled()) return;
 		if (this.open) return;
 		this.open = true;
+		this.ownsFocus = opts.focus !== false;
 		this.reflectOpen();
 		this.trigger.setAttribute("aria-expanded", "true");
 		this.listEl.hidden = false;
@@ -386,7 +400,7 @@ export class NeoSelect extends NeoListbox {
 		if (this.loading) this.#dispatchLoad();
 		// Hover-open passes focus:false so it can't pull the caret out of
 		// whatever the user is typing in.
-		if (opts.focus !== false) queueMicrotask(() => this.#focusInitialOption());
+		if (this.ownsFocus) queueMicrotask(() => this.#focusInitialOption());
 	}
 
 	hide(opts: { restoreFocus?: boolean } = {}): void {
@@ -527,18 +541,9 @@ export class NeoSelect extends NeoListbox {
 		this.#dispatchLoad();
 	}
 
-	#syncA11y() {
-		const label = this.getAttribute("aria-label");
-		if (label) this.trigger.setAttribute("aria-label", label);
-		else this.trigger.removeAttribute("aria-label");
-		if (label) this.listEl.setAttribute("aria-label", label);
-		else this.listEl.removeAttribute("aria-label");
-		if (this.id) {
-			const listID = `${this.id}-list`;
-			// biome-ignore lint/plugin/no-id-write: listEl is in the shadow root
-			this.listEl.id = listID;
-			this.trigger.setAttribute("aria-controls", listID);
-		}
+	protected override syncName() {
+		super.syncName();
+		setOrRemove(this.listEl, "aria-label", this.accName);
 	}
 
 	#applyValueFromAttr() {
@@ -607,7 +612,7 @@ export class NeoSelect extends NeoListbox {
 		const had = this.getAttribute("value");
 		this.applyingValue = true;
 		this.withLightDomObserverPaused(() => {
-			this.removeAttribute("value");
+			this.removeValue();
 		});
 		this.applyingValue = false;
 		this.#applyValueFromAttr();
@@ -666,7 +671,8 @@ export class NeoSelect extends NeoListbox {
 		}
 		if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
 			e.preventDefault();
-			this.show();
+			if (this.open) this.#focusInitialOption();
+			else this.show();
 		}
 	};
 
@@ -685,7 +691,7 @@ export class NeoSelect extends NeoListbox {
 			const row = (e.target as Element | null)?.closest<HTMLElement>("neo-option");
 			if (row) {
 				e.preventDefault();
-				this.#activate(row);
+				if (!e.repeat) this.#activate(row);
 			}
 			return;
 		}
@@ -704,6 +710,7 @@ export class NeoSelect extends NeoListbox {
 	#onHostFocusIn = (e: FocusEvent) => {
 		const opt = (e.target as Element | null)?.closest<HTMLElement>("neo-option");
 		if (!opt || !this.contains(opt)) return;
+		this.ownsFocus = true;
 		this.lastFocusedOptionValue = optionValue(opt);
 	};
 
@@ -717,6 +724,7 @@ export class NeoSelect extends NeoListbox {
 		if (active instanceof HTMLElement && active.closest("neo-option") && this.contains(active)) {
 			return;
 		}
+		if (!this.lostFocusToPatch(active)) return;
 		if (this.lastFocusedOptionValue !== null) {
 			const restored = this.optionEls().find(
 				(opt) =>
@@ -739,6 +747,7 @@ export class NeoSelect extends NeoListbox {
 
 	protected override reconcileOpenCommandPatch(): void {
 		this.withLightDomObserverPaused(() => {
+			if (lostDatalistClones(this)) this.syncDatalist();
 			this.#cacheTemplates();
 			if (this.loading && (this.optionData().length > 0 || !this.#sourceHasAsyncPlaceholder())) this.loading = false;
 			this.#syncOptionSlot();
@@ -798,6 +807,4 @@ export class NeoSelect extends NeoListbox {
 	}
 }
 
-if (!customElements.get("neo-select")) {
-	customElements.define("neo-select", NeoSelect);
-}
+defineField("neo-select", NeoSelect);

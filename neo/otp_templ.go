@@ -26,8 +26,12 @@ type OTPOpts struct {
 	// Autosubmit submits the owning form when every box is filled.
 	Autosubmit Attr[bool]
 	// Size is the control-size step ("sm" | "lg"); empty is the default size.
-	Size     Attr[string]
+	Size Attr[string]
+	// Disabled renders no attribute for false, because the browser disables
+	// a form-associated element for any value, "false" included.
 	Disabled Attr[bool]
+	// Readonly renders no attribute for false, because the browser skips the
+	// validation of a form-associated element for any value, "false" included.
 	Readonly Attr[bool]
 	Required Attr[bool]
 }
@@ -35,6 +39,8 @@ type OTPOpts struct {
 // OTP renders <neo-otp>, a code field drawn as 1 box per character. It
 // submits the typed characters under Name, without separators. Native
 // passthrough (autocomplete, inputmode, aria-*) goes through [OTPAttrs].
+// It renders 1 hidden [data-neo-otp-preview] child per mask character, which
+// shows the boxes before the element upgrades.
 func OTP(opts OTPOpts) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -114,13 +120,17 @@ func OTPAttrs(opts OTPOpts, attrs templ.Attributes) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.RenderAttributes(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_ElementWriter, "neo-otp", opts.Disabled.Attrs("disabled"))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
+			if opts.Disabled.Or(false) {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " disabled")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
 			}
-			templ_7745c5c3_Err = templruntime.RenderAttributes(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_ElementWriter, "neo-otp", opts.Readonly.Attrs("readonly"))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
+			if opts.Readonly.Or(false) {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " readonly")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
 			}
 			templ_7745c5c3_Err = templruntime.RenderAttributes(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_ElementWriter, "neo-otp", opts.Required.Attrs("required"))
 			if templ_7745c5c3_Err != nil {
@@ -140,7 +150,30 @@ func OTPAttrs(opts OTPOpts, attrs templ.Attributes) templ.Component {
 			}
 			templ.ReleaseBuffer(templ_7745c5c3_Buffer)
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "></neo-otp>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, ">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		for _, ch := range otpPreview(opts.Mask, attrs) {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<span data-neo-otp-preview=\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var3 string
+			templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression(ch).Resolve(ctx)
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `neo/otp.templ`, Line: 55, Col: 34}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" aria-hidden=\"true\"></span>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</neo-otp>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

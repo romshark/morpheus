@@ -24,8 +24,11 @@ export class NeoElastic extends HTMLElement {
 	#resizeObserver: ResizeObserver | null = null;
 	#mutationObserver: MutationObserver | null = null;
 	#firstMeasure = true;
+	// The state at the last #applyHeight.
+	#open = false;
 	#pinnedHeight: number | null = null;
 	#applyScheduled = false;
+	#runs = 0;
 
 	constructor() {
 		super();
@@ -40,7 +43,6 @@ export class NeoElastic extends HTMLElement {
 			this.#resizeObserver.observe(this.#inner);
 			this.#mutationObserver = new MutationObserver(() => this.#sync());
 			this.#mutationObserver.observe(this, { childList: true });
-			this.addEventListener("transitionend", this.#onTransitionEnd);
 		}
 		this.#sync();
 	}
@@ -48,7 +50,6 @@ export class NeoElastic extends HTMLElement {
 	disconnectedCallback() {
 		this.#resizeObserver?.disconnect();
 		this.#mutationObserver?.disconnect();
-		this.removeEventListener("transitionend", this.#onTransitionEnd);
 		this.#resizeObserver = null;
 		this.#mutationObserver = null;
 		this.#firstMeasure = true;
@@ -87,22 +88,36 @@ export class NeoElastic extends HTMLElement {
 
 	#applyHeight() {
 		const open = boolAttr(this, "open", true);
+		const closing = this.#open && !open;
+		this.#open = open;
 		// A 0px host only clips the content, which stays in the Tab order and the
 		// accessibility tree. `inert` removes it from both, from the collapse start
 		// to the next expand start. toggleAttribute writes only on a change.
 		this.#inner.toggleAttribute("inert", !open);
 		const height = open ? this.#inner.offsetHeight : 0;
 
+		// With no box, as in a closed tab panel, the content measures 0px. The first
+		// measure with a box snaps again, which shows the content at full height.
+		if (open && this.#inner.getClientRects().length === 0) {
+			this.#firstMeasure = true;
+			return;
+		}
+
 		if (this.#firstMeasure) {
 			this.#firstMeasure = false;
 			this.#pin(height, false);
+			if (closing) this.#resetToPlaceholder();
 			return;
 		}
 
 		// Skip the redundant write to avoid a spurious start event with
 		// from === to (ResizeObserver fires on zero-delta noise).
 		const from = this.#pinnedHeight ?? this.offsetHeight;
-		if (from === height) return;
+		if (from === height) {
+			// Already 0px, as with empty content. No transition ends in the reset.
+			if (closing) this.#resetToPlaceholder();
+			return;
+		}
 
 		this.#pin(height);
 		this.dispatchEvent(
@@ -111,23 +126,27 @@ export class NeoElastic extends HTMLElement {
 				detail: { from, to: height },
 			}),
 		);
+		void this.#finish();
 	}
 
-	#onTransitionEnd = (e: TransitionEvent) => {
-		// Only the host's own height transition counts; children bubble
-		// and other host properties (e.g. theme transforms) shouldn't fire.
-		if (e.target !== this) return;
-		if (e.propertyName !== "height") return;
+	// transitionend is no substitute. It never fires for a 0s transition, as with
+	// reduced motion, nor for a host that is or becomes display: none.
+	async #finish() {
+		const run = ++this.#runs;
+		const transition = this.getAnimations().find(
+			(a) => a instanceof CSSTransition && a.transitionProperty === "height",
+		);
+		await transition?.finished.catch(() => {});
+		// A newer height change cancels the transition and fires its own end event.
+		if (run !== this.#runs || !this.isConnected) return;
 		this.dispatchEvent(
 			new CustomEvent("neo-elastic-end", {
 				bubbles: true,
 				detail: { height: this.#inner.offsetHeight },
 			}),
 		);
-		if (!boolAttr(this, "open", true)) {
-			this.#resetToPlaceholder();
-		}
-	};
+		if (!boolAttr(this, "open", true)) this.#resetToPlaceholder();
+	}
 
 	#resetToPlaceholder() {
 		if (!boolAttr(this, "reset-on-collapse", false)) return;

@@ -23,7 +23,11 @@ type TextareaOpts struct {
 	Cols      Attr[int]
 	MaxLength Attr[int]
 
+	// Readonly renders no attribute for false, because the browser skips the
+	// validation of a form-associated element for any value, "false" included.
 	Readonly Attr[bool]
+	// Disabled renders no attribute for false, because the browser disables
+	// a form-associated element for any value, "false" included.
 	Disabled Attr[bool]
 	Required Attr[bool]
 
@@ -56,8 +60,12 @@ func textareaMergedAttrs(opts TextareaOpts, attrs templ.Attributes) templ.Attrib
 	maps.Copy(a, opts.Rows.Attrs("rows"))
 	maps.Copy(a, opts.Cols.Attrs("cols"))
 	maps.Copy(a, opts.MaxLength.Attrs("maxlength"))
-	maps.Copy(a, opts.Readonly.Attrs("readonly"))
-	maps.Copy(a, opts.Disabled.Attrs("disabled"))
+	if opts.Readonly.Or(false) {
+		a["readonly"] = true
+	}
+	if opts.Disabled.Or(false) {
+		a["disabled"] = true
+	}
 	maps.Copy(a, opts.Required.Attrs("required"))
 	maps.Copy(a, opts.Size.Attrs("size"))
 	maps.Copy(a, opts.ScaleHorizontal.Attrs("scale-horizontal"))

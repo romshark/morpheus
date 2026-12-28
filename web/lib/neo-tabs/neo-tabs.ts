@@ -1,8 +1,9 @@
 import { setAriaRef } from "../aria-ref";
 import { boolAttr, warnBadAxis } from "../command";
 import { logicalArrow } from "../direction";
+import { cancelFirstLayout, onFirstLayout } from "../first-layout";
 import { setState } from "../internal-state";
-import { setAttrIfChanged } from "../neo-morph-resilient";
+import { keepFocusOnStrip, setAttrIfChanged } from "../neo-morph-resilient";
 
 // The attributes #sync writes on tabs, panels and the tablist, which a morph strips.
 const MANAGED_ATTRS = [
@@ -16,6 +17,14 @@ const MANAGED_ATTRS = [
 	"hidden",
 	"inert",
 ];
+
+// Tabs whose `aria-disabled` mirrors `disabled`. On any other tab the page set it.
+const mirrorsDisabled = new WeakSet<Element>();
+
+function isDisabled(tab: Element): boolean {
+	if (boolAttr(tab, "disabled", false)) return true;
+	return tab.getAttribute("aria-disabled") === "true" && !mirrorsDisabled.has(tab);
+}
 
 // The easing rules depend only on the `easing`, `enter-animation` and
 // `exit-animation` values. Attribute selectors on those let 1 document sheet
@@ -63,9 +72,23 @@ export class NeoTabs extends HTMLElement {
 		this.#childObserver = new MutationObserver(() => this.#sync());
 		this.#childObserver.observe(this, { childList: true, subtree: true });
 		this.#attrObserver = new MutationObserver((records) => {
-			if (records.some((r) => this.#isPart(r.target))) this.#sync();
+			const own = records.filter((r) => this.#isPart(r.target));
+			if (own.length === 0) return;
+			const value = this.#resolvedValue();
+			// #sync would end a running exit animation, as when a change handler
+			// disables the tab just left.
+			if (value === this.#previousActiveValue && own.every((r) => r.attributeName === "disabled")) {
+				this.#syncDisabled(this.#tabs(), value);
+				this.#attrObserver?.takeRecords();
+				return;
+			}
+			this.#sync();
 		});
-		this.#attrObserver.observe(this, { subtree: true, attributes: true, attributeFilter: MANAGED_ATTRS });
+		this.#attrObserver.observe(this, {
+			subtree: true,
+			attributes: true,
+			attributeFilter: [...MANAGED_ATTRS, "disabled"],
+		});
 
 		this.#ready = true;
 		this.#valueIntent = this.getAttribute("value");
@@ -74,7 +97,7 @@ export class NeoTabs extends HTMLElement {
 		// In the deep-link case a non-leading selected tab might already be
 		// off-screen in a narrow tablist on the first paint. Jump to it
 		// without animation so the page loads with the selection in view.
-		this.#scrollActiveTabIntoView("auto");
+		onFirstLayout(this, () => this.#measureActiveTabScroll("auto"));
 	}
 
 	#syncEasing() {
@@ -136,6 +159,7 @@ export class NeoTabs extends HTMLElement {
 	}
 
 	disconnectedCallback() {
+		cancelFirstLayout(this);
 		this.removeEventListener("click", this.#onClick);
 		this.removeEventListener("keydown", this.#onKeyDown);
 		this.removeEventListener("focusin", this.#onFocusIn);
@@ -201,7 +225,7 @@ export class NeoTabs extends HTMLElement {
 	}
 
 	#tabs(): HTMLElement[] {
-		return Array.from(this.querySelectorAll<HTMLElement>("neo-tablist > neo-tab"));
+		return Array.from(this.querySelectorAll<HTMLElement>("neo-tablist > neo-tab")).filter((t) => this.#isPart(t));
 	}
 
 	#panels(): HTMLElement[] {
@@ -212,10 +236,24 @@ export class NeoTabs extends HTMLElement {
 		const explicit = this.getAttribute("value");
 		if (explicit !== null) return explicit;
 		// Fall back to first enabled tab so panels show something.
-		const first = this.#tabs().find(
-			(t) => !boolAttr(t, "disabled", false) && t.getAttribute("aria-disabled") !== "true",
-		);
+		const first = this.#tabs().find((t) => !isDisabled(t));
 		return first?.getAttribute("value") ?? null;
+	}
+
+	// Mirror `disabled` and place the tab stop on the selected tab, or on the
+	// first enabled one if the selected tab is disabled.
+	#syncDisabled(tabs: HTMLElement[], value: string | null) {
+		for (const tab of tabs) {
+			if (boolAttr(tab, "disabled", false)) {
+				setAttrIfChanged(tab, "aria-disabled", "true");
+				mirrorsDisabled.add(tab);
+			} else if (mirrorsDisabled.delete(tab)) {
+				tab.removeAttribute("aria-disabled");
+			}
+		}
+		const enabled = tabs.filter((t) => !isDisabled(t));
+		const stop = enabled.find((t) => t.getAttribute("value") === value) ?? enabled[0];
+		for (const tab of tabs) setAttrIfChanged(tab, "tabindex", tab === stop ? "0" : "-1");
 	}
 
 	#sync() {
@@ -229,15 +267,13 @@ export class NeoTabs extends HTMLElement {
 		for (const tab of tabs) {
 			const v = tab.getAttribute("value");
 			const selected = v !== null && v === value;
-			const disabled = boolAttr(tab, "disabled", false) || tab.getAttribute("aria-disabled") === "true";
 			// A morph strips the role stamped in the child's connectedCallback
 			// (absent from SSR) and never re-fires it; re-assert here.
 			if (!tab.hasAttribute("role")) tab.setAttribute("role", "tab");
 			setAttrIfChanged(tab, "aria-selected", String(selected));
-			if (disabled) setAttrIfChanged(tab, "aria-disabled", "true");
-			setAttrIfChanged(tab, "tabindex", selected && !disabled ? "0" : "-1");
 			setAriaRef(tab, "aria-controls", byValue(panels, v));
 		}
+		this.#syncDisabled(tabs, value);
 
 		// Direction derived from the value transition, and published as a
 		// custom state because an attribute would be wiped by the next morph
@@ -302,12 +338,13 @@ export class NeoTabs extends HTMLElement {
 			);
 			const wantsFocus = (isActive || isLeaving) && hasContent && !hasFocusable;
 			setAttrIfChanged(panel, "tabindex", wantsFocus ? "0" : "-1");
+			keepFocusOnStrip(panel);
 		}
 
 		this.#previousActiveValue = value;
 
-		const list = this.querySelector<HTMLElement>(":scope > neo-tablist");
-		if (list) {
+		for (const list of this.querySelectorAll("neo-tablist")) {
+			if (!this.#isPart(list)) continue;
 			if (!list.hasAttribute("role")) list.setAttribute("role", "tablist");
 			setAttrIfChanged(list, "aria-orientation", orientation);
 		}
@@ -336,7 +373,7 @@ export class NeoTabs extends HTMLElement {
 
 	#onFocusIn = (e: FocusEvent) => {
 		const tab = (e.target as Element | null)?.closest<HTMLElement>("neo-tab");
-		this.#focusedTabValue = tab && this.contains(tab) ? tab.getAttribute("value") : null;
+		this.#focusedTabValue = tab && this.#isPart(tab) ? tab.getAttribute("value") : null;
 	};
 
 	#onFocusOut = (e: FocusEvent) => {
@@ -375,11 +412,8 @@ export class NeoTabs extends HTMLElement {
 
 	#onClick = (e: MouseEvent) => {
 		const tab = (e.target as Element | null)?.closest<HTMLElement>("neo-tab");
-		if (!tab) return;
-		if (!this.contains(tab)) return;
-		if (boolAttr(tab, "disabled", false) || tab.getAttribute("aria-disabled") === "true") {
-			return;
-		}
+		if (!tab || !this.#isPart(tab)) return;
+		if (isDisabled(tab)) return;
 		const v = tab.getAttribute("value");
 		if (v === null) return;
 		this.#commit(v);
@@ -389,11 +423,9 @@ export class NeoTabs extends HTMLElement {
 	#onKeyDown = (e: KeyboardEvent) => {
 		if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
 		const focused = (e.target as Element | null)?.closest<HTMLElement>("neo-tab");
-		if (!focused || !this.contains(focused)) return;
+		if (!focused || !this.#isPart(focused)) return;
 
-		const tabs = this.#tabs().filter(
-			(t) => !boolAttr(t, "disabled", false) && t.getAttribute("aria-disabled") !== "true",
-		);
+		const tabs = this.#tabs().filter((t) => !isDisabled(t));
 		if (tabs.length === 0) return;
 		const idx = tabs.indexOf(focused);
 
@@ -404,7 +436,7 @@ export class NeoTabs extends HTMLElement {
 		if (e.key === "Enter" || e.key === " ") {
 			e.preventDefault();
 			const v = focused.getAttribute("value");
-			if (v !== null) this.#commit(v);
+			if (v !== null && !isDisabled(focused)) this.#commit(v);
 			return;
 		}
 
@@ -439,17 +471,17 @@ export class NeoTabs extends HTMLElement {
 				detail: { value },
 			}),
 		);
-		this.#scrollActiveTabIntoView();
+		this.#measureActiveTabScroll("smooth")?.();
 	}
 
-	// Center the active tab in the tablist's strip.
+	// Returns the scroll that centers the active tab in the tablist's strip.
 	// Not Element.scrollIntoView, whose inline option walks every scrollable
 	// ancestor and would scroll the page too; only the tablist's own
 	// scrollLeft/scrollTop is touched. scrollTo clamps, which keeps
 	// first/last flush with no slack. Position derived from
 	// getBoundingClientRect + scroll offset, not offsetLeft/offsetTop,
 	// whose reference is the nearest positioned ancestor (not the tablist).
-	#scrollActiveTabIntoView(behavior: ScrollBehavior = "smooth") {
+	#measureActiveTabScroll(behavior: ScrollBehavior): (() => void) | undefined {
 		const value = this.#resolvedValue();
 		const tab = this.#tabs().find((t) => t.getAttribute("value") === value);
 		if (!tab) return;
@@ -462,11 +494,11 @@ export class NeoTabs extends HTMLElement {
 		if (this.getAttribute("orientation") === "vertical") {
 			const tabTopInList = tabRect.top - tlRect.top + tablist.scrollTop;
 			const top = tabTopInList - (tablist.clientHeight - tabRect.height) / 2;
-			tablist.scrollTo({ top, behavior: b });
+			return () => tablist.scrollTo({ top, behavior: b });
 		} else {
 			const tabLeftInList = tabRect.left - tlRect.left + tablist.scrollLeft;
 			const left = tabLeftInList - (tablist.clientWidth - tabRect.width) / 2;
-			tablist.scrollTo({ left, behavior: b });
+			return () => tablist.scrollTo({ left, behavior: b });
 		}
 	}
 }

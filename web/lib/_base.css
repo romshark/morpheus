@@ -48,7 +48,31 @@
 	 * this single var. The component's regular background-color stays underneath,
 	 * and the overlay reads as a tint on top. */
 	--neo-disabled-overlay: none;
+
+	/* Focus indicator. A focused control draws --neo-focus-ring as an
+	 * outline --neo-focus-ring-width wide, flush with its edge, and a
+	 * bordered control also takes --neo-focus-border as its border color.
+	 * A theme sets --neo-focus-border; the ring follows it at 50% alpha. */
+	--neo-focus-border: var(--accent, currentColor);
+	--neo-focus-ring: color-mix(in srgb, var(--neo-focus-border) 50%, transparent);
+	--neo-focus-ring-width: 3px;
 }
+
+/* biome-ignore-start lint/complexity/noImportantStyles: more contrast swaps
+ * the translucent ring for a solid one in the text color. A theme sheet loads
+ * later and sets --neo-focus-border on :root.dark, which outranks :root. */
+@media (prefers-contrast: more) {
+	:root {
+		--neo-focus-border: var(--page-fg, CanvasText) !important;
+		--neo-focus-ring: var(--page-fg, CanvasText) !important;
+	}
+}
+
+:root[data-pref-contrast-more] {
+	--neo-focus-border: var(--page-fg, CanvasText) !important;
+	--neo-focus-ring: var(--page-fg, CanvasText) !important;
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: see above */
 
 /* Control size scale. The single-line and text controls share the same box
  * geometry (font-size plus the --neo-button-padding / --neo-textarea-padding
@@ -88,12 +112,12 @@
 /* Kit-wide focus-ring baseline. `:where()` is specificity 0 so any
  * per-component :focus-visible rule takes precedence. */
 :where(button, a[href], [tabindex="0"]):focus-visible {
-	outline: 2px solid var(--accent, currentColor);
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+	outline-offset: 0;
 }
 
 /* Tab and arrow keys scroll the next item flush to a scroll container's edge, which
- * clips a ring drawn outside the item. 4px is the base ring's width plus offset. */
+ * clips a ring drawn outside the item. */
 :where(:focus-visible) {
-	scroll-margin: 4px;
+	scroll-margin: var(--neo-focus-ring-width);
 }

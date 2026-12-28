@@ -3,7 +3,10 @@
 // options live instead of cloned.
 
 import { boolAttr } from "../command";
+import { NAME_ATTRS, setOrRemove } from "../field-name";
+import { defineField } from "../form-state";
 import { labelAttr } from "../label-name";
+import { lostDatalistClones } from "../neo-datalist";
 import {
 	cloneAsyncPlaceholder,
 	cloneTemplateSource,
@@ -56,11 +59,14 @@ const COMBOBOX_SHADOW_TEMPLATE = document.createElement("template");
 //   (1 chip / 1-line face) would leave the bordered trigger shorter than a
 //   single-select trigger. min-height keeps them equal; taller content still
 //   grows.
-// - :host([multiple]) [data-neo-combobox-trigger]: multi-select fills the
-//   trigger with chips, each carrying its own pill padding, which makes the
-//   trigger's own vertical padding redundant. It would push a single chip row
-//   past the single-select height. Trim it; min-height holds the floor, and
-//   wrapped chip rows still grow it.
+// - :host([multiple]:state(trigger-rich)) [data-neo-combobox-trigger]:
+//   multi-select fills the trigger with chips, each carrying its own pill
+//   padding, which makes the trigger's own vertical padding redundant. It would
+//   push a single chip row past the single-select height. Trim it; min-height
+//   holds the floor, and wrapped chip rows still grow it. The placeholder text
+//   keeps the padding, because no floor applies without trigger-rich.
+// - [data-neo-combobox-list] padding: undoes the browser's [popover] rule,
+//   which applies in a dialog.
 // - :host([popover-fit-content]) [data-neo-combobox-list]: the positioner
 //   leaves width unset in this mode. Size to the option rows instead of
 //   forcing the trigger width, floored by min-width (trigger width) and capped
@@ -118,13 +124,16 @@ COMBOBOX_SHADOW_TEMPLATE.innerHTML = `
     outline: none;
   }
   :host(:state(focus-visible)) {
-    outline: 2px solid var(--neo-button-focus-ring, currentColor);
-    outline-offset: 2px;
+    outline: var(--neo-focus-ring-width) solid var(--neo-button-focus-ring, currentColor);
+    outline-offset: 0;
     border-radius: var(--neo-button-radius, var(--page-radius, 0.5rem));
+  }
+  :host(:state(focus-visible)) [data-neo-combobox-trigger] {
+    border-color: var(--neo-focus-border);
   }
   :host([disabled]:not([disabled="false"])) { cursor: not-allowed; }
   [data-neo-combobox-trigger]:disabled {
-    opacity: 0.55;
+    opacity: var(--neo-disabled-opacity, 0.55);
     background-image: var(--neo-disabled-overlay);
     pointer-events: none;
   }
@@ -138,6 +147,7 @@ COMBOBOX_SHADOW_TEMPLATE.innerHTML = `
       outline-offset: 2px;
     }
   }
+  [data-neo-combobox-value] { display: contents; }
   [data-neo-combobox-label] {
     flex: 1 1 auto;
     display: flex;
@@ -160,7 +170,7 @@ COMBOBOX_SHADOW_TEMPLATE.innerHTML = `
   }
   :host(:state(trigger-rich)) { min-height: var(--neo-control-height); }
   :host(:state(trigger-rich)) [data-neo-combobox-trigger] { height: auto; min-height: var(--neo-control-height); }
-  :host([multiple]:not([multiple="false"])) [data-neo-combobox-trigger] { padding-block: 0.15rem; }
+  :host([multiple]:not([multiple="false"]):state(trigger-rich)) [data-neo-combobox-trigger] { padding-block: 0.15rem; }
   [data-neo-combobox-caret] {
     display: inline-flex;
     align-items: center;
@@ -181,6 +191,7 @@ COMBOBOX_SHADOW_TEMPLATE.innerHTML = `
     max-width: min(var(--neo-popover-max-width, 22rem), calc(100vw - 1rem));
     max-height: calc(100dvh - 1rem);
     overflow: hidden;
+    padding: 0;
     box-sizing: border-box;
     background: var(--neo-popover-bg, #ffffff);
     color: var(--neo-popover-color, var(--page-fg, #111827));
@@ -353,12 +364,12 @@ COMBOBOX_SHADOW_TEMPLATE.innerHTML = `
     display: none !important;
   }
 </style>
-<button type="button" tabindex="0" data-neo-combobox-trigger aria-haspopup="listbox" aria-expanded="false">
-  <span part="label" data-neo-combobox-label></span>
-  <slot name="trigger" data-neo-combobox-trigger-slot></slot>
+<button type="button" id="trigger" tabindex="0" data-neo-combobox-trigger aria-haspopup="listbox" aria-expanded="false" aria-controls="list">
+  <span id="value" data-neo-combobox-value><span part="label" data-neo-combobox-label></span>
+  <slot name="trigger" data-neo-combobox-trigger-slot></slot></span>
   <neo-icon name="chevrons-up-down" part="caret" data-neo-combobox-caret aria-hidden="true"></neo-icon>
 </button>
-<div data-neo-combobox-list hidden>
+<div id="list" data-neo-combobox-list hidden>
   <div data-neo-combobox-search>
     <neo-icon name="search" aria-hidden="true"></neo-icon>
     <input type="text" data-neo-combobox-input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
@@ -381,7 +392,7 @@ export class NeoCombobox extends NeoListbox {
 		"placeholder",
 		"search-placeholder",
 		"search-label",
-		"aria-label",
+		...NAME_ATTRS,
 		"caret",
 		"list",
 		...POPOVER_ATTRS,
@@ -412,7 +423,7 @@ export class NeoCombobox extends NeoListbox {
 
 	connectedCallback() {
 		if (this.ready) return;
-		this.defaultValue = this.getAttribute("value");
+		this.captureDefaultValue();
 		this.trigger = this.shadowRoot!.querySelector("[data-neo-combobox-trigger]")!;
 		this.labelEl = this.shadowRoot!.querySelector("[data-neo-combobox-label]")!;
 		this.listEl = this.shadowRoot!.querySelector("[data-neo-combobox-list]")!;
@@ -435,6 +446,7 @@ export class NeoCombobox extends NeoListbox {
 		this.#input.addEventListener("mouseup", this.#onInputSnapshot);
 		this.#input.addEventListener("focusin", this.#onInputFocusIn);
 		this.#optionsEl.addEventListener("click", this.#onOptionClick);
+		this.#optionsEl.addEventListener("pointermove", this.onOptionPointerMove);
 		this.#optionsEl.addEventListener("scroll", this.#onOptionsScroll, { passive: true });
 		this.#optionsSlot.addEventListener("slotchange", this.#onOptionsSlotChange);
 		this.wireHoverOpen();
@@ -463,6 +475,7 @@ export class NeoCombobox extends NeoListbox {
 			this.#syncOptions();
 			this.#applyValuesFromAttr();
 		});
+		this.fieldName.queue();
 		this.syncDisabledState();
 		// Read options from the external <neo-datalist> this host's list="<id>"
 		// points at; its writes reconcile through the light-DOM observer.
@@ -475,6 +488,7 @@ export class NeoCombobox extends NeoListbox {
 		this.observer = null;
 		this.observerPauseDepth = 0;
 		this.ready = false;
+		this.fieldName.disconnect();
 		this.disconnectPanelResize();
 		this.trigger?.removeEventListener("click", this.#onTriggerClick);
 		this.trigger?.removeEventListener("keydown", this.#onTriggerKeyDown);
@@ -505,6 +519,7 @@ export class NeoCombobox extends NeoListbox {
 	}
 
 	attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null) {
+		if (name === "value" && !this.acceptValue(newValue)) return;
 		if (!this.ready) return;
 		if (name === "open") {
 			this.applyOpenCommand();
@@ -531,8 +546,12 @@ export class NeoCombobox extends NeoListbox {
 			this.#input.placeholder = newValue ?? "Search…";
 			return;
 		}
-		if (name === "aria-label" || name === "search-label") {
-			this.#syncA11y();
+		if (NAME_ATTRS.includes(name)) {
+			this.fieldName.queue();
+			return;
+		}
+		if (name === "search-label") {
+			this.syncName();
 			return;
 		}
 		if (name === "caret") {
@@ -551,7 +570,7 @@ export class NeoCombobox extends NeoListbox {
 	}
 
 	set value(v: string | null) {
-		if (v === null) this.removeAttribute("value");
+		if (v === null) this.removeValue();
 		else this.setAttribute("value", v);
 	}
 
@@ -568,6 +587,7 @@ export class NeoCombobox extends NeoListbox {
 		if (this.open) return;
 		this.#closeCleanupGeneration += 1;
 		this.open = true;
+		this.ownsFocus = opts.focus !== false;
 		this.reflectOpen();
 		this.trigger.setAttribute("aria-expanded", "true");
 		this.listEl.hidden = false;
@@ -587,7 +607,7 @@ export class NeoCombobox extends NeoListbox {
 		if (this.loading) this.#dispatchLoad();
 		// Hover-open passes focus:false so it can't pull the caret out of
 		// whatever the user is typing in.
-		if (opts.focus !== false) queueMicrotask(() => this.#focusInitialOption());
+		if (this.ownsFocus) queueMicrotask(() => this.#focusInitialOption());
 	}
 
 	hide(opts: { restoreFocus?: boolean } = {}): void {
@@ -775,23 +795,15 @@ export class NeoCombobox extends NeoListbox {
 		this.#dispatchLoad();
 	}
 
+	protected override syncName() {
+		super.syncName();
+		setOrRemove(this.#optionsEl, "aria-label", this.accName);
+		const search = this.accName ? `${this.accName}: search` : "Search";
+		setAttrIfChanged(this.#input, "aria-label", labelAttr(this, "search-label", search));
+	}
+
 	#syncA11y() {
 		this.#input.placeholder = this.getAttribute("search-placeholder") ?? "Search…";
-		const label = this.getAttribute("aria-label");
-		if (label) {
-			this.trigger.setAttribute("aria-label", label);
-			this.#optionsEl.setAttribute("aria-label", label);
-		} else {
-			this.trigger.removeAttribute("aria-label");
-			this.#optionsEl.removeAttribute("aria-label");
-		}
-		this.#input.setAttribute("aria-label", labelAttr(this, "search-label", label ? `${label}: search` : "Search"));
-		if (this.id) {
-			const listID = `${this.id}-list`;
-			// biome-ignore lint/plugin/no-id-write: listEl is in the shadow root
-			this.listEl.id = listID;
-			this.trigger.setAttribute("aria-controls", listID);
-		}
 		if (this.isMultiple()) this.#optionsEl.setAttribute("aria-multiselectable", "true");
 		else this.#optionsEl.removeAttribute("aria-multiselectable");
 	}
@@ -810,25 +822,16 @@ export class NeoCombobox extends NeoListbox {
 
 	// Multi-select submits 1 entry per value under the same `name`, like a
 	// native <select multiple>; single-select submits the lone value string.
-	protected override updateFormValue(): void {
-		if (!this.isMultiple()) {
-			this.internals.setFormValue(this.getAttribute("value"));
-			return;
-		}
+	protected override submission(): string | FormData | null {
+		if (!this.isMultiple()) return super.submission();
 		const values = this.selectedValues;
-		if (values.length === 0) {
-			this.internals.setFormValue(null);
-			return;
-		}
+		if (values.length === 0) return null;
 		const name = this.getAttribute("name");
-		if (!name) {
-			// Without a name it isn't submitted anyway. Keep the joined string.
-			this.internals.setFormValue(this.getAttribute("value"));
-			return;
-		}
+		// Without a name it isn't submitted anyway. Keep the joined string.
+		if (!name) return super.submission();
 		const data = new FormData();
 		for (const v of values) data.append(name, v);
-		this.internals.setFormValue(data);
+		return data;
 	}
 
 	// Effective selection for display. Single-select with no value (absent or
@@ -904,6 +907,7 @@ export class NeoCombobox extends NeoListbox {
 	}
 
 	#onInputFocusIn = () => {
+		this.ownsFocus = true;
 		this.#lastFocusedKind = "search";
 		this.lastFocusedOptionValue = null;
 		this.#captureInputSelection();
@@ -923,6 +927,7 @@ export class NeoCombobox extends NeoListbox {
 	#onHostFocusIn = (e: FocusEvent) => {
 		const opt = (e.target as Element | null)?.closest<HTMLElement>("neo-option");
 		if (!opt || !this.contains(opt)) return;
+		this.ownsFocus = true;
 		this.#lastFocusedKind = "option";
 		this.lastFocusedOptionValue = optionValue(opt);
 	};
@@ -954,7 +959,7 @@ export class NeoCombobox extends NeoListbox {
 		// letting the observer see the host's own value write would re-run the
 		// whole reconcile pass a microtask later for nothing.
 		this.withLightDomObserverPaused(() => {
-			if (next.length === 0) this.removeAttribute("value");
+			if (next.length === 0) this.removeValue();
 			else this.setAttribute("value", this.isMultiple() ? joinValues(next, "neo-combobox") : (next[0] ?? ""));
 		});
 		this.applyingValue = false;
@@ -975,7 +980,7 @@ export class NeoCombobox extends NeoListbox {
 		const had = this.getAttribute("value");
 		this.applyingValue = true;
 		this.withLightDomObserverPaused(() => {
-			this.removeAttribute("value");
+			this.removeValue();
 		});
 		this.applyingValue = false;
 		this.#applyValuesFromAttr();
@@ -1052,19 +1057,23 @@ export class NeoCombobox extends NeoListbox {
 
 	// `center` puts the row mid-scroller (open-with-selection); the default
 	// nearest-edge scroll is for arrow nav, which must not recenter per press.
-	#focusOption(el: HTMLElement, opts: { preventScroll?: boolean; center?: boolean } = {}) {
+	#focusOption(el: HTMLElement, opts: FocusOptions & { center?: boolean } = {}) {
 		for (const opt of this.optionEls()) {
 			opt.tabIndex = opt === el ? 0 : -1;
 		}
 		this.#lastFocusedKind = "option";
 		this.lastFocusedOptionValue = optionValue(el);
-		el.focus({ preventScroll: !!opts.preventScroll || !!opts.center });
+		el.focus({ preventScroll: !!opts.preventScroll || !!opts.center, focusVisible: opts.focusVisible });
 		if (opts.center) this.centerOptionInScroller(this.#optionsEl, el);
 		else if (!opts.preventScroll) el.scrollIntoView({ block: "nearest" });
 		// Snapshot synchronously, because the scroll event lands a task later.
 		// A morph reconcile arriving first would restore the stale pre-scroll
 		// value and scroll the list back to the top.
 		this.#lastOptionsScrollTop = this.#optionsEl.scrollTop;
+	}
+
+	protected override focusHoveredOption(el: HTMLElement): void {
+		this.#focusOption(el, { preventScroll: true, focusVisible: false });
 	}
 
 	#focusSearch(opts: { preventScroll?: boolean } = {}) {
@@ -1093,6 +1102,7 @@ export class NeoCombobox extends NeoListbox {
 		if (active instanceof HTMLElement && active.closest("neo-option") && this.contains(active)) {
 			return;
 		}
+		if (!this.lostFocusToPatch(active)) return;
 		if (this.#lastFocusedKind === "search") {
 			this.#focusSearch({ preventScroll: true });
 			this.#restoreInputSelection();
@@ -1179,7 +1189,8 @@ export class NeoCombobox extends NeoListbox {
 		}
 		if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Enter" && e.key !== " ") return;
 		e.preventDefault();
-		this.show();
+		if (this.open) this.#focusInitialOption();
+		else this.show();
 	};
 
 	#onOptionClick = (e: MouseEvent) => {
@@ -1200,7 +1211,7 @@ export class NeoCombobox extends NeoListbox {
 			if (row) {
 				e.preventDefault();
 				e.stopPropagation();
-				this.#activate(row);
+				if (!e.repeat) this.#activate(row);
 			}
 			return;
 		}
@@ -1257,7 +1268,7 @@ export class NeoCombobox extends NeoListbox {
 			const first = this.#focusableOptions()[0];
 			if (first) {
 				e.preventDefault();
-				this.#activate(first);
+				if (!e.repeat) this.#activate(first);
 			}
 		}
 	};
@@ -1309,6 +1320,7 @@ export class NeoCombobox extends NeoListbox {
 
 	protected override reconcileOpenCommandPatch(): void {
 		this.withLightDomObserverPaused(() => {
+			if (lostDatalistClones(this)) this.syncDatalist();
 			this.#cacheTemplates();
 			if (this.loading && (this.optionData().length > 0 || !this.#sourceHasAsyncPlaceholder())) this.loading = false;
 			this.#syncA11y();
@@ -1336,6 +1348,7 @@ export class NeoCombobox extends NeoListbox {
 		const wasOpen = this.open;
 		if (wasOpen) this.#optionsEl.style.overflow = "hidden";
 		this.withLightDomObserverPaused(() => {
+			if (lostDatalistClones(this)) this.syncDatalist();
 			this.#cacheTemplates();
 			if (this.loading && (this.optionData().length > 0 || !this.#sourceHasAsyncPlaceholder())) this.loading = false;
 			this.#syncA11y();
@@ -1413,6 +1426,4 @@ export class NeoCombobox extends NeoListbox {
 	}
 }
 
-if (!customElements.get("neo-combobox")) {
-	customElements.define("neo-combobox", NeoCombobox);
-}
+defineField("neo-combobox", NeoCombobox);

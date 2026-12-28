@@ -141,7 +141,7 @@ templ PageColorField(morpheusVersion string) {
 var colorFieldDoc = ComponentDoc{
 	Attributes: []DocAttribute{
 		{Name: "value", Type: "string", Default: "#2563eb", Reflected: true, Observed: true,
-			Description: templ.Raw("Selected color as <code>#rrggbb</code>.")},
+			Description: templ.Raw("Selected color as <code>#rrggbb</code>. Removing the attribute keeps the color, as in a morph without <code>value</code>.")},
 		{Name: "hue", Type: "number", Observed: true,
 			Description: templ.Raw("Base hue in degrees. If omitted, the hue is derived from <code>value</code>.")},
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,

@@ -9,6 +9,12 @@ package neo
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
+import (
+	"maps"
+	"strconv"
+	"strings"
+)
+
 type SidebarOpts struct {
 	// Open pins the sidebar open or closed at every viewport; absent
 	// gives auto behaviour (open above OverlayBreakpoint, closed below).
@@ -41,6 +47,24 @@ func touchDismissAttr(opts SidebarOpts) string {
 		return "off"
 	}
 	return opts.TouchDismissThreshold.Or("")
+}
+
+// sidebarRenderAttrs mirrors breakpoint into --_neo-sidebar-breakpoint, which
+// the CSS compares with the available width until upgrade.
+// Only some browsers let CSS read it from the attribute.
+func sidebarRenderAttrs(breakpoint Attr[CSSUnit], attrs templ.Attributes) templ.Attributes {
+	value := strings.TrimSpace(breakpoint.Or(""))
+	if value == "" {
+		return attrs
+	}
+	if _, err := strconv.ParseFloat(value, 64); err == nil {
+		value += "px"
+	}
+	out := make(templ.Attributes, len(attrs)+1)
+	maps.Copy(out, attrs)
+	style, _ := attrString(attrs["style"])
+	out["style"] = appendCSS(style, "--_neo-sidebar-breakpoint:"+value+";")
+	return out
 }
 
 // Sidebar renders <neo-sidebar>, a side-anchored panel that auto-
@@ -146,7 +170,7 @@ func SidebarAttrs(opts SidebarOpts, attrs templ.Attributes) templ.Component {
 				var templ_7745c5c3_Var4 string
 				templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(touchDismissAttr(opts)).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `neo/sidebar.templ`, Line: 56, Col: 41}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `neo/sidebar.templ`, Line: 80, Col: 41}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 				if templ_7745c5c3_Err != nil {
@@ -161,7 +185,7 @@ func SidebarAttrs(opts SidebarOpts, attrs templ.Attributes) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.RenderAttributes(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_ElementWriter, "neo-sidebar", attrs)
+			templ_7745c5c3_Err = templruntime.RenderAttributes(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_ElementWriter, "neo-sidebar", sidebarRenderAttrs(opts.OverlayBreakpoint, attrs))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

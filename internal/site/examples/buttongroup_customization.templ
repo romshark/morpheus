@@ -1,0 +1,25 @@
+package examples
+
+import "github.com/romshark/morpheus/neo"
+
+templ ButtongroupCustomization() {
+	@neo.ButtonGroupAttrs(neo.ButtonGroupOpts{
+		Value:     neo.Set("system"),
+		AriaLabel: neo.Set("Theme"),
+	}, templ.Attributes{
+		"class": "buttongroup-customization",
+	}) {
+		<neo-button value="light">
+			@neo.Icon("sun")
+			<span class="buttongroup-customization-label" data-label="Light">Light</span>
+		</neo-button>
+		<neo-button value="dark">
+			@neo.Icon("moon")
+			<span class="buttongroup-customization-label" data-label="Dark">Dark</span>
+		</neo-button>
+		<neo-button value="system">
+			@neo.Icon("monitor")
+			<span class="buttongroup-customization-label" data-label="System">System</span>
+		</neo-button>
+	}
+}

@@ -3,7 +3,7 @@
 
 import { setAriaRef } from "../aria-ref";
 import { openCommand } from "../command";
-import { retryWhileParsing, stillParsing } from "../document-parsing";
+import { awaitChildren } from "../document-parsing";
 import { keyMenuLengths } from "../menu-length-sheet";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 
@@ -19,7 +19,7 @@ interface NeoMenuLike extends HTMLElement {
 // Copying them onto the menu would need a rewrite after every morph strip.
 const MENU_CONFIG_ATTRS = ["mode", "screen-offset", "clamp-placement", "min-fit-height", "min-fit-width"] as const;
 
-const TRIGGER_ARIA = ["tabindex", "aria-haspopup", "aria-expanded", "aria-controls"];
+const TRIGGER_ARIA = ["tabindex", "aria-haspopup", "aria-controls"];
 
 export class NeoContextMenu extends HTMLElement {
 	static readonly observedAttributes = ["open", ...MENU_CONFIG_ATTRS];
@@ -42,11 +42,16 @@ export class NeoContextMenu extends HTMLElement {
 	connectedCallback() {
 		if (this.#ready) return;
 		if (!this.#bindStructure()) {
-			retryWhileParsing(this, () => this.connectedCallback());
+			awaitChildren(
+				this,
+				() => this.connectedCallback(),
+				"a [data-neo-contextmenu-trigger] descendant and a <neo-menu> child",
+			);
 			return;
 		}
 		this.#hostObserver = new MutationObserver(() => this.#checkForReset());
-		this.#hostObserver.observe(this, { childList: true });
+		// subtree, because the trigger can sit in a wrapper.
+		this.#hostObserver.observe(this, { childList: true, subtree: true });
 		keyMenuLengths(this);
 		this.#ready = true;
 		// On connect, an explicit open/close command is obeyed; an absent
@@ -102,15 +107,9 @@ export class NeoContextMenu extends HTMLElement {
 
 	#bindStructure(): boolean {
 		const trigger = this.#findTrigger();
-		if (!trigger) {
-			if (!stillParsing()) console.warn("<neo-contextmenu> requires a [data-neo-contextmenu-trigger] descendant.");
-			return false;
-		}
+		if (!trigger) return false;
 		const menus = Array.from(this.querySelectorAll<NeoMenuLike>(":scope > neo-menu"));
-		if (menus.length === 0) {
-			if (!stillParsing()) console.warn("<neo-contextmenu> requires a <neo-menu> child.");
-			return false;
-		}
+		if (menus.length === 0) return false;
 		if (menus.length > 1) {
 			console.warn("<neo-contextmenu> expects exactly one <neo-menu> child; using the first.");
 		}
@@ -171,8 +170,8 @@ export class NeoContextMenu extends HTMLElement {
 			this.#bindStructure();
 			if (this.#openIntent) {
 				// neo-menu self-recovers its panel/position. Only keep our
-				// reflected `open` (trigger aria-expanded, styling); re-opening
-				// here would move a point-anchored menu to the trigger box.
+				// reflected `open`; re-opening here would move a
+				// point-anchored menu to the trigger box.
 				if (!this.hasAttribute("open")) {
 					this.#reflecting = true;
 					this.setAttribute("open", "");
@@ -191,14 +190,14 @@ export class NeoContextMenu extends HTMLElement {
 	// role="button" would promise an activation that never happens
 	// and would mask the surface from other components that reason about
 	// roles (e.g. <neo-tree>'s click-to-toggle). The primary control for
-	// these actions belongs on a real button elsewhere; aria-haspopup and
-	// aria-expanded remain as popup hints.
+	// these actions belongs on a real button elsewhere; aria-haspopup remains
+	// as a popup hint. No aria-expanded either, which is invalid without a role
+	// and announces a state that the primary activation doesn't change.
 	#syncTrigger = (): void => {
 		const t = this.#trigger;
 		if (!t) return;
 		if (this.#ownsTabindex) setAttrIfChanged(t, "tabindex", "0");
 		setAttrIfChanged(t, "aria-haspopup", "menu");
-		setAttrIfChanged(t, "aria-expanded", String(this.#openIntent));
 		const panel = this.#menu?.panel;
 		setAriaRef(t, "aria-controls", panel ? [panel] : []);
 	};
@@ -232,7 +231,6 @@ export class NeoContextMenu extends HTMLElement {
 
 	#onMenuOpen = () => {
 		this.#openIntent = true;
-		this.#syncTrigger();
 		this.#reflecting = true;
 		this.setAttribute("open", "");
 		this.#reflecting = false;
@@ -241,7 +239,6 @@ export class NeoContextMenu extends HTMLElement {
 
 	#onMenuClose = () => {
 		this.#openIntent = false;
-		this.#syncTrigger();
 		this.#reflecting = true;
 		this.removeAttribute("open");
 		this.#reflecting = false;

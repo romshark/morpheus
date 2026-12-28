@@ -9,8 +9,6 @@
 	--neo-select-option-padding: calc(var(--page-spacing, 0.25rem) * 1.5) calc(var(--page-spacing, 0.25rem) * 2.5);
 	--neo-select-option-gap: calc(var(--page-spacing, 0.25rem) * 2);
 	--neo-select-option-hover-bg: color-mix(in srgb, var(--accent) 16%, transparent);
-	--neo-select-option-selected-bg: var(--accent);
-	--neo-select-option-selected-color: var(--accent-fg);
 }
 
 neo-option {
@@ -34,13 +32,49 @@ neo-option[role="option"] {
 	-webkit-user-select: none;
 }
 
-neo-option[role="option"]:hover:where(:not([aria-disabled="true"])) {
-	background: var(--neo-select-option-hover-bg);
+/* Both tokens are unset by default, which leaves the row unfilled. */
+neo-option[role="option"][aria-selected="true"] {
+	--_neo-option-bg: var(--neo-select-option-selected-bg);
+	background: var(--_neo-option-bg);
+	color: var(--neo-select-option-selected-color);
 }
 
-neo-option[role="option"][aria-selected="true"] {
-	background: var(--neo-select-option-selected-bg);
-	color: var(--neo-select-option-selected-color);
+/* A focused row turns off the hover of the others, because the mouse can rest
+ * on a row while the arrow keys move. In <neo-textinput>, aria-selected marks
+ * the keyboard position. */
+neo-option[role="option"]:is(:hover, :focus):where(
+	:not([aria-disabled="true"], :is(neo-select, neo-combobox):has(neo-option:focus) neo-option:not(:focus))
+),
+neo-option[role="option"][aria-selected="true"]:where(neo-textinput *) {
+	background: var(--_neo-option-bg, var(--neo-select-option-hover-bg));
+}
+
+/* The check mark lies over reserved end padding, because a flex or grid item
+ * would take part in a row layout set by the page. A multi-select reserves it
+ * on every row, which keeps the labels from rewrapping when toggled. */
+:where(neo-combobox[multiple]:not([multiple="false"]):defined) neo-option[role="option"],
+:where(neo-select:defined, neo-combobox:defined) neo-option[role="option"][aria-selected="true"] {
+	position: relative;
+	padding-inline-end: calc(var(--page-spacing, 0.25rem) * 3.5 + 0.75em);
+}
+
+:where(neo-select:defined, neo-combobox:defined) neo-option[role="option"][aria-selected="true"]::after {
+	--_neo-option-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='2.5 4.5 19 14' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='4 12 9 17 20 6'/></svg>");
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: calc(var(--page-spacing, 0.25rem) * 2.5);
+	width: 0.75em;
+	background: currentColor;
+	-webkit-mask: var(--_neo-option-check) center / contain no-repeat;
+	mask: var(--_neo-option-check) center / contain no-repeat;
+}
+
+@media (forced-colors: active) {
+	:where(neo-select:defined, neo-combobox:defined) neo-option[role="option"][aria-selected="true"]::after {
+		background: CanvasText;
+		forced-color-adjust: none;
+	}
 }
 
 neo-option[role="option"][aria-disabled="true"] {
@@ -54,25 +88,6 @@ neo-option[role="option"]:focus {
 }
 
 neo-option[role="option"]:focus-visible {
-	outline: 2px solid var(--neo-button-focus-ring);
-	outline-offset: -2px;
-}
-
-/* When the row is *both* selected and focus-visible, the default
- * outline colour (--neo-button-focus-ring) collides with the
- * selection background (which resolves to the same accent), and
- * any single replacement colour collides with one surface or the
- * other (the accent fill of the row, or the popover panel
- * around it). Use a two-tone inset ring instead, with an outer
- * band in --page-fg (dark on light themes, light on dark) and an
- * inner band in --neo-popover-bg (the inverse). Whichever theme
- * is active, one of the 2 tones is high-contrast against the
- * accent fill and the row reads as unambiguously focused. Most
- * visible in multi-select where several rows can be
- * aria-selected at once. */
-neo-option[role="option"][aria-selected="true"]:focus-visible {
-	outline: none;
-	box-shadow:
-		inset 0 0 0 2px var(--page-fg),
-		inset 0 0 0 4px var(--neo-popover-bg);
+	outline: var(--neo-focus-ring-width) solid var(--neo-button-focus-ring);
+	outline-offset: calc(-1 * var(--neo-focus-ring-width));
 }

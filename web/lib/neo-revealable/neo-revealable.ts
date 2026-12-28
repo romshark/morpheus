@@ -1,7 +1,8 @@
 // On hydration the children are wrapped in a [data-neo-revealable-content]
 // div and a [data-neo-revealable-canvas] overlay sibling is appended.
 // While concealed the content wrapper is inert plus aria-hidden so the
-// secret never leaks to AT, and it re-conceals on patch so a morph can't flash it.
+// secret never leaks to AT, and it re-conceals when a patch changes the content,
+// which keeps a morph from flashing a new secret.
 
 import { boolCommand } from "../command";
 import { setState } from "../internal-state";
@@ -10,6 +11,11 @@ import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 const CANVAS_ATTR = "data-neo-revealable-canvas";
 const CONTENT_ATTR = "data-neo-revealable-content";
 const HOST_ARIA = ["role", "tabindex", "aria-expanded", "aria-label"];
+const HIDDEN_LABEL = "Spoiler, hidden content";
+
+// Attributes that components write on their own markup. A morph strips them, and
+// they come back without a change of the content.
+const MANAGED_ATTR = /^(?:aria-|data-neo-|(?:role|tabindex|open)$)/;
 
 interface Particle {
 	x: number;
@@ -18,6 +24,17 @@ interface Particle {
 	alpha: number;
 	phase: number;
 	speed: number;
+}
+
+// Differs when a patch changes what the content shows. An unknown attribute
+// counts, because a needless conceal is safer than a flashed secret.
+function fingerprint(content: Element): string {
+	const parts = [content.textContent?.replace(/\s+/g, " ").trim()];
+	for (const el of content.querySelectorAll("*")) {
+		const attrs = Array.from(el.attributes, (a) => [a.name, a.value]).filter(([name]) => !MANAGED_ATTR.test(name));
+		parts.push(JSON.stringify([el.localName, attrs.sort(([a], [b]) => (a < b ? -1 : 1))]));
+	}
+	return parts.join("\n");
 }
 
 function prefersReducedMotion(): boolean {
@@ -54,7 +71,11 @@ export class NeoRevealable extends HTMLElement {
 	// strips the attribute so a fat morph omitting `open` can't re-conceal a
 	// reveal the user just made.
 	#openIntent = false;
+	// The fingerprint of the revealed content.
+	#shown = "";
 	#reflectingOpen = false;
+	// The revealed host left the tab order and returns to it when concealed.
+	#untabbed = false;
 	#internals = this.attachInternals();
 	// The variant measured on first connect, used while `variant` is absent.
 	#inferredVariant: "inline" | "media" | null = null;
@@ -67,6 +88,7 @@ export class NeoRevealable extends HTMLElement {
 		const cmd = boolCommand(this, "open");
 		if (cmd !== null) this.#openIntent = cmd;
 		this.#sync();
+		this.#shown = this.open ? fingerprint(this.#content!) : "";
 		this.#reflectOpen();
 		this.#syncAria();
 
@@ -158,6 +180,7 @@ export class NeoRevealable extends HTMLElement {
 		this.#syncAria();
 		if (!this.#ready || !changed) return;
 		if (next) {
+			this.#shown = fingerprint(this.#content!);
 			this.#stopAnimation();
 			this.#maybeStartRehideTimer();
 		} else {
@@ -261,6 +284,13 @@ export class NeoRevealable extends HTMLElement {
 		this.#maybeStartRehideTimer();
 	};
 
+	// Firefox and WebKit fire no focusout when a morph removes the focused element.
+	#recheckFocus(): void {
+		if (!this.#focused || this.contains(document.activeElement)) return;
+		this.#focused = false;
+		this.#maybeStartRehideTimer();
+	}
+
 	#maybeStartRehideTimer(): void {
 		if (!this.open || this.#hovered || this.#focused) return;
 		this.#startRehideTimer();
@@ -325,25 +355,32 @@ export class NeoRevealable extends HTMLElement {
 			return true;
 		});
 		if (!external) return;
-		// Content was patched (e.g. a server morph swapped the secret).
-		// Re-hide so it can't flash, then rebuild the veil.
 		this.#sync();
 		this.#syncAria();
 		if (this.open) {
-			this.conceal();
+			// A morph with unchanged markup also gets here, because it removes the wrapper.
+			if (fingerprint(this.#content!) !== this.#shown) this.conceal();
+			else this.#recheckFocus();
 		} else {
 			this.#resetParticles();
 			this.#startAnimation();
 		}
 	}
 
+	// The host is a button only while concealed. Revealed, it has no action, and
+	// the role and name would hide the content from a screen reader.
 	#syncAria(): void {
-		if (!this.hasAttribute("role")) this.setAttribute("role", "button");
-		if (!this.hasAttribute("tabindex")) this.tabIndex = 0;
-		setAttrIfChanged(this, "aria-expanded", String(this.open));
-		if (!this.hasAttribute("aria-label") && !this.hasAttribute("aria-labelledby")) {
-			this.setAttribute("aria-label", "Spoiler, hidden content");
+		if (this.open) {
+			if (this.getAttribute("aria-label") === HIDDEN_LABEL) this.removeAttribute("aria-label");
+			this.removeAttribute("aria-expanded");
+			// An author's name needs a role that allows one.
+			this.#setRole(this.#named() ? "group" : null);
+		} else {
+			if (!this.#named()) this.setAttribute("aria-label", HIDDEN_LABEL);
+			setAttrIfChanged(this, "aria-expanded", "false");
+			this.#setRole("button");
 		}
+		this.#syncTabindex();
 		if (!this.#content) return;
 		// Keep the secret out of the a11y tree (and focus order) until
 		// revealed. A transparent colour alone still reads aloud.
@@ -353,6 +390,31 @@ export class NeoRevealable extends HTMLElement {
 		} else {
 			this.#content.setAttribute("inert", "");
 			this.#content.setAttribute("aria-hidden", "true");
+		}
+	}
+
+	#named(): boolean {
+		return this.hasAttribute("aria-label") || this.hasAttribute("aria-labelledby");
+	}
+
+	#setRole(role: "button" | "group" | null): void {
+		const cur = this.getAttribute("role");
+		if (cur !== null && cur !== "button" && cur !== "group") return;
+		if (role === null) this.removeAttribute("role");
+		else setAttrIfChanged(this, "role", role);
+	}
+
+	// -1 instead of no tabindex, because removing it blurs the host that was
+	// just activated by key.
+	#syncTabindex(): void {
+		const cur = this.getAttribute("tabindex");
+		if (this.open) {
+			if (cur !== null && cur !== "0") return;
+			this.#untabbed = true;
+			this.setAttribute("tabindex", "-1");
+		} else {
+			if (cur === null || (this.#untabbed && cur === "-1")) this.setAttribute("tabindex", "0");
+			this.#untabbed = false;
 		}
 	}
 

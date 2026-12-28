@@ -80,40 +80,16 @@ neo-resizable > [data-neo-resizable-handle] > * {
 	pointer-events: none;
 }
 
-:root:has(neo-resizable > [data-neo-resizable-handle="top"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="top"]:hover) *,
-:root:has(neo-resizable > [data-neo-resizable-handle="bottom"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="bottom"]:hover) * {
-	/* biome-ignore lint/complexity/noImportantStyles: keep hover/drag resize cursors stable over nested interactive content. */
-	cursor: ns-resize !important;
-}
-
-:root:has(neo-resizable > [data-neo-resizable-handle="left"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="left"]:hover) *,
-:root:has(neo-resizable > [data-neo-resizable-handle="right"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="right"]:hover) * {
-	/* biome-ignore lint/complexity/noImportantStyles: keep hover/drag resize cursors stable over nested interactive content. */
-	cursor: ew-resize !important;
-}
-
-:root:has(neo-resizable > [data-neo-resizable-handle="top-left"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="top-left"]:hover) *,
-:root:has(neo-resizable > [data-neo-resizable-handle="bottom-right"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="bottom-right"]:hover) * {
-	/* biome-ignore lint/complexity/noImportantStyles: keep hover/drag resize cursors stable over nested interactive content. */
-	cursor: nwse-resize !important;
-}
-
-:root:has(neo-resizable > [data-neo-resizable-handle="top-right"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="top-right"]:hover) *,
-:root:has(neo-resizable > [data-neo-resizable-handle="bottom-left"]:hover),
-:root:has(neo-resizable > [data-neo-resizable-handle="bottom-left"]:hover) * {
-	/* biome-ignore lint/complexity/noImportantStyles: keep hover/drag resize cursors stable over nested interactive content. */
-	cursor: nesw-resize !important;
+/* `:root:has(...:hover) *` would make Chrome restyle the whole page
+ * on almost every insert. */
+neo-resizable > [data-neo-resizable-handle]:hover * {
+	/* biome-ignore lint/complexity/noImportantStyles: keep the resize cursor over content that page CSS makes hoverable. */
+	cursor: inherit !important;
 }
 
 neo-resizable:state(resizing) > neo-sidebar {
-	/* biome-ignore lint/complexity/noImportantStyles: disable the sidebar's open/close transition while actively resizing. */
+	/* biome-ignore lint/complexity/noImportantStyles: disable the sidebar's
+	 * open/close transition while actively resizing. */
 	transition: none !important;
 }
 
@@ -220,5 +196,6 @@ neo-resizable > [data-neo-resizable-handle] > neo-icon {
  * This rule therefore suppresses the pre-paint flash without affecting the
  * lifted icon. */
 neo-resizable > [data-neo-resizable-icon] {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 }

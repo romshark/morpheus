@@ -137,6 +137,16 @@ neo-aura slot {
 	}
 }
 
+/* Chrome prints every sheet blank when a page break cuts a box placed with cq
+ * units. Without rotation the light covers the host at its size. The !important
+ * beats the spin animation, which animation: none would restart after printing. */
+@media print {
+	neo-aura [data-neo-aura-light] {
+		inset: 0;
+		transform: none !important;
+	}
+}
+
 /* Forced colors drop gradient images; keep the emphasis as a solid ring.
  * !important beats a page's ::part(ring) background, which
  * forced-color-adjust: none would otherwise let through. */

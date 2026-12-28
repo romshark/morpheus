@@ -54,7 +54,7 @@ Page CSS reaches an element through a part in the shadow root or a `[data-neo-*]
 
 ## Focus rings
 
-The base stylesheet draws a ring outside every focused button, link and `tabindex="0"` element. An item that fills its container draws its ring inside, with a negative `outline-offset`, because any clipping ancestor cuts a ring drawn outside it. A host that draws its ring on a shadow part turns the base ring off in its document stylesheet, because a `:host` rule loses to a document rule.
+The base stylesheet draws a ring outside every focused button, link and `tabindex="0"` element. Draw every ring with `--neo-focus-ring` and `--neo-focus-ring-width`, flush with the edge, and give a bordered control `--neo-focus-border` as its border color. An item that fills its container draws its ring inside, with a negative `outline-offset`, because any clipping ancestor cuts a ring drawn outside it. A host that draws its ring on a shadow part turns the base ring off in its document stylesheet, because a `:host` rule loses to a document rule.
 
 ## Internal state
 
@@ -74,7 +74,7 @@ An `aria-label` derived from a wrapping `<label>` through `nameFromLabel` counts
 
 ## Children that arrive after connect
 
-A component that needs its children to bind retries with `retryWhileParsing` while the document is still parsing. It warns about a missing child only once `stillParsing()` is false.
+A component that can't work without its children waits for them with `awaitChildren`, which also warns when one is missing. A component that only reads its children on connect retries with `retryWhileParsing` while the document is still parsing.
 
 ## Code
 

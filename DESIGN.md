@@ -32,7 +32,7 @@ Each behavioral component assumes that, at any time:
 1. Light-DOM content can change (from a morph).
 2. The parent bounding box can resize dynamically.
 3. It is controlled declaratively from a template render being patched in, not through imperative JavaScript.
-4. Its children can arrive after it connects. When the bundle loads before the markup, the parser connects the element at its start tag.
+4. Its children can arrive after it connects. When the bundle loads before the markup, the parser connects the element at its start tag. A morph can also insert an element empty and fill it later.
 
 ## Attribute Contract
 

@@ -6,7 +6,8 @@
 // selection, which makes typing replace it as in an overtype field.
 
 import { boolAttr } from "../command";
-import { retryWhileParsing } from "../document-parsing";
+import { type FieldName, NAME_AND_DESCRIPTION_ATTRS, nativeFieldName } from "../field-name";
+import { defineField, restoredValue, saveField } from "../form-state";
 import { setState } from "../internal-state";
 import { type ClassSlot, parseMask } from "../mask";
 import { setAttrIfChanged } from "../neo-morph-resilient";
@@ -20,15 +21,11 @@ const OTP_TAG = "<neo-otp>";
 // 6 digits, the most common one-time code. RFC 4226 section 5.3 requires
 // at least 6 for HOTP and TOTP, and most SMS codes use 6.
 const DEFAULT_MASK = "######";
-const DESCRIPTION_ID = "description";
 // The first char of a box key names the part of its span. A "v" key holds
 // plain text and has none.
 const KEY_PARTS: Record<string, string> = { c: "caret", m: "conceal", p: "placeholder" };
 const BOOL_ATTRS = ["disabled", "readonly", "required", "conceal"];
 const PASSTHROUGH_ATTRS = ["autocomplete", "inputmode", "autocapitalize", "aria-invalid"];
-// The inner field sits in the shadow root, where light-DOM IDREFs and
-// labels do not resolve. Their text is copied in instead.
-const NAME_ATTRS = ["aria-label", "aria-labelledby", "aria-describedby"];
 
 const TEMPLATE = document.createElement("template");
 // Shadow CSS notes, kept out of the template string so the minifier drops
@@ -108,8 +105,9 @@ TEMPLATE.innerHTML = `
     border-color: var(--danger-bg);
   }
   input:focus + [data-row] [part~="active"] {
-    outline: var(--neo-textarea-focus-outline, 2px solid var(--neo-textarea-focus-ring));
-    outline-offset: 2px;
+    outline: var(--neo-textarea-focus-outline, var(--neo-focus-ring-width) solid var(--neo-textarea-focus-ring));
+    outline-offset: 0;
+    border-color: var(--neo-focus-border);
   }
   input[readonly] + [data-row] {
     opacity: 0.75;
@@ -147,7 +145,6 @@ TEMPLATE.innerHTML = `
 </style>
 <input type="text" autocomplete="one-time-code" spellcheck="false" autocorrect="off" />
 <div data-row aria-hidden="true"></div>
-<span id="${DESCRIPTION_ID}" hidden></span>
 `;
 
 export class NeoOtp extends HTMLElement {
@@ -158,13 +155,13 @@ export class NeoOtp extends HTMLElement {
 		"placeholder",
 		...BOOL_ATTRS,
 		...PASSTHROUGH_ATTRS,
-		...NAME_ATTRS,
+		...NAME_AND_DESCRIPTION_ATTRS,
 	];
 
 	#internals: ElementInternals;
 	#input: HTMLInputElement;
 	#row: HTMLElement;
-	#description: HTMLElement;
+	#fieldName: FieldName;
 	#boxes: HTMLElement[] = [];
 	// The part names of each box that only a mask change alters.
 	#boxParts: string[] = [];
@@ -172,6 +169,10 @@ export class NeoOtp extends HTMLElement {
 	// The mask attribute #slots were built from, undefined before the first build.
 	#maskSource: string | null | undefined = undefined;
 	#value = "";
+	// The `value` the page sets before the first connect, which a form reset
+	// restores. The attribute itself also reflects edits.
+	#defaultValue = "";
+	#connectedOnce = false;
 	// The value neo-otp-change last fired with; null while incomplete, which
 	// lets a retyped code fire again after a reset.
 	#committed: string | null = null;
@@ -179,7 +180,6 @@ export class NeoOtp extends HTMLElement {
 	// undefined for none.
 	#pendingValue: string | null | undefined = undefined;
 	#syncQueued = false;
-	#nameQueued = false;
 	#reflecting = false;
 	#composing = false;
 	// Disabled by a containing <fieldset> or the platform's reading of the
@@ -193,7 +193,7 @@ export class NeoOtp extends HTMLElement {
 		root.appendChild(TEMPLATE.content.cloneNode(true));
 		this.#input = root.querySelector("input")!;
 		this.#row = root.querySelector("[data-row]")!;
-		this.#description = root.getElementById(DESCRIPTION_ID)!;
+		this.#fieldName = nativeFieldName(this, this.#internals, this.#input);
 		const inp = this.#input;
 		inp.addEventListener("beforeinput", this.#onBeforeInput);
 		inp.addEventListener("input", this.#onInput);
@@ -210,22 +210,31 @@ export class NeoOtp extends HTMLElement {
 	}
 
 	connectedCallback() {
+		this.#connectedOnce = true;
 		this.#sync();
+	}
+
+	disconnectedCallback() {
+		this.#fieldName.disconnect();
 	}
 
 	attributeChangedCallback(name: string, _old: string | null, value: string | null) {
 		if (name === "value") {
 			if (this.#reflecting) return;
+			if (!this.#connectedOnce) this.#defaultValue = value ?? "";
 			this.#pendingValue = value;
 		}
-		// A morph sets mask and value in either order. 1 sync after the batch
-		// fits a new value to the new mask.
-		if (!this.#syncQueued) {
-			this.#syncQueued = true;
-			queueMicrotask(() => {
-				if (this.#syncQueued) this.#sync();
-			});
-		}
+		this.#queueSync();
+	}
+
+	// A morph sets mask and value in either order. 1 sync after the batch
+	// fits a new value to the new mask.
+	#queueSync() {
+		if (this.#syncQueued) return;
+		this.#syncQueued = true;
+		queueMicrotask(() => {
+			if (this.#syncQueued) this.#sync();
+		});
 	}
 
 	get value(): string {
@@ -234,6 +243,12 @@ export class NeoOtp extends HTMLElement {
 	}
 
 	set value(v: string) {
+		// The first #sync builds the boxes, from a mask that can be set after the value.
+		if (this.#maskSource === undefined) {
+			this.#pendingValue = String(v);
+			this.#queueSync();
+			return;
+		}
 		if (this.#syncQueued) this.#sync();
 		this.#command(String(v));
 	}
@@ -268,15 +283,32 @@ export class NeoOtp extends HTMLElement {
 	}
 
 	formResetCallback() {
-		this.#command("");
+		this.value = this.#defaultValue;
 	}
 
+	// Queued, because Chrome and Firefox run this in the middle of the first
+	// #sync, when it reflects the value. #sync would then overwrite the state
+	// with the initial value.
 	formStateRestoreCallback(state: unknown) {
-		if (typeof state === "string") this.#command(state);
+		const value = restoredValue(this, state);
+		if (typeof value !== "string") {
+			this.#syncFormValue();
+			return;
+		}
+		this.#pendingValue = value;
+		this.#queueSync();
 	}
 
 	#sync() {
 		this.#syncQueued = false;
+		// With a blocking script, Chrome and Firefox run microtasks between the
+		// attribute callbacks of a parsed element. The first #sync can then
+		// precede the callback for `value`, which arrives while #reflecting.
+		if (this.#maskSource === undefined) {
+			const value = this.getAttribute("value");
+			this.#defaultValue = value ?? "";
+			this.#pendingValue ??= value ?? undefined;
+		}
 		const mask = this.getAttribute("mask");
 		if (mask !== this.#maskSource) this.#applyMask(mask);
 		const pending = this.#pendingValue;
@@ -285,7 +317,7 @@ export class NeoOtp extends HTMLElement {
 		if (pending === null) this.#reflectValue();
 		else if (pending !== undefined) this.#command(pending);
 		this.#syncInput();
-		this.#queueName();
+		this.#fieldName.queue();
 		this.#paint();
 	}
 
@@ -336,10 +368,14 @@ export class NeoOtp extends HTMLElement {
 	#store(value: string) {
 		this.#value = value;
 		if (this.#input.value !== value) this.#input.value = value;
-		this.#internals.setFormValue(value);
+		this.#syncFormValue();
 		setState(this.#internals, "complete", value.length === this.#slots.length);
 		this.#syncValidity();
 		this.#reflectValue();
+	}
+
+	#syncFormValue() {
+		saveField(this, this.#internals, this.#value, this.#value, this.#input.type === "password");
 	}
 
 	// An empty value reflects as no attribute, which a template without
@@ -385,6 +421,7 @@ export class NeoOtp extends HTMLElement {
 		this.#mirror("inputmode", digits ? "numeric" : "text");
 		this.#mirror("autocapitalize", upper ? "characters" : "off");
 		this.#mirror("aria-invalid", null);
+		this.#syncFormValue();
 		this.#syncValidity();
 	}
 
@@ -392,30 +429,6 @@ export class NeoOtp extends HTMLElement {
 		const v = this.getAttribute(attr) ?? dflt;
 		if (v === null) this.#input.removeAttribute(attr);
 		else setAttrIfChanged(this.#input, attr, v);
-	}
-
-	// Deferred to a microtask: a morph that changes aria-describedby may
-	// patch the referenced error text after the host. While the document
-	// parses, the referenced elements may come after the host.
-	#queueName() {
-		if (this.#nameQueued) return;
-		this.#nameQueued = true;
-		queueMicrotask(() => {
-			this.#nameQueued = false;
-			this.#syncName();
-			retryWhileParsing(this, () => this.#syncName());
-		});
-	}
-
-	#syncName() {
-		const label =
-			this.getAttribute("aria-label") ?? idrefText(this, "aria-labelledby") ?? labelsText(this.#internals.labels);
-		if (label) setAttrIfChanged(this.#input, "aria-label", label);
-		else this.#input.removeAttribute("aria-label");
-		const description = idrefText(this, "aria-describedby") ?? "";
-		if (this.#description.textContent !== description) this.#description.textContent = description;
-		if (description) setAttrIfChanged(this.#input, "aria-describedby", DESCRIPTION_ID);
-		else this.#input.removeAttribute("aria-describedby");
 	}
 
 	#isFocused(): boolean {
@@ -652,31 +665,8 @@ export class NeoOtp extends HTMLElement {
 	};
 
 	#onFocus = () => {
-		this.#syncName();
 		this.#placeCaret(this.#value.length);
 	};
 }
 
-function idrefText(host: Element, attr: string): string | null {
-	const ids = host.getAttribute(attr)?.trim();
-	if (!ids) return null;
-	const root = host.getRootNode() as Document | ShadowRoot;
-	const text = ids
-		.split(/\s+/)
-		.map((id) => root.getElementById?.(id)?.textContent ?? "")
-		.join(" ");
-	return normalizeSpace(text) || null;
-}
-
-function labelsText(labels: NodeList): string | null {
-	const text = Array.from(labels, (l) => l.textContent ?? "").join(" ");
-	return normalizeSpace(text) || null;
-}
-
-function normalizeSpace(s: string): string {
-	return s.replace(/\s+/g, " ").trim();
-}
-
-if (!customElements.get("neo-otp")) {
-	customElements.define("neo-otp", NeoOtp);
-}
+defineField("neo-otp", NeoOtp);

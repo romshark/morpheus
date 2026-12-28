@@ -8,6 +8,7 @@ import { isRTL, logicalArrow } from "../direction";
 import { attachHostStyle, type HostStyle } from "../host-style";
 import { setState } from "../internal-state";
 import { labelAttr } from "../label-name";
+import { keepFocusOnStrip, setAttrIfChanged } from "../neo-morph-resilient";
 
 // Shadow template for <neo-carousel>. Holds dot markup + autoplay sweep
 // + the slot for slides/track/buttons. Pages override layout via
@@ -84,8 +85,8 @@ CAROUSEL_TEMPLATE.innerHTML = `
   }
   [data-neo-carousel-dots] > button:focus { outline: none; }
   [data-neo-carousel-dots] > button:focus-visible {
-    outline: 2px solid var(--neo-carousel-focus-ring, var(--accent, currentColor));
-    outline-offset: 2px;
+    outline: var(--neo-focus-ring-width) solid var(--neo-carousel-focus-ring, var(--neo-focus-ring));
+    outline-offset: 0;
   }
   :host(:state(autoplay)) [data-neo-carousel-dots] > button[aria-current="true"] {
     position: relative;
@@ -180,6 +181,18 @@ function prefersReducedMotion(): boolean {
 	return document.documentElement.hasAttribute("data-pref-reduced-motion");
 }
 
+// Attributes the carousel sets on itself, the track, the slides and the controls.
+const MANAGED_ATTRS = [
+	"role",
+	"aria-roledescription",
+	"aria-label",
+	"tabindex",
+	"disabled",
+	"aria-disabled",
+	"aria-pressed",
+];
+const CONTROLS = "[data-neo-carousel-prev], [data-neo-carousel-next], [data-neo-carousel-pause]";
+
 export class NeoCarousel extends HTMLElement {
 	static readonly observedAttributes = [
 		"value",
@@ -206,11 +219,13 @@ export class NeoCarousel extends HTMLElement {
 		this.#hostStyle = attachHostStyle(root);
 	}
 
-	// Holds --neo-carousel-autoplay-interval.
+	// Holds the spacing, the clamped per-view and the autoplay interval.
 	#hostStyle: HostStyle;
 	#ready = false;
 	#dotsEl: HTMLElement | null = null;
 	#childObserver: MutationObserver | null = null;
+	// Re-applies MANAGED_ATTRS after a morph stripped them.
+	#attrObserver: MutationObserver | null = null;
 	#resizeObserver: ResizeObserver | null = null;
 	// Track had a measurable box at the last resize tick. A `value` set
 	// while display:none (hidden tab panel, closed lightbox) can't scroll;
@@ -276,19 +291,7 @@ export class NeoCarousel extends HTMLElement {
 
 	connectedCallback() {
 		warnBadAxis(this);
-		if (!this.hasAttribute("role")) this.setAttribute("role", "region");
-		if (!this.hasAttribute("aria-roledescription")) {
-			this.setAttribute("aria-roledescription", "carousel");
-		}
-		if (this.hasAttribute("tabindex")) this.removeAttribute("tabindex");
-
-		const track = this.#track();
-		// Author can opt the track out of the tab order with `tabindex="-1"`
-		// (useful when the carousel is controlled entirely by external prev /
-		// next buttons and the scrollable region itself has no value as a focus stop).
-		if (track && !track.hasAttribute("tabindex")) {
-			track.setAttribute("tabindex", "0");
-		}
+		this.removeAttribute("tabindex");
 
 		this.addEventListener("click", this.#onClick);
 		this.addEventListener("keydown", this.#onKeyDown);
@@ -308,6 +311,12 @@ export class NeoCarousel extends HTMLElement {
 			subtree: true,
 			attributes: true,
 			attributeFilter: ["value"],
+		});
+		this.#attrObserver = new MutationObserver(this.#onManagedAttrs);
+		this.#attrObserver.observe(this, {
+			subtree: true,
+			attributes: true,
+			attributeFilter: MANAGED_ATTRS,
 		});
 
 		// Track width changes can shift which slide is centered;
@@ -336,6 +345,8 @@ export class NeoCarousel extends HTMLElement {
 		}
 		this.#childObserver?.disconnect();
 		this.#childObserver = null;
+		this.#attrObserver?.disconnect();
+		this.#attrObserver = null;
 		this.#resizeObserver?.disconnect();
 		this.#resizeObserver = null;
 		if (this.#scrollSettleTimer !== null) {
@@ -522,8 +533,8 @@ export class NeoCarousel extends HTMLElement {
 	#sync() {
 		const slides = this.#slides();
 		const value = this.#resolvedValue();
-		const total = slides.length;
 
+		this.#syncAria(slides);
 		this.#clampPerView(slides);
 		this.#applySpacing();
 
@@ -533,11 +544,6 @@ export class NeoCarousel extends HTMLElement {
 			const slide = slides[i];
 			const v = slide.getAttribute("value") ?? String(i + 1);
 			seen.set(v, (seen.get(v) ?? 0) + 1);
-			if (!slide.hasAttribute("role")) slide.setAttribute("role", "group");
-			if (!slide.hasAttribute("aria-roledescription")) {
-				slide.setAttribute("aria-roledescription", "slide");
-			}
-			slide.setAttribute("aria-label", `${i + 1} of ${total}`);
 		}
 		this.#warnOnDuplicateValues(seen);
 
@@ -600,8 +606,8 @@ export class NeoCarousel extends HTMLElement {
 	}
 
 	// Writes visibility markers on slides and dot buttons in a single pass:
-	//   - data-neo-carousel-slide-visibility="full" | "partial" on each
-	//     slide (absent when off-screen).
+	//   - :state(full) or :state(partial) on each slide (neither when
+	//     off-screen).
 	//   - data-neo-carousel-dot-visibility="full" | "partial" on each dot,
 	//     mirroring its slide.
 	//   - aria-current="true" on 1 dot. During user scroll this may
@@ -616,11 +622,11 @@ export class NeoCarousel extends HTMLElement {
 				? slides.findIndex((s) => s.getAttribute("value") === null)
 				: slides.findIndex((s, i) => (s.getAttribute("value") ?? String(i + 1)) === currentValue);
 		for (let i = 0; i < slides.length; i++) {
-			const v = visibility ? visibility[i] : i === anchorIdx ? "full" : "none";
-			if (v === "none") {
-				slides[i].removeAttribute("data-neo-carousel-slide-visibility");
-			} else {
-				slides[i].setAttribute("data-neo-carousel-slide-visibility", v);
+			const slide = slides[i];
+			// A carousel inserted with its slides connects before they upgrade.
+			if (!(slide instanceof NeoCarouselSlide)) customElements.upgrade(slide);
+			if (slide instanceof NeoCarouselSlide) {
+				slide.setVisibility(visibility ? visibility[i] : i === anchorIdx ? "full" : "none");
 			}
 		}
 		const host = this.#dotsHost();
@@ -661,7 +667,7 @@ export class NeoCarousel extends HTMLElement {
 	// entirely inside; "partial" means it intersects but pokes past an edge;
 	// "none" means it's off-screen. 2px tolerance avoids edge flicker.
 	// Returns null when layout isn't ready (track has zero dimensions).
-	#slideVisibility(slides: HTMLElement[]): ("full" | "partial" | "none")[] | null {
+	#slideVisibility(slides: HTMLElement[]): SlideVisibility[] | null {
 		const track = this.#track();
 		if (!track) return null;
 		const trackRect = track.getBoundingClientRect();
@@ -682,6 +688,42 @@ export class NeoCarousel extends HTMLElement {
 			return "partial";
 		});
 	}
+
+	#syncAria(slides: HTMLElement[]) {
+		if (!this.hasAttribute("role")) this.setAttribute("role", "region");
+		if (!this.hasAttribute("aria-roledescription")) {
+			this.setAttribute("aria-roledescription", "carousel");
+		}
+		// Author can opt the track out of the tab order with `tabindex="-1"`
+		// (useful when the carousel is controlled entirely by external prev /
+		// next buttons and the scrollable region itself has no value as a focus stop).
+		const track = this.#track();
+		if (track && !track.hasAttribute("tabindex")) {
+			track.setAttribute("tabindex", "0");
+			keepFocusOnStrip(track);
+		}
+		for (let i = 0; i < slides.length; i++) {
+			const slide = slides[i];
+			if (!slide.hasAttribute("role")) slide.setAttribute("role", "group");
+			if (!slide.hasAttribute("aria-roledescription")) {
+				slide.setAttribute("aria-roledescription", "slide");
+			}
+			setAttrIfChanged(slide, "aria-label", `${i + 1} of ${slides.length}`);
+		}
+	}
+
+	#onManagedAttrs = (records: MutationRecord[]) => {
+		// Skip changes inside the slides' content, because #syncNavButtons reads layout.
+		const track = this.#track();
+		const managed = (el: Element) => el === this || el === track || el.parentElement === track || el.matches(CONTROLS);
+		if (!records.some((r) => managed(r.target as Element))) return;
+		this.#syncAria(this.#slides());
+		this.#syncNavButtons();
+		// Only a missing aria-pressed, because <neo-toggle> manages its own.
+		for (const btn of this.#carouselControls("[data-neo-carousel-pause]")) {
+			if (!btn.hasAttribute("aria-pressed")) this.#syncPauseButtons();
+		}
+	};
 
 	#syncPauseButtons() {
 		const paused = boolAttr(this, "paused", false);
@@ -712,7 +754,9 @@ export class NeoCarousel extends HTMLElement {
 	}
 
 	#setControlDisabled(el: HTMLElement, disabled: boolean) {
-		const supportsDisabled = el instanceof HTMLButtonElement || el.localName === "neo-button";
+		// Kit elements derive aria-disabled from `disabled` and remove it without,
+		// which #onManagedAttrs would undo in an endless loop.
+		const supportsDisabled = el instanceof HTMLButtonElement || el.localName.startsWith("neo-");
 		const isDisabled = this.#isControlDisabled(el);
 		if (isDisabled === disabled) return;
 		if (disabled) {
@@ -1089,31 +1133,30 @@ export class NeoCarousel extends HTMLElement {
 	#applySpacing() {
 		const raw = this.getAttribute("spacing");
 		if (raw === null || raw.trim() === "") {
-			this.style.removeProperty("--neo-carousel-spacing");
+			this.#hostStyle.removeProperty("--neo-carousel-spacing");
 			return;
 		}
-		this.style.setProperty("--neo-carousel-spacing", raw);
+		this.#hostStyle.setProperty("--neo-carousel-spacing", raw);
 	}
 
-	// Override --neo-carousel-per-view inline with min(per-view, slides.length)
-	// so per-view=7 with 5 slides splits into 5 columns,
-	// not the CSS attribute selectors' fallback (which only cover per-view 1..6).
-	// Cleared when not clamping or per-view="auto".
+	// Clamp --neo-carousel-per-view to the slide count, which splits per-view=7
+	// with 5 slides into 5 columns. Important, because the document's
+	// neo-carousel[per-view] rules beat a normal :host one.
 	#clampPerView(slides: HTMLElement[]) {
 		const raw = this.getAttribute("per-view");
 		if (raw === null || raw === "auto") {
-			this.style.removeProperty("--neo-carousel-per-view");
+			this.#hostStyle.removeProperty("--neo-carousel-per-view");
 			return;
 		}
 		const n = parseInt(raw, 10);
 		if (!Number.isFinite(n) || n <= 0) {
-			this.style.removeProperty("--neo-carousel-per-view");
+			this.#hostStyle.removeProperty("--neo-carousel-per-view");
 			return;
 		}
 		if (slides.length > 0 && n > slides.length) {
-			this.style.setProperty("--neo-carousel-per-view", String(slides.length));
+			this.#hostStyle.setProperty("--neo-carousel-per-view", String(slides.length), "important");
 		} else {
-			this.style.removeProperty("--neo-carousel-per-view");
+			this.#hostStyle.removeProperty("--neo-carousel-per-view");
 		}
 	}
 
@@ -1443,6 +1486,7 @@ export class NeoCarousel extends HTMLElement {
 		} else if (e.key === " " || e.key === "Spacebar") {
 			if (this.#autoplayInterval === null) return;
 			e.preventDefault();
+			if (e.repeat) return;
 			if (boolAttr(this, "paused", false)) this.removeAttribute("paused");
 			else this.setAttribute("paused", "");
 		}
@@ -1590,11 +1634,21 @@ export class NeoCarousel extends HTMLElement {
 	}
 }
 
+type SlideVisibility = "full" | "partial" | "none";
+
 // Track + slide markers are light-DOM author wrappers; behaviour lives on the host.
 // Dots are not a light-DOM element;
 // the host auto-renders them inside <neo-carousel>'s shadow root.
 export class NeoCarouselTrack extends HTMLElement {}
-export class NeoCarouselSlide extends HTMLElement {}
+export class NeoCarouselSlide extends HTMLElement {
+	#internals = this.attachInternals();
+
+	// Called by the carousel. A custom state survives a morph.
+	setVisibility(v: SlideVisibility) {
+		setState(this.#internals, "full", v === "full");
+		setState(this.#internals, "partial", v === "partial");
+	}
+}
 
 // Horizontal positions run from the track's start edge, which is the right
 // edge right to left. There, scrollLeft runs from 0 at the start to -max.
@@ -1620,12 +1674,13 @@ function startOffset(track: HTMLElement, slide: HTMLElement, vertical: boolean):
 	return scale > 0 ? d / scale : d;
 }
 
-if (!customElements.get("neo-carousel")) {
-	customElements.define("neo-carousel", NeoCarousel);
-}
 if (!customElements.get("neo-carousel-track")) {
 	customElements.define("neo-carousel-track", NeoCarouselTrack);
 }
 if (!customElements.get("neo-carousel-slide")) {
 	customElements.define("neo-carousel-slide", NeoCarouselSlide);
+}
+// Last, because connecting the carousel sets state on its slides.
+if (!customElements.get("neo-carousel")) {
+	customElements.define("neo-carousel", NeoCarousel);
 }

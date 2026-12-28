@@ -7,13 +7,21 @@ import { setAriaRef } from "../aria-ref";
 import { boolAttr, openCommand } from "../command";
 import { setState } from "../internal-state";
 import { isMenuLengthAttr, keyMenuLengths } from "../menu-length-sheet";
+import {
+	findRow,
+	isRowEnabled,
+	menuRows,
+	type RowKey,
+	rowPath,
+	setTabStop,
+	siblingRow,
+	skipEntryTransition,
+} from "../menu-rows";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 import { type Placement, positionPanel, resolveCssLengthPx, resolveCssLengthPxOrContent } from "../neo-position";
 import { eventEnters, isIndependentBoundaryScroll, scopingBoundary } from "../shadow-utils";
 
 let nextId = 0;
-
-const ITEM_SELECTOR = "neo-menuitem, neo-submenu";
 
 const PUSH_MEDIA_QUERY = "(hover: none) and (pointer: coarse), (max-width: 36rem)";
 
@@ -31,12 +39,12 @@ export class NeoMenu extends HTMLElement {
 	panel: HTMLElement | null = null;
 
 	// trigger: the parent <neo-button>, or null when context-menu-hosted.
-	// anchorEl: positionPanel's reference (the button, or pointAnchor).
 	trigger: HTMLElement | null = null;
 	returnFocusEl: HTMLElement | null = null;
 	#hostEl: HTMLElement | null = null;
-	#anchorEl: HTMLElement | null = null;
-	#pointAnchor: HTMLElement | null = null;
+	// Where a context menu opened. Not an element, because a morph of <body>
+	// would remove it, and removing it during a morph would end that morph.
+	#point: DOMRect | null = null;
 	#internals: ElementInternals;
 	#push = false;
 	// aria-haspopup on the trigger is this menu's only where the server rendered
@@ -44,7 +52,6 @@ export class NeoMenu extends HTMLElement {
 	#haspopupTrigger: HTMLElement | null = null;
 	#ownsHaspopup = false;
 
-	#items: HTMLElement[] = [];
 	#childObserver: MutationObserver | null = null;
 	#hostObserver: MutationObserver | null = null;
 	#triggerObserver: MutationObserver | null = null;
@@ -56,9 +63,14 @@ export class NeoMenu extends HTMLElement {
 	#openIntent = false;
 	// Guards reflective attribute writes so they aren't read as commands.
 	#reflectingOpen = false;
-	// Value of the row that last held focus, so a morph restores the user's
-	// roving position instead of snapping back to the first item.
-	#focusedItemValue: string | null = null;
+	// The row that last held focus and the submenus around it, which a morph replaces.
+	#focusPath: RowKey[] = [];
+	// A morph puts new rows under a resting mouse, which fires mouseover and mouseenter
+	// and would move focus there. Set until the mouse really moves.
+	hoverPaused = false;
+	#restingMouse: { x: number; y: number } | null = null;
+	// Set after a morph until the row has focus again.
+	#restoringFocus = false;
 
 	constructor() {
 		super();
@@ -80,6 +92,7 @@ export class NeoMenu extends HTMLElement {
 		if (!this.#bindStructure()) return;
 
 		this.addEventListener("focusin", this.#onItemFocusIn);
+		this.addEventListener("neo-submenu-close", this.#onSubmenuClose);
 		document.addEventListener("pointerdown", this.#onDocPointerDown, true);
 		document.addEventListener("focusin", this.#onDocFocusIn, true);
 		window.addEventListener("resize", this.#reposition);
@@ -177,7 +190,6 @@ export class NeoMenu extends HTMLElement {
 			// Button is the trigger + anchor.
 			this.trigger = host;
 			this.returnFocusEl = host;
-			this.#anchorEl = host;
 			if (host !== this.#haspopupTrigger) {
 				this.#haspopupTrigger = host;
 				this.#ownsHaspopup = !host.hasAttribute("aria-haspopup");
@@ -188,12 +200,7 @@ export class NeoMenu extends HTMLElement {
 			host.addEventListener("keydown", this.#onTriggerKeyDown);
 		}
 		// context-menu host: it calls openAtPoint() and sets returnFocusEl;
-		// no trigger listeners here. unbindStructure() cleared anchorEl;
-		// the point span survives rebinds. Restore it or a post-morph
-		// reposition snaps to 0,0.
-		if (!this.#anchorEl && this.#pointAnchor) {
-			this.#anchorEl = this.#pointAnchor;
-		}
+		// no trigger listeners here.
 
 		panel.addEventListener("keydown", this.#onPanelKeyDown);
 		panel.addEventListener("mouseover", this.#onPanelMouseOver);
@@ -220,9 +227,7 @@ export class NeoMenu extends HTMLElement {
 		this.#childObserver = null;
 		this.trigger = null;
 		this.#hostEl = null;
-		this.#anchorEl = null;
 		this.panel = null;
-		this.#items = [];
 	}
 
 	// Everything that isn't the panel is a row; move it inside.
@@ -253,33 +258,20 @@ export class NeoMenu extends HTMLElement {
 			// the new authored rows. Act on intent, not the attribute.
 			if (this.#openIntent) {
 				this.#reflectOpen();
-				// New panel inserted while open replays the @starting-style
-				// entry transition; this is recovery, not a user open.
-				this.#suppressEntryAnimation();
+				if (this.panel) skipEntryTransition(this.panel);
 				this.#position();
-				// The morph destroyed the focused item; restore roving focus
-				// to the row the user was on (by value), not item 0.
-				this.#restoreFocusOrFirst();
+				this.restoreRows();
 			}
 		} finally {
 			this.#rebuilding = false;
 		}
 	}
 
-	// Drop the new panel's transition for 1 frame so a recovery
-	// rebuild snaps in place; restore so real open/close still animate.
-	#suppressEntryAnimation(): void {
-		const panel = this.panel;
-		if (!panel) return;
-		panel.style.transition = "none";
-		requestAnimationFrame(() => {
-			if (this.panel === panel) panel.style.transition = "";
-		});
-	}
-
 	disconnectedCallback() {
 		this.#unbindStructure();
 		this.removeEventListener("focusin", this.#onItemFocusIn);
+		this.removeEventListener("neo-submenu-close", this.#onSubmenuClose);
+		this.#resumeHover();
 		document.removeEventListener("pointerdown", this.#onDocPointerDown, true);
 		document.removeEventListener("focusin", this.#onDocFocusIn, true);
 		window.removeEventListener("resize", this.#reposition);
@@ -288,8 +280,6 @@ export class NeoMenu extends HTMLElement {
 		this.#hostObserver = null;
 		this.#pushMQL?.removeEventListener("change", this.#onPushMQChange);
 		this.#pushMQL = null;
-		this.#pointAnchor?.remove();
-		this.#pointAnchor = null;
 		this.#ready = false;
 	}
 
@@ -374,35 +364,24 @@ export class NeoMenu extends HTMLElement {
 	}
 
 	// Open anchored at a viewport point (the context-menu entry path).
-	// A fixed 1px element feeds the shared positionPanel unchanged.
 	openAtPoint(x: number, y: number): void {
-		if (!this.#pointAnchor) {
-			const a = document.createElement("span");
-			a.setAttribute("aria-hidden", "true");
-			a.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;";
-			document.body.appendChild(a);
-			this.#pointAnchor = a;
-		}
-		this.#pointAnchor.style.left = `${Math.round(x)}px`;
-		this.#pointAnchor.style.top = `${Math.round(y)}px`;
-		this.#anchorEl = this.#pointAnchor;
+		this.#point = new DOMRect(Math.round(x), Math.round(y), 1, 1);
 		// applyOpen repositions+refocuses whether or not it was already
 		// open (re-open at a new point), and only emits neo-menu-open on
 		// a real closed->open transition.
 		this.#applyOpen();
 	}
 
+	// Read live, because `disabled` can change at runtime.
+	get #items(): HTMLElement[] {
+		return menuRows(this.panel).filter(isRowEnabled);
+	}
+
 	#setRovingTabindex(active: HTMLElement | undefined): void {
-		this.#items.forEach((el) => {
-			el.tabIndex = el === active ? 0 : -1;
-		});
+		setTabStop(menuRows(this.panel), active);
 	}
 
 	#refreshItems(): void {
-		if (!this.panel) return;
-		this.#items = Array.from(this.panel.querySelectorAll<HTMLElement>(ITEM_SELECTOR))
-			.filter((el) => el.parentElement === this.panel)
-			.filter((el) => !boolAttr(el, "disabled", false));
 		this.#setRovingTabindex(this.#items[0]);
 	}
 
@@ -414,33 +393,49 @@ export class NeoMenu extends HTMLElement {
 		requestAnimationFrame(() => this.#items[0]?.focus({ preventScroll: true }));
 	}
 
-	// Morph recovery: re-focus the row whose value matches the pre-morph
-	// focus, else the first item. Roving tabindex is reset to match.
-	#restoreFocusOrFirst(): void {
-		if (this.#items.length === 0) return;
-		const matched =
-			this.#focusedItemValue !== null
-				? this.#items.find((it) => it.getAttribute("value") === this.#focusedItemValue)
-				: undefined;
-		const item = matched ?? this.#items[0];
-		this.#setRovingTabindex(item);
-		requestAnimationFrame(() => item.focus({ preventScroll: true }));
+	// restoreRows reopens the submenus around the row that had focus before a morph
+	// and focuses that row, or the first one of its panel if it is gone.
+	// A <neo-submenu> calls it when the morph rebuilt only the submenu.
+	restoreRows(): void {
+		if (!this.#openIntent || !this.panel?.isConnected) return;
+		this.#pauseHover();
+		let rows = menuRows(this.panel);
+		let target = rows.find(isRowEnabled);
+		for (const key of this.#focusPath) {
+			const row = findRow(rows.filter(isRowEnabled), key);
+			target = row ?? rows.find(isRowEnabled);
+			setTabStop(rows, target);
+			// One that stayed open has a new panel without a position.
+			for (const r of rows) if (r !== row && r.matches("neo-submenu[open]")) (r as NeoSubmenuLike).resume?.();
+			const submenu = row as NeoSubmenuLike | undefined;
+			if (!key.open || !submenu?.resume?.()) break;
+			rows = submenu.rows ?? [];
+		}
+		if (!target) return;
+		const focused = target;
+		this.#restoringFocus = true;
+		requestAnimationFrame(() => {
+			this.#restoringFocus = false;
+			focused.focus({ preventScroll: true });
+		});
 	}
 
 	#onItemFocusIn = (e: FocusEvent) => {
-		const t = e.target as Element | null;
-		const item = this.#items.find((it) => it === t || it.contains(t));
-		this.#focusedItemValue = item ? item.getAttribute("value") : null;
+		this.#focusPath = rowPath(e.target as Element, this);
 	};
 
-	#moveFocus(delta: number): void {
-		const active = document.activeElement as HTMLElement | null;
-		if (!active) return;
-		// Focus may live inside a submenu's auto-generated trigger row.
-		const i = this.#items.findIndex((it) => it === active || it.contains(active));
-		if (i < 0) return;
-		const len = this.#items.length;
-		const next = this.#items[(i + delta + len) % len];
+	// Closing a submenu can leave focus nowhere, which fires no focusin.
+	#onSubmenuClose = (e: Event) => {
+		const closed = rowPath(e.target as Element, this);
+		const key = this.#focusPath[closed.length - 1];
+		if (!key || key.name !== closed[closed.length - 1].name) return;
+		key.open = false;
+		this.#focusPath.length = closed.length;
+	};
+
+	#moveFocus(delta: 1 | -1): void {
+		const next = siblingRow(menuRows(this.panel), delta);
+		if (!next) return;
 		this.#setRovingTabindex(next);
 		next.focus();
 	}
@@ -503,7 +498,28 @@ export class NeoMenu extends HTMLElement {
 		}
 	};
 
+	#pauseHover(): void {
+		this.hoverPaused = true;
+		this.#restingMouse = null;
+		// Capture phase, ahead of the hover handlers of the panels.
+		document.addEventListener("mouseover", this.#onMouse, true);
+		document.addEventListener("mousemove", this.#onMouse, true);
+	}
+
+	#resumeHover(): void {
+		this.hoverPaused = false;
+		document.removeEventListener("mouseover", this.#onMouse, true);
+		document.removeEventListener("mousemove", this.#onMouse, true);
+	}
+
+	#onMouse = (e: MouseEvent) => {
+		const last = this.#restingMouse;
+		this.#restingMouse = { x: e.clientX, y: e.clientY };
+		if (last && (last.x !== e.clientX || last.y !== e.clientY)) this.#resumeHover();
+	};
+
 	#onPanelMouseOver = (e: MouseEvent) => {
+		if (this.hoverPaused) return;
 		const target = e.target instanceof Element ? e.target : null;
 		const eventPanel = target?.closest("[data-neo-menu-panel], [data-neo-submenu-panel]");
 		if (eventPanel !== this.panel) return;
@@ -560,7 +576,9 @@ export class NeoMenu extends HTMLElement {
 	};
 
 	#onDocFocusIn = (e: FocusEvent) => {
-		if (!this.hasAttribute("open")) return;
+		// An enclosing dialog that recovers from the same morph focuses its first
+		// control, which is not the user leaving the menu.
+		if (!this.hasAttribute("open") || this.#restoringFocus) return;
 		const t = e.target as Node;
 		if (this.contains(t) || this.#hostEl?.contains(t)) return;
 		const boundary = scopingBoundary(this, "dismiss");
@@ -579,7 +597,7 @@ export class NeoMenu extends HTMLElement {
 		if (!this.hasAttribute("open")) return;
 		const target = e.target as Node | null;
 		if (target && this.contains(target)) return;
-		const ref = this.trigger ?? this.#hostEl ?? this.#anchorEl;
+		const ref = this.trigger ?? this.#hostEl;
 		const scroller =
 			target === document || target === document.documentElement
 				? document.documentElement
@@ -598,14 +616,14 @@ export class NeoMenu extends HTMLElement {
 	};
 
 	#position(): void {
-		if (!this.#anchorEl || !this.panel) return;
+		const anchor = this.trigger ?? this.#point;
+		if (!anchor || !this.panel) return;
 		const placement = (this.getAttribute("placement") as Placement | null) ?? "bottom-start";
 		const minFitHeight = resolveCssLengthPxOrContent(this, "--neo-menu-min-fit-height", "content");
 		const minFitWidth = resolveCssLengthPxOrContent(this, "--neo-menu-min-fit-width", "content");
 		const edgeOffset = resolveCssLengthPx(this, "--neo-menu-screen-offset");
-		positionPanel(this.#anchorEl, this.panel, placement, edgeOffset, 4, {
+		positionPanel(anchor, this.panel, placement, edgeOffset, 4, {
 			clamp: boolAttr(this.configSource("clamp-placement"), "clamp-placement", false),
-			boundaryContext: this,
 			minFitHeight,
 			minFitWidth,
 		});
@@ -617,6 +635,8 @@ export class NeoMenu extends HTMLElement {
 interface NeoSubmenuLike extends HTMLElement {
 	show?: () => void;
 	hide?: () => void;
+	resume?: () => boolean;
+	rows?: HTMLElement[];
 }
 
 const TRIGGER_ARIA = ["aria-haspopup", "aria-controls", "aria-expanded"];

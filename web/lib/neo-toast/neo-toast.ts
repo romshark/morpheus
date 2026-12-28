@@ -34,6 +34,9 @@ const TEMPLATE = document.createElement("template");
 //   :has-slotted is still behind flags in Safari/Firefox).
 // - [data-neo-toast-close] tabindex="0": Safari's default Tab order skips a
 //   <button> without an explicit tabindex.
+// - [data-neo-toast-close] margin-block: centers the button on the title's first line.
+// - [data-neo-toast-close] neo-icon: the document rule that reads --neo-icon-size
+//   doesn't reach into this shadow root.
 TEMPLATE.innerHTML = `
 <style>
   :host {
@@ -111,6 +114,7 @@ TEMPLATE.innerHTML = `
     color: var(--muted);
     cursor: pointer;
     padding: 0.15rem;
+    margin-block: -0.1rem;
     border-radius: 0.35rem;
     display: inline-flex;
     align-items: center;
@@ -125,7 +129,7 @@ TEMPLATE.innerHTML = `
     color: var(--page-fg);
     background: color-mix(in srgb, var(--page-fg) 10%, transparent);
   }
-  [data-neo-toast-close] neo-icon { --neo-icon-size: 0.95rem; }
+  [data-neo-toast-close] neo-icon { width: 0.95rem; height: 0.95rem; }
   :host([dismissible="false"]) [data-neo-toast-close] { display: none; }
 </style>
 <div data-neo-toast-wrapper>

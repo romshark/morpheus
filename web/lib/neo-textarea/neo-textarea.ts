@@ -4,6 +4,9 @@
 // (border, background, resize handle); the field fills it.
 
 import { boolAttr } from "../command";
+import { type FieldName, NAME_AND_DESCRIPTION_ATTRS, nativeFieldName } from "../field-name";
+import { mirrorValidity } from "../field-validity";
+import { defineField, restoredValue, saveField } from "../form-state";
 import { attachHostStyle, type HostStyle } from "../host-style";
 import { setState } from "../internal-state";
 
@@ -30,11 +33,6 @@ const PASSTHROUGH_ATTRS = [
 	"spellcheck",
 	"autocapitalize",
 	"inputmode",
-	// A host-level accessible name must be forwarded because the field is in
-	// the shadow root; the host itself isn't the focusable control.
-	"aria-label",
-	"aria-labelledby",
-	"aria-describedby",
 ];
 
 const TEMPLATE = document.createElement("template");
@@ -70,8 +68,9 @@ TEMPLATE.innerHTML = `
   :host([hidden]) { display: none; }
   :host([rows]) { min-height: 0; }
   :host(:focus-within) {
-    outline: 2px solid var(--neo-textarea-focus-ring);
-    outline-offset: 2px;
+    outline: var(--neo-focus-ring-width) solid var(--neo-textarea-focus-ring);
+    outline-offset: 0;
+    border-color: var(--neo-focus-border);
   }
   :host([disabled]:not([disabled="false"])) {
     cursor: not-allowed;
@@ -120,13 +119,18 @@ export class NeoTextarea extends HTMLElement {
 		"scale-horizontal",
 		"scale-vertical",
 		...PASSTHROUGH_ATTRS,
+		...NAME_AND_DESCRIPTION_ATTRS,
 	];
 
 	#internals: ElementInternals;
 	#textarea!: HTMLTextAreaElement;
 	#hostStyle: HostStyle;
+	#fieldName: FieldName;
 	#resizeObserver: ResizeObserver | null = null;
 	#ready = false;
+	// Disabled by a containing <fieldset> or the platform's reading of the
+	// host's own `disabled`.
+	#formDisabled = false;
 
 	constructor() {
 		super();
@@ -135,6 +139,7 @@ export class NeoTextarea extends HTMLElement {
 		root.appendChild(TEMPLATE.content.cloneNode(true));
 		this.#textarea = root.querySelector("textarea")!;
 		this.#hostStyle = attachHostStyle(root);
+		this.#fieldName = nativeFieldName(this, this.#internals, this.#textarea);
 	}
 
 	get value(): string {
@@ -143,20 +148,20 @@ export class NeoTextarea extends HTMLElement {
 
 	set value(v: string) {
 		this.#textarea.value = v;
-		this.#internals.setFormValue(v);
+		this.#syncFormValue();
 		this.#autoResize();
 	}
 
 	get validity(): ValidityState {
-		return this.#textarea.validity;
+		return this.#internals.validity;
 	}
 
 	checkValidity(): boolean {
-		return this.#textarea.checkValidity();
+		return this.#internals.checkValidity();
 	}
 
 	reportValidity(): boolean {
-		return this.#textarea.reportValidity();
+		return this.#internals.reportValidity();
 	}
 
 	override focus(opts?: FocusOptions) {
@@ -175,34 +180,38 @@ export class NeoTextarea extends HTMLElement {
 		this.#resizeObserver = new ResizeObserver(this.#autoResize);
 		this.#resizeObserver.observe(this);
 		this.#syncPassthrough();
-		this.#textarea.value = this.getAttribute("value") ?? "";
-		this.#internals.setFormValue(this.#textarea.value);
+		this.#fieldName.queue();
+		this.#syncFormValue();
 		this.#syncAll();
 	}
 
 	disconnectedCallback() {
 		this.#ready = false;
+		this.#fieldName.disconnect();
 		this.#textarea.removeEventListener("input", this.#onInput);
 		this.#resizeObserver?.disconnect();
 		this.#resizeObserver = null;
 	}
 
 	attributeChangedCallback(name: string, _old: string | null, value: string | null) {
-		if (!this.#ready) return;
 		if (name === "value") {
 			// An absent attribute is no command. A fat morph that omits
 			// `value` leaves the current value untouched, like the `open`
 			// command contract. An explicit value="" still clears.
 			// Skip while the field is focused so a write never stomps live typing.
-			if (value !== null && this.shadowRoot!.activeElement !== this.#textarea) {
-				this.#textarea.value = value;
-				this.#internals.setFormValue(this.#textarea.value);
-				this.#autoResize();
-			}
+			// Applied before connect too. A connect that applied it instead would
+			// replace a value set by script, or the text of a moved element.
+			if (value !== null && this.shadowRoot!.activeElement !== this.#textarea) this.value = value;
+			return;
+		}
+		if (!this.#ready) return;
+		if (NAME_AND_DESCRIPTION_ATTRS.includes(name)) {
+			this.#fieldName.queue();
 			return;
 		}
 		if (PASSTHROUGH_ATTRS.includes(name)) {
 			this.#syncOnePassthrough(name);
+			this.#syncFormValue();
 			// rows / cols / wrap change the field's intrinsic size.
 			this.#syncAll();
 			return;
@@ -211,25 +220,43 @@ export class NeoTextarea extends HTMLElement {
 	}
 
 	formDisabledCallback(disabled: boolean) {
-		this.#textarea.disabled = disabled;
+		this.#formDisabled = disabled;
+		this.#syncOnePassthrough("disabled");
+		mirrorValidity(this.#internals, this.#textarea);
 	}
 
 	formResetCallback() {
 		this.value = this.getAttribute("value") ?? "";
 	}
 
+	formStateRestoreCallback(state: unknown) {
+		const value = restoredValue(this, state);
+		if (typeof value === "string") this.value = value;
+		else this.#syncFormValue();
+	}
+
 	#onInput = () => {
-		this.#internals.setFormValue(this.#textarea.value);
+		this.#syncFormValue();
 		this.#autoResize();
 	};
+
+	#syncFormValue() {
+		saveField(this, this.#internals, this.value, this.value);
+		mirrorValidity(this.#internals, this.#textarea);
+	}
 
 	#syncPassthrough() {
 		for (const a of PASSTHROUGH_ATTRS) this.#syncOnePassthrough(a);
 	}
 
+	#isDisabled(): boolean {
+		return boolAttr(this, "disabled", false) || this.#formDisabled;
+	}
+
 	#syncOnePassthrough(attr: string) {
 		if (BOOL_PASSTHROUGH_ATTRS.includes(attr)) {
-			if (boolAttr(this, attr, false)) this.#textarea.setAttribute(attr, "");
+			const on = attr === "disabled" ? this.#isDisabled() : boolAttr(this, attr, false);
+			if (on) this.#textarea.setAttribute(attr, "");
 			else this.#textarea.removeAttribute(attr);
 			return;
 		}
@@ -254,6 +281,7 @@ export class NeoTextarea extends HTMLElement {
 
 	#applyWrap() {
 		if (boolAttr(this, "auto-resize-width", false)) this.#textarea.setAttribute("wrap", "off");
+		else this.#syncOnePassthrough("wrap");
 	}
 
 	#applyOverflow() {
@@ -278,6 +306,7 @@ export class NeoTextarea extends HTMLElement {
 	}
 
 	#autoResize = () => {
+		if (!this.#ready) return;
 		const ta = this.#textarea;
 		if (boolAttr(this, "auto-resize-width", false)) {
 			// Reset to auto so scrollWidth reflects natural content width, not
@@ -285,15 +314,15 @@ export class NeoTextarea extends HTMLElement {
 			// a long placeholder also widens scrollWidth. An empty field stays put.
 			this.#hostStyle.setProperty("width", "auto", "important");
 			if (ta.value.length > 0)
-				this.#hostStyle.setProperty("width", `${ta.scrollWidth + this.#borderX()}px`, "important");
+				this.#hostStyle.setProperty("width", `${ta.scrollWidth + this.#frameX()}px`, "important");
 		} else {
 			this.#hostStyle.removeProperty("width");
 		}
 		if (boolAttr(this, "auto-resize-height", false)) {
-			// scrollHeight is the field's content box (incl. its padding) but
-			// excludes the host border; add it back so the box doesn't shrink.
+			// scrollHeight covers the field and its padding. The host is
+			// border-box: add its border and padding, or the field scrolls.
 			this.#hostStyle.setProperty("height", "auto", "important");
-			this.#hostStyle.setProperty("height", `${ta.scrollHeight + this.#borderY()}px`, "important");
+			this.#hostStyle.setProperty("height", `${ta.scrollHeight + this.#frameY()}px`, "important");
 		} else {
 			this.#hostStyle.removeProperty("height");
 		}
@@ -305,17 +334,25 @@ export class NeoTextarea extends HTMLElement {
 		else this.#hostStyle.removeProperty(name);
 	}
 
-	#borderX(): number {
+	#frameX(): number {
 		const cs = getComputedStyle(this);
-		return parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+		return (
+			parseFloat(cs.borderLeftWidth) +
+			parseFloat(cs.borderRightWidth) +
+			parseFloat(cs.paddingLeft) +
+			parseFloat(cs.paddingRight)
+		);
 	}
 
-	#borderY(): number {
+	#frameY(): number {
 		const cs = getComputedStyle(this);
-		return parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+		return (
+			parseFloat(cs.borderTopWidth) +
+			parseFloat(cs.borderBottomWidth) +
+			parseFloat(cs.paddingTop) +
+			parseFloat(cs.paddingBottom)
+		);
 	}
 }
 
-if (!customElements.get("neo-textarea")) {
-	customElements.define("neo-textarea", NeoTextarea);
-}
+defineField("neo-textarea", NeoTextarea);

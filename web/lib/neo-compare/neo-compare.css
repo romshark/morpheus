@@ -236,8 +236,8 @@ neo-compare:state(grabbed) [data-neo-compare-handle] {
 }
 
 [data-neo-compare-handle]:focus-visible {
-	outline: 2px solid var(--focus-ring, var(--accent, Highlight));
-	outline-offset: 2px;
+	outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+	outline-offset: 0;
 }
 
 neo-compare[disabled]:not([disabled="false"]) [data-neo-compare-handle] {

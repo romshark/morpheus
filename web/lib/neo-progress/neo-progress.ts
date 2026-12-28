@@ -10,6 +10,7 @@ import {
 	type MarkSpec,
 	markValueNearPointer,
 	measureMarkLabelOverlaps,
+	observeMarks,
 	renderMarks as renderMarkRail,
 	syncActiveMarkLabelVisibility,
 	syncHoveredMarkLabel,
@@ -76,6 +77,9 @@ export class NeoProgress extends HTMLElement {
 	#marks: MarkSpec[] = [];
 	#childObserver: MutationObserver | null = null;
 	#ariaObserver: MutationObserver | null = null;
+	// The label last written to aria-label, null without one. Tells that write
+	// from an aria-label the author set.
+	#mirroredLabel: string | null = null;
 	#markResizeObserver: ResizeObserver | null = null;
 	#markLayoutFrame: number | null = null;
 
@@ -118,13 +122,14 @@ export class NeoProgress extends HTMLElement {
 	// won't touch the shadow. The observer re-collects and re-renders the rail.
 	// The rendered internals themselves are shadow-only and never wiped.
 	#observeChildren() {
-		if (this.#childObserver) return;
-		this.#childObserver = new MutationObserver(() => {
+		this.#childObserver ??= observeMarks(this, MARK_CFG, () => {
 			if (!this.#rendered) return;
 			this.#captureUserContent();
 			this.#renderMarks();
+			// A marks-only morph fires no attribute change, which leaves the active
+			// state of the fresh dots and labels to this call.
+			this.#syncMarkActive(this.value);
 		});
-		this.#childObserver.observe(this, { childList: true });
 	}
 
 	attributeChangedCallback(name: string, _old: string | null, newValue: string | null) {
@@ -144,6 +149,7 @@ export class NeoProgress extends HTMLElement {
 		if (name === ATTR_LABEL) {
 			this.#syncLabel();
 			this.#syncHeaderVisibility();
+			this.#syncAria();
 		} else if (name === ATTR_UNIT) this.#syncUnit();
 		else if (name === ATTR_HIDE_VALUE) {
 			this.#syncValueVisibility();
@@ -173,7 +179,10 @@ export class NeoProgress extends HTMLElement {
 	}
 
 	set value(v: number) {
-		this.#valueIntent = v;
+		const n = Number(v);
+		// No command, like an unparsable attribute.
+		if (!Number.isFinite(n)) return;
+		this.#valueIntent = n;
 		this.#reflectValue();
 		this.#syncValue();
 	}
@@ -297,7 +306,10 @@ export class NeoProgress extends HTMLElement {
 			return;
 		}
 		const trimmed = raw.trim() || "200ms";
-		const value = /\s/.test(trimmed) ? trimmed : `${trimmed} var(--neo-easing, ease)`;
+		const shorthand = /\s/.test(trimmed) ? trimmed : `${trimmed} var(--neo-easing, ease)`;
+		// Reduced motion sets the scale to 0. The attribute takes any transition
+		// shorthand, which can hold several durations and delays.
+		const value = shorthand.replace(/(^|[\s,(])([-+]?\d*\.?\d+m?s)\b/gi, "$1calc($2 * var(--neo-duration-scale, 1))");
 		this.#fillEl.style.setProperty("--neo-progress-fill-transition", value);
 	}
 
@@ -347,9 +359,10 @@ export class NeoProgress extends HTMLElement {
 		setAttrIfChanged(this, "aria-valuemax", String(this.max));
 		if (this.#isIndeterminate()) this.removeAttribute("aria-valuenow");
 		else setAttrIfChanged(this, "aria-valuenow", String(this.value));
-		const label = this.getAttribute(ATTR_LABEL) || this.getAttribute("aria-label");
-		if (label) setAttrIfChanged(this, "aria-label", label);
-		else this.removeAttribute("aria-label");
+		const label = this.getAttribute(ATTR_LABEL) || null;
+		if (label !== null) setAttrIfChanged(this, "aria-label", label);
+		else if (this.getAttribute("aria-label") === this.#mirroredLabel) this.removeAttribute("aria-label");
+		this.#mirroredLabel = label;
 	};
 
 	#syncValue() {

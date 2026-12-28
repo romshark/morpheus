@@ -13,11 +13,17 @@ import { TooltipController } from "../tooltip-controller";
 // The controller positions the shadow panel, not the content,
 // because the content is page markup whose `style` the server owns.
 // The content renders in the panel through the "content" slot.
+// border to overflow undo the browser's [popover] rules, which apply in a dialog.
 const SHADOW_HTML = `<style>
 [data-neo-tooltip-panel] {
 	position: fixed;
 	top: 0;
 	left: 0;
+	border: 0;
+	padding: 0;
+	background: none;
+	color: inherit;
+	overflow: visible;
 	z-index: var(--neo-tooltip-z-index, 1100);
 	pointer-events: none;
 }
@@ -53,8 +59,8 @@ export class NeoTooltip extends HTMLElement {
 		this.#childObserver = null;
 	}
 
-	attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null) {
-		this.#ctrl.attributeChanged(name, newValue);
+	attributeChangedCallback(name: string) {
+		this.#ctrl.attributeChanged(name);
 	}
 
 	show(): void {

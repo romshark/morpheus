@@ -193,16 +193,15 @@ neo-menuitem[disabled]:not([disabled="false"]),
  * fly out. Submenu panels flow inline inside their parent panel
  * (no fixed/absolute positioning, no styling of their own).
  * The root panel's natural height then grows or shrinks to match whichever
- * level is currently visible. `:has()` hides every sibling of an open submenu
- * so its panel becomes the visible content of the level.
+ * level is currently visible. The siblings of an open submenu are hidden, which
+ * leaves its panel as the visible content of the level.
  * Cascade mode (the default) is untouched.
  *
  * Transitions are disabled in push mode so navigation between levels
  * is instantaneous; the 120ms opacity/display fade leaves the
  * panel-being-hidden visible at the same time the parent's items
- * un-hide (because `:has(> neo-submenu[open])` no longer matches),
- * which paints both layers for the duration of the fade. Snap-close
- * is also closer to native mobile behaviour. */
+ * un-hide, which paints both layers for the duration of the fade.
+ * Snap-close is also closer to native mobile behaviour. */
 neo-menu:state(push) > [data-neo-menu-panel],
 neo-menu:state(push) [data-neo-submenu-panel] {
 	transition: none;
@@ -221,8 +220,12 @@ neo-menu:state(push) [data-neo-submenu-panel] {
 	z-index: auto;
 }
 
-neo-menu:state(push) [data-neo-menu-panel]:has(> neo-submenu[open]) > :not(neo-submenu[open]),
-neo-menu:state(push) [data-neo-submenu-panel]:has(> neo-submenu[open]) > :not(neo-submenu[open]) {
+/* `panel:has(> neo-submenu[open]) > :not(...)` would let Chrome restyle the
+ * whole page on an insert. */
+neo-menu:state(push) :is([data-neo-menu-panel], [data-neo-submenu-panel]) > neo-submenu[open] ~ :not(neo-submenu[open]),
+neo-menu:state(push)
+	:is([data-neo-menu-panel], [data-neo-submenu-panel])
+	> :not(neo-submenu[open]):has(~ neo-submenu[open]) {
 	display: none;
 }
 

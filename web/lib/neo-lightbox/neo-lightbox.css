@@ -39,5 +39,6 @@ neo-lightbox [data-neo-lightbox-trigger] {
 /* Pre-upgrade guard: hide the content until JS adopts it into the shadow
  * surface, else it flashes inline next to the triggers. */
 neo-lightbox:not(:defined) [data-neo-lightbox-content] {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 }

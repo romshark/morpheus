@@ -226,7 +226,7 @@ var menuItemDoc = ComponentDoc{
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Non-interactive state. Skips the focus ring, swallows clicks, and ignores the bound <code>shortcut</code>.")},
 		{Name: "shortcut", Type: "string", Observed: true,
-			Description: templ.Raw("Global hotkey, e.g. <code>Mod+S</code>, <code>Cmd+K</code>, <code>Shift+Alt+P</code>. <code>Mod</code> resolves to ⌘ on macOS, Ctrl elsewhere. Renders a trailing kbd-styled hint and registers a document-level keydown that synthesizes activation. Suppressed when the user is typing into an <code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code>, or contentEditable.")},
+			Description: templ.Raw("Global hotkey, e.g. <code>Mod+S</code>, <code>Cmd+K</code>, <code>Shift+Alt+P</code>. <code>Mod</code> resolves to ⌘ on macOS, Ctrl elsewhere. Renders a trailing kbd-styled hint and registers a document-level keydown that synthesizes activation. Suppressed while focus is in a text field, including kit fields such as <code>&lt;neo-textinput&gt;</code>, a <code>&lt;select&gt;</code> or contentEditable.")},
 	},
 	Slots: []DocSlot{
 		{Name: "default",

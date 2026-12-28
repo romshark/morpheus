@@ -1,4 +1,6 @@
 import { boolAttr, boolCommand, openCommand } from "./command";
+import { FieldName, setOrRemove } from "./field-name";
+import { restoredValue, saveField } from "./form-state";
 import { setState } from "./internal-state";
 import { cloneDatalistOptionsInto, externalDatalistFor } from "./neo-datalist";
 import { setAttrIfChanged } from "./neo-morph-resilient";
@@ -9,7 +11,7 @@ import {
 	scrollAnchorIntoOpenView,
 } from "./neo-position";
 import { TriggerFace } from "./neo-trigger-face";
-import { eventEnters, isIndependentBoundaryScroll, scopingBoundary } from "./shadow-utils";
+import { deepActiveElement, eventEnters, isIndependentBoundaryScroll, scopingBoundary } from "./shadow-utils";
 
 export { POPOVER_ATTRS } from "./neo-position";
 
@@ -26,14 +28,16 @@ export function optionValue(el: Element): string {
 	return el.getAttribute("value") ?? el.getAttribute("data-neo-value") ?? "";
 }
 
+// Options whose `aria-disabled` mirrors `disabled`. On any other option the page set it.
+const mirrorsDisabled = new WeakSet<Element>();
+
 export function readOptionData(el: HTMLElement): OptionData {
 	return {
 		value: optionValue(el),
 		label: el.getAttribute("label") ?? el.textContent?.trim() ?? "",
 		// `disabled` is a command; an explicit value overrides the ARIA hint.
-		// `disabled="false"` re-enables an option whose aria-disabled the
-		// wiring already stamped. Absent falls back to authored aria-disabled.
-		disabled: boolCommand(el, "disabled") ?? el.getAttribute("aria-disabled") === "true",
+		// Absent falls back to authored aria-disabled.
+		disabled: boolCommand(el, "disabled") ?? (el.getAttribute("aria-disabled") === "true" && !mirrorsDisabled.has(el)),
 		el,
 	};
 }
@@ -78,6 +82,8 @@ export function wireOptionEl(el: HTMLElement, opt: OptionData, roving: boolean) 
 	if (!el.hasAttribute("aria-selected")) el.setAttribute("aria-selected", "false");
 	if (opt.disabled) setAttrIfChanged(el, "aria-disabled", "true");
 	else el.removeAttribute("aria-disabled");
+	if (boolAttr(el, "disabled", false)) mirrorsDisabled.add(el);
+	else mirrorsDisabled.delete(el);
 }
 
 // Light-DOM attributes a control reconciles when an option set changes in place:
@@ -122,6 +128,23 @@ export abstract class NeoListbox extends HTMLElement {
 		this.internals = this.attachInternals();
 	}
 
+	protected accName = "";
+	protected fieldName = new FieldName(
+		this,
+		() => this.internals.labels,
+		(name) => {
+			this.accName = name;
+			this.syncName();
+		},
+	);
+
+	// The trigger's aria-label replaces its content as the name. Referencing
+	// itself and the shown value keeps both announced.
+	protected syncName() {
+		setOrRemove(this.trigger, "aria-label", this.accName);
+		setOrRemove(this.trigger, "aria-labelledby", this.accName && "trigger value");
+	}
+
 	protected trigger!: HTMLButtonElement;
 	protected labelEl!: HTMLElement;
 	protected listEl!: HTMLElement;
@@ -131,16 +154,21 @@ export abstract class NeoListbox extends HTMLElement {
 	protected observerPauseDepth = 0;
 	protected ready = false;
 	protected applyingValue = false;
+	#lastValue: string | null = null;
 	protected open = false;
 	protected reflectingOpen = false;
 	protected loading = false;
 	protected lastFocusedOptionValue: string | null = null;
+	// Set once focus belongs in the open panel, because it opened with focus or
+	// the user moved there. A hover or the `open` attribute alone leaves it unset.
+	protected ownsFocus = false;
 	protected loadingTemplateEl: HTMLElement | null = null;
 	// Disabled by a containing <fieldset> or the host's own `disabled`, tracked
 	// via formDisabledCallback and OR'd into isDisabled().
 	protected formDisabled = false;
-	// Authored `value`, captured on connect; restored on form reset.
-	protected defaultValue: string | null = null;
+	// Authored `value`, null for none, undefined before the first connect.
+	// Restored on form reset.
+	#defaultValue: string | null | undefined;
 
 	abstract show(opts?: { focus?: boolean; scrollIntoView?: boolean }): void;
 	abstract hide(opts?: { restoreFocus?: boolean }): void;
@@ -148,6 +176,7 @@ export abstract class NeoListbox extends HTMLElement {
 
 	#hoverOpenTimer: number | null = null;
 	#hoverCloseTimer: number | null = null;
+	#lastMouse: { x: number; y: number } | null = null;
 	#resizeObserver: ResizeObserver | null = null;
 	#repositionScheduled = false;
 	#openCommandReconcileScheduled = false;
@@ -295,17 +324,79 @@ export abstract class NeoListbox extends HTMLElement {
 		this.syncDisabledState();
 	}
 
+	// Removing the attribute is a command only through here. A morph that strips
+	// it, because the server markup has no `value`, keeps the user's choice.
+	protected removeValue(): void {
+		this.#lastValue = null;
+		this.removeAttribute("value");
+	}
+
+	// Tracks a change of the `value` attribute. Puts a stripped one back and
+	// reports false, which leaves nothing to apply.
+	protected acceptValue(value: string | null): boolean {
+		if (value === null && this.#lastValue !== null) {
+			const was = this.applyingValue;
+			this.applyingValue = true;
+			this.setAttribute("value", this.#lastValue);
+			this.applyingValue = was;
+			return false;
+		}
+		this.#lastValue = value;
+		return true;
+	}
+
+	// Only the first connect captures. A moved element connects again, with the
+	// user's choice in `value`.
+	protected captureDefaultValue(): void {
+		if (this.#defaultValue !== undefined) return;
+		this.#defaultValue = this.getAttribute("value");
+	}
+
 	// Restore the authored value on form reset; the observed `value` change
 	// re-renders the trigger and re-submits through updateFormValue.
 	formResetCallback(): void {
-		if (this.defaultValue === null) this.removeAttribute("value");
-		else this.setAttribute("value", this.defaultValue);
+		if (this.#defaultValue !== undefined) this.#writeValue(this.#defaultValue);
+	}
+
+	formStateRestoreCallback(state: unknown): void {
+		const value = restoredValue(this, state);
+		if (value === null || typeof value === "string") this.#writeValue(value);
+		this.updateFormValue();
+	}
+
+	#writeValue(value: string | null): void {
+		if (value === null) this.removeValue();
+		else this.setAttribute("value", value);
 	}
 
 	// Submit the current value under the host `name`; no value present submits nothing.
 	// Multi-select overrides this to emit 1 entry per value.
+	protected submission(): string | FormData | null {
+		return this.getAttribute("value");
+	}
+
 	protected updateFormValue(): void {
-		this.internals.setFormValue(this.getAttribute("value"));
+		saveField(this, this.internals, this.submission(), this.getAttribute("value"));
+	}
+
+	// Focus on an option follows the mouse, which keeps a single row highlighted.
+	// Focus in the search input or elsewhere on the page stays there.
+	protected onOptionPointerMove = (e: PointerEvent): void => {
+		if (e.pointerType !== "mouse") return;
+		// WebKit also fires this when rows appear or scroll under a resting mouse,
+		// where it would take focus back from the arrow keys.
+		const last = this.#lastMouse;
+		this.#lastMouse = { x: e.clientX, y: e.clientY };
+		const moved = last ? last.x !== e.clientX || last.y !== e.clientY : e.movementX !== 0 || e.movementY !== 0;
+		if (!moved) return;
+		const row = (e.target as Element | null)?.closest<HTMLElement>("neo-option");
+		if (!row || !this.contains(row) || row.getAttribute("aria-disabled") === "true") return;
+		const active = deepActiveElement()?.closest("neo-option");
+		if (active && active !== row && this.contains(active)) this.focusHoveredOption(row);
+	};
+
+	protected focusHoveredOption(el: HTMLElement): void {
+		el.focus({ preventScroll: true, focusVisible: false });
 	}
 
 	// The trigger owns focus (shadow DOM). Delegate host focus to it;
@@ -316,6 +407,13 @@ export abstract class NeoListbox extends HTMLElement {
 
 	override blur(): void {
 		this.trigger?.blur();
+	}
+
+	// A patch that removes the focused option leaves focus on the body.
+	// Focus in another field stays there.
+	protected lostFocusToPatch(active: Element | null): boolean {
+		if (!this.ownsFocus) return false;
+		return !active || active === document.body || this.contains(active) || this.shadowRoot!.contains(active);
 	}
 
 	protected applyOpenCommand(): void {
@@ -345,6 +443,7 @@ export abstract class NeoListbox extends HTMLElement {
 
 	protected reflectClosed(): void {
 		this.#trackedTriggerRect = null;
+		this.#lastMouse = null;
 		if (!this.hasAttribute("open")) return;
 		this.reflectingOpen = true;
 		try {

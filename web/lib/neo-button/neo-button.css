@@ -48,7 +48,7 @@
 	--neo-button-danger-color: var(--danger-fg);
 	--neo-button-danger-hover-bg: var(--danger-hover-bg);
 
-	--neo-button-focus-ring: var(--accent);
+	--neo-button-focus-ring: var(--neo-focus-ring);
 
 	--neo-link-radius: 2px;
 }
@@ -116,6 +116,30 @@ a[data-neo-link]:where(:not([data-neo-link="false"]))[variant^="button-"] {
 	}
 }
 
+/* Holds the hover and the click at the edge a lift moves off the pointer.
+ * The box counters the lift, behind the content, and stays at the rest
+ * position. Without a transform on the button, nothing would contain it. */
+:where(
+	neo-button:not([variant="anchor"], [variant="ghost"]),
+	a[data-neo-link]:not([data-neo-link="false"], [variant="button-ghost"])[variant^="button-"]
+):where(:hover:not([disabled]:not([disabled="false"]), [aria-disabled="true"], :has(> neo-menu))) {
+	&::before {
+		content: "";
+		position: absolute;
+		inset: calc(-1 * var(--neo-button-border-width, 1px));
+		z-index: -1;
+		border-radius: inherit;
+		transform: translateY(calc(-1 * var(--neo-button-hover-lift)));
+		transition: inherit;
+		@starting-style {
+			transform: translateY(0);
+		}
+	}
+	&:where(:active)::before {
+		transform: translateY(calc(-1 * var(--neo-button-active-lift)));
+	}
+}
+
 /* An open popup anchors to the button. A lift would move the button off
  * its panel. */
 neo-button[aria-expanded="true"] {
@@ -135,8 +159,9 @@ neo-button[aria-expanded="true"] {
 neo-button,
 a[data-neo-link]:where(:not([data-neo-link="false"])) {
 	&:focus-visible {
-		outline: 2px solid var(--neo-button-focus-ring);
-		outline-offset: 2px;
+		outline: var(--neo-focus-ring-width) solid var(--neo-button-focus-ring);
+		outline-offset: 0;
+		border-color: var(--neo-focus-border);
 	}
 }
 
@@ -265,7 +290,7 @@ neo-button,
 a[data-neo-link]:where(:not([data-neo-link="false"])) {
 	&[disabled]:not([disabled="false"]),
 	&[aria-disabled="true"] {
-		opacity: 0.55;
+		opacity: var(--neo-disabled-opacity, 0.55);
 		background-image: var(--neo-disabled-overlay);
 	}
 }

@@ -1,9 +1,10 @@
 import { setAriaRef } from "../aria-ref";
 import { boolAttr, openCommand } from "../command";
-import { retryWhileParsing, stillParsing } from "../document-parsing";
+import { awaitChildren } from "../document-parsing";
 import { takeEscape } from "../native-dialog";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
-import { deepActiveElement, eventEnters } from "../shadow-utils";
+import "../print-slots";
+import { deepActiveElement, eventEnters, tabStops } from "../shadow-utils";
 
 const TRIGGER_ATTRS = ["aria-haspopup", "aria-controls", "aria-expanded", "role", "tabindex"];
 
@@ -185,30 +186,6 @@ function radiusPx(el: Element, w: number, h: number): number {
 
 function sameItems<T>(a: readonly T[], b: readonly T[]): boolean {
 	return a.length === b.length && a.every((x, i) => x === b[i]);
-}
-
-// The Tab stops under root in flat-tree order, which takes in the open shadow
-// roots of slotted components, such as the trigger of a <neo-select>.
-function tabStops(root: Element): HTMLElement[] {
-	const out: HTMLElement[] = [];
-	const walk = (el: Element): void => {
-		if (el instanceof HTMLElement && isTabStop(el)) out.push(el);
-		const kids =
-			el.shadowRoot?.children ?? (el instanceof HTMLSlotElement ? el.assignedElements({ flatten: true }) : el.children);
-		for (const k of Array.from(kids)) walk(k);
-	};
-	walk(root);
-	return out;
-}
-
-// A disabled-looking control is skipped, which keeps the first stop on a
-// control that acts.
-function isTabStop(el: HTMLElement): boolean {
-	if (el.tabIndex < 0 || (el as HTMLButtonElement).disabled) return false;
-	// tabIndex is 0 for an <a> without href, which takes no focus.
-	if (el instanceof HTMLAnchorElement && !el.hasAttribute("href") && !el.hasAttribute("tabindex")) return false;
-	if (el.getAttribute("aria-disabled") === "true" || el.closest("[inert]")) return false;
-	return el.checkVisibility({ visibilityProperty: true });
 }
 
 // The shadow tree holds a default slot for the triggers followed by an
@@ -441,9 +418,10 @@ export class NeoLightbox extends HTMLElement {
 		else if (cmd === "close") this.#openIntent = false;
 		if (!this.#openIntent) this.#reflectClose();
 		if (!this.#bindChildren()) {
-			retryWhileParsing(this, () => {
+			const connect = () => {
 				if (!this.#ready) this.connectedCallback();
-			});
+			};
+			awaitChildren(this, connect, "at least one [data-neo-lightbox-trigger] and a [data-neo-lightbox-content] child");
 			return;
 		}
 		this.#applyScope();
@@ -575,14 +553,7 @@ export class NeoLightbox extends HTMLElement {
 	#bindChildren(): boolean {
 		const triggers = this.#own("[data-neo-lightbox-trigger]");
 		const content = this.#own("[data-neo-lightbox-content]")[0] ?? null;
-		if (triggers.length === 0 || !content) {
-			if ((this.#triggers.length === 0 || !this.#content) && !stillParsing()) {
-				console.warn(
-					"<neo-lightbox> requires at least one [data-neo-lightbox-trigger] and a [data-neo-lightbox-content] child.",
-				);
-			}
-			return false;
-		}
+		if (triggers.length === 0 || !content) return false;
 
 		if (!sameItems(triggers, this.#triggers)) {
 			this.#unbindTriggers();

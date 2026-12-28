@@ -55,5 +55,6 @@ neo-popover {
  * Auto-disengages once :defined matches; after that the shadow CSS is
  * the single source of truth for panel visibility. */
 neo-popover:not(:defined) > [data-neo-popover-content] {
-	display: none;
+	/* biome-ignore lint/complexity/noImportantStyles: must beat an inline display. */
+	display: none !important;
 }

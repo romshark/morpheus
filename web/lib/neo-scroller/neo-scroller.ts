@@ -26,6 +26,8 @@ const TEMPLATE = document.createElement("template");
 //   A page restyles them through ::part(prev) and ::part(next).
 // - :state(ready) arms the arrow transition. Without it the arrows fade from
 //   their unset first style to the edge state on upgrade.
+// - Print: Firefox prints a copy of the page without custom states, which shows
+//   both arrows and fades. WebKit prints nothing of an element with a gradient mask.
 TEMPLATE.innerHTML = `
 <style>
   :host {
@@ -171,6 +173,15 @@ TEMPLATE.innerHTML = `
       color: ButtonText;
     }
   }
+  @media print {
+    [data-neo-scroller-viewport] {
+      mask-image: none !important;
+    }
+    [data-neo-scroller-prev],
+    [data-neo-scroller-next] {
+      display: none;
+    }
+  }
 </style>
 <div data-neo-scroller-viewport part="viewport"><div data-neo-scroller-track><slot></slot></div></div>
 <div data-neo-scroller-prev part="prev" aria-hidden="true"><slot name="prev"><neo-icon name="chevron-left" data-neo-scroller-icon></neo-icon></slot></div>
@@ -200,8 +211,12 @@ export class NeoScroller extends HTMLElement {
 	// False until the current item has been scrolled to in a measurable
 	// viewport. That first scroll jumps, later ones animate.
 	#positioned = false;
+	// The last scroll stopped short at the end of the items parsed so far. It
+	// repeats as the rest arrive, until the user takes over.
+	#provisional = false;
 	#edgeFrame = 0;
 	#readyFrame = 0;
+	#sorting = false;
 
 	constructor() {
 		super();
@@ -216,6 +231,12 @@ export class NeoScroller extends HTMLElement {
 		root.querySelector("[data-neo-scroller-prev]")?.addEventListener("click", () => this.#step(-1));
 		root.querySelector("[data-neo-scroller-next]")?.addEventListener("click", () => this.#step(1));
 		this.#viewport.addEventListener("scroll", () => this.#scheduleEdges(), { passive: true });
+		for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+			this.addEventListener(type, () => (this.#provisional = false), { capture: true, passive: true });
+		}
+		// <neo-sortable> sets :state(active) before it sends either event.
+		this.addEventListener("neo-sortable-start", () => this.#syncSorting());
+		this.addEventListener("neo-sortable-end", () => this.#syncSorting());
 	}
 
 	connectedCallback() {
@@ -269,11 +290,21 @@ export class NeoScroller extends HTMLElement {
 			this.#current = current;
 			if (current) this.#reveal(current);
 		}
+		// A sortable removed mid-drag sends no end event to this host.
+		if (this.#sorting) this.#syncSorting();
 		this.#updateEdges();
 	}
 
+	// Not neo-scroller:has(neo-sortable:state(active)) in CSS. In Chrome,
+	// a :state() inside :has() makes every custom state change on the page
+	// recalc the style of the whole document.
+	#syncSorting() {
+		this.#sorting = this.querySelector("neo-sortable:state(active)") !== null;
+		setState(this.#internals, "sorting", this.#sorting);
+	}
+
 	#onResize() {
-		if (!this.#positioned && this.#current) this.#reveal(this.#current);
+		if ((!this.#positioned || this.#provisional) && this.#current) this.#reveal(this.#current);
 		this.#updateEdges();
 	}
 
@@ -337,8 +368,9 @@ export class NeoScroller extends HTMLElement {
 		if (size === 0) return;
 		const { start, end } = this.#span(el);
 		const target = (start + end) / 2 - size / 2;
-		const smooth = this.#positioned && !reducedMotion();
+		const smooth = this.#positioned && !this.#provisional && !reducedMotion();
 		this.#positioned = true;
+		this.#provisional = document.readyState === "loading" && target > this.#max;
 		this.#scrollTo(target, smooth ? "smooth" : "instant");
 	}
 
@@ -398,11 +430,14 @@ export class NeoScroller extends HTMLElement {
 		});
 	}
 
-	// 1px of slack absorbs the fractional offsets of a zoomed page.
+	// 1px of slack absorbs the fractional offsets of a zoomed page. Both
+	// reads come first, because a layout read after a state change forces
+	// a style recalc.
 	#updateEdges() {
 		const pos = this.#pos;
+		const max = this.#max;
 		setState(this.#internals, "start", pos <= 1);
-		setState(this.#internals, "end", pos >= this.#max - 1);
+		setState(this.#internals, "end", pos >= max - 1);
 	}
 }
 

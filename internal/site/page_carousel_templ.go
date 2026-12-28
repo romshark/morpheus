@@ -494,11 +494,12 @@ func PageCarousel(morpheusVersion string) templ.Component {
 				return nil
 			})
 			templ_7745c5c3_Err = demoFrameWith(DemoFrameOpts{
-				Width:       "100%",
-				Height:      "14rem",
-				HTMLSource:  carouselCustomDotsHTML,
-				TemplSource: carouselCustomDotsTempl,
-				CSSSource:   carouselCustomDotsCSS,
+				Width:          "100%",
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselCustomDotsHTML,
+				TemplSource:    carouselCustomDotsTempl,
+				CSSSource:      carouselCustomDotsCSS,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var19), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -564,10 +565,11 @@ func PageCarousel(morpheusVersion string) templ.Component {
 				return nil
 			})
 			templ_7745c5c3_Err = demoFrameWith(DemoFrameOpts{
-				Height:      "14rem",
-				HTMLSource:  carouselAutoplayHTML,
-				TemplSource: carouselAutoplayTempl,
-				CSSSource:   carouselAutoplayCSS,
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselAutoplayHTML,
+				TemplSource:    carouselAutoplayTempl,
+				CSSSource:      carouselAutoplayCSS,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var21), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -625,11 +627,12 @@ func PageCarousel(morpheusVersion string) templ.Component {
 				return nil
 			})
 			templ_7745c5c3_Err = demoFrameWith(DemoFrameOpts{
-				Width:       "100%",
-				Height:      "14rem",
-				HTMLSource:  carouselEasingHTML,
-				TemplSource: carouselEasingTempl,
-				CSSSource:   carouselEasingCSS,
+				Width:          "100%",
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselEasingHTML,
+				TemplSource:    carouselEasingTempl,
+				CSSSource:      carouselEasingCSS,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var23), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -803,11 +806,12 @@ func PageCarousel(morpheusVersion string) templ.Component {
 				return nil
 			})
 			templ_7745c5c3_Err = demoFrameWith(DemoFrameOpts{
-				Width:       "100%",
-				Height:      "14rem",
-				HTMLSource:  carouselManySlidesHTML,
-				TemplSource: carouselManySlidesTempl,
-				CSSSource:   carouselManySlidesCSS,
+				Width:          "100%",
+				Height:         "20rem",
+				StageMinHeight: "max-content",
+				HTMLSource:     carouselManySlidesHTML,
+				TemplSource:    carouselManySlidesTempl,
+				CSSSource:      carouselManySlidesCSS,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var29), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -906,9 +910,7 @@ var carouselDoc = ComponentDoc{
 				"Opt-in visibility styling. Off-screen slides dim " +
 					"to " +
 					"<code>--neo-carousel-slide-inactive-opacity</code> " +
-					"and visible slides remain opaque. The kit also " +
-					"writes <code>data-neo-carousel-slide-visibility</code> " +
-					"for custom styling.",
+					"and visible slides remain opaque.",
 			)},
 		{Name: "click-nav", Type: "boolean", Default: "false",
 			Description: templ.Raw(
@@ -944,6 +946,12 @@ var carouselDoc = ComponentDoc{
 					"exposes a whole new visible group; set to 1 (or " +
 					"any N) for finer stepping.",
 			)},
+	},
+	States: []DocState{
+		{Name: "full",
+			Description: templ.Raw("Set on a <code>&lt;neo-carousel-slide&gt;</code> that is fully visible.")},
+		{Name: "partial",
+			Description: templ.Raw("Set on a <code>&lt;neo-carousel-slide&gt;</code> that is partially visible.")},
 	},
 	Slots: []DocSlot{
 		{Name: "default",
@@ -1019,7 +1027,7 @@ var carouselDoc = ComponentDoc{
 	CSSProps: []DocCSSProp{
 		{Name: "--neo-carousel-spacing", Default: "1rem",
 			Description: templ.Raw("Gap between slides.")},
-		{Name: "--neo-carousel-focus-ring", Default: "var(--accent, currentColor)",
+		{Name: "--neo-carousel-focus-ring", Default: "var(--neo-focus-ring)",
 			Description: templ.Raw("Track focus-visible outline color.")},
 		{Name: "--neo-carousel-dot-size", Default: "0.55rem",
 			Description: templ.Raw("Dot diameter.")},

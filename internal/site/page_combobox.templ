@@ -247,11 +247,8 @@ templ PageCombobox(morpheusVersion string) {
 			</ul>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "26rem",
-				// Sit the trigger at the frame's bottom so the top-start
-				// panel has room to open above it inside the frame.
-				StageAttrs:  templ.Attributes{"style": "align-items: flex-end;"},
-				HTMLSource:  comboboxOpenAboveHTML,
-				TemplSource: comboboxOpenAboveTempl,
+				HTMLSource:     comboboxOpenAboveHTML,
+				TemplSource:    comboboxOpenAboveTempl,
 			}) {
 				@examples.ComboboxOpenAbove()
 			}
@@ -410,13 +407,13 @@ templ PageCombobox(morpheusVersion string) {
 var comboboxDoc = ComponentDoc{
 	Attributes: []DocAttribute{
 		{Name: "value", Type: "string", Reflected: true, Observed: true,
-			Description: templ.Raw("Selected value(s); comma-separated when <code>multiple</code> is set. In <code>multiple</code> mode an option value must not contain a comma; the separator is unescaped.")},
+			Description: templ.Raw("Selected value(s); comma-separated when <code>multiple</code> is set. In <code>multiple</code> mode an option value must not contain a comma; the separator is unescaped. Empty clears the selection. Removing the attribute keeps it, as in a morph without <code>value</code>.")},
 		{Name: "name", Type: "string", Observed: true,
 			Description: templ.Raw("Form field name. The control is form-associated. With a <code>name</code> set it submits its value in a native <code>&lt;form&gt;</code>, resets with the form, and is barred from submission while disabled. With <code>multiple</code> it submits one entry per selected value under the same name, like <code>&lt;select multiple&gt;</code>.")},
 		{Name: "size", Type: `"sm" | "lg"`,
 			Description: templ.Raw("Control-size step, <code>sm</code> compact or <code>lg</code> large. Omit for the default size.")},
 		{Name: "disabled", Type: "boolean", Default: "false", Observed: true,
-			Description: templ.Raw("Makes the control non-interactive. The trigger drops out of the tab order and ignores clicks and keys, and an open panel closes.")},
+			Description: templ.Raw("Makes the control non-interactive. The trigger drops out of the tab order and ignores clicks and keys, and an open panel closes. Any value disables it, as on a native field, <code>false</code> included.")},
 		{Name: "placeholder", Type: "string", Observed: true,
 			Description: templ.Raw("Trigger text when nothing is selected.")},
 		{Name: "list", Type: "string", Observed: true,
@@ -424,7 +421,7 @@ var comboboxDoc = ComponentDoc{
 		{Name: "search-placeholder", Type: "string", Default: `"Search…"`, Observed: true,
 			Description: templ.Raw("Hint shown in the search input.")},
 		{Name: "search-label", Type: "string", Default: `"Search"`, Observed: true,
-			Description: templ.Raw(`Accessible name of the search input. With an <code>aria-label</code> on the host, the default is that label followed by ": search".`)},
+			Description: templ.Raw(`Accessible name of the search input. If the host has a name, the default is that name followed by ": search".`)},
 		{Name: "multiple", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Allow multi-selection; <code>value</code> becomes a comma-separated list.")},
 		{Name: "clearable", Type: "boolean", Default: "false",

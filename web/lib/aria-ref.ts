@@ -32,8 +32,22 @@ export function setAriaRef(el: Element, name: AriaRef, targets: readonly Element
 	const single = name === "aria-activedescendant";
 	const cur = reflected[prop] as Element | readonly Element[] | null;
 	const curList = cur === null ? [] : single ? [cur as Element] : (cur as readonly Element[]);
-	if (el.getAttribute(name) === "" && curList.length === targets.length && curList.every((c, i) => c === targets[i])) {
+	// The property leaves out a target that el can't reach, as after a morph detached
+	// either. Expecting it back would write again on every resync, without end.
+	const want = targets.filter((t) => reaches(el, t));
+	if (el.getAttribute(name) === "" && curList.length === want.length && curList.every((c, i) => c === want[i])) {
 		return;
 	}
 	reflected[prop] = single ? targets[0] : [...targets];
+}
+
+// Reports whether target is in el's own tree or in one that hosts it.
+function reaches(el: Element, target: Element): boolean {
+	const targetRoot = target.getRootNode();
+	let root = el.getRootNode();
+	while (root !== targetRoot) {
+		if (!(root instanceof ShadowRoot)) return false;
+		root = root.host.getRootNode();
+	}
+	return true;
 }

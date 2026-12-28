@@ -764,7 +764,7 @@ func PageInputGroup(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<p class=\"demo-note\">When the inner input goes disabled, the group mirrors that to its own <code>aria-disabled</code> and the whole assembly fades together.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<p class=\"demo-note\">When every input, select and combobox in the group is disabled, the group sets its own <code>aria-disabled</code> and the whole assembly fades together.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

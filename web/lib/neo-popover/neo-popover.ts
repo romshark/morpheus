@@ -1,6 +1,6 @@
 import { setAriaRef } from "../aria-ref";
 import { boolAttr, openCommand } from "../command";
-import { retryWhileParsing, stillParsing } from "../document-parsing";
+import { awaitChildren } from "../document-parsing";
 import { attachHostStyle, type HostStyle } from "../host-style";
 import { observeManagedAttrs, setAttrIfChanged } from "../neo-morph-resilient";
 import {
@@ -14,7 +14,15 @@ import {
 	scrollAnchorIntoOpenView,
 	visibleViewportRect,
 } from "../neo-position";
-import { deepActiveElement, eventEnters, isIndependentBoundaryScroll, scopingBoundary } from "../shadow-utils";
+import { ownPart } from "../own-part";
+import "../print-slots";
+import {
+	deepActiveElement,
+	eventEnters,
+	isIndependentBoundaryScroll,
+	scopingBoundary,
+	tabStops,
+} from "../shadow-utils";
 
 const TRIGGER_RESILIENT_ATTRS = ["aria-controls", "aria-expanded", "aria-haspopup", "role", "tabindex"];
 
@@ -80,15 +88,15 @@ POPOVER_SHADOW_TEMPLATE.innerHTML = `
     visibility: hidden;
   }
   @starting-style {
-    :host([open]) [data-neo-popover-panel] {
+    :host([open]) [data-neo-popover-panel][data-neo-popover-entering] {
       opacity: 0;
       transform: translateY(-4px);
     }
   }
   [data-neo-popover-panel]:focus { outline: none; }
   [data-neo-popover-panel]:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
+    outline: var(--neo-focus-ring-width) solid var(--neo-focus-ring);
+    outline-offset: 0;
   }
   @media (prefers-reduced-motion: reduce) {
     [data-neo-popover-panel] { transition: none; }
@@ -190,20 +198,22 @@ export class NeoPopover extends HTMLElement {
 
 	connectedCallback() {
 		// Re-anchor on size change (slotted content grew / shrank).
-		this.#resizeObserver = new ResizeObserver(() => {
+		this.#resizeObserver ??= new ResizeObserver(() => {
 			if (this.hasAttribute("open")) this.#position();
 		});
 
 		if (!this.#bindChildren()) {
-			retryWhileParsing(this, () => {
+			const connect = () => {
 				if (!this.#ready) this.connectedCallback();
-			});
+			};
+			awaitChildren(this, connect, "a [data-neo-popover-trigger] and a [data-neo-popover-content] child");
 			return;
 		}
 
 		this.#panel.addEventListener("scroll", this.#onPanelScroll, { passive: true });
 		this.addEventListener("click", this.#onContentClick);
 		this.addEventListener("keydown", this.#onKeyDown);
+		this.addEventListener("keydown", this.#onTriggerKeyDown);
 		document.addEventListener("pointerdown", this.#onDocPointerDown, true);
 		document.addEventListener("focusin", this.#onDocFocusIn, true);
 		window.addEventListener("resize", this.reposition);
@@ -234,7 +244,10 @@ export class NeoPopover extends HTMLElement {
 		else if (cmd === "close") this.#openIntent = false;
 		this.#ready = true;
 		if (this.#openIntent) {
-			if (this.#firstConnect) this.#initialOpenPending = true;
+			if (this.#firstConnect) {
+				this.#initialOpenPending = true;
+				this.#armEntryAnimation();
+			}
 			// applyOpen would normally focus firstTabbable (e.g. the search input);
 			// noFocus skips that and #restoreFocusedDescendant restores
 			// the focused descendant for a morph re-attach.
@@ -249,10 +262,6 @@ export class NeoPopover extends HTMLElement {
 				// and re-anchor next frame so it appears once at the trigger.
 				delete this.#panel.dataset.neoPopoverPositioned;
 				this.#scheduleReposition();
-			} else {
-				// Morph re-attach of an already-open panel. Layout is ready;
-				// snap it back in place without replaying the entry animation.
-				this.#suppressEntryAnimation();
 			}
 		} else {
 			// A close command left on the host would match `:host([open])`.
@@ -273,14 +282,9 @@ export class NeoPopover extends HTMLElement {
 
 	// Acquire/refresh trigger + content refs and rewire listeners on the live nodes.
 	#bindChildren(): boolean {
-		const newTrigger = this.querySelector<HTMLElement>("[data-neo-popover-trigger]");
-		const newContent = this.querySelector<HTMLElement>("[data-neo-popover-content]");
-		if (!newTrigger || !newContent) {
-			if ((!this.#trigger || !this.#content) && !stillParsing()) {
-				console.warn("<neo-popover> requires a [data-neo-popover-trigger] and [data-neo-popover-content] child.");
-			}
-			return false;
-		}
+		const newTrigger = ownPart(this, "[data-neo-popover-trigger]");
+		const newContent = ownPart(this, "[data-neo-popover-content]");
+		if (!newTrigger || !newContent) return false;
 
 		if (newTrigger !== this.#trigger) {
 			this.#trigger?.removeEventListener("click", this.#onTriggerClick);
@@ -358,6 +362,7 @@ export class NeoPopover extends HTMLElement {
 		this.#panel.removeEventListener("scroll", this.#onPanelScroll);
 		this.removeEventListener("click", this.#onContentClick);
 		this.removeEventListener("keydown", this.#onKeyDown);
+		this.removeEventListener("keydown", this.#onTriggerKeyDown);
 		document.removeEventListener("pointerdown", this.#onDocPointerDown, true);
 		document.removeEventListener("focusin", this.#onDocFocusIn, true);
 		window.removeEventListener("resize", this.reposition);
@@ -488,13 +493,12 @@ export class NeoPopover extends HTMLElement {
 		});
 	}
 
-	// Drop the panel's transition for 1 frame so a recovery rebuild
-	// snaps in place; restore so real open/close still animate.
-	#suppressEntryAnimation(): void {
-		const panel = this.#panel;
-		panel.style.transition = "none";
+	// Limits @starting-style to a real open. It also matches when an open panel
+	// renders anew, as after a reconnect or a parent's slot.assign().
+	#armEntryAnimation(): void {
+		this.#panel.dataset.neoPopoverEntering = "";
 		requestAnimationFrame(() => {
-			panel.style.transition = "";
+			delete this.#panel.dataset.neoPopoverEntering;
 		});
 	}
 
@@ -509,12 +513,7 @@ export class NeoPopover extends HTMLElement {
 		const prevContent = this.#content;
 		if (!this.#bindChildren() || !this.#ready || !this.#openIntent) return;
 		const refsChanged = this.#trigger !== prevTrigger || this.#content !== prevContent;
-		if (refsChanged) {
-			this.#reflectOpen();
-			// A replaced content node is freshly inserted under [open] and
-			// would replay the @starting-style entry transition.
-			if (this.#content !== prevContent) this.#suppressEntryAnimation();
-		}
+		if (refsChanged) this.#reflectOpen();
 		if (this.hasAttribute("open")) this.#position();
 		if (refsChanged) {
 			// Only restore if the morph actually moved focus out of content.
@@ -566,7 +565,10 @@ export class NeoPopover extends HTMLElement {
 	#applyOpen(opts: { silent?: boolean; noFocus?: boolean } = {}): void {
 		const wasOpen = this.#openIntent;
 		this.#openIntent = true;
-		if (!wasOpen) this.#previousFocus = document.activeElement;
+		if (!wasOpen) {
+			this.#previousFocus = document.activeElement;
+			this.#armEntryAnimation();
+		}
 		this.#reflectOpen();
 		if (!this.#trigger || !this.#content) return;
 		const finishOpen = () => {
@@ -578,7 +580,7 @@ export class NeoPopover extends HTMLElement {
 			if (!opts.noFocus) {
 				// preventScroll under silent, because a morph-triggered restore
 				// mustn't scroll the viewport.
-				const target = this.#firstTabbable() ?? this.#content;
+				const target = this.#firstTabbable() ?? this.#panel;
 				target.focus({ preventScroll: !!opts.silent });
 			}
 			if (!wasOpen && !opts.silent) {
@@ -611,22 +613,10 @@ export class NeoPopover extends HTMLElement {
 		}
 	}
 
-	// First natural focus target in content; skips disabled, removed
-	// from tab order, or inert subtrees. Returns null for informational
-	// panels so the caller can focus the panel itself.
+	// Returns null for informational panels so the caller can focus the panel
+	// itself.
 	#firstTabbable(): HTMLElement | null {
-		if (!this.#content) return null;
-		const selector =
-			'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
-			"select:not([disabled]), textarea:not([disabled]), " +
-			'[tabindex]:not([tabindex="-1"]):not([tabindex=""])';
-		for (const el of this.#content.querySelectorAll<HTMLElement>(selector)) {
-			if (el.getAttribute("aria-disabled") === "true") continue;
-			if (el.closest("[inert]")) continue;
-			if (el.offsetParent === null && getComputedStyle(el).position !== "fixed") continue;
-			return el;
-		}
-		return null;
+		return this.#content ? (tabStops(this.#content)[0] ?? null) : null;
 	}
 
 	#onTriggerClick = (e: MouseEvent) => {
@@ -733,6 +723,17 @@ export class NeoPopover extends HTMLElement {
 		if (target?.closest("[data-neo-popover-close]")) {
 			this.hide({ restoreFocus: true });
 		}
+	};
+
+	// Enter and Space on a trigger without native button keys. This runs on the
+	// host, after the trigger's own listeners, because a trigger such as
+	// <neo-button> clicks itself and would toggle the popover back.
+	#onTriggerKeyDown = (e: KeyboardEvent) => {
+		if (e.defaultPrevented || e.repeat || (e.key !== "Enter" && e.key !== " ")) return;
+		if (!this.#trigger || e.target !== this.#trigger) return;
+		if (this.#trigger.matches("button, input, select, textarea, summary")) return;
+		e.preventDefault();
+		this.#trigger.click();
 	};
 
 	#onKeyDown = (e: KeyboardEvent) => {

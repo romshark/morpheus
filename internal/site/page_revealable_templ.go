@@ -90,7 +90,7 @@ func PageRevealable(morpheusVersion string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " ms and whenever the content is patched, important for server-driven UIs so a morph that swaps the secret never flashes it. While concealed the content is <code>inert</code> and <code>aria-hidden</code>. The secret never leaks to assistive tech and focus can't enter it. Honours <code>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " ms and whenever a patch changes the content, which keeps a morph from flashing a new secret. While concealed the content is <code>inert</code> and <code>aria-hidden</code>. The secret never leaks to assistive tech and focus can't enter it. Once revealed, the element is no longer a button or a tab stop. Honours <code>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
