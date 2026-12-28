@@ -131,6 +131,12 @@ code {
 	min-height: 100dvh;
 	align-items: flex-start;
 	--app-settings-width: clamp(18rem, 82vw, 24rem);
+	--app-settings-room: var(--app-settings-width);
+}
+
+/* settingsPanelBootstrap in site.templ sets it if the user left the panel closed. */
+[data-settings-closed] .app-shell {
+	--app-settings-room: 0px;
 }
 
 /* The settings panel ends the HTML, and a first load paints the page
@@ -143,11 +149,11 @@ code {
  * every insert in the page. */
 @media screen and (width > 70rem) {
 	.app-shell-main {
-		margin-inline-end: var(--app-settings-width);
+		margin-inline-end: var(--app-settings-room);
 	}
 
 	.app-settings-sidebar {
-		margin-inline-start: calc(-1 * var(--app-settings-width));
+		margin-inline-start: calc(-1 * var(--app-settings-room));
 	}
 }
 
@@ -287,6 +293,12 @@ code {
 @media not (max-width: 70rem) {
 	.app-settings-sidebar:not(:defined)[overlay-breakpoint] {
 		display: flex;
+	}
+
+	[data-settings-closed] .app-settings-sidebar:not(:defined) {
+		width: 0;
+		max-width: 0;
+		border-width: 0;
 	}
 }
 

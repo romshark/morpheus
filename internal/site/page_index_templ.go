@@ -2437,7 +2437,7 @@ func landingAccessibility() templ.Component {
 					"aria-label":              "Toggle sidebar",
 					"aria-controls":           "landing-a11y-demo-sidebar",
 					"aria-expanded":           "true",
-					"data-attr:aria-expanded": "$_lf_a11y_sidebar_open",
+					"data-attr:aria-expanded": "$_lf_a11y_sidebar_open ? 'true' : 'false'",
 					"data-on:click":           "$_lf_a11y_sidebar_open = !$_lf_a11y_sidebar_open",
 				}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var90), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
@@ -4693,7 +4693,7 @@ func lfMusicPlayer() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 208, "<neo-card variant=\"elevated\" class=\"lf-card lf-music\" data-signals=\"{\n\t\t\t_lf_music_pos: 143,\n\t\t\t_lf_music_playing: true,\n\t\t\t_lf_music_liked: false,\n\t\t\t_lf_music_was_playing: false,\n\t\t\t_lf_music_volume: 60,\n\t\t\t_lf_music_vol_before_mute: 0\n\t\t}\" data-effect=\"\n\t\t\tif (!el.__lf_music_iv) {\n\t\t\t\tel.__lf_music_iv = setInterval(() => {\n\t\t\t\t\tif (!$_lf_music_playing) return;\n\t\t\t\t\tconst next = $_lf_music_pos + 1;\n\t\t\t\t\t$_lf_music_pos = next > 324 ? 0 : next;\n\t\t\t\t}, 1000);\n\t\t\t}\n\t\t\"><div data-neo-card-inner><neo-layout class=\"lf-music-meta\" align-items=\"center\"><neo-layout class=\"lf-music-meta-text\" column><strong>Hypermedia & Data Stars</strong> <span data-text=\"\n\t\t\t\t\t\t\t'Patch It · ' +\n\t\t\t\t\t\t\t(($_lf_music_pos / 60) | 0) + ':' +\n\t\t\t\t\t\t\tString(($_lf_music_pos % 60) | 0).padStart(2, '0') +\n\t\t\t\t\t\t\t' / 5:24'\n\t\t\t\t\t\t\">Patch It · 2:23 / 5:24</span></neo-layout> <neo-button aria-label=\"Like\" data-attr:aria-pressed=\"$_lf_music_liked\" data-attr:class=\"$_lf_music_liked ? 'lf-music-liked' : ''\" data-on:click=\"$_lf_music_liked = !$_lf_music_liked\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 208, "<neo-card variant=\"elevated\" class=\"lf-card lf-music\" data-signals=\"{\n\t\t\t_lf_music_pos: 143,\n\t\t\t_lf_music_playing: true,\n\t\t\t_lf_music_liked: false,\n\t\t\t_lf_music_was_playing: false,\n\t\t\t_lf_music_volume: 60,\n\t\t\t_lf_music_vol_before_mute: 0\n\t\t}\" data-effect=\"\n\t\t\tif (!el.__lf_music_iv) {\n\t\t\t\tel.__lf_music_iv = setInterval(() => {\n\t\t\t\t\tif (!$_lf_music_playing) return;\n\t\t\t\t\tconst next = $_lf_music_pos + 1;\n\t\t\t\t\t$_lf_music_pos = next > 324 ? 0 : next;\n\t\t\t\t}, 1000);\n\t\t\t}\n\t\t\"><div data-neo-card-inner><neo-layout class=\"lf-music-meta\" align-items=\"center\"><neo-layout class=\"lf-music-meta-text\" column><strong>Hypermedia & Data Stars</strong> <span data-text=\"\n\t\t\t\t\t\t\t'Patch It · ' +\n\t\t\t\t\t\t\t(($_lf_music_pos / 60) | 0) + ':' +\n\t\t\t\t\t\t\tString(($_lf_music_pos % 60) | 0).padStart(2, '0') +\n\t\t\t\t\t\t\t' / 5:24'\n\t\t\t\t\t\t\">Patch It · 2:23 / 5:24</span></neo-layout> <neo-button aria-label=\"Like\" data-attr:aria-pressed=\"$_lf_music_liked ? 'true' : 'false'\" data-attr:class=\"$_lf_music_liked ? 'lf-music-liked' : ''\" data-on:click=\"$_lf_music_liked = !$_lf_music_liked\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -4786,7 +4786,7 @@ func lfMusicPlayer() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 216, "</neo-button> <neo-layout data-neo-popover-content class=\"lf-music-volume-popover\" align-items=\"center\"><neo-button aria-label=\"Mute\" data-attr:aria-label=\"$_lf_music_volume === 0 ? ($_lf_music_vol_before_mute > 0 ? 'Unmute' : 'Muted') : 'Mute'\" data-attr:aria-pressed=\"$_lf_music_volume === 0\" data-attr:disabled=\"$_lf_music_volume === 0 && $_lf_music_vol_before_mute === 0\" data-on:click=\"\n\t\t\t\t\t\t\t\tif ($_lf_music_volume === 0) {\n\t\t\t\t\t\t\t\t\t$_lf_music_volume = $_lf_music_vol_before_mute;\n\t\t\t\t\t\t\t\t\t$_lf_music_vol_before_mute = 0;\n\t\t\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\t\t\t$_lf_music_vol_before_mute = $_lf_music_volume;\n\t\t\t\t\t\t\t\t\t$_lf_music_volume = 0;\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 216, "</neo-button> <neo-layout data-neo-popover-content class=\"lf-music-volume-popover\" align-items=\"center\"><neo-button aria-label=\"Mute\" data-attr:aria-label=\"$_lf_music_volume === 0 ? ($_lf_music_vol_before_mute > 0 ? 'Unmute' : 'Muted') : 'Mute'\" data-attr:disabled=\"$_lf_music_volume === 0 && $_lf_music_vol_before_mute === 0\" data-on:click=\"\n\t\t\t\t\t\t\t\tif ($_lf_music_volume === 0) {\n\t\t\t\t\t\t\t\t\t$_lf_music_volume = $_lf_music_vol_before_mute;\n\t\t\t\t\t\t\t\t\t$_lf_music_vol_before_mute = 0;\n\t\t\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\t\t\t$_lf_music_vol_before_mute = $_lf_music_volume;\n\t\t\t\t\t\t\t\t\t$_lf_music_volume = 0;\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -5128,7 +5128,7 @@ func lfChatMessage(className, time, text string) templ.Component {
 				var templ_7745c5c3_Var180 string
 				templ_7745c5c3_Var180, templ_7745c5c3_Err = templ.JoinStringErrs(text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2390, Col: 10}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2389, Col: 10}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var180))
 				if templ_7745c5c3_Err != nil {
@@ -5443,7 +5443,7 @@ func lfChatParticipant(avatar, name string) templ.Component {
 		var templ_7745c5c3_Var192 string
 		templ_7745c5c3_Var192, templ_7745c5c3_Err = templ.JoinStringErrs(name)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2449, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2448, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var192))
 		if templ_7745c5c3_Err != nil {
@@ -5608,7 +5608,7 @@ func lfSearchResult(id, icon, label string, active bool) templ.Component {
 		var templ_7745c5c3_Var196 string
 		templ_7745c5c3_Var196, templ_7745c5c3_Err = templruntime.NewAttributeExpression(id).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2511, Col: 13}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2510, Col: 13}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var196)
 		if templ_7745c5c3_Err != nil {
@@ -5621,7 +5621,7 @@ func lfSearchResult(id, icon, label string, active bool) templ.Component {
 		var templ_7745c5c3_Var197 string
 		templ_7745c5c3_Var197, templ_7745c5c3_Err = templruntime.NewAttributeExpression("Reorder " + label).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2512, Col: 87}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2511, Col: 87}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var197)
 		if templ_7745c5c3_Err != nil {
@@ -5690,7 +5690,7 @@ func lfSearchResult(id, icon, label string, active bool) templ.Component {
 		var templ_7745c5c3_Var200 string
 		templ_7745c5c3_Var200, templ_7745c5c3_Err = templ.JoinStringErrs(label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2517, Col: 16}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2516, Col: 16}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var200))
 		if templ_7745c5c3_Err != nil {
@@ -6179,7 +6179,7 @@ func lfLogin() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 294, "<input type=\"email\" placeholder=\"you@example.com\" autocomplete=\"email\" data-bind=\"_lf_login_email\"></neo-input-group> <neo-input-group><input type=\"password\" placeholder=\"Password\" autocomplete=\"current-password\" data-bind=\"_lf_login_password\" data-attr:type=\"$_lf_login_pwshow ? 'text' : 'password'\"> <neo-button variant=\"ghost\" data-attr:aria-label=\"$_lf_login_pwshow ? 'Hide password' : 'Show password'\" data-attr:aria-pressed=\"$_lf_login_pwshow\" data-on:click=\"$_lf_login_pwshow = !$_lf_login_pwshow\"><span data-show=\"!$_lf_login_pwshow\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 294, "<input type=\"email\" placeholder=\"you@example.com\" autocomplete=\"email\" data-bind=\"_lf_login_email\"></neo-input-group> <neo-input-group><input type=\"password\" placeholder=\"Password\" autocomplete=\"current-password\" data-bind=\"_lf_login_password\" data-attr:type=\"$_lf_login_pwshow ? 'text' : 'password'\"> <neo-button variant=\"ghost\" data-attr:aria-label=\"$_lf_login_pwshow ? 'Hide password' : 'Show password'\" data-on:click=\"$_lf_login_pwshow = !$_lf_login_pwshow\"><span data-show=\"!$_lf_login_pwshow\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -6339,7 +6339,7 @@ func lfLogin() templ.Component {
 							var templ_7745c5c3_Var222 string
 							templ_7745c5c3_Var222, templ_7745c5c3_Err = templ.JoinStringErrs("@gmail.com")
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2841, Col: 23}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2839, Col: 23}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var222))
 							if templ_7745c5c3_Err != nil {
@@ -6366,7 +6366,7 @@ func lfLogin() templ.Component {
 							var templ_7745c5c3_Var224 string
 							templ_7745c5c3_Var224, templ_7745c5c3_Err = templ.JoinStringErrs("@outlook.com")
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2844, Col: 25}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2842, Col: 25}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var224))
 							if templ_7745c5c3_Err != nil {
@@ -6393,7 +6393,7 @@ func lfLogin() templ.Component {
 							var templ_7745c5c3_Var226 string
 							templ_7745c5c3_Var226, templ_7745c5c3_Err = templ.JoinStringErrs("@yahoo.com")
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2847, Col: 23}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2845, Col: 23}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var226))
 							if templ_7745c5c3_Err != nil {
@@ -6420,7 +6420,7 @@ func lfLogin() templ.Component {
 							var templ_7745c5c3_Var228 string
 							templ_7745c5c3_Var228, templ_7745c5c3_Err = templ.JoinStringErrs("@icloud.com")
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2850, Col: 24}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2848, Col: 24}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var228))
 							if templ_7745c5c3_Err != nil {
@@ -6447,7 +6447,7 @@ func lfLogin() templ.Component {
 							var templ_7745c5c3_Var230 string
 							templ_7745c5c3_Var230, templ_7745c5c3_Err = templ.JoinStringErrs("@proton.me")
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2853, Col: 23}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2851, Col: 23}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var230))
 							if templ_7745c5c3_Err != nil {
@@ -6637,7 +6637,7 @@ func lfEventInvitee(avatar, name, rsvp string) templ.Component {
 		var templ_7745c5c3_Var234 string
 		templ_7745c5c3_Var234, templ_7745c5c3_Err = templruntime.NewAttributeExpression(href.Asset("avatar/" + avatar + ".svg")).ResolveURL(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2925, Col: 48}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2923, Col: 48}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var234)
 		if templ_7745c5c3_Err != nil {
@@ -6650,7 +6650,7 @@ func lfEventInvitee(avatar, name, rsvp string) templ.Component {
 		var templ_7745c5c3_Var235 string
 		templ_7745c5c3_Var235, templ_7745c5c3_Err = templ.JoinStringErrs(name)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2928, Col: 44}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 2926, Col: 44}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var235))
 		if templ_7745c5c3_Err != nil {
@@ -7023,7 +7023,7 @@ func lfLogs() templ.Component {
 		var templ_7745c5c3_Var246 string
 		templ_7745c5c3_Var246, templ_7745c5c3_Err = templruntime.NewAttributeExpression(lfLogsSignals).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3070, Col: 30}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3068, Col: 30}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var246)
 		if templ_7745c5c3_Err != nil {
@@ -7037,7 +7037,7 @@ func lfLogs() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 330, "<span>tailing</span></neo-layout></neo-layout> <neo-button size=\"sm\" variant=\"ghost\" aria-label=\"Toggle live tail\" data-attr:aria-pressed=\"$_lf_logs_tailing\" data-on:click=\"$_lf_logs_tailing = !$_lf_logs_tailing\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 330, "<span>tailing</span></neo-layout></neo-layout> <neo-button size=\"sm\" variant=\"ghost\" aria-label=\"Toggle live tail\" data-attr:aria-pressed=\"$_lf_logs_tailing ? 'true' : 'false'\" data-on:click=\"$_lf_logs_tailing = !$_lf_logs_tailing\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -7163,7 +7163,7 @@ func lfLogs() templ.Component {
 			var templ_7745c5c3_Var249 string
 			templ_7745c5c3_Var249, templ_7745c5c3_Err = templruntime.NewAttributeExpression(lfLogEmptyExpr).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3134, Col: 57}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3132, Col: 57}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var249)
 			if templ_7745c5c3_Err != nil {
@@ -7276,7 +7276,7 @@ func lfLogRow(severity, level string, off int, time, msg string) templ.Component
 			var templ_7745c5c3_Var254 string
 			templ_7745c5c3_Var254, templ_7745c5c3_Err = templruntime.NewAttributeExpression(level).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3163, Col: 20}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3161, Col: 20}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var254)
 			if templ_7745c5c3_Err != nil {
@@ -7289,7 +7289,7 @@ func lfLogRow(severity, level string, off int, time, msg string) templ.Component
 			var templ_7745c5c3_Var255 string
 			templ_7745c5c3_Var255, templ_7745c5c3_Err = templruntime.NewAttributeExpression(strconv.Itoa(off)).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3164, Col: 30}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3162, Col: 30}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var255)
 			if templ_7745c5c3_Err != nil {
@@ -7302,7 +7302,7 @@ func lfLogRow(severity, level string, off int, time, msg string) templ.Component
 			var templ_7745c5c3_Var256 string
 			templ_7745c5c3_Var256, templ_7745c5c3_Err = templruntime.NewAttributeExpression(lfLogShowExpr).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3165, Col: 27}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3163, Col: 27}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var256)
 			if templ_7745c5c3_Err != nil {
@@ -7335,7 +7335,7 @@ func lfLogRow(severity, level string, off int, time, msg string) templ.Component
 		var templ_7745c5c3_Var257 string
 		templ_7745c5c3_Var257, templ_7745c5c3_Err = templ.JoinStringErrs(time)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3170, Col: 35}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3168, Col: 35}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var257))
 		if templ_7745c5c3_Err != nil {
@@ -7388,7 +7388,7 @@ func lfLogRow(severity, level string, off int, time, msg string) templ.Component
 		var templ_7745c5c3_Var260 string
 		templ_7745c5c3_Var260, templ_7745c5c3_Err = templ.JoinStringErrs(severity)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3171, Col: 66}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3169, Col: 66}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var260))
 		if templ_7745c5c3_Err != nil {
@@ -7401,7 +7401,7 @@ func lfLogRow(severity, level string, off int, time, msg string) templ.Component
 		var templ_7745c5c3_Var261 string
 		templ_7745c5c3_Var261, templ_7745c5c3_Err = templ.JoinStringErrs(msg)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3172, Col: 33}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3170, Col: 33}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var261))
 		if templ_7745c5c3_Err != nil {
@@ -8663,7 +8663,7 @@ func lfFileTree() templ.Component {
 					var templ_7745c5c3_Var316 string
 					templ_7745c5c3_Var316, templ_7745c5c3_Err = templ.JoinStringErrs("Workspace storage is at ")
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3464, Col: 34}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3462, Col: 34}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var316))
 					if templ_7745c5c3_Err != nil {
@@ -8682,7 +8682,7 @@ func lfFileTree() templ.Component {
 					var templ_7745c5c3_Var317 string
 					templ_7745c5c3_Var317, templ_7745c5c3_Err = templ.JoinStringErrs(" 87%. Archive old projects or expand the volume soon.")
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3468, Col: 63}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3466, Col: 63}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var317))
 					if templ_7745c5c3_Err != nil {
@@ -8785,7 +8785,7 @@ func lfTreeFolder(name string, expanded bool) templ.Component {
 					var templ_7745c5c3_Var322 string
 					templ_7745c5c3_Var322, templ_7745c5c3_Err = templ.JoinStringErrs(name)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3493, Col: 36}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3491, Col: 36}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var322))
 					if templ_7745c5c3_Err != nil {
@@ -8798,7 +8798,7 @@ func lfTreeFolder(name string, expanded bool) templ.Component {
 					var templ_7745c5c3_Var323 string
 					templ_7745c5c3_Var323, templ_7745c5c3_Err = templruntime.NewAttributeExpression("Add to " + name).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3503, Col: 36}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3501, Col: 36}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var323)
 					if templ_7745c5c3_Err != nil {
@@ -8987,7 +8987,7 @@ func lfTreeFolderMenu(name string) templ.Component {
 		var templ_7745c5c3_Var330 string
 		templ_7745c5c3_Var330, templ_7745c5c3_Err = templruntime.NewAttributeExpression("More actions for " + name).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3541, Col: 41}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3539, Col: 41}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var330)
 		if templ_7745c5c3_Err != nil {
@@ -9268,7 +9268,7 @@ func lfTreeFile(name, status string, statusVariant neo.BadgeVariant) templ.Compo
 					var templ_7745c5c3_Var343 string
 					templ_7745c5c3_Var343, templ_7745c5c3_Err = templ.JoinStringErrs(name)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3592, Col: 36}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3590, Col: 36}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var343))
 					if templ_7745c5c3_Err != nil {
@@ -9294,7 +9294,7 @@ func lfTreeFile(name, status string, statusVariant neo.BadgeVariant) templ.Compo
 							var templ_7745c5c3_Var345 string
 							templ_7745c5c3_Var345, templ_7745c5c3_Err = templ.JoinStringErrs(status)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3601, Col: 16}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3599, Col: 16}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var345))
 							if templ_7745c5c3_Err != nil {
@@ -9383,7 +9383,7 @@ func lfTreeFileMenu(name string) templ.Component {
 		var templ_7745c5c3_Var348 string
 		templ_7745c5c3_Var348, templ_7745c5c3_Err = templruntime.NewAttributeExpression("More actions for " + name).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3619, Col: 41}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/site/page_index.templ`, Line: 3617, Col: 41}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var348)
 		if templ_7745c5c3_Err != nil {

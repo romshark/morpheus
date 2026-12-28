@@ -15,6 +15,7 @@ templ pageHead(description string) {
 		<meta charset="UTF-8"/>
 		@themeBootstrap()
 		@a11yBootstrap()
+		{ children... }
 		<script type="module" src={ href.Asset("datastar.js") }></script>
 		<title>Morpheus: Web Components UI Kit</title>
 		<meta name="description" content={ description }/>
@@ -148,11 +149,13 @@ templ narrowOverlay() {
 templ Page(currentPath, title, morpheusVersion string) {
 	<!DOCTYPE html>
 	<html lang="en">
-		@pageHead("Documentation and live examples for the Morpheus " + title + " web component.")
+		@pageHead("Documentation and live examples for the Morpheus " + title + " web component.") {
+			@settingsPanelBootstrap()
+		}
 		<body>
 			<a class="skip-link" href="#app-main">Skip to main content</a>
 			@narrowOverlay()
-			<div class="app-shell" data-signals="{_settings_open: false}">
+			<div class="app-shell" data-signals="{_settings_open: document.getElementById('app-settings-panel').hasAttribute('open')}">
 				<neo-sidebar id="app-sidebar">
 					<header data-neo-sidebar-header>
 						<neo-layout class="app-brand-row" align-items="baseline">
@@ -207,9 +210,9 @@ templ Page(currentPath, title, morpheusVersion string) {
 							<neo-button
 								aria-label="Toggle settings"
 								aria-controls="app-settings-panel"
-								data-attr:aria-expanded="$_settings_open"
+								data-attr:aria-expanded="$_settings_open ? 'true' : 'false'"
 								data-attr:class="($_sim_unreachable || $_sim_server_error || $_sim_latency_max > 0 || $_sim_delay > 0) ? 'app-settings-warning' : ''"
-								data-on:click="document.getElementById('app-settings-panel').toggle()"
+								data-on:click="window.neoSettingsPanel.toggle()"
 							>
 								@neo.IconAttrs("settings", templ.Attributes{
 									"data-attr:name": "($_sim_unreachable || $_sim_server_error || $_sim_latency_max > 0 || $_sim_delay > 0) ? 'triangle-alert' : 'settings'",
@@ -595,6 +598,53 @@ templ a11yBootstrap() {
 			html.toggleAttribute("data-pref-reduced-motion", saved.motion);
 			html.toggleAttribute("data-pref-contrast-more", saved.contrast);
 			window.neoA11y = { saved: read };
+		})();
+	</script>
+}
+
+// settingsPanelBootstrap keeps the settings panel closed on the next page load
+// once the user closes it. It saves only what happens above the panel's
+// overlay-breakpoint of 70rem. Below that, the panel is an overlay that starts
+// closed. <neo-persist> can't do this, because it restores after the first paint.
+templ settingsPanelBootstrap() {
+	<script>
+		(function () {
+			var key = "morpheus-settings-closed";
+			var column = window.matchMedia("(width > 70rem)");
+
+			function closed() {
+				try {
+					return localStorage.getItem(key) === "1";
+				} catch (_) {
+					return false;
+				}
+			}
+
+			function save(closed) {
+				try {
+					localStorage.setItem(key, closed ? "1" : "0");
+				} catch (_) {}
+			}
+
+			// style.css reads it until the panel upgrades.
+			document.documentElement.toggleAttribute("data-settings-closed", closed());
+
+			// The panel opens by itself when it upgrades and when the window
+			// gets wide enough. toggle saves before it opens the panel.
+			document.addEventListener("neo-sidebar-open", function (e) {
+				if (e.target.id === "app-settings-panel" && column.matches && closed()) e.target.hide();
+			});
+			document.addEventListener("neo-sidebar-close", function (e) {
+				if (e.target.id === "app-settings-panel" && column.matches) save(true);
+			});
+
+			window.neoSettingsPanel = {
+				toggle: function () {
+					var panel = document.getElementById("app-settings-panel");
+					if (column.matches && !panel.hasAttribute("open")) save(false);
+					panel.toggle();
+				},
+			};
 		})();
 	</script>
 }

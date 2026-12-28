@@ -910,7 +910,7 @@ templ landingAccessibility() {
 								"aria-label":              "Toggle sidebar",
 								"aria-controls":           "landing-a11y-demo-sidebar",
 								"aria-expanded":           "true",
-								"data-attr:aria-expanded": "$_lf_a11y_sidebar_open",
+								"data-attr:aria-expanded": "$_lf_a11y_sidebar_open ? 'true' : 'false'",
 								"data-on:click":           "$_lf_a11y_sidebar_open = !$_lf_a11y_sidebar_open",
 							}) {
 							@neo.Icon("menu")
@@ -2019,7 +2019,7 @@ templ lfMusicPlayer() {
 				</neo-layout>
 				<neo-button
 					aria-label="Like"
-					data-attr:aria-pressed="$_lf_music_liked"
+					data-attr:aria-pressed="$_lf_music_liked ? 'true' : 'false'"
 					data-attr:class="$_lf_music_liked ? 'lf-music-liked' : ''"
 					data-on:click="$_lf_music_liked = !$_lf_music_liked"
 				>
@@ -2086,7 +2086,6 @@ templ lfMusicPlayer() {
 						<neo-button
 							aria-label="Mute"
 							data-attr:aria-label="$_lf_music_volume === 0 ? ($_lf_music_vol_before_mute > 0 ? 'Unmute' : 'Muted') : 'Mute'"
-							data-attr:aria-pressed="$_lf_music_volume === 0"
 							data-attr:disabled="$_lf_music_volume === 0 && $_lf_music_vol_before_mute === 0"
 							data-on:click="
 								if ($_lf_music_volume === 0) {
@@ -2774,7 +2773,6 @@ templ lfLogin() {
 							<neo-button
 								variant="ghost"
 								data-attr:aria-label="$_lf_login_pwshow ? 'Hide password' : 'Show password'"
-								data-attr:aria-pressed="$_lf_login_pwshow"
 								data-on:click="$_lf_login_pwshow = !$_lf_login_pwshow"
 							>
 								<span data-show="!$_lf_login_pwshow">
@@ -3082,7 +3080,7 @@ templ lfLogs() {
 					size="sm"
 					variant="ghost"
 					aria-label="Toggle live tail"
-					data-attr:aria-pressed="$_lf_logs_tailing"
+					data-attr:aria-pressed="$_lf_logs_tailing ? 'true' : 'false'"
 					data-on:click="$_lf_logs_tailing = !$_lf_logs_tailing"
 				>
 					@neo.IconAttrs("pause", templ.Attributes{
