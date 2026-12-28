@@ -444,7 +444,7 @@ export class NeoDrawer extends HTMLElement {
 				el.matches(
 					"[data-neo-drawer-touch-ignore]," +
 						'input[type="range"],' +
-						"neo-slider,neo-slider-range,neo-resizable," +
+						"neo-slider,neo-slider-color,neo-slider-range,neo-resizable," +
 						"neo-color-field",
 				)
 			) {

@@ -5,12 +5,13 @@
 import { type HSV, hexToHsv, hsvToHex, parseHex } from "../color";
 import { boolAttr } from "../command";
 import { isRTL } from "../direction";
+import { FieldName, NAME_ATTRS, setOrRemove, wrappingLabel } from "../field-name";
 import "../neo-slider";
 import css from "./neo-slider-color.css";
 
 type Channel = "hue" | "saturation" | "brightness";
 
-// name is the accessible name when the host has no label or aria-label.
+// name is the accessible name when nothing else names the host.
 const CHANNELS: Record<Channel, { max: number; unit: string; name: string }> = {
 	hue: { max: 360, unit: "°", name: "Hue" },
 	saturation: { max: 100, unit: "%", name: "Saturation" },
@@ -28,7 +29,7 @@ const SHEET = new CSSStyleSheet();
 SHEET.replaceSync(css);
 
 export class NeoSliderColor extends HTMLElement {
-	static readonly observedAttributes = ["value", "hue", "channel", "aria-label", ...FORWARDED];
+	static readonly observedAttributes = ["value", "hue", "channel", ...NAME_ATTRS, ...FORWARDED];
 
 	#slider: HTMLElement;
 	// Source of truth. Kept apart from `value` because a #rrggbb value drops
@@ -39,9 +40,17 @@ export class NeoSliderColor extends HTMLElement {
 	// A binding can echo a value from a few frames back; applying it would
 	// pull the thumb away from the pointer.
 	#dragging = false;
-	#dragStartValue = "";
 	#warnedValue: string | null = null;
 	#warnedChannel: string | null = null;
+	#accName = "";
+	#fieldName = new FieldName(
+		this,
+		() => wrappingLabel(this),
+		(name) => {
+			this.#accName = name;
+			this.#syncName();
+		},
+	);
 
 	constructor() {
 		super();
@@ -60,7 +69,12 @@ export class NeoSliderColor extends HTMLElement {
 	}
 
 	connectedCallback() {
+		this.#fieldName.queue();
 		this.#paint();
+	}
+
+	disconnectedCallback() {
+		this.#fieldName.disconnect();
 	}
 
 	get value(): string {
@@ -68,8 +82,7 @@ export class NeoSliderColor extends HTMLElement {
 	}
 
 	set value(v: string | null) {
-		if (v == null) this.removeAttribute("value");
-		else this.setAttribute("value", v);
+		this.setAttribute("value", v ?? DEFAULT_VALUE);
 	}
 
 	attributeChangedCallback(name: string, _old: string | null, next: string | null) {
@@ -77,22 +90,19 @@ export class NeoSliderColor extends HTMLElement {
 		if (name === "value") this.#applyValue(next);
 		else if (name === "hue") this.#applyHue(next);
 		else if (name === "channel") this.#syncChannel();
+		else if (NAME_ATTRS.includes(name)) this.#fieldName.queue();
 		else {
-			if (name !== "aria-label") {
-				if (next === null) this.#slider.removeAttribute(name);
-				else this.#slider.setAttribute(name, next);
-			}
-			if (name === "label" || name === "aria-label") this.#syncName();
+			if (next === null) this.#slider.removeAttribute(name);
+			else this.#slider.setAttribute(name, next);
+			if (name === "label") this.#syncName();
 			else if (name === "vertical") this.#paint();
 		}
 	}
 
 	// <neo-slider> names its thumb from `label`, else from `aria-label`.
 	#syncName() {
-		const name =
-			this.getAttribute("aria-label") || (this.getAttribute("label") ? null : CHANNELS[this.#channel()].name);
-		if (name === null) this.#slider.removeAttribute("aria-label");
-		else this.#slider.setAttribute("aria-label", name);
+		const name = this.#accName || (this.getAttribute("label") ? "" : CHANNELS[this.#channel()].name);
+		setOrRemove(this.#slider, "aria-label", name);
 	}
 
 	#channel(): Channel {
@@ -208,7 +218,6 @@ export class NeoSliderColor extends HTMLElement {
 	}
 
 	#onInput = (e: Event) => {
-		if (!this.#dragging) this.#dragStartValue = this.value;
 		this.#dragging = true;
 		this.#setChannel((e as CustomEvent<{ value: number }>).detail.value);
 		this.#emit("input");
@@ -221,13 +230,11 @@ export class NeoSliderColor extends HTMLElement {
 		this.#emit("change");
 	};
 
-	// <neo-slider> fires no change when the release lands on the last input
-	// position, which a drag or a click on the track always does.
+	// <neo-slider> fires no change for a drag that ends where it started.
 	#onDragEnd = () => {
 		if (!this.#dragging) return;
 		this.#dragging = false;
 		this.#reflect();
-		if (this.value !== this.#dragStartValue) this.#emit("change");
 	};
 }
 

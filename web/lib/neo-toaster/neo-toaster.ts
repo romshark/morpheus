@@ -585,7 +585,7 @@ export class NeoToaster extends HTMLElement {
 					"[data-neo-toast-touch-ignore]," +
 						"button,a,input,select,textarea," +
 						'input[type="range"],' +
-						"neo-slider,neo-slider-range,neo-resizable," +
+						"neo-slider,neo-slider-color,neo-slider-range,neo-resizable," +
 						"neo-color-field",
 				)
 			) {

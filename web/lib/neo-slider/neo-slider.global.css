@@ -67,3 +67,9 @@
 	--neo-slider-anchor-active-border: currentColor;
 	--neo-slider-track-shadow: 0 0 0 1px currentColor;
 }
+
+/* The :host rule of <neo-slider-color> sets this token, which hides the
+ * inherited one. */
+:where(:root[data-pref-contrast-more]) neo-slider-color {
+	--neo-slider-track-shadow: 0 0 0 1px currentColor;
+}

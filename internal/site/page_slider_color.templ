@@ -14,7 +14,8 @@ templ PageSliderColor(morpheusVersion string) {
 			<p class="intro">
 				Component <code>{ "<neo-slider-color>" }</code> is a slider over 1
 				channel of a color: hue, saturation or brightness. Its
-				<code>value</code> is the whole color, which lets several sliders
+				@AnchorCode("#attributes-value", "value")
+				is the whole color, which lets several sliders
 				and a @ComponentLink("neo-color-field", href.PageColorField())&nbsp;share
 				1 value. The track shows the colors the slider reaches.
 			</p>
@@ -35,8 +36,8 @@ templ PageSliderColor(morpheusVersion string) {
 				</li>
 				<li>
 					A gray has no hue and black has no saturation. On such a
-					<code>value</code> the element keeps the hue and saturation it
-					had.
+					@AnchorCode("#attributes-value", "value")
+					the element keeps the hue and saturation it had.
 				</li>
 				<li>
 					The element paints the track and the thumb. The other
@@ -52,7 +53,8 @@ templ PageSliderColor(morpheusVersion string) {
 				Channels
 			}
 			<p class="demo-note">
-				<code>channel</code> picks the channel. The saturation track runs
+				@AnchorCode("#attributes-channel", "channel")
+				picks the channel. The saturation track runs
 				from gray to the full color at the current brightness, and the
 				brightness track from black to the full color.
 			</p>
@@ -67,9 +69,11 @@ templ PageSliderColor(morpheusVersion string) {
 				Explicit hue
 			}
 			<p class="demo-note">
-				<code>hue</code> sets the hue of a gray, which
-				<code>{ `value="#94a3b8"` }</code> alone can't carry. It takes
-				precedence over the hue of <code>value</code>, and the hue
+				@AnchorCode("#attributes-hue", "hue")
+				sets the hue of a gray, which
+				@AnchorCode("#attributes-value", `value="#94a3b8"`)
+				alone can't carry. It takes precedence over the hue of
+				@AnchorCode("#attributes-value", "value")&comma; and the hue
 				channel writes it back.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
@@ -83,7 +87,8 @@ templ PageSliderColor(morpheusVersion string) {
 				Vertical
 			}
 			<p class="demo-note">
-				<code>vertical</code> puts the lowest value at the bottom.
+				@AnchorCode("#attributes-vertical", "vertical")
+				puts the lowest value at the bottom.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -96,7 +101,8 @@ templ PageSliderColor(morpheusVersion string) {
 				Disabled
 			}
 			<p class="demo-note">
-				<code>disabled</code> blocks pointer and keyboard input.
+				@AnchorCode("#attributes-disabled", "disabled")
+				blocks pointer and keyboard input.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
 				StageMinHeight: "max-content",
@@ -114,8 +120,11 @@ templ PageSliderColor(morpheusVersion string) {
 				Shared color
 			}
 			<p class="demo-note">
-				A color field and 2 sliders bind the same <code>value</code> and
-				<code>hue</code> signals and write both back on input. Drag any
+				A color field and 2 sliders bind the same
+				@AnchorCode("#attributes-value", "value")
+				and
+				@AnchorCode("#attributes-hue", "hue")
+				signals and write both back on input. Drag any
 				of them to see the others follow.
 			</p>
 			@demoFrameWith(DemoFrameOpts{
@@ -136,7 +145,7 @@ var sliderColorDoc = ComponentDoc{
 		{Name: "value", Type: "string", Default: "#2563eb", Reflected: true, Observed: true,
 			Description: templ.Raw("Color as <code>#rrggbb</code>.")},
 		{Name: "hue", Type: "number", Reflected: true, Observed: true,
-			Description: templ.Raw("Hue in degrees. Takes precedence over the hue of <code>value</code>. Reflected by the hue channel when set.")},
+			Description: templ.Raw("Hue in degrees. Takes precedence over the hue of <a href=\"#attributes-value\"><code>value</code></a>. Reflected by the hue channel when set.")},
 		{Name: "label", Type: "string", Observed: true, Description: templ.Raw("Plain-text caption.")},
 		{Name: "hide-value", Type: "boolean", Default: "false", Observed: true,
 			Description: templ.Raw("Hides the editable value display.")},
@@ -147,7 +156,7 @@ var sliderColorDoc = ComponentDoc{
 		{Name: "easing", Type: "string", Observed: true,
 			Description: templ.Raw("CSS transition shorthand for the thumb.")},
 		{Name: "aria-label", Type: "string", Observed: true,
-			Description: templ.Raw("Accessible name when there is no <code>label</code>. Defaults to the channel name, such as Hue.")},
+			Description: templ.Raw("Accessible name when there is no <a href=\"#attributes-label\"><code>label</code></a>. <code>aria-labelledby</code> and a <code>&lt;label&gt;</code> work too. Defaults to the channel name, such as Hue.")},
 	},
 	Events: []DocEvent{
 		{Name: "neo-slider-color-input", Detail: "{ value: string, hue: number }", Bubbles: true,
