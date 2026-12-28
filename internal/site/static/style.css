@@ -1303,6 +1303,17 @@ site-codemirror[data-site-codemirror-loading] > .site-codemirror-loading {
 	flex: 0 0 auto;
 }
 
+/* `display: contents` keeps the menu row's flex gap between icon and label. */
+.component-playground-menu-start,
+.component-playground-menu-pause {
+	display: contents;
+}
+
+site-playground[autoplay] .component-playground-menu-start,
+site-playground:not([autoplay]) .component-playground-menu-pause {
+	display: none;
+}
+
 /* The warning trigger sits inside a neo-popover wrapper. Make the
  * wrapper a flex box to pass the stretched row height to its button. */
 .component-playground-sim-warning {
