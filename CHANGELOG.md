@@ -135,6 +135,8 @@ This file records the notable changes of each release in the format of [Keep a C
 - Keep the value of `<neo-slider>` and `<neo-slider-range>` when its number loses focus without an edit. A rounded number, or one older than a value set meanwhile, replaced it.
 - Keep the custom prev and next content of a `<neo-pagination>` when a script sets `page` before inserting it. It showed the default chevrons. A `page` set before `pages` went back to 1.
 - Ignore `NaN` in `page` and `setPage()` of `<neo-pagination>`, as `Number()` returns for a bad query string. No page was highlighted, and next did nothing.
+- Ignore `NaN` in the `value` property of `<neo-slider>`, `<neo-rating>`, `<neo-progress>` and `<neo-spinner>`, and in `valueMin` and `valueMax` of `<neo-slider-range>` and their attributes. It reset the sliders and the rating, and screen readers got `NaN` from the other 2.
+- Accept a number as a string in the `value` property of `<neo-slider>` and `<neo-rating>`, and in `valueMin` and `valueMax` of `<neo-slider-range>`. It reset them.
 - Keep the custom prev and next content of a `<neo-pagination>` in a copy made with `cloneNode(true)`. The copy showed the default chevrons.
 - Set `aria-controls` on the trigger of a `<neo-select>` and `<neo-combobox>` without an `id`, or with one that a script or morph sets later. Screen readers got no link to the list.
 - Let a morph that removes a `<neo-sidebar>` finish. Elements added after the sidebar stayed on the page, and a new `<div>` in its place could be missing.

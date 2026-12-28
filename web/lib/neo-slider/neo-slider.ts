@@ -150,11 +150,11 @@ export class NeoSlider extends HTMLElement {
 			const root = this.attachShadow({ mode: "open" });
 			root.adoptedStyleSheets = [SHEET];
 		}
-		// Seed intent from the attribute, but keep a prior value when the
-		// attribute is absent on a re-connect (morph that stripped `value`).
+		// Seed intent from the attribute, but keep a prior value when the attribute
+		// is absent (morph that stripped `value`) or unparsable on a re-connect.
+		if (!Number.isFinite(this.#valueIntent)) this.#valueIntent = this.min;
 		const attr = this.getAttribute(ATTR_VALUE);
-		if (attr !== null) this.#valueIntent = this.#clamp(num(attr, this.min));
-		else if (!Number.isFinite(this.#valueIntent)) this.#valueIntent = this.min;
+		if (attr !== null) this.#valueIntent = this.#clamp(num(attr, this.#valueIntent));
 		this.#render();
 		// On a reconnect #render early-returns (internals persist).
 		// The tooltip controller disconnected on the prior detach must re-bind
@@ -276,7 +276,10 @@ export class NeoSlider extends HTMLElement {
 	}
 
 	set value(v: number) {
-		this.#writeValue(this.#clampSnap(v));
+		const n = Number(v);
+		// No command, like an unparsable attribute.
+		if (!Number.isFinite(n)) return;
+		this.#writeValue(this.#clampSnap(n));
 	}
 
 	// Single value writer. Updates intent, reflects to the attribute

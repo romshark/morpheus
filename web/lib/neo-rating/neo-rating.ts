@@ -182,7 +182,10 @@ export class NeoRating extends HTMLElement {
 	}
 
 	set value(v: number) {
-		this.#valueIntent = this.#clampSnap(v);
+		const n = Number(v);
+		// No command, like an unparsable attribute.
+		if (!Number.isFinite(n)) return;
+		this.#valueIntent = this.#clampSnap(n);
 		this.#reflectValue();
 		this.#syncState();
 	}

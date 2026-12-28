@@ -273,9 +273,8 @@ export class NeoSliderRange extends HTMLElement {
 			// Ignore a write equal to this thumb's current value.
 			// A 2-way binding echoes every input back into these attributes,
 			// which would otherwise re-run the sync.
-			const dflt = side === "min" ? this.min : this.max;
-			const parsed = this.#clampToRail(num(newValue, dflt));
 			const cur = side === "min" ? this.#valueMinIntent : this.#valueMaxIntent;
+			const parsed = this.#clampToRail(num(newValue, cur));
 			if (parsed === cur) return;
 			if (side === "min") this.#valueMinIntent = parsed;
 			else this.#valueMaxIntent = parsed;
@@ -310,11 +309,17 @@ export class NeoSliderRange extends HTMLElement {
 	}
 
 	set valueMin(v: number) {
-		this.#writeValue("min", this.#clampSnap(v, this.min, this.max));
+		const n = Number(v);
+		// No command, like an unparsable attribute.
+		if (!Number.isFinite(n)) return;
+		this.#writeValue("min", this.#clampSnap(n, this.min, this.max));
 	}
 
 	set valueMax(v: number) {
-		this.#writeValue("max", this.#clampSnap(v, this.min, this.max));
+		const n = Number(v);
+		// No command, like an unparsable attribute.
+		if (!Number.isFinite(n)) return;
+		this.#writeValue("max", this.#clampSnap(n, this.min, this.max));
 	}
 
 	// Adopt this thumb's attribute into its intent. Called from connect
@@ -325,7 +330,9 @@ export class NeoSliderRange extends HTMLElement {
 		const attr = side === "min" ? ATTR_VALUE_MIN : ATTR_VALUE_MAX;
 		const dflt = side === "min" ? this.min : this.max;
 		const raw = this.getAttribute(attr);
-		const v = this.#clampToRail(raw === null ? dflt : num(raw, dflt));
+		// An unparsable attribute keeps the value on a re-connect.
+		const kept = !this.#rendered ? dflt : side === "min" ? this.#valueMinIntent : this.#valueMaxIntent;
+		const v = this.#clampToRail(raw === null ? dflt : num(raw, kept));
 		if (side === "min") this.#valueMinIntent = v;
 		else this.#valueMaxIntent = v;
 	}

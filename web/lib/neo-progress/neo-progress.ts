@@ -179,7 +179,10 @@ export class NeoProgress extends HTMLElement {
 	}
 
 	set value(v: number) {
-		this.#valueIntent = v;
+		const n = Number(v);
+		// No command, like an unparsable attribute.
+		if (!Number.isFinite(n)) return;
+		this.#valueIntent = n;
 		this.#reflectValue();
 		this.#syncValue();
 	}
